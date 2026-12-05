@@ -1,6 +1,8 @@
 require "test_helper"
 
 class GameTest < ActiveSupport::TestCase
+  include ActiveJob::TestHelper
+
   test "should not save game without name" do
     game = Game.new
     assert_not game.save
@@ -408,6 +410,51 @@ class GameTest < ActiveSupport::TestCase
     end
   end
 
+  test "a finished hand keeps its final trick for the next hand's bidding" do
+    game = games(:full_game)
+    game.update!(status: :bidding)
+
+    game = Game.find(game.id)
+    game.place_bid!(player: game.current_bidder, amount: 7)
+    3.times do
+      game = Game.find(game.id)
+      game.place_bid!(player: game.current_bidder, amount: nil)
+    end
+
+    final_cards = nil
+    32.times do |index|
+      game = Game.find(game.id)
+      card = game.current_trick.playable_cards(game.active_player).first
+      final_cards = [] if index % 4 == 0
+      final_cards << card
+      game.play_card!(card)
+    end
+
+    game = Game.find(game.id)
+    summary = game.last_hand_trick_summary
+
+    assert game.bidding?
+    assert_equal final_cards.map { |card| [ card.player, card.suite, card.rank ] },
+      summary.cards.map { |card| [ card.player, card.suite, card.rank ] }
+    assert_includes final_cards.map(&:player), summary.winner
+    assert_equal 1 + final_cards.sum(&:score_modifier), summary.value
+  end
+
+  test "rotating the dealer repeatedly on one instance keeps exactly one dealer" do
+    game = games(:playing_game)
+    starting_dealer = game.dealer
+    seen = []
+
+    4.times do
+      game.rotate_dealer!
+      assert_equal 1, game.players.dealer.count
+      seen << game.dealer
+    end
+
+    assert_equal 4, seen.uniq.size
+    assert_equal starting_dealer, seen.last
+  end
+
   test "winning_team is nil when no team reached max_score" do
     game = games(:full_game)
     game.round_scores.create!(number: 1, team: 1, score: 40)
@@ -675,5 +722,97 @@ class GameTest < ActiveSupport::TestCase
 
     assert_raises(ArgumentError) { game.replace_player!(players(:two), users(:stranger_two)) }
     assert_equal users(:two), players(:two).reload.user
+  end
+
+  test "starting the game notifies the first bidder" do
+    game = games(:full_game)
+
+    game.update!(status: :bidding)
+
+    assert_enqueued_with job: TurnNotificationJob, args: [ game.current_bidder ]
+  end
+
+  test "bidding notifies the next bidder but not the player who bid" do
+    game = games(:full_game)
+    game.update!(status: :bidding)
+    game = Game.find(game.id)
+    bidder = game.current_bidder
+    clear_enqueued_jobs
+
+    game.place_bid!(player: bidder, amount: 7)
+
+    next_bidder = Game.find(game.id).current_bidder
+    assert_enqueued_jobs 1, only: TurnNotificationJob
+    assert_enqueued_with job: TurnNotificationJob, args: [ next_bidder ]
+  end
+
+  test "winning the bid notifies the bidder to lead" do
+    game = games(:full_game)
+    game.update!(status: :bidding)
+    game = Game.find(game.id)
+    leader = game.current_bidder
+    game.place_bid!(player: leader, amount: 7)
+    2.times { Game.find(game.id).then { |g| g.place_bid!(player: g.current_bidder, amount: nil) } }
+    game = Game.find(game.id)
+    clear_enqueued_jobs
+
+    game.place_bid!(player: game.current_bidder, amount: nil)
+
+    assert Game.find(game.id).playing?
+    assert_enqueued_with job: TurnNotificationJob, args: [ leader ]
+  end
+
+  test "playing a card notifies the next player" do
+    game = games(:full_game)
+    game.update!(status: :bidding)
+    game = Game.find(game.id)
+    game.place_bid!(player: game.current_bidder, amount: 7)
+    3.times { Game.find(game.id).then { |g| g.place_bid!(player: g.current_bidder, amount: nil) } }
+    game = Game.find(game.id)
+    player = game.active_player
+    clear_enqueued_jobs
+
+    game.play_card!(game.current_trick.playable_cards(player).first)
+
+    next_player = Game.find(game.id).active_player
+    assert_not_equal player, next_player
+    assert_enqueued_with job: TurnNotificationJob, args: [ next_player ]
+  end
+
+  test "turn_player is the bidder while bidding, the active player while playing and nobody when done" do
+    game = games(:full_game)
+    assert_nil game.turn_player
+
+    game.update!(status: :bidding)
+    assert_equal game.current_bidder, game.turn_player
+
+    game.update!(status: :done)
+    assert_nil game.turn_player
+  end
+
+  test "the dealer who wins the bid with the last bid is told to lead" do
+    game = games(:full_game)
+    game.update!(status: :bidding)
+    3.times { Game.find(game.id).then { |g| g.place_bid!(player: g.current_bidder, amount: nil) } }
+    game = Game.find(game.id)
+    dealer = game.current_bidder
+    assert_equal game.dealer, dealer
+    clear_enqueued_jobs
+
+    game.place_bid!(player: dealer, amount: 7)
+
+    assert Game.find(game.id).playing?
+    assert_enqueued_with job: TurnNotificationJob, args: [ dealer ]
+  end
+
+  test "the new player is notified when they inherit the seat whose turn it is" do
+    game = games(:playing_game)
+    seat = game.active_player
+    newcomer = users(:stranger_two)
+    Friendship.create!(user: game.owner, friend: newcomer, pending: false)
+
+    game.replace_player!(seat, newcomer)
+
+    assert_enqueued_with job: TurnNotificationJob, args: [ seat ]
   end
 end

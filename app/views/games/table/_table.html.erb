@@ -8,7 +8,7 @@
           <%= render "games/table/seat", table:, seat: %>
         <% end %>
         <div class="zone">
-          <%= render "games/table/trick", table: table if table.game.playing? %>
+          <%= render "games/table/trick", table: table if table.show_trick? %>
         </div>
       </div>
     </div>

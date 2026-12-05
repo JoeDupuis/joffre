@@ -3,7 +3,7 @@
 <div class="trick <%= "-last" if last_trick %>">
   <% GameTable::TRICK_SLOTS.each do |position, compass| %>
     <% card = cards[position] %>
-    <% winner = last_trick && card && card.player_id == last_trick.winner_id %>
+    <% winner = last_trick && card && card.player == last_trick.winner %>
     <div class="slot -<%= compass %> <%= "-filled" if card %> <%= "-winner" if winner %>">
       <div class="place">
         <% if card %>
@@ -23,6 +23,9 @@
     </span>
   <% end %>
 </div>
+<% if table.game.bidding? %>
+  <div class="trick-caption"><%= t("games.table.last_trick_of_hand", number: table.hand_number - 1) %></div>
+<% end %>
 <% if last_trick %>
   <div class="won-flash">
     <span class="tag">
@@ -34,3 +37,4 @@
     </span>
   </div>
 <% end %>
+<%= render "games/table/previous_trick", table:, trick: table.previous_trick if table.previous_trick %>

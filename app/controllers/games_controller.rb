@@ -3,7 +3,9 @@ class GamesController < ApplicationController
   before_action :set_game, only: [ :update, :destroy ]
 
   def index
-    @games = Current.user.games.includes(:round_scores, players: :user).order(created_at: :desc)
+    games = Current.user.games.includes(:round_scores, players: :user).order(created_at: :desc).to_a
+    @your_turn_games = games.select { |game| game.turn_player&.user_id == Current.user.id }
+    @games = @your_turn_games + (games - @your_turn_games)
   end
 
   def new

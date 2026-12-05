@@ -482,6 +482,37 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".trick > .slot.-filled", 1
     assert_select ".trick > .slot.-winner", 0
     assert_select ".won-flash", 0
+    assert_select ".previous-trick .cards .card", 4
+    assert_select ".previous-trick .cards .card.-winner", 1
+  end
+
+  test "shows the final trick of the previous hand during bidding" do
+    game = games(:playing_game)
+    winner = players(:playing_game_player_two)
+    8.times do |i|
+      game.tricks.create!(sequence: i + 1, completed: true, value: 1, winner: winner)
+    end
+    game.cards.update_all(trick_id: game.tricks.first.id)
+    final = game.tricks.find_by!(sequence: 8)
+    game.players.order(:order).each.with_index(1) do |player, index|
+      player.cards.first.update_columns(trick_id: final.id, trick_sequence: index)
+    end
+    game.check_round_complete!
+
+    get game_url(game)
+
+    assert_response :success
+    assert game.reload.bidding?
+    assert_select ".trick.-last > .slot.-filled .playing-card", 4
+    assert_select ".trick > .slot.-winner", 1
+    assert_select ".trick-caption", text: "Last trick · Hand 1"
+    assert_select ".won-flash .tag", text: /takes it/
+  end
+
+  test "refreshes the table when the live connection comes back" do
+    get game_url(games(:playing_game))
+
+    assert_select "turbo-cable-stream-source[data-controller='live-refresh']"
   end
 
   test "shows the team's points for the round while playing" do
@@ -672,5 +703,42 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".score-pill .team.-us .label", text: /Nous/
     assert_select ".overlay.-menu button.segment.-on", text: "FR"
     assert_select ".overlay.-menu .rules .section-title", text: "Comment jouer au Joffre"
+  end
+
+  test "games list marks and lists first the games waiting on you" do
+    game = games(:full_game)
+    game.update!(status: :bidding)
+    sign_in_as(game.current_bidder.user)
+
+    get games_url
+
+    assert_select ".game-item:first-child.-your-turn .title", text: game.name
+    assert_select ".game-item.-your-turn .status-badge", text: "Your turn"
+  end
+
+  test "games list does not mark games waiting on someone else" do
+    game = games(:full_game)
+    game.update!(status: :bidding)
+    other = game.players.where.not(id: game.current_bidder.id).first
+    sign_in_as(other.user)
+
+    get games_url
+
+    assert_select ".game-item .title", text: game.name
+    assert_select ".game-item.-your-turn .title", text: game.name, count: 0
+  end
+
+  test "games list offers turn alerts only when push is configured" do
+    sign_in_as(users(:one))
+
+    without_vapid_keys do
+      get games_url
+      assert_select "[data-controller='push-notifications']", count: 0
+    end
+
+    with_vapid_keys do
+      get games_url
+      assert_select "[data-controller='push-notifications'][data-push-notifications-public-key-value=?]", Rails.configuration.x.vapid.public_key
+    end
   end
 end

@@ -60,6 +60,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_070000) do
     t.string "password_digest"
     t.integer "status", default: 0, null: false
     t.datetime "updated_at", null: false
+    t.json "last_hand_trick"
     t.index ["game_code"], name: "index_games_on_game_code", unique: true
   end
 
@@ -76,6 +77,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_070000) do
     t.index ["game_id", "user_id"], name: "index_players_on_game_id_and_user_id", unique: true
     t.index ["game_id"], name: "index_players_on_game_id"
     t.index ["user_id"], name: "index_players_on_user_id"
+  end
+
+  create_table "push_subscriptions", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "session_id"
+    t.string "endpoint", null: false
+    t.string "p256dh_key", null: false
+    t.string "auth_key", null: false
+    t.string "user_agent"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["endpoint"], name: "index_push_subscriptions_on_endpoint", unique: true
+    t.index ["session_id"], name: "index_push_subscriptions_on_session_id"
+    t.index ["user_id"], name: "index_push_subscriptions_on_user_id"
   end
 
   create_table "round_scores", force: :cascade do |t|
@@ -136,6 +151,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_070000) do
   add_foreign_key "friendships", "users", column: "friend_id"
   add_foreign_key "players", "games"
   add_foreign_key "players", "users"
+  add_foreign_key "push_subscriptions", "sessions", on_delete: :cascade
+  add_foreign_key "push_subscriptions", "users"
   add_foreign_key "round_scores", "games"
   add_foreign_key "round_scores", "players", column: "bidder_id"
   add_foreign_key "sessions", "users"

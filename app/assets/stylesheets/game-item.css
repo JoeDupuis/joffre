@@ -75,3 +75,7 @@
     align-self: flex-end;
   }
 }
+
+.game-item.-your-turn {
+  border-color: rgba(110, 201, 138, 0.55);
+}

@@ -1,13 +1,18 @@
 <div class="container">
   <h1>My Games</h1>
 
+  <%= render "push_subscriptions/toggle" %>
+
   <% if @games.any? %>
     <div class="games-list">
       <% @games.each do |game| %>
         <% owner = game.players.find(&:owner?)&.user == Current.user %>
-        <div class="game-item">
+        <div class="game-item <%= "-your-turn" if @your_turn_games.include?(game) %>">
           <h3 class="title"><%= link_to game.name, game %></h3>
           <p class="status">
+            <% if @your_turn_games.include?(game) %>
+              <span class="status-badge -active"><%= t("your_turn") %></span>
+            <% end %>
             <span class="game-status -<%= game.status %>"><%= game_status_text(game) %></span>
           </p>
           <p class="info">

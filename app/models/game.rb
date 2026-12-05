@@ -74,6 +74,7 @@ class Game < ApplicationRecord
       raise ArgumentError, "Not a friend of the owner" unless replacement_candidates.include?(user)
 
       player.update!(user:, voted_to_end: false)
+      TurnNotificationJob.perform_later(player) if turn_player == player
     end
   end
 
@@ -113,6 +114,19 @@ class Game < ApplicationRecord
     bids.where.not(amount: nil).order(amount: :desc, created_at: :asc).first
   end
 
+  def turn_player
+    if bidding?
+      current_bidder
+    elsif playing?
+      active_player
+    end
+  end
+
+  def notify_turn_player(except: nil)
+    player = turn_player
+    TurnNotificationJob.perform_later(player) if player && player != except
+  end
+
   def place_bid!(player:, amount:)
     with_lock do
       bid = bids.build(player: player, amount: amount)
@@ -123,6 +137,7 @@ class Game < ApplicationRecord
         elsif bid_complete?
           update!(status: :playing)
         end
+        notify_turn_player(except: (player unless playing?))
       end
 
       bid
@@ -195,6 +210,7 @@ class Game < ApplicationRecord
       trick.add_card(card)
 
       check_round_complete!
+      notify_turn_player(except: (card.player if playing?))
 
       card
     end
@@ -207,6 +223,7 @@ class Game < ApplicationRecord
   def check_round_complete!
     return unless all_cards_played?
 
+    update!(last_hand_trick: TrickSummary.snapshot(last_completed_trick))
     calculate_and_save_round_scores!
     rotate_dealer!
 
@@ -219,7 +236,7 @@ class Game < ApplicationRecord
 
   def rotate_dealer!
     current_dealer = dealer
-    new_dealer = ordered_players(current_dealer)[1]
+    new_dealer = players.find(ordered_players(current_dealer)[1].id)
 
     current_dealer.update!(dealer: false)
     new_dealer.update!(dealer: true)
@@ -254,6 +271,10 @@ class Game < ApplicationRecord
 
   def last_completed_trick
     tricks.where(completed: true).order(sequence: :desc).first
+  end
+
+  def last_hand_trick_summary
+    TrickSummary.from_snapshot(self, last_hand_trick)
   end
 
   def round_summaries
@@ -308,6 +329,7 @@ class Game < ApplicationRecord
   def setup_bidding_phase!
     assign_player_orders!
     deal_cards!
+    notify_turn_player
   end
 
   def assign_player_orders!

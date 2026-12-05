@@ -216,3 +216,76 @@
     }
   }
 }
+
+.previous-trick {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  z-index: 4;
+  max-width: calc(100% - 4px);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 7px;
+  font-size: 10px;
+  line-height: 1.2;
+  color: var(--cream-dim);
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  pointer-events: none;
+
+  & > .label {
+    font-size: 8px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: 0.7;
+  }
+
+  & > .cards {
+    display: flex;
+    gap: 4px;
+
+    & > .card {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 0 3px;
+      font-size: 11px;
+      border-radius: 4px;
+
+      & > .suit-pip {
+        width: 8px;
+        height: 8px;
+      }
+
+      &.-winner {
+        color: var(--gold-ink);
+        background: var(--gold);
+      }
+    }
+  }
+
+  & > .who {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    opacity: 0.8;
+  }
+}
+
+.trick-caption {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  z-index: 4;
+  padding: 4px 7px;
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cream-dim);
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  pointer-events: none;
+}
