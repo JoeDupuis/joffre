@@ -51,9 +51,46 @@ class GameTableTest < ActiveSupport::TestCase
 
     table = GameTable.new(@game.reload, @you)
 
-    assert_equal @game.last_completed_trick, table.last_trick
+    assert_equal @game.last_completed_trick.winner, table.last_trick.winner
     assert_equal 4, table.trick_cards_by_position.size
     assert_equal 2, table.trick_number
+  end
+
+  test "shows the previous trick once the next one is led" do
+    4.times { @game.reload.play_card!(@game.active_player.playable_cards.first) }
+    completed = @game.reload.last_completed_trick
+    @game.play_card!(@game.active_player.playable_cards.first)
+
+    table = GameTable.new(@game.reload, @you)
+
+    assert_nil table.last_trick
+    assert_equal completed.winner, table.previous_trick.winner
+    assert_equal completed.cards.order(:trick_sequence).to_a, table.previous_trick.cards
+    assert_equal 1, table.trick_cards_by_position.size
+  end
+
+  test "shows the final trick of the last hand while bidding" do
+    game = games(:bidding_game)
+    winner = game.players.first
+    game.update!(last_hand_trick: {
+      "winner_id" => winner.id,
+      "value" => 6,
+      "cards" => game.players.order(:order).map.with_index { |player, index| { "player_id" => player.id, "suite" => "red", "rank" => index } }
+    })
+
+    table = GameTable.new(game.reload, winner)
+
+    assert table.show_trick?
+    assert_equal winner, table.last_trick.winner
+    assert_equal 6, table.last_trick.value
+    assert_equal 4, table.trick_cards_by_position.size
+    assert_nil table.previous_trick
+  end
+
+  test "shows no trick while bidding the first hand" do
+    table = GameTable.new(games(:bidding_game), games(:bidding_game).players.first)
+
+    assert_not table.show_trick?
   end
 
   test "only the active player gets playable cards" do

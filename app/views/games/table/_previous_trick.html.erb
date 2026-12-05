@@ -1,0 +1,9 @@
+<div class="previous-trick" role="img" aria-label="<%= t("games.table.previous_trick_label", cards: trick.cards.map { |card| card_label(card) }.to_sentence, name: seat_name(trick.winner, table)) %>">
+  <span class="label"><%= t("games.table.previous_trick") %></span>
+  <span class="cards">
+    <% trick.cards.each do |card| %>
+      <span class="card <%= "-winner" if card.player == trick.winner %>"><span class="suit-pip -<%= card.suite %>"></span><b><%= card.rank %></b></span>
+    <% end %>
+  </span>
+  <span class="who"><%= seat_name(trick.winner, table) %> <%= signed_points(trick.value) %></span>
+</div>

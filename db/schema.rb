@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_065243) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_065253) do
   create_table "bids", force: :cascade do |t|
     t.integer "amount"
     t.datetime "created_at", null: false
@@ -60,6 +60,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_065243) do
     t.string "password_digest"
     t.integer "status", default: 0, null: false
     t.datetime "updated_at", null: false
+    t.json "last_hand_trick"
     t.index ["game_code"], name: "index_games_on_game_code", unique: true
   end
 
