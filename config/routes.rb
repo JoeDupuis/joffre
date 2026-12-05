@@ -12,12 +12,14 @@ Rails.application.routes.draw do
       resources :plays, only: [ :create ]
       resource :end_vote, only: [ :create, :destroy ]
       resources :replacements, only: [ :create ]
+      resources :invitations, only: [ :create ]
     end
   end
 
   namespace :games do
     resources :players
   end
+  get "join/:game_code" => "games/players#new", as: :join_game
   resources :friendships, only: [ :index, :new, :create, :update, :destroy ]
 
   mount LetterOpenerWeb::Engine, at: "/letter_opener" if Rails.env.development?

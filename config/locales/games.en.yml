@@ -1,5 +1,44 @@
 en:
   games:
+    invite:
+      title: "Invite players"
+      hint: "Send this link. Anyone who opens it can join this game."
+      hint_password: "Send this link along with the game password. They'll need both to join."
+      link_label: "Join link"
+      share: "Share link"
+      copy: "Copy link"
+      copied: "Copied!"
+      share_text: "Join my Joffre game, %{name}"
+      friends_title: "Add a friend"
+      friends_hint: "They are seated right away and get an alert if they turned alerts on."
+      friend_label: "Friend to add"
+      add: "Add"
+      no_friends_html: "Add people as friends to seat them here directly: %{friends_link}."
+      friends_link: "Friends"
+    invitations:
+      create:
+        success: "Your friend was added to the game."
+        failure: "That friend could not be added."
+    players:
+      create:
+        success: "You joined the game."
+      update:
+        success: "Player moved."
+      destroy:
+        success: "Player removed."
+      new:
+        title: "Join Game"
+        game_code: "Game Code"
+        game_code_placeholder: "Enter 6-character code"
+        password_if_required: "Password (if required)"
+        submit: "Join Game"
+        back: "Back"
+        join_named: "Join %{name}"
+        hosted_by: "Hosted by %{owner}."
+        started: "This game has already started, so it can't take new players."
+        full: "This game already has 4 players."
+        failure: "No game matches that link. Check the code with whoever sent it."
+        password: "Game password"
     table:
       you: "You"
       us: "Us"
@@ -187,20 +226,6 @@ en:
       move_to_team_one: "← Move to Team 1"
       move_to_team_two: "→ Move to Team 2"
       kick: "Kick"
-    players:
-      create:
-        success: "You joined the game."
-      update:
-        success: "Player moved."
-      destroy:
-        success: "Player removed."
-      new:
-        title: "Join Game"
-        game_code: "Game Code"
-        game_code_placeholder: "Enter 6-character code"
-        password: "Password (if required)"
-        submit: "Join Game"
-        back: "Back"
     create:
       success: "Game created."
     update:
