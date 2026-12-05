@@ -1,5 +1,5 @@
 <% if PushSubscription.enabled? %>
-  <div id="push-notifications" class="push-toggle" data-turbo-permanent
+  <div id="push-notifications-<%= I18n.locale %>" class="push-toggle" data-turbo-permanent
        data-controller="push-notifications"
        data-push-notifications-public-key-value="<%= PushSubscription.vapid.public_key %>"
        data-push-notifications-url-value="<%= push_subscription_path %>">

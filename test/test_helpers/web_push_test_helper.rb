@@ -10,6 +10,15 @@ module WebPushTestHelper
     vapid.public_key, vapid.private_key = original
   end
 
+  def without_vapid_keys
+    vapid = Rails.configuration.x.vapid
+    original = [ vapid.public_key, vapid.private_key ]
+    vapid.public_key = vapid.private_key = nil
+    yield
+  ensure
+    vapid.public_key, vapid.private_key = original
+  end
+
   def capture_web_pushes
     pushes = []
     original = WebPush.method(:payload_send)

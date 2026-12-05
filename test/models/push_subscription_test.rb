@@ -25,7 +25,7 @@ class PushSubscriptionTest < ActiveSupport::TestCase
   end
 
   test "is disabled without vapid keys" do
-    assert_not PushSubscription.enabled?
+    without_vapid_keys { assert_not PushSubscription.enabled? }
     with_vapid_keys { assert PushSubscription.enabled? }
   end
 
@@ -53,6 +53,19 @@ class PushSubscriptionTest < ActiveSupport::TestCase
     with_vapid_keys { subscription.deliver(title: "Hi", body: "Your turn", path: "/", tag: "game") }
 
     assert_not PushSubscription.exists?(subscription.id)
+  ensure
+    WebPush.define_singleton_method(:payload_send, original)
+  end
+
+  test "deliver keeps subscriptions when our own vapid keys are rejected" do
+    subscription = push_subscriptions(:one)
+    original = WebPush.method(:payload_send)
+    WebPush.define_singleton_method(:payload_send) { |**| raise WebPush::Unauthorized.new(Struct.new(:body).new("bad jwt"), "fcm.googleapis.com") }
+
+    assert_raises(WebPush::Unauthorized) do
+      with_vapid_keys { subscription.deliver(title: "Hi", body: "Your turn", path: "/", tag: "game") }
+    end
+    assert PushSubscription.exists?(subscription.id)
   ensure
     WebPush.define_singleton_method(:payload_send, original)
   end

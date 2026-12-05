@@ -3,6 +3,7 @@ class PushSubscriptionsController < ApplicationController
     subscription = PushSubscription.find_or_initialize_by(endpoint: subscription_params[:endpoint])
     subscription.assign_attributes(
       user: Current.user,
+      session: Current.session,
       p256dh_key: subscription_params[:p256dh_key],
       auth_key: subscription_params[:auth_key],
       user_agent: request.user_agent
@@ -13,6 +14,8 @@ class PushSubscriptionsController < ApplicationController
     else
       head :unprocessable_entity
     end
+  rescue ActiveRecord::RecordNotUnique
+    retry
   end
 
   def destroy

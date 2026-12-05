@@ -7,6 +7,7 @@ class PushSubscription < ApplicationRecord
   ].freeze
 
   belongs_to :user
+  belongs_to :session, optional: true
 
   validates :endpoint, :p256dh_key, :auth_key, presence: true
   validates :endpoint, uniqueness: true
@@ -30,7 +31,7 @@ class PushSubscription < ApplicationRecord
       ttl: 1.day.to_i,
       urgency: "high"
     )
-  rescue WebPush::ExpiredSubscription, WebPush::InvalidSubscription, WebPush::Unauthorized
+  rescue WebPush::ExpiredSubscription, WebPush::InvalidSubscription
     destroy
   end
 

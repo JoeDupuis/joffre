@@ -10,7 +10,11 @@ class TurnNotificationJob < ApplicationJob
     return unless game.turn_player == player
 
     notification = notification_for(player, game)
-    player.user.push_subscriptions.each { |subscription| subscription.deliver(**notification) }
+    player.user.push_subscriptions.each do |subscription|
+      subscription.deliver(**notification)
+    rescue StandardError => error
+      Rails.error.report(error, context: { push_subscription_id: subscription.id })
+    end
   end
 
   private

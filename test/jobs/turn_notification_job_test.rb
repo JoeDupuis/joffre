@@ -35,8 +35,26 @@ class TurnNotificationJobTest < ActiveJob::TestCase
   end
 
   test "does nothing when push is not configured" do
-    pushes = capture_web_pushes { TurnNotificationJob.perform_now(@bidder) }
+    pushes = without_vapid_keys { capture_web_pushes { TurnNotificationJob.perform_now(@bidder) } }
 
     assert_empty pushes
+  end
+
+  test "a failing device does not stop the others" do
+    laptop = PushSubscription.create!(user: @bidder.user, endpoint: "https://updates.push.services.mozilla.com/wpush/v2/laptop", p256dh_key: "key", auth_key: "auth")
+    delivered = []
+    failing = @subscription.endpoint
+    original = WebPush.method(:payload_send)
+    WebPush.define_singleton_method(:payload_send) do |**options|
+      raise WebPush::PushServiceError.new(Struct.new(:body).new("down"), "fcm.googleapis.com") if options[:endpoint] == failing
+      delivered << options[:endpoint]
+    end
+
+    with_vapid_keys { TurnNotificationJob.perform_now(@bidder) }
+
+    assert_equal [ laptop.endpoint ], delivered
+    assert PushSubscription.exists?(@subscription.id)
+  ensure
+    WebPush.define_singleton_method(:payload_send, original)
   end
 end

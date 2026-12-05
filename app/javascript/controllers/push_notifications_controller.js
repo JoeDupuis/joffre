@@ -18,8 +18,7 @@ export default class extends Controller {
 
     const subscription = await this.currentSubscription()
     if (subscription && Notification.permission === "granted") {
-      this.show("on")
-      await this.save(subscription)
+      this.show((await this.save(subscription)) ? "on" : "failed")
     } else {
       this.show("off")
     }

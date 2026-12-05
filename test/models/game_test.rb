@@ -647,4 +647,19 @@ class GameTest < ActiveSupport::TestCase
     game.update!(status: :done)
     assert_nil game.turn_player
   end
+
+  test "the dealer who wins the bid with the last bid is told to lead" do
+    game = games(:full_game)
+    game.update!(status: :bidding)
+    3.times { Game.find(game.id).then { |g| g.place_bid!(player: g.current_bidder, amount: nil) } }
+    game = Game.find(game.id)
+    dealer = game.current_bidder
+    assert_equal game.dealer, dealer
+    clear_enqueued_jobs
+
+    game.place_bid!(player: dealer, amount: 7)
+
+    assert Game.find(game.id).playing?
+    assert_enqueued_with job: TurnNotificationJob, args: [ dealer ]
+  end
 end

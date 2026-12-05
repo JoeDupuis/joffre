@@ -700,8 +700,10 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
   test "games list offers turn alerts only when push is configured" do
     sign_in_as(users(:one))
 
-    get games_url
-    assert_select "[data-controller='push-notifications']", count: 0
+    without_vapid_keys do
+      get games_url
+      assert_select "[data-controller='push-notifications']", count: 0
+    end
 
     with_vapid_keys do
       get games_url

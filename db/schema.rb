@@ -79,6 +79,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_065243) do
 
   create_table "push_subscriptions", force: :cascade do |t|
     t.integer "user_id", null: false
+    t.integer "session_id"
     t.string "endpoint", null: false
     t.string "p256dh_key", null: false
     t.string "auth_key", null: false
@@ -86,6 +87,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_065243) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["endpoint"], name: "index_push_subscriptions_on_endpoint", unique: true
+    t.index ["session_id"], name: "index_push_subscriptions_on_session_id"
     t.index ["user_id"], name: "index_push_subscriptions_on_user_id"
   end
 
@@ -147,6 +149,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_065243) do
   add_foreign_key "friendships", "users", column: "friend_id"
   add_foreign_key "players", "games"
   add_foreign_key "players", "users"
+  add_foreign_key "push_subscriptions", "sessions", on_delete: :cascade
   add_foreign_key "push_subscriptions", "users"
   add_foreign_key "round_scores", "games"
   add_foreign_key "round_scores", "players", column: "bidder_id"

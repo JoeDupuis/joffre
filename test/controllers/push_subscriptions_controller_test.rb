@@ -51,4 +51,14 @@ class PushSubscriptionsControllerTest < ActionDispatch::IntegrationTest
     assert_response :no_content
     assert_not PushSubscription.exists?(push_subscriptions(:one).id)
   end
+
+  test "signing out stops alerts on that device" do
+    sign_in_as(users(:one))
+    post push_subscription_url, params: { push_subscription: { endpoint: ENDPOINT, p256dh_key: "key", auth_key: "auth" } }, as: :json
+
+    delete session_url
+
+    assert_not PushSubscription.exists?(endpoint: ENDPOINT)
+    assert PushSubscription.exists?(push_subscriptions(:one).id)
+  end
 end

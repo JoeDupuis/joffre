@@ -89,7 +89,7 @@ class Game < ApplicationRecord
         elsif bid_complete?
           update!(status: :playing)
         end
-        notify_turn_player(except: player)
+        notify_turn_player(except: (player unless playing?))
       end
 
       bid
@@ -162,7 +162,7 @@ class Game < ApplicationRecord
       trick.add_card(card)
 
       check_round_complete!
-      notify_turn_player(except: card.player)
+      notify_turn_player(except: (card.player if playing?))
 
       card
     end
