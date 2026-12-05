@@ -1,15 +1,17 @@
 <div class="dashboard">
-  <h1>Welcome to Joffre</h1>
+  <h1><%= t(".title") %></h1>
   <div class="user-info">
-    <p>You are logged in as <%= Current.session.user.email_address %></p>
-    <p>Your friend code: <strong class="code"><%= Current.session.user.user_code %></strong></p>
+    <p><%= t(".signed_in_as", email: Current.session.user.email_address) %></p>
+    <p><%= t(".friend_code") %> <strong class="code"><%= Current.session.user.user_code %></strong></p>
   </div>
 
   <div class="action-buttons">
-    <%= link_to "My Games", games_path, class: "button" %>
-    <%= link_to "New Game", new_game_path, class: "button" %>
-    <%= link_to "Join Game", new_games_player_path, class: "button" %>
-    <%= link_to "Friends", friendships_path, class: "button" %>
-    <%= button_to "Sign out", session_path, method: :delete, class: "button -secondary" %>
+    <%= link_to t(".my_games"), games_path, class: "button" %>
+    <%= link_to t(".new_game"), new_game_path, class: "button" %>
+    <%= link_to t(".join_game"), new_games_player_path, class: "button" %>
+    <%= link_to t(".friends"), friendships_path, class: "button" %>
+    <%= button_to t(".sign_out"), session_path, method: :delete, class: "button -secondary" %>
   </div>
+
+  <%= render "locales/switcher" %>
 </div>

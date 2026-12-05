@@ -2,23 +2,54 @@ fr:
   hello: "Bonjour tout le monde"
   activerecord:
     models:
-      bid: "Mise"
+      bid: "Annonce"
+      friendship: "Demande d’ami"
       game: "Partie"
       player: "Joueur"
+      user: "Utilisateur"
     attributes:
+      friendship:
+        friend: "Ami"
+        friend_id: "Ami"
+        user_id: "Demande"
+      user:
+        name: "Nom"
+        email_address: "Courriel"
+        password: "Mot de passe"
+        password_confirmation: "Confirmation du mot de passe"
       game:
         all_players_pass_strategies:
-          dealer_must_bid: "Le donneur doit miser (impossible de passer)"
+          dealer_must_bid: "Le donneur doit annoncer (impossible de passer)"
           move_dealer: "Passer au donneur suivant et redistribuer"
+        name: "Nom"
+        game_code: "Code de la partie"
+        password: "Mot de passe"
+        password_confirmation: "Confirmation du mot de passe"
+        minimum_bid: "Annonce minimale"
+        max_score: "Score à atteindre"
       player:
         game: "Partie"
+        user: "Vous"
+        user_id: "Vous"
+        dealer: "Donneur"
+        password: "Mot de passe"
+        team: "Équipe"
     errors:
       models:
         player:
           attributes:
+            user_id:
+              already_joined: "êtes déjà dans cette partie"
+            dealer:
+              dealer_taken: "existe déjà pour cette partie"
             game:
+              invalid_code: "introuvable : vérifiez le code"
               full: "est complète"
               started: "a déjà commencé"
+        friendship:
+          attributes:
+            friend_id:
+              self: "ne peut pas être vous-même"
         game:
           attributes:
             status:
@@ -27,7 +58,7 @@ fr:
         bid:
           attributes:
             amount:
-              dealer_must_bid: "Le donneur doit miser"
+              dealer_must_bid: "Le donneur doit annoncer"
   games:
     show:
       failure: "Vous ne jouez pas dans cette partie, ou elle a été supprimée."
@@ -67,3 +98,94 @@ fr:
       denied: "Les notifications sont bloquées pour Joffre. Autorisez-les dans les réglages du navigateur ou du téléphone."
       unsupported: "Pour recevoir les alertes sur un téléphone, ajoutez Joffre à l’écran d’accueil et ouvrez-le de là."
   your_turn: "À vous"
+  rate_limited: "Réessayez plus tard."
+  dashboard:
+    index:
+      title: "Bienvenue au Joffre"
+      signed_in_as: "Vous êtes connecté en tant que %{email}"
+      friend_code: "Votre code ami :"
+      my_games: "Mes parties"
+      new_game: "Nouvelle partie"
+      join_game: "Rejoindre une partie"
+      friends: "Amis"
+      sign_out: "Se déconnecter"
+  sessions:
+    new:
+      title: "Connexion"
+      email_placeholder: "Votre adresse courriel"
+      password_placeholder: "Votre mot de passe"
+      submit: "Se connecter"
+      forgot_password: "Mot de passe oublié ?"
+      sign_up: "Pas encore de compte ? Inscrivez-vous"
+    create:
+      failure: "Essayez une autre adresse courriel ou un autre mot de passe."
+    destroy:
+      success: "Vous êtes déconnecté."
+  registrations:
+    new:
+      title: "Inscription"
+      name_placeholder: "Votre nom"
+      email_placeholder: "Votre adresse courriel"
+      password_placeholder: "Votre mot de passe"
+      password_confirmation_placeholder: "Confirmez votre mot de passe"
+      submit: "S’inscrire"
+      sign_in: "Déjà un compte ? Connectez-vous"
+  passwords:
+    invalid_token: "Le lien de réinitialisation est invalide ou a expiré."
+    new:
+      title: "Mot de passe oublié ?"
+      email_placeholder: "Votre adresse courriel"
+      submit: "Envoyer les instructions"
+    create:
+      success: "Si un compte existe pour cette adresse, les instructions de réinitialisation ont été envoyées."
+    edit:
+      title: "Changer votre mot de passe"
+      password_placeholder: "Nouveau mot de passe"
+      password_confirmation_placeholder: "Répétez le nouveau mot de passe"
+      submit: "Enregistrer"
+    update:
+      success: "Votre mot de passe a été réinitialisé."
+      failure: "Les mots de passe ne correspondent pas."
+  passwords_mailer:
+    reset:
+      subject: "Réinitialiser votre mot de passe"
+      link: "cette page de réinitialisation"
+      body_html: "Vous pouvez réinitialiser votre mot de passe dans les 15 prochaines minutes sur %{link}."
+      body: "Vous pouvez réinitialiser votre mot de passe dans les 15 prochaines minutes sur cette page :"
+  friendships:
+    index:
+      title: "Amis"
+      friends: "Vos amis"
+      email: "Courriel : %{email}"
+      friend_code: "Code ami :"
+      no_friends: "Vous n’avez pas encore d’amis."
+      received: "Demandes reçues"
+      wants_to_be_friends_html: "%{name} veut être votre ami !"
+      accept: "Accepter"
+      decline: "Refuser"
+      no_received: "Aucune demande d’ami en attente."
+      sent: "Demandes envoyées"
+      sent_to_html: "Demande envoyée à %{name}"
+      cancel: "Annuler"
+      no_sent: "Vous n’avez envoyé aucune demande d’ami."
+      send_request: "Envoyer une demande d’ami"
+      back: "Retour à l’accueil"
+    new:
+      title: "Envoyer une demande d’ami"
+      identifier: "Courriel ou code ami"
+      identifier_placeholder: "Adresse courriel ou code ami à 8 caractères"
+      identifier_help: "Entrez une adresse courriel ou un code ami comme ABC12345"
+      submit: "Envoyer la demande"
+      cancel: "Annuler"
+      your_code: "Votre code ami"
+      share_code: "Partagez ce code :"
+      your_email_html: "Votre courriel : %{email}"
+    create:
+      rate_limited: "Trop de demandes envoyées. Attendez un peu avant d’en envoyer d’autres."
+      blank: "Entrez une adresse courriel ou un code ami."
+      not_found: "Aucun utilisateur avec ce courriel ou ce code ami."
+      success: "Demande d’ami envoyée à %{name}"
+    update:
+      success: "Vous êtes maintenant ami avec %{name}"
+    destroy:
+      success: "Demande d’ami retirée"

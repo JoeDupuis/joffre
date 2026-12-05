@@ -40,6 +40,16 @@ class GamesHelperTest < ActionView::TestCase
     assert_equal "Playing: Team 1 −7 – Team 2 9", game_status_text(game)
   end
 
+  test "game_status_text speaks french" do
+    game = games(:playing_game)
+    game.round_scores.create!(number: 1, team: 1, score: -7)
+    game.round_scores.create!(number: 1, team: 2, score: 9)
+
+    I18n.with_locale(:fr) do
+      assert_equal "En jeu : équipe 1 −7 – équipe 2 9", game_status_text(game)
+    end
+  end
+
   test "team_side_class marks the current player's team as us" do
     assert_equal "-us", team_side_class(2, players(:playing_game_player_two))
     assert_equal "-them", team_side_class(1, players(:playing_game_player_two))

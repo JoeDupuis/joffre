@@ -3,25 +3,25 @@
 
   <dl class="game-settings">
     <div class="item">
-      <dt class="label">Game code</dt>
+      <dt class="label"><%= t(".game_code") %></dt>
       <dd class="value -code"><%= @game.game_code %></dd>
     </div>
     <div class="item">
-      <dt class="label">Starting bid</dt>
+      <dt class="label"><%= t(".starting_bid") %></dt>
       <dd class="value"><%= @game.minimum_bid %></dd>
     </div>
     <div class="item">
-      <dt class="label">Target score</dt>
+      <dt class="label"><%= t(".target_score") %></dt>
       <dd class="value"><%= @game.max_score %></dd>
     </div>
     <div class="item">
-      <dt class="label">If all players pass</dt>
+      <dt class="label"><%= t(".all_pass") %></dt>
       <dd class="value"><%= t("activerecord.attributes.game.all_players_pass_strategies.#{@game.all_players_pass_strategy}") %></dd>
     </div>
     <% if @game.password_digest.present? %>
       <div class="item">
-        <dt class="label">Access</dt>
-        <dd class="value">Password protected</dd>
+        <dt class="label"><%= t(".access") %></dt>
+        <dd class="value"><%= t(".password_protected") %></dd>
       </div>
     <% end %>
   </dl>
@@ -34,13 +34,13 @@
 
   <div class="action-buttons">
     <% if @game.owner == Current.user && @game.players.count == 4 %>
-      <%= button_to "Start Game", game_path(@game), method: :patch, params: { game: { status: :bidding } }, class: "button" %>
+      <%= button_to t(".start"), game_path(@game), method: :patch, params: { game: { status: :bidding } }, class: "button" %>
     <% end %>
     <% if @game.owner == Current.user %>
-      <%= button_to "Delete Game", game_path(@game), method: :delete, class: "button -danger", data: { turbo_confirm: "Delete #{@game.name} for everyone?" } %>
+      <%= button_to t(".delete"), game_path(@game), method: :delete, class: "button -danger", data: { turbo_confirm: t("games.menu.delete_confirm", name: @game.name) } %>
     <% elsif Current.player %>
-      <%= button_to "Quit Game", games_player_path(Current.player), method: :delete, class: "button -danger" %>
+      <%= button_to t(".quit"), games_player_path(Current.player), method: :delete, class: "button -danger" %>
     <% end %>
-    <%= link_to "Back to Dashboard", root_path, class: "button -secondary" %>
+    <%= link_to t(".back"), root_path, class: "button -secondary" %>
   </div>
 </div>

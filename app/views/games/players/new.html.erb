@@ -5,7 +5,7 @@
       <p class="join-hint"><%= t(".hosted_by", owner: @game.owner.name) %></p>
     <% end %>
   <% else %>
-    <h1>Join Game</h1>
+    <h1><%= t(".title") %></h1>
   <% end %>
 
   <% if @player.errors.none? && @game && (!@game.pending? || @game.players.count >= 4) %>
@@ -17,23 +17,23 @@
       <%= form.hidden_field :game_code, value: @game.game_code %>
     <% else %>
       <div class="field form-field">
-        <%= form.label :game_code, "Game Code" %>
-        <%= form.text_field :game_code, required: true, placeholder: "Enter 6-character code", value: params.dig(:player, :game_code) || params[:game_code] %>
+        <%= form.label :game_code, t(".game_code") %>
+        <%= form.text_field :game_code, required: true, placeholder: t(".game_code_placeholder"), value: params.dig(:player, :game_code) || params[:game_code] %>
       </div>
     <% end %>
 
     <% if @game.nil? || @game.password_digest.present? %>
       <div class="field form-field">
-        <%= form.label :password, @game ? t(".password") : "Password (if required)" %>
+        <%= form.label :password, @game ? t(".password") : t(".password_if_required") %>
         <%= game_password_field form, :password %>
       </div>
     <% end %>
 
     <div class="actions">
-      <%= form.submit "Join Game", class: "btn-primary" %>
+      <%= form.submit t(".submit"), class: "btn-primary" %>
     </div>
   <% end %>
   <% end %>
 
-  <%= link_to "Back", root_path, class: "button -secondary" %>
+  <%= link_to t(".back"), root_path, class: "button -secondary" %>
 </div>
