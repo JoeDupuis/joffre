@@ -39,9 +39,18 @@ en:
       models:
         player:
           attributes:
+            user_id:
+              already_joined: "are already in this game"
+            dealer:
+              dealer_taken: "already exists for this game"
             game:
+              invalid_code: "invalid game code"
               full: "is full"
               started: "has already started"
+        friendship:
+          attributes:
+            friend_id:
+              self: "can't be yourself"
         game:
           attributes:
             status:
@@ -87,3 +96,94 @@ en:
       denied: "Notifications are blocked for Joffre. Allow them in your browser or phone settings."
       unsupported: "To get turn alerts on a phone, add Joffre to your Home Screen and open it from there."
   your_turn: "Your turn"
+  rate_limited: "Try again later."
+  dashboard:
+    index:
+      title: "Welcome to Joffre"
+      signed_in_as: "You are logged in as %{email}"
+      friend_code: "Your friend code:"
+      my_games: "My Games"
+      new_game: "New Game"
+      join_game: "Join Game"
+      friends: "Friends"
+      sign_out: "Sign out"
+  sessions:
+    new:
+      title: "Sign in"
+      email_placeholder: "Enter your email address"
+      password_placeholder: "Enter your password"
+      submit: "Sign in"
+      forgot_password: "Forgot password?"
+      sign_up: "Don't have an account? Sign up"
+    create:
+      failure: "Try another email address or password."
+    destroy:
+      success: "You have been logged out successfully."
+  registrations:
+    new:
+      title: "Sign up"
+      name_placeholder: "Enter your name"
+      email_placeholder: "Enter your email address"
+      password_placeholder: "Enter your password"
+      password_confirmation_placeholder: "Confirm your password"
+      submit: "Sign up"
+      sign_in: "Already have an account? Sign in"
+  passwords:
+    invalid_token: "Password reset link is invalid or has expired."
+    new:
+      title: "Forgot your password?"
+      email_placeholder: "Enter your email address"
+      submit: "Email reset instructions"
+    create:
+      success: "Password reset instructions sent (if user with that email address exists)."
+    edit:
+      title: "Update your password"
+      password_placeholder: "Enter new password"
+      password_confirmation_placeholder: "Repeat new password"
+      submit: "Save"
+    update:
+      success: "Password has been reset."
+      failure: "Passwords did not match."
+  passwords_mailer:
+    reset:
+      subject: "Reset your password"
+      link: "this password reset page"
+      body_html: "You can reset your password within the next 15 minutes on %{link}."
+      body: "You can reset your password within the next 15 minutes on this password reset page:"
+  friendships:
+    index:
+      title: "Friends"
+      friends: "Your Friends"
+      email: "Email: %{email}"
+      friend_code: "Friend code:"
+      no_friends: "You don't have any friends yet."
+      received: "Received Friend Requests"
+      wants_to_be_friends_html: "%{name} wants to be your friend!"
+      accept: "Accept"
+      decline: "Decline"
+      no_received: "You don't have any pending friend requests."
+      sent: "Sent Friend Requests"
+      sent_to_html: "Request sent to %{name}"
+      cancel: "Cancel"
+      no_sent: "You haven't sent any friend requests."
+      send_request: "Send Friend Request"
+      back: "Back to Dashboard"
+    new:
+      title: "Send Friend Request"
+      identifier: "Friend's email or friend code"
+      identifier_placeholder: "Enter email address or 8-character friend code"
+      identifier_help: "You can enter either an email address or a friend code like ABC12345"
+      submit: "Send Request"
+      cancel: "Cancel"
+      your_code: "Your Friend Code"
+      share_code: "Share this code:"
+      your_email_html: "Your email: %{email}"
+    create:
+      rate_limited: "Too many invitations sent. Please wait before sending more."
+      blank: "Please enter an email address or friend code"
+      not_found: "User not found with that email or friend code"
+      success: "Friend request sent to %{name}"
+    update:
+      success: "You are now friends with %{name}"
+    destroy:
+      success: "Friend request removed"

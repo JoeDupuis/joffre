@@ -3,7 +3,7 @@ class Friendship < ApplicationRecord
   belongs_to :friend, class_name: "User"
 
   validates :user_id, uniqueness: { scope: :friend_id }
-  validates :friend_id, exclusion: { in: ->(friendship) { [ friendship.user_id ] }, message: "can't be yourself" }
+  validates :friend_id, exclusion: { in: ->(friendship) { [ friendship.user_id ] }, message: :self }
 
   scope :pending, -> { where(pending: true) }
   scope :accepted, -> { where(pending: false) }

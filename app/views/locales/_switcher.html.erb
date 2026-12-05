@@ -1,0 +1,8 @@
+<div class="language-row">
+  <span class="label"><%= t("games.menu.language") %></span>
+  <div class="segmented" role="group" aria-label="<%= t("games.menu.language") %>">
+    <% I18n.available_locales.each do |locale| %>
+      <%= button_to locale.to_s.upcase, locale_path, method: :patch, params: { locale: }, class: "segment #{"-on" if I18n.locale == locale}", form_class: "form", aria: { pressed: I18n.locale == locale } %>
+    <% end %>
+  </div>
+</div>

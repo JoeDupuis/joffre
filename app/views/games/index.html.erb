@@ -1,5 +1,5 @@
 <div class="container">
-  <h1>My Games</h1>
+  <h1><%= t(".title") %></h1>
 
   <%= render "push_subscriptions/toggle" %>
 
@@ -16,34 +16,34 @@
             <span class="game-status -<%= game.status %>"><%= game_status_text(game) %></span>
           </p>
           <p class="info">
-            <strong>Code:</strong> <span class="code"><%= game.game_code %></span>
-            <span class="count">Starting bid <%= game.minimum_bid %> · Target <%= game.max_score %></span>
+            <strong><%= t(".code") %></strong> <span class="code"><%= game.game_code %></span>
+            <span class="count"><%= t(".settings", bid: game.minimum_bid, score: game.max_score) %></span>
           </p>
           <% if owner || game.password_digest.present? %>
             <p class="info">
               <% if owner %>
-                <span class="status-badge">Owner</span>
+                <span class="status-badge"><%= t(".owner") %></span>
               <% end %>
               <% if game.password_digest.present? %>
-                <span class="status-badge">Password Protected</span>
+                <span class="status-badge"><%= t(".password_protected") %></span>
               <% end %>
             </p>
           <% end %>
           <% if owner %>
-            <%= button_to "Delete", game_path(game), method: :delete, class: "button -danger -small", data: { turbo_confirm: "Delete #{game.name} for everyone?" } %>
+            <%= button_to t(".delete"), game_path(game), method: :delete, class: "button -danger -small", data: { turbo_confirm: t("games.menu.delete_confirm", name: game.name) } %>
           <% elsif game.pending? && (player = game.players.find { |member| member.user_id == Current.user.id }) %>
-            <%= button_to "Quit", games_player_path(player), method: :delete, class: "button -danger -small" %>
+            <%= button_to t(".quit"), games_player_path(player), method: :delete, class: "button -danger -small" %>
           <% end %>
         </div>
       <% end %>
     </div>
   <% else %>
-    <p>You haven't joined any games yet.</p>
+    <p><%= t(".empty") %></p>
   <% end %>
 
   <div class="action-buttons">
-    <%= link_to "Create New Game", new_game_path, class: "button" %>
-    <%= link_to "Join Game", new_games_player_path, class: "button" %>
-    <%= link_to "Back to Dashboard", root_path, class: "button -secondary" %>
+    <%= link_to t(".new_game"), new_game_path, class: "button" %>
+    <%= link_to t(".join_game"), new_games_player_path, class: "button" %>
+    <%= link_to t(".back"), root_path, class: "button -secondary" %>
   </div>
 </div>

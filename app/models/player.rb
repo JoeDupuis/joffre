@@ -9,10 +9,10 @@ class Player < ApplicationRecord
 
   attr_accessor :password
 
-  validates :user_id, uniqueness: { scope: :game_id, message: "are already in this game" }
-  validates :game, presence: { message: "invalid game code" }
+  validates :user_id, uniqueness: { scope: :game_id, message: :already_joined }
+  validates :game, presence: { message: :invalid_code }
   validates :team, inclusion: { in: [ 1, 2 ], allow_nil: true }
-  validates :dealer, uniqueness: { scope: :game_id, if: :dealer?, message: "already exists for this game" }
+  validates :dealer, uniqueness: { scope: :game_id, if: :dealer?, message: :dealer_taken }
   validate :game_not_full, on: :create
   validate :correct_password, on: :create, unless: :owner?
   validate :game_not_started, on: :create
