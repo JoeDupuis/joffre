@@ -213,6 +213,60 @@
     }
   }
 
+  & .stuck {
+    & .subtitle {
+      margin: 14px 0 2px;
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--cream);
+    }
+
+    & .hint,
+    & .votes {
+      margin: 4px 0 8px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--cream-dim);
+    }
+
+    & .replace-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 0;
+
+      & > .name {
+        font-size: 13px;
+        color: var(--cream);
+        overflow-wrap: anywhere;
+      }
+
+      & > .picker {
+        min-height: 40px;
+        padding: 0 8px;
+        font-size: 13px;
+        color: var(--cream);
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+      }
+
+      & > .picker,
+      & > .overlay-button {
+        height: 40px;
+        min-height: 40px;
+        margin: 0;
+      }
+
+      & > .overlay-button {
+        width: auto;
+        padding: 0 14px;
+      }
+    }
+  }
+
   & .rules {
     & h4 {
       margin: 12px 0 2px;

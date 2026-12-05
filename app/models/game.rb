@@ -1,5 +1,6 @@
 class Game < ApplicationRecord
-  enum :status, { pending: 0, bidding: 1, playing: 2, done: 3 }
+  enum :status, { pending: 0, bidding: 1, playing: 2, done: 3, ended: 4 }
+  END_VOTES_NEEDED = 3
   enum :all_players_pass_strategy, { move_dealer: 0, dealer_must_bid: 1 }
   has_secure_password validations: false
   broadcasts_refreshes
@@ -28,6 +29,53 @@ class Game < ApplicationRecord
 
   def dealer
     players.dealer.sole
+  end
+
+  def in_progress?
+    bidding? || playing?
+  end
+
+  def over?
+    done? || ended?
+  end
+
+  def end_votes
+    players.where(voted_to_end: true).count
+  end
+
+  def vote_to_end!(user)
+    with_lock do
+      raise ArgumentError, "Game is not in progress" unless in_progress?
+
+      seat_for!(user).update!(voted_to_end: true)
+      update!(status: :ended) if end_votes >= END_VOTES_NEEDED
+    end
+  end
+
+  def withdraw_end_vote!(user)
+    with_lock do
+      raise ArgumentError, "Game is not in progress" unless in_progress?
+
+      seat_for!(user).update!(voted_to_end: false)
+    end
+  end
+
+  def replacement_candidates
+    owner_user = owner
+    return [] unless owner_user
+
+    owner_user.all_friends - users
+  end
+
+  def replace_player!(player, user)
+    with_lock do
+      raise ArgumentError, "Game is not in progress" unless in_progress?
+      raise ArgumentError, "Player is not in this game" unless player.game_id == id
+      raise ArgumentError, "Not a friend of the owner" unless replacement_candidates.include?(user)
+
+      player.update!(user:, voted_to_end: false)
+      TurnNotificationJob.perform_later(player) if turn_player == player
+    end
   end
 
   def authenticate_for_join(password)
@@ -195,6 +243,7 @@ class Game < ApplicationRecord
   end
 
   def reset_for_bidding!
+    players.update_all(voted_to_end: false)
     bids.destroy_all
     deal_cards!
     tricks.destroy_all
@@ -252,6 +301,10 @@ class Game < ApplicationRecord
   end
 
   private
+
+  def seat_for!(user)
+    players.find_by(user:) || raise(ArgumentError, "Not a player in this game")
+  end
 
   def game_complete?
     winning_team.present?

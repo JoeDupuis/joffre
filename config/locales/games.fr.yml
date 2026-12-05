@@ -72,12 +72,42 @@ fr:
       they_win: "Les adversaires gagnent"
       final_score: "Score final %{us}–%{them}"
       back: "Retour aux parties"
+      ended_kicker: "Partie arrêtée"
+      ended_title: "La table a arrêté la partie"
     menu:
       language: "Langue"
       history: "Historique des scores"
       all_games: "Toutes les parties"
       delete_game: "Supprimer la partie"
       delete_confirm: "Supprimer %{name} pour tout le monde ?"
+    stuck:
+      title: "Un joueur a disparu ?"
+      end_hint: "Si un joueur est parti pour de bon, la table peut arrêter la partie. Elle s’arrête dès que %{needed} joueurs votent."
+      votes:
+        zero: "Aucun vote pour arrêter (%{needed} requis)"
+        one: "1 vote sur %{needed} pour arrêter"
+        other: "%{count} votes sur %{needed} pour arrêter"
+      vote_to_end: "Voter pour arrêter"
+      vote_confirm: "Voter pour arrêter la partie ? Elle s’arrête dès qu’assez de joueurs sont d’accord."
+      withdraw_vote: "Retirer mon vote"
+      replace_title: "Donner une place à quelqu’un d’autre"
+      replace_hint: "Le nouveau joueur reprend cette place, avec sa main, son équipe et son score."
+      replace: "Échanger"
+      replace_with: "Remplacer %{name} par"
+      replace_confirm: "Donner la place de %{name} à l’ami choisi ?"
+      no_friends_html: "Pour donner une place à quelqu’un, ajoutez-le d’abord comme ami : %{friends_link}."
+      friends_link: "Amis"
+    end_votes:
+      create:
+        success: "Votre vote pour arrêter la partie est enregistré."
+        failure: "Vous ne pouvez pas voter pour arrêter cette partie."
+      destroy:
+        success: "Votre vote a été retiré."
+        failure: "Votre vote n’a pas pu être retiré."
+    replacements:
+      create:
+        success: "La place a été donnée."
+        failure: "La place n’a pas pu être donnée."
     score_history:
       round: "#"
       bid: "Annonce"

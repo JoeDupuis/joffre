@@ -60,6 +60,8 @@ module GamesHelper
       else
         "Finished: #{score_text(scores[1])} to #{score_text(scores[2])}"
       end
+    elsif game.ended?
+      "Ended early: Team 1 #{score_text(scores[1])} – Team 2 #{score_text(scores[2])}"
     else
       "#{game.status.humanize}: Team 1 #{score_text(scores[1])} – Team 2 #{score_text(scores[2])}"
     end

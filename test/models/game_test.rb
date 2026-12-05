@@ -627,6 +627,103 @@ class GameTest < ActiveSupport::TestCase
     assert_nil games(:playing_game).last_round_summary
   end
 
+  test "the game ends once three players vote to end it" do
+    game = games(:playing_game)
+    voters = game.ordered_players.first(3)
+
+    game.vote_to_end!(voters[0].user)
+    game.vote_to_end!(voters[1].user)
+    assert game.reload.playing?
+    assert_equal 2, game.end_votes
+
+    game.vote_to_end!(voters[2].user)
+    assert game.reload.ended?
+    assert game.over?
+  end
+
+  test "a withdrawn end vote no longer counts" do
+    game = games(:playing_game)
+    voters = game.ordered_players.first(3)
+
+    game.vote_to_end!(voters[0].user)
+    game.vote_to_end!(voters[1].user)
+    game.withdraw_end_vote!(voters[1].user)
+    game.vote_to_end!(voters[2].user)
+
+    assert game.reload.playing?
+    assert_equal 2, game.end_votes
+  end
+
+  test "cannot vote to end a game that has not started" do
+    game = games(:one)
+
+    assert_raises(ArgumentError) { game.vote_to_end!(users(:one)) }
+    assert_not players(:one).reload.voted_to_end?
+  end
+
+  test "owner can hand a seat to a friend mid-game, keeping the hand and team" do
+    game = games(:playing_game)
+    newcomer = users(:stranger_two)
+    Friendship.create!(user: users(:one), friend: newcomer, pending: false)
+    seat = players(:playing_game_player_four)
+    seat.update!(voted_to_end: true)
+    hand = seat.cards.in_hand.pluck(:id)
+
+    game.replace_player!(seat, newcomer)
+
+    seat.reload
+    assert_equal newcomer, seat.user
+    assert_equal 2, seat.team
+    assert_equal 4, seat.order
+    assert_not seat.voted_to_end?
+    assert_equal hand.sort, seat.cards.in_hand.pluck(:id).sort
+    assert_includes newcomer.games, game
+    assert_not_includes users(:stranger_one).games.reload, game
+  end
+
+  test "cannot hand a seat to someone who is not the owner's friend" do
+    game = games(:playing_game)
+    seat = players(:playing_game_player_four)
+
+    assert_raises(ArgumentError) { game.replace_player!(seat, users(:stranger_two)) }
+    assert_equal users(:stranger_one), seat.reload.user
+  end
+
+  test "cannot hand a seat to someone already at the table" do
+    game = games(:playing_game)
+
+    assert_raises(ArgumentError) { game.replace_player!(players(:playing_game_player_four), users(:two)) }
+  end
+
+  test "replacement candidates are the owner's friends not already playing" do
+    game = games(:playing_game)
+    newcomer = users(:stranger_two)
+    Friendship.create!(user: users(:one), friend: newcomer, pending: false)
+
+    assert_equal [ newcomer ], game.replacement_candidates
+  end
+
+  test "cannot vote to end a game you are not in" do
+    assert_raises(ArgumentError) { games(:playing_game).vote_to_end!(users(:stranger_two)) }
+  end
+
+  test "end votes are cleared when a new hand is dealt" do
+    game = games(:playing_game)
+    players(:playing_game_player_two).update!(voted_to_end: true)
+
+    game.reset_for_bidding!
+
+    assert_equal 0, game.end_votes
+  end
+
+  test "cannot hand over a seat from another game" do
+    game = games(:playing_game)
+    Friendship.create!(user: users(:one), friend: users(:stranger_two), pending: false)
+
+    assert_raises(ArgumentError) { game.replace_player!(players(:two), users(:stranger_two)) }
+    assert_equal users(:two), players(:two).reload.user
+  end
+
   test "starting the game notifies the first bidder" do
     game = games(:full_game)
 
@@ -706,5 +803,16 @@ class GameTest < ActiveSupport::TestCase
 
     assert Game.find(game.id).playing?
     assert_enqueued_with job: TurnNotificationJob, args: [ dealer ]
+  end
+
+  test "the new player is notified when they inherit the seat whose turn it is" do
+    game = games(:playing_game)
+    seat = game.active_player
+    newcomer = users(:stranger_two)
+    Friendship.create!(user: game.owner, friend: newcomer, pending: false)
+
+    game.replace_player!(seat, newcomer)
+
+    assert_enqueued_with job: TurnNotificationJob, args: [ seat ]
   end
 end

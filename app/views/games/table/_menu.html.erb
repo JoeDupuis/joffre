@@ -23,6 +23,8 @@
       </div>
     </div>
 
+    <%= render "games/table/stuck", table: %>
+
     <% if summaries.any? %>
       <h3 class="section-title"><%= t("games.menu.history") %></h3>
       <%= render "games/table/score_history", table:, summaries: %>

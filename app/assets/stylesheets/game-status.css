@@ -35,7 +35,8 @@
     }
   }
 
-  &.-done {
+  &.-done,
+  &.-ended {
     border-color: var(--line);
     background: rgba(0, 0, 0, 0.2);
     color: var(--cream-dim);
