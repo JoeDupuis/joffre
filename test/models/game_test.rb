@@ -584,12 +584,12 @@ class GameTest < ActiveSupport::TestCase
     game = games(:playing_game)
     voters = game.ordered_players.first(3)
 
-    game.vote_to_end!(voters[0])
-    game.vote_to_end!(voters[1])
+    game.vote_to_end!(voters[0].user)
+    game.vote_to_end!(voters[1].user)
     assert game.reload.playing?
     assert_equal 2, game.end_votes
 
-    game.vote_to_end!(voters[2])
+    game.vote_to_end!(voters[2].user)
     assert game.reload.ended?
     assert game.over?
   end
@@ -598,10 +598,10 @@ class GameTest < ActiveSupport::TestCase
     game = games(:playing_game)
     voters = game.ordered_players.first(3)
 
-    game.vote_to_end!(voters[0])
-    game.vote_to_end!(voters[1])
-    game.withdraw_end_vote!(voters[1])
-    game.vote_to_end!(voters[2])
+    game.vote_to_end!(voters[0].user)
+    game.vote_to_end!(voters[1].user)
+    game.withdraw_end_vote!(voters[1].user)
+    game.vote_to_end!(voters[2].user)
 
     assert game.reload.playing?
     assert_equal 2, game.end_votes
@@ -610,7 +610,7 @@ class GameTest < ActiveSupport::TestCase
   test "cannot vote to end a game that has not started" do
     game = games(:one)
 
-    assert_raises(ArgumentError) { game.vote_to_end!(players(:one)) }
+    assert_raises(ArgumentError) { game.vote_to_end!(users(:one)) }
     assert_not players(:one).reload.voted_to_end?
   end
 
@@ -654,5 +654,26 @@ class GameTest < ActiveSupport::TestCase
     Friendship.create!(user: users(:one), friend: newcomer, pending: false)
 
     assert_equal [ newcomer ], game.replacement_candidates
+  end
+
+  test "cannot vote to end a game you are not in" do
+    assert_raises(ArgumentError) { games(:playing_game).vote_to_end!(users(:stranger_two)) }
+  end
+
+  test "end votes are cleared when a new hand is dealt" do
+    game = games(:playing_game)
+    players(:playing_game_player_two).update!(voted_to_end: true)
+
+    game.reset_for_bidding!
+
+    assert_equal 0, game.end_votes
+  end
+
+  test "cannot hand over a seat from another game" do
+    game = games(:playing_game)
+    Friendship.create!(user: users(:one), friend: users(:stranger_two), pending: false)
+
+    assert_raises(ArgumentError) { game.replace_player!(players(:two), users(:stranger_two)) }
+    assert_equal users(:two), players(:two).reload.user
   end
 end

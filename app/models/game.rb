@@ -43,32 +43,34 @@ class Game < ApplicationRecord
     players.where(voted_to_end: true).count
   end
 
-  def vote_to_end!(player)
+  def vote_to_end!(user)
     with_lock do
       raise ArgumentError, "Game is not in progress" unless in_progress?
 
-      player.update!(voted_to_end: true)
+      seat_for!(user).update!(voted_to_end: true)
       update!(status: :ended) if end_votes >= END_VOTES_NEEDED
     end
   end
 
-  def withdraw_end_vote!(player)
+  def withdraw_end_vote!(user)
     with_lock do
       raise ArgumentError, "Game is not in progress" unless in_progress?
 
-      player.update!(voted_to_end: false)
+      seat_for!(user).update!(voted_to_end: false)
     end
   end
 
   def replacement_candidates
-    return [] unless owner
+    owner_user = owner
+    return [] unless owner_user
 
-    owner.all_friends - users
+    owner_user.all_friends - users
   end
 
   def replace_player!(player, user)
     with_lock do
       raise ArgumentError, "Game is not in progress" unless in_progress?
+      raise ArgumentError, "Player is not in this game" unless player.game_id == id
       raise ArgumentError, "Not a friend of the owner" unless replacement_candidates.include?(user)
 
       player.update!(user:, voted_to_end: false)
@@ -224,6 +226,7 @@ class Game < ApplicationRecord
   end
 
   def reset_for_bidding!
+    players.update_all(voted_to_end: false)
     bids.destroy_all
     deal_cards!
     tricks.destroy_all
@@ -277,6 +280,10 @@ class Game < ApplicationRecord
   end
 
   private
+
+  def seat_for!(user)
+    players.find_by(user:) || raise(ArgumentError, "Not a player in this game")
+  end
 
   def game_complete?
     winning_team.present?

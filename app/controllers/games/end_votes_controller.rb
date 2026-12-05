@@ -5,14 +5,14 @@ module Games
     before_action :require_player
 
     def create
-      @game.vote_to_end!(Current.player)
+      @game.vote_to_end!(Current.user)
       redirect_to @game, notice: success_message
     rescue ArgumentError
       redirect_to @game, alert: failure_message
     end
 
     def destroy
-      @game.withdraw_end_vote!(Current.player)
+      @game.withdraw_end_vote!(Current.user)
       redirect_to @game, notice: success_message
     rescue ArgumentError
       redirect_to @game, alert: failure_message
