@@ -48,3 +48,19 @@ fr:
   locales:
     update:
       failure: "Impossible de changer la langue."
+  notifications:
+    turn:
+      title: "%{game} : à vous de jouer"
+      bid: "C’est à vous d’annoncer."
+      play: "C’est à vous de jouer une carte."
+      new_hand: "Nouvelle donne. Vous annoncez en premier."
+  push_subscriptions:
+    toggle:
+      label: "Alertes de tour"
+      enable: "M’avertir"
+      disable: "Désactiver"
+      "on": "Activées sur cet appareil"
+      failed: "Impossible d’activer les alertes sur cet appareil. Réessayez plus tard."
+      denied: "Les notifications sont bloquées pour Joffre. Autorisez-les dans les réglages du navigateur ou du téléphone."
+      unsupported: "Pour recevoir les alertes sur un téléphone, ajoutez Joffre à l’écran d’accueil et ouvrez-le de là."
+  your_turn: "À vous"

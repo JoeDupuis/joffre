@@ -71,3 +71,19 @@ en:
   locales:
     update:
       failure: "Your language could not be changed."
+  notifications:
+    turn:
+      title: "%{game}: your turn"
+      bid: "Time to make your bid."
+      play: "Time to play a card."
+      new_hand: "New hand dealt. You bid first."
+  push_subscriptions:
+    toggle:
+      label: "Turn alerts"
+      enable: "Notify me"
+      disable: "Turn off"
+      "on": "On for this device"
+      failed: "Turn alerts could not be turned on for this device. Try again later."
+      denied: "Notifications are blocked for Joffre. Allow them in your browser or phone settings."
+      unsupported: "To get turn alerts on a phone, add Joffre to your Home Screen and open it from there."
+  your_turn: "Your turn"
