@@ -579,4 +579,80 @@ class GameTest < ActiveSupport::TestCase
   test "last_round_summary is nil before any round is scored" do
     assert_nil games(:playing_game).last_round_summary
   end
+
+  test "the game ends once three players vote to end it" do
+    game = games(:playing_game)
+    voters = game.ordered_players.first(3)
+
+    game.vote_to_end!(voters[0])
+    game.vote_to_end!(voters[1])
+    assert game.reload.playing?
+    assert_equal 2, game.end_votes
+
+    game.vote_to_end!(voters[2])
+    assert game.reload.ended?
+    assert game.over?
+  end
+
+  test "a withdrawn end vote no longer counts" do
+    game = games(:playing_game)
+    voters = game.ordered_players.first(3)
+
+    game.vote_to_end!(voters[0])
+    game.vote_to_end!(voters[1])
+    game.withdraw_end_vote!(voters[1])
+    game.vote_to_end!(voters[2])
+
+    assert game.reload.playing?
+    assert_equal 2, game.end_votes
+  end
+
+  test "cannot vote to end a game that has not started" do
+    game = games(:one)
+
+    assert_raises(ArgumentError) { game.vote_to_end!(players(:one)) }
+    assert_not players(:one).reload.voted_to_end?
+  end
+
+  test "owner can hand a seat to a friend mid-game, keeping the hand and team" do
+    game = games(:playing_game)
+    newcomer = users(:stranger_two)
+    Friendship.create!(user: users(:one), friend: newcomer, pending: false)
+    seat = players(:playing_game_player_four)
+    seat.update!(voted_to_end: true)
+    hand = seat.cards.in_hand.pluck(:id)
+
+    game.replace_player!(seat, newcomer)
+
+    seat.reload
+    assert_equal newcomer, seat.user
+    assert_equal 2, seat.team
+    assert_equal 4, seat.order
+    assert_not seat.voted_to_end?
+    assert_equal hand.sort, seat.cards.in_hand.pluck(:id).sort
+    assert_includes newcomer.games, game
+    assert_not_includes users(:stranger_one).games.reload, game
+  end
+
+  test "cannot hand a seat to someone who is not the owner's friend" do
+    game = games(:playing_game)
+    seat = players(:playing_game_player_four)
+
+    assert_raises(ArgumentError) { game.replace_player!(seat, users(:stranger_two)) }
+    assert_equal users(:stranger_one), seat.reload.user
+  end
+
+  test "cannot hand a seat to someone already at the table" do
+    game = games(:playing_game)
+
+    assert_raises(ArgumentError) { game.replace_player!(players(:playing_game_player_four), users(:two)) }
+  end
+
+  test "replacement candidates are the owner's friends not already playing" do
+    game = games(:playing_game)
+    newcomer = users(:stranger_two)
+    Friendship.create!(user: users(:one), friend: newcomer, pending: false)
+
+    assert_equal [ newcomer ], game.replacement_candidates
+  end
 end

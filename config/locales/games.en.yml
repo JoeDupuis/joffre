@@ -69,12 +69,42 @@ en:
       they_win: "Opponents win"
       final_score: "Final score %{us}–%{them}"
       back: "Back to games"
+      ended_kicker: "Game ended early"
+      ended_title: "The table called it"
     menu:
       language: "Language"
       history: "Score history"
       all_games: "All games"
       delete_game: "Delete game"
       delete_confirm: "Delete %{name} for everyone?"
+    stuck:
+      title: "Someone gone?"
+      end_hint: "If a player has left for good, the table can end the game. It ends once %{needed} players vote."
+      votes:
+        zero: "No votes to end yet (%{needed} needed)"
+        one: "1 of %{needed} votes to end"
+        other: "%{count} of %{needed} votes to end"
+      vote_to_end: "Vote to end the game"
+      vote_confirm: "Vote to end this game early? It ends once enough players agree."
+      withdraw_vote: "Take back my vote"
+      replace_title: "Give a seat to someone else"
+      replace_hint: "The new player takes over that seat, with its hand, team and score."
+      replace: "Swap"
+      replace_with: "Replace %{name} with"
+      replace_confirm: "Give %{name}’s seat to the selected friend?"
+      no_friends_html: "To hand a seat to someone else, add them as a friend first: %{friends_link}."
+      friends_link: "Friends"
+    end_votes:
+      create:
+        success: "Your vote to end the game is in."
+        failure: "You can't vote to end this game."
+      destroy:
+        success: "Your vote to end the game was taken back."
+        failure: "Your vote could not be taken back."
+    replacements:
+      create:
+        success: "The seat was handed over."
+        failure: "That seat could not be handed over."
     score_history:
       round: "#"
       bid: "Bid"

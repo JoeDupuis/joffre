@@ -1,0 +1,40 @@
+<% game = table.game %>
+<% you = table.you %>
+<section class="stuck">
+  <h3 class="section-title"><%= t("games.stuck.title") %></h3>
+  <p class="hint"><%= t("games.stuck.end_hint", needed: Game::END_VOTES_NEEDED) %></p>
+  <% voters = game.players.select(&:voted_to_end?) %>
+  <p class="votes">
+    <%= t("games.stuck.votes", count: voters.size, needed: Game::END_VOTES_NEEDED) %>
+    <% if voters.any? %>
+      · <%= voters.map { |player| player == you ? t("games.table.you") : player.user.name }.to_sentence %>
+    <% end %>
+  </p>
+  <% if you %>
+    <div class="menu-actions">
+      <% if you.voted_to_end? %>
+        <%= button_to t("games.stuck.withdraw_vote"), game_end_vote_path(game), method: :delete, class: "overlay-button -ghost", form_class: "form" %>
+      <% else %>
+        <%= button_to t("games.stuck.vote_to_end"), game_end_vote_path(game), method: :post, class: "overlay-button -danger", form_class: "form", data: { turbo_confirm: t("games.stuck.vote_confirm") } %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <% if game.owner == Current.user %>
+    <h4 class="subtitle"><%= t("games.stuck.replace_title") %></h4>
+    <% candidates = game.replacement_candidates.sort_by(&:name) %>
+    <% if candidates.empty? %>
+      <p class="hint"><%= t("games.stuck.no_friends_html", friends_link: link_to(t("games.stuck.friends_link"), friendships_path)) %></p>
+    <% else %>
+      <p class="hint"><%= t("games.stuck.replace_hint") %></p>
+      <% game.ordered_players.each do |player| %>
+        <%= form_with url: game_replacements_path(game), scope: :replacement, class: "replace-row", data: { turbo_confirm: t("games.stuck.replace_confirm", name: player.user.name) } do |form| %>
+          <%= form.hidden_field :player_id, value: player.id %>
+          <span class="name"><%= player == you ? t("games.table.you") : player.user.name %></span>
+          <%= form.select :user_id, candidates.map { |user| [ user.name, user.id ] }, {}, class: "picker", aria: { label: t("games.stuck.replace_with", name: player.user.name) } %>
+          <%= form.button t("games.stuck.replace"), class: "overlay-button" %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+</section>

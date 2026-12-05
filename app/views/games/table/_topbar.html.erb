@@ -49,7 +49,7 @@
     </div>
   <% end %>
 
-  <% unless table.game.done? %>
+  <% unless table.game.over? %>
     <button type="button" class="icon-button" aria-label="<%= t("games.table.menu") %>" aria-haspopup="dialog" data-action="table#openMenu">☰</button>
   <% end %>
 </header>

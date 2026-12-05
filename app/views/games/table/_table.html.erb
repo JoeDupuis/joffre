@@ -22,7 +22,7 @@
     </div>
 
     <%= render "games/table/round_result", table:, summary: table.last_round if table.show_last_round? %>
-    <%= render "games/table/game_over", table: table if table.game.done? %>
-    <%= render "games/table/menu", table: table unless table.game.done? %>
+    <%= render "games/table/game_over", table: table if table.game.over? %>
+    <%= render "games/table/menu", table: table unless table.game.over? %>
   </div>
 </div>
