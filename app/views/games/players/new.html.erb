@@ -1,22 +1,39 @@
 <div class="container -narrow">
-  <h1>Join Game</h1>
-
-  <%= form_with model: [:games, @player] do |form| %>
-    <%= form_errors(@player) %>
-    <div class="field form-field">
-      <%= form.label :game_code, "Game Code" %>
-      <%= form.text_field :game_code, required: true, placeholder: "Enter 6-character code", value: params.dig(:player, :game_code) %>
-    </div>
-
-    <div class="field form-field">
-      <%= form.label :password, "Password (if required)" %>
-      <%= game_password_field form, :password %>
-    </div>
-
-    <div class="actions">
-      <%= form.submit "Join Game", class: "btn-primary" %>
-    </div>
+  <% if @game %>
+    <h1><%= t(".join_named", name: @game.name) %></h1>
+    <% if @game.owner %>
+      <p class="join-hint"><%= t(".hosted_by", owner: @game.owner.name) %></p>
+    <% end %>
+  <% else %>
+    <h1><%= t(".title") %></h1>
   <% end %>
 
-  <%= link_to "Back", root_path, class: "button -secondary" %>
+  <% if @player.errors.none? && @game && (!@game.pending? || @game.players.count >= 4) %>
+    <p class="join-hint"><%= t(@game.pending? ? ".full" : ".started") %></p>
+  <% else %>
+  <%= form_with model: [:games, @player] do |form| %>
+    <%= form_errors(@player) %>
+    <% if @game %>
+      <%= form.hidden_field :game_code, value: @game.game_code %>
+    <% else %>
+      <div class="field form-field">
+        <%= form.label :game_code, t(".game_code") %>
+        <%= form.text_field :game_code, required: true, placeholder: t(".game_code_placeholder"), value: params.dig(:player, :game_code) || params[:game_code] %>
+      </div>
+    <% end %>
+
+    <% if @game.nil? || @game.password_digest.present? %>
+      <div class="field form-field">
+        <%= form.label :password, @game ? t(".password") : t(".password_if_required") %>
+        <%= game_password_field form, :password %>
+      </div>
+    <% end %>
+
+    <div class="actions">
+      <%= form.submit t(".submit"), class: "btn-primary" %>
+    </div>
+  <% end %>
+  <% end %>
+
+  <%= link_to t(".back"), root_path, class: "button -secondary" %>
 </div>

@@ -1,5 +1,5 @@
 <div class="invitation-form">
-  <h1>Send Friend Request</h1>
+  <h1><%= t(".title") %></h1>
 
   <%= form_with model: @friendship, url: friendships_path do |form| %>
     <% if @friendship.errors.any? %>
@@ -13,20 +13,20 @@
     <% end %>
 
     <div class="form-field">
-      <%= form.label :friend_identifier, "Friend's email or friend code" %>
-      <%= form.text_field :friend_identifier, placeholder: "Enter email address or 8-character friend code" %>
-      <small class="help">You can enter either an email address or a friend code like ABC12345</small>
+      <%= form.label :friend_identifier, t(".identifier") %>
+      <%= form.text_field :friend_identifier, placeholder: t(".identifier_placeholder") %>
+      <small class="help"><%= t(".identifier_help") %></small>
     </div>
 
     <div class="action-buttons">
-      <%= form.submit "Send Request", class: "link-button" %>
-      <%= link_to "Cancel", friendships_path, class: "button -secondary" %>
+      <%= form.submit t(".submit"), class: "link-button" %>
+      <%= link_to t(".cancel"), friendships_path, class: "button -secondary" %>
     </div>
   <% end %>
 
   <div class="info-panel">
-    <h3 class="title">Your Friend Code</h3>
-    <p>Share this code: <span class="code"><%= Current.user.user_code %></span></p>
-    <p>Your email: <strong><%= Current.user.email_address %></strong></p>
+    <h3 class="title"><%= t(".your_code") %></h3>
+    <p><%= t(".share_code") %> <span class="code"><%= Current.user.user_code %></span></p>
+    <p><%= t(".your_email_html", email: tag.strong(Current.user.email_address)) %></p>
   </div>
 </div>

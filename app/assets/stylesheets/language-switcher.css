@@ -1,0 +1,45 @@
+.language-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 0 2px;
+
+  & > .label {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--cream-dim);
+    opacity: 0.75;
+  }
+}
+
+.segmented {
+  display: flex;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+
+  & > .form {
+    display: flex;
+  }
+
+  & .segment {
+    min-width: 54px;
+    min-height: 40px;
+    padding: 0 14px;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: var(--cream-dim);
+    background: none;
+    border: none;
+    cursor: pointer;
+
+    &.-on {
+      font-weight: 700;
+      color: var(--gold-ink);
+      background: var(--gold);
+    }
+  }
+}

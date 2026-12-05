@@ -1,8 +1,8 @@
 <div class="friends-page">
-  <h1>Friends</h1>
+  <h1><%= t(".title") %></h1>
 
   <div class="section">
-    <h2>Your Friends</h2>
+    <h2><%= t(".friends") %></h2>
     <% if @friends.any? %>
       <section class="invitations-section">
         <ul class="list">
@@ -10,32 +10,32 @@
             <li class="item">
               <div class="invitation-card">
                 <div class="content"><strong><%= friend.name %></strong></div>
-                <div class="content">Email: <%= friend.email_address %></div>
-                <div class="content">Friend code: <span class="code"><%= friend.user_code %></span></div>
+                <div class="content"><%= t(".email", email: friend.email_address) %></div>
+                <div class="content"><%= t(".friend_code") %> <span class="code"><%= friend.user_code %></span></div>
               </div>
             </li>
           <% end %>
         </ul>
       </section>
     <% else %>
-      <p>You don't have any friends yet.</p>
+      <p><%= t(".no_friends") %></p>
     <% end %>
   </div>
 
   <div class="section">
-    <h2>Received Friend Requests</h2>
+    <h2><%= t(".received") %></h2>
     <% if @received_requests.any? %>
       <section class="invitations-section">
         <ul class="list">
           <% @received_requests.each do |request| %>
             <li class="item">
               <div class="invitation-card">
-                <div class="content"><strong><%= request.user.name %></strong> wants to be your friend!</div>
-                <div class="content">Email: <%= request.user.email_address %></div>
-                <div class="content">Friend code: <span class="code"><%= request.user.user_code %></span></div>
+                <div class="content"><%= t(".wants_to_be_friends_html", name: tag.strong(request.user.name)) %></div>
+                <div class="content"><%= t(".email", email: request.user.email_address) %></div>
+                <div class="content"><%= t(".friend_code") %> <span class="code"><%= request.user.user_code %></span></div>
                 <div class="actions">
-                  <%= button_to "Accept", friendship_path(request), method: :patch, class: "link-button" %>
-                  <%= button_to "Decline", friendship_path(request), method: :delete, class: "link-button -small" %>
+                  <%= button_to t(".accept"), friendship_path(request), method: :patch, class: "link-button" %>
+                  <%= button_to t(".decline"), friendship_path(request), method: :delete, class: "link-button -small" %>
                 </div>
               </div>
             </li>
@@ -43,23 +43,23 @@
         </ul>
       </section>
     <% else %>
-      <p>You don't have any pending friend requests.</p>
+      <p><%= t(".no_received") %></p>
     <% end %>
   </div>
 
   <div class="section">
-    <h2>Sent Friend Requests</h2>
+    <h2><%= t(".sent") %></h2>
     <% if @sent_requests.any? %>
       <section class="invitations-section">
         <ul class="list">
           <% @sent_requests.each do |request| %>
             <li class="item">
               <div class="invitation-card">
-                <div class="content">Request sent to <strong><%= request.friend.name %></strong></div>
-                <div class="content">Email: <%= request.friend.email_address %></div>
-                <div class="content">Friend code: <span class="code"><%= request.friend.user_code %></span></div>
+                <div class="content"><%= t(".sent_to_html", name: tag.strong(request.friend.name)) %></div>
+                <div class="content"><%= t(".email", email: request.friend.email_address) %></div>
+                <div class="content"><%= t(".friend_code") %> <span class="code"><%= request.friend.user_code %></span></div>
                 <div class="actions">
-                  <%= button_to "Cancel", friendship_path(request), method: :delete, class: "link-button -small" %>
+                  <%= button_to t(".cancel"), friendship_path(request), method: :delete, class: "link-button -small" %>
                 </div>
               </div>
             </li>
@@ -67,11 +67,12 @@
         </ul>
       </section>
     <% else %>
-      <p>You haven't sent any friend requests.</p>
+      <p><%= t(".no_sent") %></p>
     <% end %>
   </div>
 
   <div class="action-buttons">
-    <%= link_to "Send Friend Request", new_friendship_path, class: "link-button" %>
+    <%= link_to t(".send_request"), new_friendship_path, class: "link-button" %>
+    <%= link_to t(".back"), root_path, class: "button -secondary" %>
   </div>
 </div>

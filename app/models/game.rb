@@ -78,6 +78,16 @@ class Game < ApplicationRecord
     end
   end
 
+  def invite_friend!(user)
+    with_lock do
+      raise ArgumentError, "Not a friend of the owner" unless replacement_candidates.include?(user)
+
+      players.create!(user:, invited: true).tap do |player|
+        GameInviteNotificationJob.perform_later(player)
+      end
+    end
+  end
+
   def authenticate_for_join(password)
     return true unless password_digest.present?
     authenticate(password)
@@ -197,14 +207,14 @@ class Game < ApplicationRecord
   def play_card!(card)
     with_lock do
       card.reload
-      raise ArgumentError, "Not this player's turn" unless active_player == card.player
-      raise ArgumentError, "Card not in player's hand" unless card.trick_id.nil?
+      raise ArgumentError, I18n.t("games.plays.not_your_turn") unless active_player == card.player
+      raise ArgumentError, I18n.t("games.plays.not_in_hand") unless card.trick_id.nil?
 
       trick = current_trick
       trick.save! if trick.new_record?
 
       if trick.led_suit.present? && trick.requires_following?(card.player)
-        raise ArgumentError, "Must follow suit" unless card.suite == trick.led_suit
+        raise ArgumentError, I18n.t("games.plays.must_follow_suit") unless card.suite == trick.led_suit
       end
 
       trick.add_card(card)

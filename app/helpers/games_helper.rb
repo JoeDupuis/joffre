@@ -47,23 +47,25 @@ module GamesHelper
 
   def game_status_text(game)
     scores = team_scores(game)
+    one = score_text(scores[1])
+    two = score_text(scores[2])
 
     if game.pending? && game.players.size == 4
-      "Ready to start (4/4 players)"
+      t("games.status.ready")
     elsif game.pending?
-      "Waiting for players (#{game.players.size}/4)"
+      t("games.status.waiting", count: game.players.size)
     elsif game.done?
       winner = game.winning_team
       if winner
         loser = winner == 1 ? 2 : 1
-        "Finished: Team #{winner} won #{score_text(scores[winner])} to #{score_text(scores[loser])}"
+        t("games.status.won", team: winner, winner: score_text(scores[winner]), loser: score_text(scores[loser]))
       else
-        "Finished: #{score_text(scores[1])} to #{score_text(scores[2])}"
+        t("games.status.finished", one:, two:)
       end
     elsif game.ended?
-      "Ended early: Team 1 #{score_text(scores[1])} – Team 2 #{score_text(scores[2])}"
+      t("games.status.ended", one:, two:)
     else
-      "#{game.status.humanize}: Team 1 #{score_text(scores[1])} – Team 2 #{score_text(scores[2])}"
+      t("games.status.in_progress", status: t("games.status.#{game.status}"), one:, two:)
     end
   end
 

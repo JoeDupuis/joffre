@@ -1,37 +1,37 @@
 <div class="container -narrow">
-  <h1>New Game</h1>
+  <h1><%= t(".title") %></h1>
 
   <%= form_with model: @game do |form| %>
     <%= form_errors(@game) %>
 
     <div class="form-field">
       <%= form.label :name %>
-      <%= form.text_field :name, required: true, autofocus: true, placeholder: "Enter game name" %>
+      <%= form.text_field :name, required: true, autofocus: true, placeholder: t(".name_placeholder") %>
     </div>
 
     <div class="form-field">
-      <%= form.label :password, "Password (optional)" %>
-      <%= game_password_field form, :password, placeholder: "Leave blank for no password" %>
+      <%= form.label :password, t(".password") %>
+      <%= game_password_field form, :password, placeholder: t(".password_placeholder") %>
     </div>
 
     <div class="form-field">
-      <%= form.label :password_confirmation, "Confirm Password" %>
+      <%= form.label :password_confirmation, t(".password_confirmation") %>
       <%= game_password_field form, :password_confirmation %>
     </div>
 
     <div class="form-field">
-      <%= form.label :minimum_bid, "Starting bid" %>
+      <%= form.label :minimum_bid, t(".starting_bid") %>
       <%= form.select :minimum_bid, [ 6, 7 ] %>
     </div>
 
     <div class="form-field">
-      <%= form.label :max_score, "Target score" %>
+      <%= form.label :max_score, t(".target_score") %>
       <%= form.number_field :max_score, required: true, min: 1, step: 1, inputmode: "numeric" %>
-      <small class="help">Points needed to win. Tournament rules use 40, the classic game uses 41.</small>
+      <small class="help"><%= t(".target_score_help") %></small>
     </div>
 
     <div class="form-field">
-      <%= form.label :all_players_pass_strategy, "If all players pass" %>
+      <%= form.label :all_players_pass_strategy, t(".all_pass") %>
       <%= form.select :all_players_pass_strategy,
                       options_for_select(
                         Game.all_players_pass_strategies.keys.map { |key|
@@ -44,9 +44,9 @@
     </div>
 
     <div>
-      <%= form.submit "Create Game" %>
+      <%= form.submit t(".submit") %>
     </div>
   <% end %>
 
-  <%= link_to "Back to Dashboard", root_path, class: "button -secondary" %>
+  <%= link_to t(".back"), root_path, class: "button -secondary" %>
 </div>
