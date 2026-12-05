@@ -1,0 +1,39 @@
+name: Request auto-fix on failure
+
+on:
+  workflow_run:
+    workflows: ["CI", "Deploy"]
+    branches: [main]
+    types:
+      - completed
+
+permissions: {}
+
+jobs:
+  fire:
+    if: >-
+      github.event.workflow_run.conclusion == 'failure' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fire the auto-fix scheduled task
+        env:
+          TOKEN: ${{ secrets.CLAUDE_AUTOFIX_TOKEN }}
+          FIRE_URL: https://api.anthropic.com/v1/claude_code/routines/trig_01RSpyn9qJ6yFMbQnQvdE5Bv/fire
+          WORKFLOW: ${{ github.event.workflow_run.name }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::warning::CLAUDE_AUTOFIX_TOKEN is not set; skipping."
+            exit 0
+          fi
+          body=$(jq -n --arg text "$WORKFLOW run $RUN_ID failed on main at $SHA: $RUN_URL" '{text: $text}')
+          curl --fail-with-body -sS -X POST "$FIRE_URL" \
+            -H "Authorization: Bearer $TOKEN" \
+            -H "anthropic-beta: experimental-cc-routine-2026-04-01" \
+            -H "anthropic-version: 2023-06-01" \
+            -H "Content-Type: application/json" \
+            -d "$body"
