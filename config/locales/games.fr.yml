@@ -1,5 +1,32 @@
 fr:
   games:
+    invite:
+      title: "Inviter des joueurs"
+      hint: "Envoyez ce lien. Toute personne qui l’ouvre peut rejoindre la partie."
+      hint_password: "Envoyez ce lien avec le mot de passe de la partie. Il faut les deux pour la rejoindre."
+      link_label: "Lien d’invitation"
+      share: "Partager le lien"
+      copy: "Copier le lien"
+      copied: "Copié!"
+      share_text: "Viens jouer au Joffre avec moi : %{name}"
+      friends_title: "Ajouter un ami"
+      friends_hint: "Il prend place tout de suite et reçoit une alerte s’il les a activées."
+      friend_label: "Ami à ajouter"
+      add: "Ajouter"
+      no_friends_html: "Ajoutez des gens comme amis pour les placer ici directement : %{friends_link}."
+      friends_link: "Amis"
+    invitations:
+      create:
+        success: "Votre ami a été ajouté à la partie."
+        failure: "Cet ami n’a pas pu être ajouté."
+    players:
+      new:
+        join_named: "Rejoindre %{name}"
+        hosted_by: "Partie de %{owner}."
+        started: "Cette partie est déjà commencée et n’accepte plus de joueurs."
+        full: "Cette partie a déjà 4 joueurs."
+        failure: "Aucune partie ne correspond à ce lien. Vérifiez le code avec la personne qui l’a envoyé."
+        password: "Mot de passe de la partie"
     table:
       you: "Vous"
       us: "Nous"

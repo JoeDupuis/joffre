@@ -37,6 +37,18 @@ class User < ApplicationRecord
     friendship
   end
 
+  def notification_locale
+    I18n.locale_available?(locale) ? locale : I18n.default_locale
+  end
+
+  def push(**notification)
+    push_subscriptions.each do |subscription|
+      subscription.deliver(**notification)
+    rescue StandardError => error
+      Rails.error.report(error, context: { push_subscription_id: subscription.id })
+    end
+  end
+
   private
 
   def generate_user_code

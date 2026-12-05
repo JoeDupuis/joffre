@@ -78,6 +78,16 @@ class Game < ApplicationRecord
     end
   end
 
+  def invite_friend!(user)
+    with_lock do
+      raise ArgumentError, "Not a friend of the owner" unless replacement_candidates.include?(user)
+
+      players.create!(user:, invited: true).tap do |player|
+        GameInviteNotificationJob.perform_later(player)
+      end
+    end
+  end
+
   def authenticate_for_join(password)
     return true unless password_digest.present?
     authenticate(password)

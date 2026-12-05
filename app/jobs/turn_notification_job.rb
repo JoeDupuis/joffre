@@ -9,18 +9,13 @@ class TurnNotificationJob < ApplicationJob
     return unless PushSubscription.enabled?
     return unless game.turn_player == player
 
-    notification = notification_for(player, game)
-    player.user.push_subscriptions.each do |subscription|
-      subscription.deliver(**notification)
-    rescue StandardError => error
-      Rails.error.report(error, context: { push_subscription_id: subscription.id })
-    end
+    player.user.push(**notification_for(player, game))
   end
 
   private
 
   def notification_for(player, game)
-    I18n.with_locale(locale_for(player.user)) do
+    I18n.with_locale(player.user.notification_locale) do
       {
         title: I18n.t("notifications.turn.title", game: game.name),
         body: I18n.t("notifications.turn.#{turn_kind(game)}"),
@@ -36,9 +31,5 @@ class TurnNotificationJob < ApplicationJob
     else
       :play
     end
-  end
-
-  def locale_for(user)
-    I18n.locale_available?(user.locale) ? user.locale : I18n.default_locale
   end
 end

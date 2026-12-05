@@ -72,6 +72,9 @@ en:
     update:
       failure: "Your language could not be changed."
   notifications:
+    invite:
+      title: "%{game}: you're in"
+      body: "%{owner} added you to the game."
     turn:
       title: "%{game}: your turn"
       bid: "Time to make your bid."
