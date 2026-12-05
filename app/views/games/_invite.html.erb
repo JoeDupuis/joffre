@@ -1,0 +1,23 @@
+<% link = join_game_url(game.game_code) %>
+<section class="game-invite" data-controller="share" data-share-url-value="<%= link %>" data-share-title-value="<%= game.name %>" data-share-text-value="<%= t("games.invite.share_text", name: game.name) %>" data-share-copy-label-value="<%= t("games.invite.copy") %>" data-share-copied-label-value="<%= t("games.invite.copied") %>">
+  <h2 class="title"><%= t("games.invite.title") %></h2>
+  <p class="hint"><%= t("games.invite.hint") %></p>
+  <div class="row">
+    <input class="link" type="text" value="<%= link %>" readonly aria-label="<%= t("games.invite.link_label") %>" data-share-target="link" data-action="focus->share#select">
+    <button type="button" class="button" data-share-target="button" data-action="share#share"><%= t("games.invite.share") %></button>
+  </div>
+
+  <% if game.owner == Current.user %>
+    <% friends = game.replacement_candidates.sort_by(&:name) %>
+    <h3 class="subtitle"><%= t("games.invite.friends_title") %></h3>
+    <% if friends.any? %>
+      <%= form_with url: game_invitations_path(game), scope: :invitation, class: "row" do |form| %>
+        <%= form.select :user_id, friends.map { |user| [ user.name, user.id ] }, {}, class: "picker", aria: { label: t("games.invite.friend_label") } %>
+        <%= form.button t("games.invite.add"), class: "button" %>
+      <% end %>
+      <p class="hint"><%= t("games.invite.friends_hint") %></p>
+    <% else %>
+      <p class="hint"><%= t("games.invite.no_friends_html", friends_link: link_to(t("games.invite.friends_link"), friendships_path)) %></p>
+    <% end %>
+  <% end %>
+</section>

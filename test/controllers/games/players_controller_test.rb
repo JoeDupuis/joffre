@@ -25,6 +25,51 @@ module Games
       assert_response :success
     end
 
+    test "a join link sends signed-out players to sign in and back" do
+      get join_game_url("abc123")
+
+      assert_redirected_to new_session_path
+      post session_url, params: { email_address: @other_user.email_address, password: "password" }
+      assert_redirected_to join_game_url("abc123")
+    end
+
+    test "a join link shows the game and needs no code" do
+      sign_in_as(@other_user)
+
+      get join_game_url("abc123")
+
+      assert_response :success
+      assert_select "h1", text: "Join #{@game.name}"
+      assert_select "input[type=hidden][name='player[game_code]'][value=ABC123]"
+      assert_select "input[name='player[password]']", count: 0
+    end
+
+    test "a join link asks for the password of a protected game" do
+      @game.update!(password: "secret")
+      sign_in_as(@other_user)
+
+      get join_game_url("ABC123")
+
+      assert_select "input[name='player[password]']"
+    end
+
+    test "a join link takes players already seated straight to the game" do
+      sign_in_as(@user)
+
+      get join_game_url("ABC123")
+
+      assert_redirected_to game_path(@game)
+    end
+
+    test "a join link with an unknown code falls back to the code form" do
+      sign_in_as(@other_user)
+
+      get join_game_url("NOPE00")
+
+      assert_response :success
+      assert_select "input[type=text][name='player[game_code]']"
+    end
+
     test "should join game with valid game code" do
       sign_in_as(@other_user)
 

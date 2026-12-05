@@ -7,14 +7,14 @@ class Player < ApplicationRecord
   has_many :tricks_won, class_name: "Trick", foreign_key: :winner_id, dependent: :nullify
   has_many :bid_round_scores, class_name: "RoundScore", foreign_key: :bidder_id, dependent: :nullify
 
-  attr_accessor :password
+  attr_accessor :password, :invited
 
   validates :user_id, uniqueness: { scope: :game_id, message: "are already in this game" }
   validates :game, presence: { message: "invalid game code" }
   validates :team, inclusion: { in: [ 1, 2 ], allow_nil: true }
   validates :dealer, uniqueness: { scope: :game_id, if: :dealer?, message: "already exists for this game" }
   validate :game_not_full, on: :create
-  validate :correct_password, on: :create, unless: :owner?
+  validate :correct_password, on: :create, unless: -> { owner? || invited }
   validate :game_not_started, on: :create
 
   before_create :assign_team

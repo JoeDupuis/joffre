@@ -26,6 +26,10 @@
     <% end %>
   </dl>
 
+  <% if @game.players.count < 4 %>
+    <%= render "invite", game: @game %>
+  <% end %>
+
   <%= render "team_picker", game: @game %>
 
   <div class="action-buttons">

@@ -6,7 +6,10 @@ module Games
     before_action :ensure_game_not_started, only: [ :update ]
 
     def new
-      @player = Player.new
+      @game = Game.find_by(game_code: params[:game_code].upcase) if params[:game_code].present?
+      return redirect_to @game if @game&.users&.include?(Current.user)
+
+      @player = Player.new(game: @game)
     end
 
     def create

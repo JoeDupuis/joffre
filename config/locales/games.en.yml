@@ -1,5 +1,28 @@
 en:
   games:
+    invite:
+      title: "Invite players"
+      hint: "Send this link. Anyone who opens it can join this game."
+      link_label: "Join link"
+      share: "Share link"
+      copy: "Copy link"
+      copied: "Copied!"
+      share_text: "Join my Joffre game, %{name}"
+      friends_title: "Add a friend"
+      friends_hint: "They are seated right away and get an alert if they turned alerts on."
+      friend_label: "Friend to add"
+      add: "Add"
+      no_friends_html: "Add people as friends to seat them here directly: %{friends_link}."
+      friends_link: "Friends"
+    invitations:
+      create:
+        success: "Your friend was added to the game."
+        failure: "That friend could not be added."
+    players:
+      new:
+        join_named: "Join %{name}"
+        invited_by: "%{owner} invited you to play."
+        password: "Game password"
     table:
       you: "You"
       us: "Us"

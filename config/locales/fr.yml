@@ -49,6 +49,9 @@ fr:
     update:
       failure: "Impossible de changer la langue."
   notifications:
+    invite:
+      title: "%{game} : vous êtes dans la partie"
+      body: "%{owner} vous a ajouté à la partie."
     turn:
       title: "%{game} : à vous de jouer"
       bid: "C’est à vous d’annoncer."

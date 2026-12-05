@@ -1,0 +1,60 @@
+.game-invite {
+  margin: 0 0 var(--space-lg);
+  padding: var(--space-md);
+  background: rgba(0, 0, 0, 0.24);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+
+  & > .title {
+    margin: 0 0 var(--space-xs);
+    font-size: 1.125rem;
+  }
+
+  & > .subtitle {
+    margin: var(--space-lg) 0 var(--space-sm);
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--line-soft);
+    font-size: 1rem;
+  }
+
+  & > .hint {
+    margin: var(--space-sm) 0;
+    color: var(--cream-dim);
+    font-size: 13px;
+    line-height: 1.45;
+    opacity: 0.8;
+  }
+
+  & > .row {
+    display: flex;
+    gap: var(--space-sm);
+    align-items: stretch;
+    margin: 0;
+  }
+
+  & > .row > .link,
+  & > .row > .picker {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 44px;
+    margin: 0;
+    padding: 0 var(--space-12);
+    color: var(--cream);
+    font-size: 14px;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+
+  & > .row > .button {
+    flex: none;
+    width: auto;
+    min-height: 44px;
+    margin: 0;
+  }
+}
+
+.join-hint {
+  margin: 0 0 var(--space-lg);
+  color: var(--cream-dim);
+}
