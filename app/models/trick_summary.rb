@@ -4,7 +4,7 @@ class TrickSummary
   def self.from_trick(trick)
     return unless trick
 
-    new(cards: trick.cards.includes(:player).order(:trick_sequence).to_a, winner: trick.winner, value: trick.value)
+    new(cards: trick.cards.includes(player: :user).order(:trick_sequence).to_a, winner: trick.winner, value: trick.value)
   end
 
   def self.from_snapshot(game, snapshot)
