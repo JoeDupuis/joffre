@@ -6,6 +6,7 @@ export default class extends Controller {
 
   connect() {
     if (!this.canShare) this.buttonTarget.textContent = this.copyLabelValue
+    this.label = this.buttonTarget.textContent
   }
 
   disconnect() {
@@ -45,6 +46,6 @@ export default class extends Controller {
     }
     this.buttonTarget.textContent = this.copiedLabelValue
     clearTimeout(this.resetTimer)
-    this.resetTimer = setTimeout(() => { this.buttonTarget.textContent = this.copyLabelValue }, 2000)
+    this.resetTimer = setTimeout(() => { this.buttonTarget.textContent = this.label }, 2000)
   }
 }

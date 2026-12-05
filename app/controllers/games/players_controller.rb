@@ -9,6 +9,7 @@ module Games
       @game = Game.find_by(game_code: params[:game_code].upcase) if params[:game_code].present?
       return redirect_to @game if @game&.users&.include?(Current.user)
 
+      flash.now[:alert] = failure_message if params[:game_code].present? && @game.nil?
       @player = Player.new(game: @game)
     end
 
@@ -16,7 +17,7 @@ module Games
       @game = Game.find_by(game_code: player_params[:game_code]&.upcase)
       @player = Player.new(game: @game, user: Current.user, password: player_params[:password])
 
-      if @player.save
+      if @game ? @game.with_lock { @player.save } : @player.save
         redirect_to @game, notice: success_message(@player)
       else
         render :new, status: :unprocessable_entity

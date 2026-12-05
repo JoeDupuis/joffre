@@ -3,6 +3,7 @@ fr:
     invite:
       title: "Inviter des joueurs"
       hint: "Envoyez ce lien. Toute personne qui l’ouvre peut rejoindre la partie."
+      hint_password: "Envoyez ce lien avec le mot de passe de la partie. Il faut les deux pour la rejoindre."
       link_label: "Lien d’invitation"
       share: "Partager le lien"
       copy: "Copier le lien"
@@ -21,7 +22,10 @@ fr:
     players:
       new:
         join_named: "Rejoindre %{name}"
-        invited_by: "%{owner} vous invite à jouer."
+        hosted_by: "Partie de %{owner}."
+        started: "Cette partie est déjà commencée et n’accepte plus de joueurs."
+        full: "Cette partie a déjà 4 joueurs."
+        failure: "Aucune partie ne correspond à ce lien. Vérifiez le code avec la personne qui l’a envoyé."
         password: "Mot de passe de la partie"
     table:
       you: "Vous"

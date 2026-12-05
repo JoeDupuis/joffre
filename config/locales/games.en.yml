@@ -3,6 +3,7 @@ en:
     invite:
       title: "Invite players"
       hint: "Send this link. Anyone who opens it can join this game."
+      hint_password: "Send this link along with the game password. They'll need both to join."
       link_label: "Join link"
       share: "Share link"
       copy: "Copy link"
@@ -21,7 +22,10 @@ en:
     players:
       new:
         join_named: "Join %{name}"
-        invited_by: "%{owner} invited you to play."
+        hosted_by: "Hosted by %{owner}."
+        started: "This game has already started, so it can't take new players."
+        full: "This game already has 4 players."
+        failure: "No game matches that link. Check the code with whoever sent it."
         password: "Game password"
     table:
       you: "You"

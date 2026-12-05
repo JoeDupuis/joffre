@@ -1,7 +1,7 @@
 <% link = join_game_url(game.game_code) %>
 <section class="game-invite" data-controller="share" data-share-url-value="<%= link %>" data-share-title-value="<%= game.name %>" data-share-text-value="<%= t("games.invite.share_text", name: game.name) %>" data-share-copy-label-value="<%= t("games.invite.copy") %>" data-share-copied-label-value="<%= t("games.invite.copied") %>">
   <h2 class="title"><%= t("games.invite.title") %></h2>
-  <p class="hint"><%= t("games.invite.hint") %></p>
+  <p class="hint"><%= t(game.password_digest.present? ? "games.invite.hint_password" : "games.invite.hint") %></p>
   <div class="row">
     <input class="link" type="text" value="<%= link %>" readonly aria-label="<%= t("games.invite.link_label") %>" data-share-target="link" data-action="focus->share#select">
     <button type="button" class="button" data-share-target="button" data-action="share#share"><%= t("games.invite.share") %></button>

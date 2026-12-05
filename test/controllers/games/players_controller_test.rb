@@ -67,7 +67,18 @@ module Games
       get join_game_url("NOPE00")
 
       assert_response :success
-      assert_select "input[type=text][name='player[game_code]']"
+      assert_select "input[type=text][name='player[game_code]'][value=NOPE00]"
+      assert_equal "No game matches that link. Check the code with whoever sent it.", flash[:alert]
+    end
+
+    test "a join link for a started game says so instead of offering to join" do
+      sign_in_as(@other_user)
+      game = games(:playing_game)
+
+      get join_game_url(game.game_code)
+
+      assert_select "p", text: /already started/
+      assert_select "form#new_player", count: 0
     end
 
     test "should join game with valid game code" do
