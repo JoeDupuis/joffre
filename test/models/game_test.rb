@@ -408,6 +408,51 @@ class GameTest < ActiveSupport::TestCase
     end
   end
 
+  test "a finished hand keeps its final trick for the next hand's bidding" do
+    game = games(:full_game)
+    game.update!(status: :bidding)
+
+    game = Game.find(game.id)
+    game.place_bid!(player: game.current_bidder, amount: 7)
+    3.times do
+      game = Game.find(game.id)
+      game.place_bid!(player: game.current_bidder, amount: nil)
+    end
+
+    final_cards = nil
+    32.times do |index|
+      game = Game.find(game.id)
+      card = game.current_trick.playable_cards(game.active_player).first
+      final_cards = [] if index % 4 == 0
+      final_cards << card
+      game.play_card!(card)
+    end
+
+    game = Game.find(game.id)
+    summary = game.last_hand_trick_summary
+
+    assert game.bidding?
+    assert_equal final_cards.map { |card| [ card.player, card.suite, card.rank ] },
+      summary.cards.map { |card| [ card.player, card.suite, card.rank ] }
+    assert_includes final_cards.map(&:player), summary.winner
+    assert_equal 1 + final_cards.sum(&:score_modifier), summary.value
+  end
+
+  test "rotating the dealer repeatedly on one instance keeps exactly one dealer" do
+    game = games(:playing_game)
+    starting_dealer = game.dealer
+    seen = []
+
+    4.times do
+      game.rotate_dealer!
+      assert_equal 1, game.players.dealer.count
+      seen << game.dealer
+    end
+
+    assert_equal 4, seen.uniq.size
+    assert_equal starting_dealer, seen.last
+  end
+
   test "winning_team is nil when no team reached max_score" do
     game = games(:full_game)
     game.round_scores.create!(number: 1, team: 1, score: 40)
