@@ -1,0 +1,18 @@
+<% if PushSubscription.enabled? %>
+  <div id="push-notifications" class="push-toggle" data-turbo-permanent
+       data-controller="push-notifications"
+       data-push-notifications-public-key-value="<%= PushSubscription.vapid.public_key %>"
+       data-push-notifications-url-value="<%= push_subscription_path %>">
+    <span class="label"><%= t("push_subscriptions.toggle.label") %></span>
+    <div class="state" data-push-notifications-target="state" data-state="off">
+      <button type="button" class="push-button" data-action="push-notifications#enable"><%= t("push_subscriptions.toggle.enable") %></button>
+    </div>
+    <div class="state" data-push-notifications-target="state" data-state="on" hidden>
+      <span class="hint -on"><%= t("push_subscriptions.toggle.on") %></span>
+      <button type="button" class="push-button -ghost" data-action="push-notifications#disable"><%= t("push_subscriptions.toggle.disable") %></button>
+    </div>
+    <p class="hint" data-push-notifications-target="state" data-state="failed" hidden><%= t("push_subscriptions.toggle.failed") %></p>
+    <p class="hint" data-push-notifications-target="state" data-state="denied" hidden><%= t("push_subscriptions.toggle.denied") %></p>
+    <p class="hint" data-push-notifications-target="state" data-state="unsupported" hidden><%= t("push_subscriptions.toggle.unsupported") %></p>
+  </div>
+<% end %>

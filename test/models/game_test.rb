@@ -1,6 +1,8 @@
 require "test_helper"
 
 class GameTest < ActiveSupport::TestCase
+  include ActiveJob::TestHelper
+
   test "should not save game without name" do
     game = Game.new
     assert_not game.save
@@ -578,5 +580,71 @@ class GameTest < ActiveSupport::TestCase
 
   test "last_round_summary is nil before any round is scored" do
     assert_nil games(:playing_game).last_round_summary
+  end
+
+  test "starting the game notifies the first bidder" do
+    game = games(:full_game)
+
+    game.update!(status: :bidding)
+
+    assert_enqueued_with job: TurnNotificationJob, args: [ game.current_bidder ]
+  end
+
+  test "bidding notifies the next bidder but not the player who bid" do
+    game = games(:full_game)
+    game.update!(status: :bidding)
+    game = Game.find(game.id)
+    bidder = game.current_bidder
+    clear_enqueued_jobs
+
+    game.place_bid!(player: bidder, amount: 7)
+
+    next_bidder = Game.find(game.id).current_bidder
+    assert_enqueued_jobs 1, only: TurnNotificationJob
+    assert_enqueued_with job: TurnNotificationJob, args: [ next_bidder ]
+  end
+
+  test "winning the bid notifies the bidder to lead" do
+    game = games(:full_game)
+    game.update!(status: :bidding)
+    game = Game.find(game.id)
+    leader = game.current_bidder
+    game.place_bid!(player: leader, amount: 7)
+    2.times { Game.find(game.id).then { |g| g.place_bid!(player: g.current_bidder, amount: nil) } }
+    game = Game.find(game.id)
+    clear_enqueued_jobs
+
+    game.place_bid!(player: game.current_bidder, amount: nil)
+
+    assert Game.find(game.id).playing?
+    assert_enqueued_with job: TurnNotificationJob, args: [ leader ]
+  end
+
+  test "playing a card notifies the next player" do
+    game = games(:full_game)
+    game.update!(status: :bidding)
+    game = Game.find(game.id)
+    game.place_bid!(player: game.current_bidder, amount: 7)
+    3.times { Game.find(game.id).then { |g| g.place_bid!(player: g.current_bidder, amount: nil) } }
+    game = Game.find(game.id)
+    player = game.active_player
+    clear_enqueued_jobs
+
+    game.play_card!(game.current_trick.playable_cards(player).first)
+
+    next_player = Game.find(game.id).active_player
+    assert_not_equal player, next_player
+    assert_enqueued_with job: TurnNotificationJob, args: [ next_player ]
+  end
+
+  test "turn_player is the bidder while bidding, the active player while playing and nobody when done" do
+    game = games(:full_game)
+    assert_nil game.turn_player
+
+    game.update!(status: :bidding)
+    assert_equal game.current_bidder, game.turn_player
+
+    game.update!(status: :done)
+    assert_nil game.turn_player
   end
 end
