@@ -107,11 +107,25 @@ class GameTable
   def last_trick
     return @last_trick if defined?(@last_trick)
 
-    @last_trick = game.last_completed_trick if game.playing? && current_trick_cards.empty?
+    @last_trick = if game.bidding?
+      game.last_hand_trick_summary
+    elsif game.playing? && current_trick_cards.empty?
+      TrickSummary.from_trick(game.last_completed_trick)
+    end
+  end
+
+  def previous_trick
+    return @previous_trick if defined?(@previous_trick)
+
+    @previous_trick = TrickSummary.from_trick(game.last_completed_trick) if game.playing? && current_trick_cards.any?
+  end
+
+  def show_trick?
+    game.playing? || last_trick.present?
   end
 
   def trick_cards_by_position
-    cards = last_trick ? last_trick.cards.order(:trick_sequence).to_a : current_trick_cards
+    cards = last_trick ? last_trick.cards : current_trick_cards
     cards.index_by { |card| position_of(card.player) }
   end
 

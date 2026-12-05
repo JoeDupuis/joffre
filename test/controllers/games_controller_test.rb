@@ -482,6 +482,37 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".trick > .slot.-filled", 1
     assert_select ".trick > .slot.-winner", 0
     assert_select ".won-flash", 0
+    assert_select ".previous-trick .cards .card", 4
+    assert_select ".previous-trick .cards .card.-winner", 1
+  end
+
+  test "shows the final trick of the previous hand during bidding" do
+    game = games(:playing_game)
+    winner = players(:playing_game_player_two)
+    8.times do |i|
+      game.tricks.create!(sequence: i + 1, completed: true, value: 1, winner: winner)
+    end
+    game.cards.update_all(trick_id: game.tricks.first.id)
+    final = game.tricks.find_by!(sequence: 8)
+    game.players.order(:order).each.with_index(1) do |player, index|
+      player.cards.first.update_columns(trick_id: final.id, trick_sequence: index)
+    end
+    game.check_round_complete!
+
+    get game_url(game)
+
+    assert_response :success
+    assert game.reload.bidding?
+    assert_select ".trick.-last > .slot.-filled .playing-card", 4
+    assert_select ".trick > .slot.-winner", 1
+    assert_select ".trick-caption", text: "Last trick · Hand 1"
+    assert_select ".won-flash .tag", text: /takes it/
+  end
+
+  test "refreshes the table when the live connection comes back" do
+    get game_url(games(:playing_game))
+
+    assert_select "turbo-cable-stream-source[data-controller='live-refresh']"
   end
 
   test "shows the team's points for the round while playing" do

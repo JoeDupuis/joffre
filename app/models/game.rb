@@ -160,6 +160,7 @@ class Game < ApplicationRecord
   def check_round_complete!
     return unless all_cards_played?
 
+    update!(last_hand_trick: TrickSummary.snapshot(last_completed_trick))
     calculate_and_save_round_scores!
     rotate_dealer!
 
@@ -172,7 +173,7 @@ class Game < ApplicationRecord
 
   def rotate_dealer!
     current_dealer = dealer
-    new_dealer = ordered_players(current_dealer)[1]
+    new_dealer = players.find(ordered_players(current_dealer)[1].id)
 
     current_dealer.update!(dealer: false)
     new_dealer.update!(dealer: true)
@@ -206,6 +207,10 @@ class Game < ApplicationRecord
 
   def last_completed_trick
     tricks.where(completed: true).order(sequence: :desc).first
+  end
+
+  def last_hand_trick_summary
+    TrickSummary.from_snapshot(self, last_hand_trick)
   end
 
   def round_summaries
