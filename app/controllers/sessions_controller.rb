@@ -10,12 +10,12 @@ class SessionsController < ApplicationController
       start_new_session_for user
       redirect_to after_authentication_url
     else
-      redirect_to new_session_path, alert: t(".failure")
+      redirect_to new_session_path, alert: failure_message
     end
   end
 
   def destroy
     terminate_session
-    redirect_to new_session_path, notice: t(".success")
+    redirect_to new_session_path, notice: success_message
   end
 end

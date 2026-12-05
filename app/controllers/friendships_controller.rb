@@ -45,6 +45,6 @@ class FriendshipsController < ApplicationController
   def destroy
     @friendship = Current.user.received_friend_requests.or(Current.user.sent_friend_requests).find(params[:id])
     @friendship.destroy
-    redirect_to friendships_path, notice: t(".success")
+    redirect_to friendships_path, notice: success_message
   end
 end
