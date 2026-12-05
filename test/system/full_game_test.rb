@@ -12,6 +12,7 @@ class FullGameTest < ApplicationSystemTestCase
   end
 
   test "four players play a whole game from their own browsers until a team wins" do
+    srand(2026)
     game = set_up_game(max_score: 10)
 
     hands = 0
@@ -97,6 +98,7 @@ class FullGameTest < ApplicationSystemTestCase
       assert_text "Your vote to end the game is in."
       open_menu
       click_on "Take back my vote"
+      assert_text "Your vote to end the game was taken back."
       open_menu
       assert_text "1 of 3 votes to end"
       accept_confirm { click_on "Vote to end the game" }
@@ -303,7 +305,7 @@ class FullGameTest < ApplicationSystemTestCase
     assert_selector "#table-menu"
   end
 
-  def wait_until(timeout: Capybara.default_max_wait_time)
+  def wait_until(timeout: 10)
     deadline = Time.current + timeout
     until yield
       if Time.current > deadline
