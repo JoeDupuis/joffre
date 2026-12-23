@@ -39,6 +39,12 @@
     <div class="breakdown">
       <span class="chip"><%= t("games.round_result.taken", us: summary.points_taken(us).to_i, them: summary.points_taken(them).to_i) %></span>
     </div>
+    <% if table.last_trick %>
+      <div class="last-trick">
+        <h3 class="section-title"><%= t("games.game_over.final_trick") %></h3>
+        <%= render "games/table/final_trick", table:, trick: table.last_trick %>
+      </div>
+    <% end %>
   </div>
   <button type="button" class="overlay-button -primary" data-action="round-result#dismiss"><%= t("games.round_result.next") %></button>
 </div>

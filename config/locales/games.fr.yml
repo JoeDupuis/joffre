@@ -107,7 +107,6 @@ fr:
       takes_it: "Pli pour %{name}"
       takes_it_you: "Pli pour vous"
       collect_trick: "Ramasser le pli"
-      last_trick_of_hand: "Dernier pli · Main %{number}"
       previous_trick: "Pli précédent"
       previous_trick_label: "Pli précédent : %{cards}. Pli pour %{name}."
       card: "%{suit} %{rank}"
