@@ -26,6 +26,10 @@ module GamesHelper
     card.rank.zero? ? "cards/#{card.suite}-0-#{I18n.locale}.svg" : "cards/#{card.suite}-#{card.rank}.svg"
   end
 
+  def card_face_urls
+    Card.suites.keys.product((0..7).to_a).map { |suite, rank| image_path(card_face(Card.new(suite:, rank:))) }
+  end
+
   def hero_cards
     [ [ "blue", 0 ], [ "green", 0 ], [ "brown", -3 ], [ "red", 5 ] ].map do |suite, score_modifier|
       Card.new(suite:, rank: 0, score_modifier:)

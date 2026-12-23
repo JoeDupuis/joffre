@@ -18,7 +18,8 @@ export default class extends Controller {
     game: Number,
     move: Number,
     hold: Number,
-    behind: Boolean
+    behind: Boolean,
+    faces: Array
   }
 
   connect() {
@@ -41,6 +42,7 @@ export default class extends Controller {
     this.observer = new MutationObserver(() => this.connectionChanged(stream))
     if (stream) this.observer.observe(stream, { attributes: true, attributeFilter: ["connected"] })
 
+    this.loadFaces()
     this.adopt()
   }
 
@@ -65,6 +67,14 @@ export default class extends Controller {
     this.stayAwake()
     if (this.current) this.settle()
     this.sync()
+  }
+
+  loadFaces() {
+    this.faces = this.facesValue.map((url) => {
+      const image = new Image()
+      image.src = url
+      return image
+    })
   }
 
   streamed(event) {

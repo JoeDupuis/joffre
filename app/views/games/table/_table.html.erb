@@ -7,7 +7,8 @@
      data-live-table-game-value="<%= table.game.id %>"
      data-live-table-move-value="<%= table.move&.number.to_i %>"
      data-live-table-hold-value="<%= table.move&.hold.to_i %>"
-     data-live-table-behind-value="<%= table.past? %>">
+     data-live-table-behind-value="<%= table.past? %>"
+     data-live-table-faces-value="<%= card_face_urls.to_json %>">
   <div class="stage">
     <%= render "games/table/topbar", table: %>
     <%= render "games/table/felt", table: %>
