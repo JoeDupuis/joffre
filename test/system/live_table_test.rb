@@ -35,23 +35,67 @@ class LiveTableTest < ApplicationSystemTestCase
     assert_predicate @viewer.reload, :voted_to_end?
   end
 
-  test "a first touch lifts a card and a second one plays it" do
-    player = @game.active_player
-    sign_in(player.user)
-    visit game_path(@game)
-    assert_text "Your turn — play a card"
+  test "one tap plays a card" do
+    player = open_table_on_your_turn
 
-    touch_first_playable_card
-    assert_selector ".hand .slot.-lifted", count: 1
-    assert_text "Tap again to play"
+    touch(0, 0)
+
+    assert_selector ".hand .slot", count: 7
+    assert_equal 7, player.cards.in_hand.count
+  end
+
+  test "a card dragged to the middle is played, even when the table refreshes on the way" do
+    player = open_table_on_your_turn
+    card = first(".hand .slot.-playable").value.to_i
+
+    touch(0, -60, -150, hold: true)
+    assert_selector ".hand .slot.-held.-ready", count: 1
+    assert_text "Let go to play"
+    @game.touch
+    perform_enqueued_jobs { @game.broadcast_refresh }
+    sleep 1
+    assert_selector ".hand .slot.-held", count: 1
     assert_equal 8, player.cards.in_hand.count
 
-    @game.touch
-    perform_enqueued_jobs { @game.broadcast_refresh_later }
-    sleep 1
-    assert_selector ".hand .slot.-lifted", count: 1
+    let_go
+    assert_selector ".trick > .slot.-S.-filled"
+    assert_selector ".hand .slot", count: 7
+    assert_equal 1, player.cards.find(card).trick.sequence
+  end
 
-    touch_first_playable_card
+  test "a short flick up plays a card" do
+    player = open_table_on_your_turn
+
+    touch(0, -40, -80, pause: 0)
+
+    assert_selector ".hand .slot", count: 7
+    assert_equal 7, player.cards.in_hand.count
+  end
+
+  test "a card that is not brought to the middle goes back to the hand" do
+    player = open_table_on_your_turn
+
+    touch(0, 25, 40)
+    assert_no_selector ".hand .slot.-held"
+    touch(0, -100, -150, -20, -10)
+    assert_no_selector ".hand .slot.-held"
+    assert_text "Your turn — play a card"
+
+    sleep 0.5
+    assert_selector ".hand .slot.-playable", count: 8
+    assert_equal 8, player.cards.in_hand.count
+  end
+
+  test "a card can be dragged with the mouse, and putting it back does not play it" do
+    player = open_table_on_your_turn
+    mouse = page.driver.browser.action
+
+    mouse.move_to(first(".hand .slot.-playable").native).click_and_hold.move_by(40, -20).pause(duration: 0.2).move_by(-40, 20).pause(duration: 0.2).release.perform
+    sleep 0.5
+    assert_equal 8, player.cards.in_hand.count
+
+    mouse = page.driver.browser.action
+    mouse.move_to(first(".hand .slot.-playable").native).click_and_hold.move_by(80, -250).pause(duration: 0.2).release.perform
     assert_selector ".hand .slot", count: 7
     assert_equal 7, player.cards.in_hand.count
   end
@@ -82,12 +126,32 @@ class LiveTableTest < ApplicationSystemTestCase
 
   private
 
-  def touch_first_playable_card
-    execute_script(<<~JS)
-      document.querySelector(".hand .slot.-playable").dispatchEvent(
-        new PointerEvent("click", { pointerType: "touch", detail: 1, bubbles: true, cancelable: true })
-      )
+  def open_table_on_your_turn
+    player = @game.active_player
+    sign_in(player.user)
+    visit game_path(@game)
+    assert_text "Your turn — play a card"
+    assert_selector "#game-stream[connected]", visible: :all
+    player
+  end
+
+  def touch(*heights, pause: 100, hold: false)
+    box = evaluate_script(<<~JS)
+      (({ left, top }) => ({ x: left + 12, y: top + 40 }))(document.querySelector(".hand .slot.-playable").getBoundingClientRect())
     JS
+    heights.each_with_index do |height, index|
+      send_touch(index.zero? ? "touchStart" : "touchMove", [ { x: box["x"], y: box["y"] + height } ])
+      sleep pause / 1000.0
+    end
+    let_go unless hold
+  end
+
+  def let_go
+    send_touch("touchEnd", [])
+  end
+
+  def send_touch(type, points)
+    page.driver.browser.execute_cdp("Input.dispatchTouchEvent", type:, touchPoints: points)
   end
 
   def play_next_card

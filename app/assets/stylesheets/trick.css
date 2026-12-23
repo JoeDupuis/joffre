@@ -154,7 +154,7 @@
   display: none;
 }
 
-.collected-cards {
+:is(.collected-cards, .thrown-card) {
   position: absolute;
   inset: 0;
   z-index: 30;

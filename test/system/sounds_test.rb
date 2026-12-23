@@ -30,17 +30,16 @@ class SoundsTest < ApplicationSystemTestCase
     assert_played "card", "card", "card", "card", "sweep", "card"
   end
 
-  test "a tap lifts a card and a card you cannot play knocks" do
+  test "lifting a card makes a sound and a card you cannot play knocks" do
     @game.play_card!(@you.cards.in_hand.blue.first)
     follower = @game.reload.active_player
     follower.user.update!(password: "password")
     open_table(@game, follower)
 
-    tap_card(".slot.-playable")
-    assert_selector ".hand .slot.-lifted"
+    page.driver.browser.action.move_to(first(".hand .slot.-playable").native).click_and_hold.move_by(30, -10).pause(duration: 0.2).release.perform
     assert_played "lift"
 
-    tap_card(".slot.-dim")
+    find(".hand .slot.-dim", match: :first).click
     assert_played "lift", "refuse"
   end
 
@@ -111,12 +110,6 @@ class SoundsTest < ApplicationSystemTestCase
     deadline = Time.current + 5
     sleep 0.05 until evaluate_script("window.played").size >= names.size || Time.current > deadline
     assert_equal names, evaluate_script("window.played")
-  end
-
-  def tap_card(selector)
-    execute_script <<~JS, find(".hand #{selector}", match: :first)
-      arguments[0].dispatchEvent(new PointerEvent("click", { bubbles: true, cancelable: true, detail: 1, pointerType: "touch" }))
-    JS
   end
 
   def play(count)

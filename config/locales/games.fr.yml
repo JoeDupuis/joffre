@@ -103,7 +103,7 @@ fr:
       bid_help: "Annoncez les points de votre équipe · %{min}–%{max}"
       dealer_must_bid: "Tout le monde a passé — le donneur doit annoncer"
       must_follow: "Suivez la couleur : %{suit}"
-      tap_again: "Touchez encore pour jouer %{card}"
+      let_go: "Relâchez pour jouer %{card}"
       takes_it: "Pli pour %{name}"
       takes_it_you: "Pli pour vous"
       collect_trick: "Ramasser le pli"
