@@ -170,8 +170,7 @@ export default class extends Controller {
 
     if (!repeats && this.uncollectedTrick && !this.element.querySelector(".hand .slot")) {
       this.collectTrick()
-      this.timer = setTimeout(() => this.advance(), COLLECT_TIME * this.paceValue)
-      return
+      return this.pauseForCollect()
     }
 
     this.queue.shift()
@@ -258,8 +257,10 @@ export default class extends Controller {
   collect(event) {
     this.collectTrick()
     if (event.detail === 0) this.element.querySelector(".hand .slot.-playable")?.focus()
-    if (this.sending) return
+    if (!this.sending) this.pauseForCollect()
+  }
 
+  pauseForCollect() {
     this.shownAt = Date.now()
     this.hold = COLLECT_TIME
     this.advance()
