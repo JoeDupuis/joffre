@@ -1,12 +1,13 @@
 class PlayerNames
   LIMIT = 16
+  ACCENTS = '\u0300-\u036F\u1AB0-\u1AFF\u1DC0-\u1DFF'
   RIGHT_TO_LEFT = /[\p{Arabic}\p{Hebrew}]/
 
   def self.clean(name)
     name.to_s.scrub("").unicode_normalize(:nfc)
       .gsub(/[\u3164\u2800\uFFA0\u115F\u1160]/, " ")
       .gsub(/[[\p{Cc}\p{Cf}]&&[^\s\u200C\u200D]]/, "")
-      .gsub(/(\p{M}{2})\p{M}+/, '\1')
+      .gsub(/([#{ACCENTS}]{2})[#{ACCENTS}]+/, '\1')
       .gsub(/\A[\u200C\u200D\s]+|[\u200C\u200D\s]+\z/, "")
       .squish
   end
@@ -57,10 +58,17 @@ class PlayerNames
   end
 
   def number(short)
-    seen = Hash.new(0)
+    taken = short.values.to_set(&:downcase)
+    used = Set.new
     short.transform_values do |text|
-      count = seen[text.downcase] += 1
-      count == 1 ? text : "#{cut(text, LIMIT - 2)} #{count}"
+      label = text
+      count = 1
+      while used.include?(label.downcase) || (count > 1 && taken.include?(label.downcase))
+        count += 1
+        label = "#{cut(text, LIMIT - 2)} #{count}"
+      end
+      used << label.downcase
+      label
     end
   end
 

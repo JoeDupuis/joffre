@@ -59,6 +59,9 @@ en:
       bids_from: "Bidding starts at %{min}"
       sets_trump: "The first card you play sets trump"
       trick: "Trick"
+      cards_left:
+        one: "1 card left"
+        other: "%{count} cards left"
       trick_of: "%{number} / %{total}"
       your_turn_play: "Your turn — play a card"
       your_turn_bid: "Your turn — make a bid"

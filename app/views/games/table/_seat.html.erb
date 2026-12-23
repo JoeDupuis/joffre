@@ -14,7 +14,7 @@
     </span>
   </div>
   <% cards_left = table.cards_left(player) %>
-  <div class="fan" style="--count: <%= cards_left %>">
+  <div class="fan" role="img" aria-label="<%= t("games.table.cards_left", count: cards_left) %>">
     <% cards_left.times do %>
       <span class="back" aria-hidden="true"></span>
     <% end %>

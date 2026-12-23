@@ -17,6 +17,7 @@ class PlayerNamesTest < ActiveSupport::TestCase
   test "numbers players with the same name" do
     assert_equal [ "Marc", "marc 2", "Marc 3" ], labels("Marc", "marc", "Marc")
     assert_equal [ "WWWWWWWWWWWWWWW…", "WWWWWWWWWWWWW… 2" ], labels("W" * 20, "W" * 20)
+    assert_equal [ "Marc", "Marc 3", "Marc 2" ], labels("Marc", "Marc", "Marc 2")
   end
 
   test "isolates right to left names" do
@@ -39,6 +40,12 @@ class PlayerNamesTest < ActiveSupport::TestCase
     assert_equal "", PlayerNames.clean("\u200B\u3164\u200D")
     assert_operator PlayerNames.clean("Z#{"\u0338" * 30}").length, :<=, 3
     assert_equal "Élodie", PlayerNames.clean("E\u0301lodie")
+  end
+
+  test "keeps the vowel and tone marks of other scripts" do
+    [ "ကျော်", "ज़ाँ", "น้ำผึ้ง", "Nguyễn" ].each do |name|
+      assert_equal name.unicode_normalize(:nfc), PlayerNames.clean(name)
+    end
   end
 
   private

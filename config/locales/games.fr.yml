@@ -59,6 +59,9 @@ fr:
       bids_from: "Les annonces commencent à %{min}"
       sets_trump: "Votre première carte fixe l’atout"
       trick: "Pli"
+      cards_left:
+        one: "%{count} carte restante"
+        other: "%{count} cartes restantes"
       trick_of: "%{number} / %{total}"
       your_turn_play: "À vous — jouez une carte"
       your_turn_bid: "À vous — annoncez"

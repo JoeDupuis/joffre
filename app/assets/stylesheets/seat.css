@@ -291,9 +291,31 @@
       }
     }
 
-    & > .fan,
-    &:is(.-left, .-right) > .fan {
-      display: none;
+    &:is(.-partner, .-partner:has(.bubble), .-left, .-right) > .fan {
+      flex: none;
+      order: 0;
+      display: block;
+      height: auto;
+      margin: 0;
+      padding: 0;
+
+      & > .back {
+        display: none;
+      }
+
+      & > .count {
+        width: 19px;
+        height: 26px;
+        display: grid;
+        place-items: center;
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1;
+        color: var(--ink);
+        background: linear-gradient(var(--paper) 0 0) center / 100% 17px no-repeat, var(--weave);
+        border: 1.5px solid var(--paper);
+        border-radius: 4px;
+      }
     }
 
     &.-left,
@@ -329,8 +351,9 @@
     &.-partner:has(.bubble),
     &.-left,
     &.-right {
-      flex-flow: column nowrap;
+      flex-flow: row wrap;
       align-items: center;
+      justify-content: center;
       gap: 5px;
       max-width: calc((100% - 28px) / 3);
     }
@@ -361,5 +384,18 @@
         white-space: nowrap;
       }
     }
+  }
+}
+
+@container felt (max-height: 339.98px) {
+  .seating.-bidding .seat > .fan {
+    display: none;
+  }
+}
+
+@container felt (max-height: 339.98px) and (min-width: 560.02px) and (max-width: 760px) {
+  .seating.-bidding .seat .bubble {
+    padding-inline: 7px;
+    font-size: 14px;
   }
 }

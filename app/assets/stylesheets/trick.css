@@ -200,11 +200,12 @@
   & .trick-caption {
     grid-row: 2;
     align-self: end;
-    margin-bottom: calc(clamp(34px, 100cqh / 9, 58px) * 1.5 + 12px);
+    margin-bottom: calc(clamp(34px, 100cqh / 9, 58px) * 2.9 + 14px);
   }
 
   & .trick {
     grid-area: 2 / 1;
+    align-self: end;
   }
 
   & .trick-caption {
@@ -257,7 +258,7 @@
   }
 
   & > .amount {
-    font-size: clamp(56px, 100cqh / 4, 128px);
+    font-size: clamp(48px, 100cqh / 5.4, 128px);
     font-weight: 700;
     line-height: 1;
   }
@@ -366,8 +367,26 @@
       }
     }
 
-    & > .tag {
+    &:has(> .tag) > .slot {
       display: none;
+    }
+
+    & > .tag {
+      position: static;
+      flex-flow: row wrap;
+      align-items: baseline;
+      gap: 0 8px;
+
+      & > .line + .line {
+        font-size: 20px;
+      }
+
+      & > .line.-tip {
+        flex-basis: 100%;
+        max-width: none;
+        margin: 0;
+        font-size: 16px;
+      }
     }
   }
 
@@ -419,5 +438,11 @@
 @container felt (max-height: 74.98px) {
   .seating.-bidding .auction {
     display: none;
+  }
+}
+
+@container felt (min-height: 340px) and (max-width: 560px) {
+  .auction > .who {
+    max-width: calc(100cqw - 240px);
   }
 }
