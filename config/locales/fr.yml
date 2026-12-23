@@ -121,6 +121,10 @@ fr:
       bid: "C’est à vous d’annoncer."
       play: "C’est à vous de jouer une carte."
       new_hand: "Nouvelle donne. Vous annoncez en premier."
+  sounds:
+    label: "Sons"
+    "on": "Oui"
+    "off": "Non"
   push_subscriptions:
     toggle:
       label: "Alertes de tour"

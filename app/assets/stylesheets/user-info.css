@@ -24,6 +24,11 @@
     margin: var(--space-sm) 0;
     padding: var(--space-sm) 0;
     border-block: 1px solid var(--line);
+
+    & + .language-row {
+      margin-top: calc(-1 * var(--space-sm));
+      border-top: none;
+    }
   }
 
   & > .account {

@@ -1,0 +1,7 @@
+<div class="language-row" data-controller="sounds">
+  <span class="label"><%= t("sounds.label") %></span>
+  <div class="segmented" role="group" aria-label="<%= t("sounds.label") %>">
+    <button type="button" class="segment -on" aria-pressed="true" data-sounds-target="choice" data-action="sounds#choose" data-sounds-on-param="true"><%= t("sounds.on") %></button>
+    <button type="button" class="segment" aria-pressed="false" data-sounds-target="choice" data-action="sounds#choose" data-sounds-on-param="false"><%= t("sounds.off") %></button>
+  </div>
+</div>

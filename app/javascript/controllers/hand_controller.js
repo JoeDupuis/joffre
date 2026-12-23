@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { play } from "sounds"
 
 export default class extends Controller {
   static targets = ["flag"]
@@ -27,6 +28,7 @@ export default class extends Controller {
     event.preventDefault()
     this.lower()
     this.lift(slot)
+    play("lift", { buzz: true })
   }
 
   lift(slot) {
@@ -47,6 +49,7 @@ export default class extends Controller {
   refuse(event) {
     const slot = event.currentTarget
     this.lower()
+    play("refuse", { buzz: true })
     slot.classList.remove("-shake")
     void slot.offsetWidth
     slot.classList.add("-shake")

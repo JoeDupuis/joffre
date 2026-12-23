@@ -2,6 +2,7 @@
 import "@hotwired/turbo-rails"
 import "refresh_queue"
 import "screen_transitions"
+import "sounds"
 import "controllers"
 
 if ("serviceWorker" in navigator) {
