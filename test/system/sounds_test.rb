@@ -65,6 +65,17 @@ class SoundsTest < ApplicationSystemTestCase
     assert_selector ".user-info .segment.-on", text: "On"
   end
 
+  test "sounds can be turned off when the browser keeps no storage" do
+    open_table
+    execute_script "Storage.prototype.getItem = Storage.prototype.setItem = () => { throw new Error('blocked') }"
+
+    find(".topbar .icon-button").click
+    within("#table-menu .language-row", text: "Sounds") { click_on "Off" }
+    assert_selector "#table-menu .segment.-on", text: "Off"
+    click_on "Close"
+    assert_played "button", "button"
+  end
+
   test "a bid and a pass sound different" do
     game = games(:bidding_game)
     bidder = game.current_bidder

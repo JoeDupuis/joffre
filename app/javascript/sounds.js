@@ -32,23 +32,23 @@ const TOO_LATE = 300
 
 const clips = {}
 const lastFile = {}
-let loading = null
+let choice = null
 let context = null
 
 export function soundsOn() {
   try {
-    return localStorage.getItem(KEY) !== "off"
-  } catch {
-    return true
-  }
+    choice = localStorage.getItem(KEY) || choice
+  } catch {}
+  return choice !== "off"
 }
 
 export function turnSounds(on) {
+  choice = on ? "on" : "off"
   try {
-    localStorage.setItem(KEY, on ? "on" : "off")
+    localStorage.setItem(KEY, choice)
   } catch {}
   if (on) {
-    load()
+    loadAll()
     wake()
   }
 }
@@ -62,11 +62,8 @@ export async function play(name, { buzz = false } = {}) {
 
   const askedAt = performance.now()
   if (context.state !== "running") await context.resume().catch(() => {})
-  await load()
-  if (context.state !== "running" || performance.now() - askedAt > TOO_LATE) return
-
-  const clip = clips[pickFile(name, sound.files)]
-  if (!clip) return
+  const clip = await load(pickFile(name, sound.files))
+  if (!clip || context.state !== "running" || performance.now() - askedAt > TOO_LATE) return
 
   const beats = sound.beats || [0]
   beats.forEach((beat) => start(clip, sound, beat))
@@ -88,17 +85,19 @@ function pickFile(name, files) {
   return lastFile[name] = others[Math.floor(Math.random() * others.length)]
 }
 
-function load() {
-  return loading ||= Promise.all(Object.entries(FILES).map(async ([name, url]) => {
-    try {
-      const response = await fetch(url)
-      if (!response.ok) throw new Error(`Sound request failed with ${response.status}`)
+function load(file) {
+  return clips[file] ||= fetchClip(FILES[file]).catch(() => { delete clips[file] })
+}
 
-      clips[name] = await new OfflineAudioContext(1, 1, 44100).decodeAudioData(await response.arrayBuffer())
-    } catch {
-      loading = null
-    }
-  }))
+function loadAll() {
+  Object.keys(FILES).forEach(load)
+}
+
+async function fetchClip(url) {
+  const response = await fetch(url)
+  if (!response.ok) throw new Error(`Sound request failed with ${response.status}`)
+
+  return new OfflineAudioContext(1, 1, 44100).decodeAudioData(await response.arrayBuffer())
 }
 
 function wake() {
@@ -119,4 +118,4 @@ document.addEventListener("click", (event) => {
   if (button && !button.matches(OWN_SOUND)) play("button", { buzz: true })
 }, { capture: true })
 
-if (soundsOn()) load()
+if (soundsOn()) loadAll()
