@@ -130,6 +130,7 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     assert_predicate game.reload, :done?
     sign_in_as(game.owner)
 
+    catch_up(game)
     get game_url(game)
 
     assert_select "#game-over .final-trick .playing-card", 4
