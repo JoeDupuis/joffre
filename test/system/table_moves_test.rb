@@ -63,6 +63,45 @@ class TableMovesTest < ApplicationSystemTestCase
     assert_equal 1, @game.moves.count
   end
 
+  test "going back to a game does not replay moves already watched" do
+    open_table
+    play_from_hand
+    assert_text "is playing…"
+    play(3)
+    assert_selector ".trick.-last > .slot.-filled", count: 4
+    play(1) unless @game.reload.active_player == @you
+    wait_until { @you.reload.seen_move == @game.moves.maximum(:number) }
+
+    execute_script "Turbo.visit('/games')"
+    assert_no_selector ".table-app"
+    execute_script "window.asked = []; const send = window.fetch; window.fetch = (...args) => { window.asked.push(String(args[0])); return send(...args) }"
+    go_back
+    assert_selector ".table-app"
+    wait_until { evaluate_script("window.asked.some((url) => url.includes('/moves'))") }
+
+    asked = evaluate_script("window.asked.filter((url) => url.includes('after='))")
+    assert_equal [ @game.moves.maximum(:number).to_s ], asked.map { |url| url[/after=(\d+)/, 1] }.uniq
+  end
+
+  test "a move made before the connection is ready still shows" do
+    sign_in
+    execute_script <<~JS
+      const send = WebSocket.prototype.send
+      window.held = []
+      WebSocket.prototype.send = function (...args) { window.held.push(() => send.apply(this, args)) }
+      window.release = () => { WebSocket.prototype.send = send; window.held.forEach((go) => go()) }
+      Turbo.visit("#{game_path(@game)}")
+    JS
+    assert_selector ".table-app"
+    assert_selector ".hand .slot.-playable", count: 8
+    sleep 0.5
+    play(1)
+    assert_no_selector ".trick > .slot.-filled", wait: 0.5
+
+    execute_script "window.release()"
+    assert_selector ".trick > .slot.-filled", count: 1
+  end
+
   test "quick turns by others show one at a time" do
     open_table
     play_from_hand

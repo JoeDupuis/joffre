@@ -5,7 +5,7 @@ const PARTS = ["table-topbar", "table-felt", "table-panel", "table-results", "ta
 const AWAY_AFTER = 5000
 const AWAKE_FOR = 3 * 60 * 1000
 const OPENING_HOLD = 900
-const SEND_TIMEOUT = 15000
+const REQUEST_TIMEOUT = 15000
 const LONGEST_RETRY = 15000
 
 export default class extends Controller {
@@ -27,7 +27,6 @@ export default class extends Controller {
     this.queue = []
     this.reported = 0
     this.sending = false
-    this.connectionLost = false
     this.hiddenAt = document.hidden ? Date.now() : null
 
     this.listeners = new AbortController()
@@ -39,6 +38,7 @@ export default class extends Controller {
     window.addEventListener("online", () => this.sync(), { signal })
 
     const stream = document.getElementById("game-stream")
+    this.connectionLost = !stream?.hasAttribute("connected")
     this.observer = new MutationObserver(() => this.connectionChanged(stream))
     if (stream) this.observer.observe(stream, { attributes: true, attributeFilter: ["connected"] })
 
@@ -121,7 +121,7 @@ export default class extends Controller {
     this.stale = false
 
     try {
-      const response = await fetch(`${this.movesUrlValue}?${new URLSearchParams(params)}`, { headers: { Accept: "text/html" }, cache: "no-store" })
+      const response = await fetch(`${this.movesUrlValue}?${new URLSearchParams(params)}`, { headers: { Accept: "text/html" }, cache: "no-store", signal: AbortSignal.timeout(REQUEST_TIMEOUT) })
       if (epoch !== this.epoch) return
       if (response.redirected || response.status === 404) return this.leave()
       if (!response.ok) throw new Error(`Moves request failed with ${response.status}`)
@@ -188,6 +188,9 @@ export default class extends Controller {
     this.shown = Number(move)
     this.hold = Number(hold)
     this.current = past !== "true"
+    this.moveValue = this.shown
+    this.holdValue = this.hold
+    this.behindValue = !this.current
 
     if (!this.current) return
 
@@ -284,7 +287,7 @@ export default class extends Controller {
 
   async send(url, body) {
     try {
-      const response = await fetch(url, { method: "POST", body, headers: { Accept: "application/json" }, signal: AbortSignal.timeout(SEND_TIMEOUT) })
+      const response = await fetch(url, { method: "POST", body, headers: { Accept: "application/json" }, signal: AbortSignal.timeout(REQUEST_TIMEOUT) })
       if (response.ok) return
       if (response.status !== 422) throw new Error(`Move failed with ${response.status}`)
 
@@ -347,8 +350,9 @@ export default class extends Controller {
     if (document.hidden) return
 
     this.sleepTimer = setTimeout(() => this.letSleep(), AWAKE_FOR)
-    if (!navigator.wakeLock || (this.wakeLock && !this.wakeLock.released)) return
+    if (!navigator.wakeLock || this.askingToStayAwake || (this.wakeLock && !this.wakeLock.released)) return
 
+    this.askingToStayAwake = true
     try {
       const lock = await navigator.wakeLock.request("screen")
       if (this.element.isConnected) {
@@ -356,7 +360,10 @@ export default class extends Controller {
       } else {
         lock.release()
       }
-    } catch {}
+    } catch {
+    } finally {
+      this.askingToStayAwake = false
+    }
   }
 
   letSleep() {
