@@ -500,7 +500,26 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".trick > .slot.-winner", 1
     assert_select ".trick > .slot.-winner .points", text: "+#{trick.value}"
     assert_select ".won-flash .tag", text: /take/
-    assert_select ".trick > .tag", 0
+    assert_select ".trick[data-taken-by] > .tag", text: /Trick\s*2 \/ 8/
+    assert_select ".previous-trick.-uncollected", 1
+  end
+
+  test "only the winner of a trick can pick it up, and the points wait for it" do
+    game = games(:playing_game)
+    4.times { game.play_card!(game.reload.active_player.playable_cards.first) }
+    trick = game.last_completed_trick
+    catch_up(game)
+
+    game.players.each do |player|
+      sign_in_as(player.user)
+      get game_url(game)
+
+      side = player.team == trick.winner.team ? "us" : "them"
+      assert_select ".trick[data-taken-by='#{side}']", 1
+      assert_select ".trick > button.collect", player == trick.winner ? 1 : 0
+      assert_select ".score-pill .team.-#{side} .round.-before", text: "0"
+      assert_select ".score-pill .team.-#{side} .round:not(.-before)", text: "+#{trick.value}"
+    end
   end
 
   test "showing the game between tricks does not create or modify tricks" do

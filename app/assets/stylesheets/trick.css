@@ -138,6 +138,34 @@
   }
 }
 
+.trick > .collect {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 12px;
+  cursor: grab;
+}
+
+.stage:not(.-collected) :is(.trick[data-taken-by] > .tag, .previous-trick.-uncollected),
+.stage.-collected :is(.trick[data-taken-by] > :is(.slot, .collect), .trick[data-taken-by] ~ .won-flash) {
+  display: none;
+}
+
+.collected-cards {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  pointer-events: none;
+
+  & > .playing-card {
+    position: absolute;
+  }
+}
+
 .won-flash {
   position: absolute;
   inset: 0;
@@ -347,7 +375,7 @@
       }
     }
 
-    &:has(> .tag) > .slot {
+    &:not([data-taken-by]):has(> .tag) > .slot {
       display: none;
     }
 

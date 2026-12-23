@@ -106,6 +106,7 @@ fr:
       tap_again: "Touchez encore pour jouer %{card}"
       takes_it: "Pli pour %{name}"
       takes_it_you: "Pli pour vous"
+      collect_trick: "Ramasser le pli"
       previous_trick: "Pli précédent"
       previous_trick_label: "Pli précédent : %{cards}. Pli pour %{name}."
       card: "%{suit} %{rank}"

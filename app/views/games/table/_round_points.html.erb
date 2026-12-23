@@ -1,0 +1,4 @@
+<% if table.uncollected_trick %>
+  <span class="round -before" title="<%= t("games.table.round_points", points: table.collected_points(team)) %>"><%= signed_points(table.collected_points(team)) %></span>
+<% end %>
+<span class="round" title="<%= t("games.table.round_points", points: table.round_points(team)) %>"><%= signed_points(table.round_points(team)) %></span>
