@@ -126,14 +126,41 @@ class TableMovesTest < ApplicationSystemTestCase
     assert_selector ".trick > .slot.-filled", count: 3, wait: 5
   end
 
+  test "the turn alert switch moves from the lobby to the menu when the game starts" do
+    with_vapid_keys do
+      lobby = Game.new(name: "Lobby alerts")
+      seats = @game.players.order(:id).map(&:user)
+      lobby.players.build(user: seats.first, owner: true, dealer: true, team: 1)
+      lobby.save!
+      seats.drop(1).each_with_index { |user, index| lobby.players.create!(user:, team: index.even? ? 2 : 1) }
+      lobby.players.order(:id).each_with_index { |player, index| player.update!(team: index.even? ? 1 : 2) }
+
+      sign_in
+      visit game_path(lobby)
+      assert_selector ".game-lobby .push-toggle", count: 1
+      assert_selector "turbo-cable-stream-source[connected]", visible: :all
+
+      lobby.reload.update!(status: :bidding)
+
+      assert_selector ".table-app .bid-panel"
+      assert_no_selector ".game-lobby", visible: :all
+      assert_selector ".push-toggle", count: 1, visible: :all
+      assert_selector ".table-app .push-toggle", count: 1, visible: :all
+    end
+  end
+
   private
 
-  def open_table
+  def sign_in
     visit new_session_path
     fill_in "email_address", with: @you.user.email_address
     fill_in "password", with: "password"
     click_on "Sign in"
     assert_text "Welcome to Joffre"
+  end
+
+  def open_table
+    sign_in
     visit game_path(@game)
     assert_selector ".table-app"
     assert_selector "#game-stream[connected]", visible: :all

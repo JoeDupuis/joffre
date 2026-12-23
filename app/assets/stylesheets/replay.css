@@ -85,8 +85,19 @@
   }
 }
 
-.table-app:has(.replay-bar:not([hidden])) .replay-button {
+.table-app:has(.replay-bar:not([hidden])) :is(.replay-button, .you-strip) {
   visibility: hidden;
+}
+
+@container table (max-width: 420px) {
+  .replay-bar > .caption {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: 16px;
+    line-height: 1.05;
+    white-space: normal;
+  }
 }
 
 .bid-button.-sent {

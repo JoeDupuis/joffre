@@ -1,7 +1,7 @@
 <% turbo_refreshes_with method: :morph, scroll: :preserve %>
 <% if @game.pending? %>
   <%= turbo_stream_from @game, id: "game-stream", data: { controller: "live-refresh" } %>
-  <div class="game-page">
+  <div class="game-page" id="game-lobby">
     <%= render "lobby" %>
   </div>
 <% else %>

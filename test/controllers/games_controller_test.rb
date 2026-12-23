@@ -799,6 +799,16 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the lobby offers turn alerts" do
+    game = games(:one)
+    sign_in_as(game.players.first.user)
+
+    with_vapid_keys do
+      get game_url(game)
+      assert_select ".game-lobby [data-controller='push-notifications']", count: 1
+    end
+  end
+
   private
 
   def catch_up(game)
