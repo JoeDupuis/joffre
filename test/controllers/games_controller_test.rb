@@ -130,6 +130,7 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     assert_predicate game.reload, :done?
     sign_in_as(game.owner)
 
+    catch_up(game)
     get game_url(game)
 
     assert_select "#game-over .final-trick .playing-card", 4
@@ -491,6 +492,7 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     end
     trick = game.last_completed_trick
 
+    catch_up(game)
     get game_url(game)
 
     assert_response :success
@@ -508,6 +510,7 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
       player = game.reload.active_player
       game.play_card!(player.playable_cards.first)
     end
+    catch_up(game)
     before = game.tricks.order(:id).map(&:attributes)
 
     assert_no_difference "Trick.count" do
@@ -529,6 +532,7 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
       game.play_card!(player.playable_cards.first)
     end
 
+    catch_up(game)
     get game_url(game)
 
     assert_select ".trick.-last", 0
@@ -562,10 +566,34 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".won-flash .tag", text: /takes it/
   end
 
-  test "refreshes the table when the live connection comes back" do
+  test "the table follows its own live updates and the lobby refreshes the page" do
     get game_url(games(:playing_game))
+    assert_select "turbo-cable-stream-source#game-stream:not([data-controller])"
+    assert_select ".table-app[data-controller~='live-table']"
 
-    assert_select "turbo-cable-stream-source[data-controller='live-refresh']"
+    get game_url(games(:one))
+    assert_select "turbo-cable-stream-source#game-stream[data-controller='live-refresh']"
+  end
+
+  test "opens the table at the last move the player saw" do
+    game = games(:playing_game)
+    you = players(:playing_game_player_one)
+    game.play_card!(you.cards.find_by!(suite: :blue, rank: 3))
+    2.times { game.play_card!(game.reload.active_player.playable_cards.first) }
+
+    get game_url(game)
+
+    assert_select ".table-app[data-live-table-behind-value='true'][data-live-table-move-value='1']"
+    assert_select ".trick > .slot.-filled", 1
+    assert_select ".trick > .slot.-S.-filled"
+    assert_select ".replay-button", 0
+
+    catch_up(game)
+    get game_url(game)
+
+    assert_select ".table-app[data-live-table-behind-value='false'][data-live-table-move-value='3']"
+    assert_select ".trick > .slot.-filled", 3
+    assert_select ".replay-button", 1
   end
 
   test "shows the team's points for the round while playing" do
@@ -659,6 +687,7 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     second = game.reload.current_bidder
     game.place_bid!(player: second, amount: nil)
 
+    catch_up(game)
     get game_url(game)
 
     assert_select ".seat .bubble", text: "bid 7"
@@ -794,5 +823,21 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
       get games_url
       assert_select "[data-controller='push-notifications'][data-push-notifications-public-key-value=?]", Rails.configuration.x.vapid.public_key
     end
+  end
+
+  test "the lobby offers turn alerts" do
+    game = games(:one)
+    sign_in_as(game.players.first.user)
+
+    with_vapid_keys do
+      get game_url(game)
+      assert_select ".game-lobby [data-controller='push-notifications']", count: 1
+    end
+  end
+
+  private
+
+  def catch_up(game)
+    game.players.update_all(seen_move: game.moves.maximum(:number))
   end
 end

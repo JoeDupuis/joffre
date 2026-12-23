@@ -16,6 +16,7 @@ class Game < ApplicationRecord
 
   belongs_to :rematch, class_name: "Game", optional: true
   has_one :original, class_name: "Game", foreign_key: :rematch_id, dependent: :nullify
+  has_many :moves, dependent: :delete_all
   has_many :players, dependent: :destroy
   has_many :users, through: :players
   has_many :cards, dependent: :destroy
@@ -115,7 +116,7 @@ class Game < ApplicationRecord
       raise ArgumentError, "Player is not in this game" unless player.game_id == id
       raise ArgumentError, "Not a friend of the owner" unless replacement_candidates.include?(user)
 
-      player.update!(user:, voted_to_end: false, last_seen_at: nil)
+      player.update!(user:, voted_to_end: false, last_seen_at: nil, seen_move: moves.maximum(:number) || 0)
       TurnNotificationJob.perform_later(player) if turn_player == player
     end
   end
@@ -185,26 +186,40 @@ class Game < ApplicationRecord
     [ current_round_number, dealer.id, bids.count, cards.played.count ].join("-")
   end
 
+  def between_turns?
+    if bidding?
+      all_players_passed? || bid_complete?
+    elsif playing?
+      all_cards_played?
+    end
+  end
+
   def notify_turn_player(except: nil)
     player = turn_player
     TurnNotificationJob.perform_later(player) if player && player != except
   end
 
   def place_bid!(player:, amount:)
-    with_lock do
+    bid = with_lock do
       bid = bids.build(player: player, amount: amount)
 
       if bid.save
+        Move.record!(self, :bid, player:)
         if all_players_passed?
           handle_all_players_passed!
+          Move.record!(self, :redeal)
         elsif bid_complete?
           update!(status: :playing)
+          Move.record!(self, :contract)
         end
         notify_turn_player(except: (player unless playing?))
       end
 
       bid
     end
+
+    announce_move if bid.persisted?
+    bid
   end
 
   def handle_all_players_passed!
@@ -271,12 +286,14 @@ class Game < ApplicationRecord
       end
 
       trick.add_card(card)
+      Move.record!(self, :card, player: card.player)
 
       check_round_complete!
       notify_turn_player(except: (card.player if playing?))
-
-      card
     end
+
+    announce_move
+    card
   end
 
   def all_cards_played?
@@ -292,8 +309,10 @@ class Game < ApplicationRecord
 
     if game_complete?
       update!(status: :done)
+      Move.record!(self, :over)
     else
       reset_for_bidding!
+      Move.record!(self, :deal)
     end
   end
 
@@ -369,6 +388,12 @@ class Game < ApplicationRecord
 
   private
 
+  def announce_move
+    broadcast_refresh
+  rescue StandardError => error
+    Rails.error.report(error, context: { game_id: id })
+  end
+
   def seat_for!(user)
     players.find_by(user:) || raise(ArgumentError, "Not a player in this game")
   end
@@ -403,6 +428,7 @@ class Game < ApplicationRecord
   def setup_bidding_phase!
     assign_player_orders!
     deal_cards!
+    Move.record!(self, :deal)
     notify_turn_player
   end
 

@@ -8,7 +8,7 @@
     <div class="slot -<%= compass %> <%= "-filled" if card %> <%= "-winner" if winner %> <%= "-insulted" if insulted %>">
       <div class="place">
         <% if card %>
-          <%= render "games/table/card", card: %>
+          <%= render "games/table/card", card:, id: "trick-#{card.suite}-#{card.rank}" %>
         <% end %>
         <% if winner %>
           <span class="points <%= last_trick.value.negative? ? "-negative" : "-positive" %>"><%= signed_points(last_trick.value) %></span>
@@ -29,7 +29,7 @@
     </span>
   <% end %>
 </div>
-<% if table.game.bidding? %>
+<% if table.bidding? %>
   <div class="trick-caption"><%= t("games.table.last_trick_of_hand", number: table.hand_number - 1) %></div>
 <% end %>
 <% if last_trick %>

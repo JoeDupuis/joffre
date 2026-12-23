@@ -11,6 +11,8 @@ Rails.application.routes.draw do
     scope module: :games do
       resources :bids, only: [ :create ]
       resources :plays, only: [ :create ]
+      resources :moves, only: [ :index ]
+      resource :sighting, only: [ :create ]
       resource :end_vote, only: [ :create, :destroy ]
       resource :rematch, only: [ :create ]
       resource :hiding, only: [ :create ]

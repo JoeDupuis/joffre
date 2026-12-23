@@ -26,6 +26,10 @@ module GamesHelper
     card.rank.zero? ? "cards/#{card.suite}-0-#{I18n.locale}.svg" : "cards/#{card.suite}-#{card.rank}.svg"
   end
 
+  def card_face_urls
+    Card.suites.keys.product((0..7).to_a).map { |suite, rank| image_path(card_face(Card.new(suite:, rank:))) }
+  end
+
   def hero_cards
     [ [ "blue", 0 ], [ "green", 0 ], [ "brown", -3 ], [ "red", 5 ] ].map do |suite, score_modifier|
       Card.new(suite:, rank: 0, score_modifier:)
@@ -39,6 +43,32 @@ module GamesHelper
   def team_scores_for(game)
     scores = team_scores(game)
     game.players.find { |player| player.user_id == Current.user.id }&.team == 2 ? [ scores[2], scores[1] ] : [ scores[1], scores[2] ]
+  end
+
+  def move_caption(table)
+    move = table.move
+    return if move.nil?
+
+    player = table.seats.map(&:player).push(table.you).find { |seated| seated.id == move.player_id }
+    you = "_you" if player == table.you
+    name = seat_name(player, table) if player
+
+    case move.kind
+    when "bid"
+      amount = move.bid_amount
+      amount ? t("games.replay.bid#{you}", name:, amount:) : t("games.replay.pass#{you}", name:)
+    when "card"
+      played = t("games.replay.card#{you}", name:, card: card_label(move.played_card))
+      move.takes_trick? ? "#{played} #{trick_taken_text(TrickSummary.from_snapshot(table.game, move.state["last_trick"]), table)}" : played
+    when "deal"
+      t("games.replay.deal", number: move.state["hand_number"])
+    else
+      t("games.replay.#{move.kind}")
+    end
+  end
+
+  def trick_taken_text(trick, table)
+    trick.winner == table.you ? t("games.replay.takes_you") : t("games.replay.takes", name: seat_name(trick.winner, table))
   end
 
   def bid_progress(table)

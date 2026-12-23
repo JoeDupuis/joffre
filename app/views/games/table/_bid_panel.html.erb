@@ -6,23 +6,23 @@
       <span class="turn-flag"><%= t("games.table.your_turn_bid") %></span>
     <% elsif your_bid %>
       <span class="hint"><%= your_bid.amount ? t("games.table.you_bid", amount: your_bid.amount) : t("games.table.you_passed") %></span>
-    <% elsif table.active_player %>
+    <% elsif table.active_player && table.active_player != table.you %>
       <span class="hint"><%= t("games.table.waiting_bid", name: seat_name(table.active_player, table)) %></span>
     <% end %>
-    <%= render "games/table/dealer_chip" if table.you.dealer? %>
+    <%= render "games/table/dealer_chip" if table.dealer?(table.you) %>
   </div>
 
   <div class="hand" style="--count: <%= table.hand.size %>">
     <% table.hand.each_with_index do |card, index| %>
       <div class="slot" role="img" style="--i: <%= index %>" aria-label="<%= card_label(card) %>">
-        <%= render "games/table/card", card: %>
+        <%= render "games/table/card", card:, id: "hand-#{card.suite}-#{card.rank}" %>
       </div>
     <% end %>
   </div>
 
   <% if your_turn %>
     <% options = table.bid_options %>
-    <%= form_with url: game_bids_path(table.game), method: :post, class: "bid-grid", html: { style: "--cols: #{bid_columns(options.size + (table.can_pass? ? 1 : 0))}" } do %>
+    <%= form_with url: game_bids_path(table.game), method: :post, class: "bid-grid", html: { style: "--cols: #{bid_columns(options.size + (table.can_pass? ? 1 : 0))}" }, data: { action: "submit->live-table#bid" } do %>
       <% if table.can_pass? %>
         <%= button_tag t("games.table.pass"), name: "bid[amount]", value: "", class: "bid-button -pass" %>
       <% end %>

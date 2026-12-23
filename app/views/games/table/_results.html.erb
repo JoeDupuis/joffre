@@ -1,0 +1,4 @@
+<div id="table-results">
+  <%= render "games/table/round_result", table:, summary: table.last_round if table.show_last_round? %>
+  <%= render "games/table/game_over", table: table if table.over? && !table.past? %>
+</div>

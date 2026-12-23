@@ -1,8 +1,10 @@
 class GamesController < ApplicationController
   include ConsistentReads
+  include SteadyTable
+
   before_action :require_authentication
   before_action :set_game, only: [ :update, :destroy ]
-  read_consistently only: [ :index, :show ]
+  read_consistently only: :index
 
   def index
     games = Current.user.listed_games.to_a
@@ -27,7 +29,9 @@ class GamesController < ApplicationController
 
   def show
     Current.game = @game = Current.user.games.find_by(id: params[:id])
-    redirect_to games_path, alert: failure_message unless @game
+    return redirect_to games_path, alert: failure_message unless @game
+
+    render_steady_table(@game.id) { render_to_string :show } unless @game.pending?
   end
 
   def update

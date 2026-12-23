@@ -11,12 +11,30 @@ Capybara::Selenium::Driver::ChromeDriver.prepend(Module.new do
   end
 end)
 
+module OneGameChangeAtATime
+  LOCK = Monitor.new
+
+  def with_lock(...)
+    LOCK.synchronize { super }
+  end
+
+  def render_steady_table(...)
+    LOCK.synchronize { super }
+  end
+end
+
+Game.prepend(OneGameChangeAtATime)
+GamesController.prepend(OneGameChangeAtATime)
+Games::MovesController.prepend(OneGameChangeAtATime)
+
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   driven_by :selenium, using: :headless_chrome, screen_size: [ 1400, 1400 ] do |options|
     options.add_preference("credentials_enable_service", false)
     options.add_preference("profile.password_manager_enabled", false)
     options.add_preference("profile.password_manager_leak_detection", false)
   end
+
+  setup { Capybara.default_max_wait_time = 5 }
 
   def queue_adapter_for_test
     ActiveJob::QueueAdapters::InlineAdapter.new
