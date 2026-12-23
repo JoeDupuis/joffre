@@ -27,13 +27,17 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body class="<%= "-immersive" if content_for?(:immersive) %>">
+  <body class="<%= "-immersive" if content_for?(:immersive) %>" data-level="<%= content_for(:level) || 1 %>">
     <%= render "application/masthead" unless content_for?(:immersive) || content_for?(:hero) %>
     <%= yield :hero %>
     <div id="flash-messages" data-controller="flash">
       <%= render "application/flash_messages" %>
     </div>
-    <%= yield %>
+    <% if content_for?(:immersive) %>
+      <%= yield %>
+    <% else %>
+      <main class="screen"><%= yield %></main>
+    <% end %>
 
     <% if Rails.env.development? %>
       <% if authenticated? %>

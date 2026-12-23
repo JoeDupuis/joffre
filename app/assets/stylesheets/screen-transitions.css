@@ -1,0 +1,157 @@
+:root {
+  --glide: cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+
+html[data-transition] {
+  & .masthead,
+  & .hero {
+    view-transition-name: wall;
+  }
+
+  & .masthead > .wordmark,
+  & .hero > .wordmark {
+    view-transition-name: wordmark;
+    width: fit-content;
+  }
+
+  & .hero > .wordmark {
+    margin-inline: auto;
+  }
+
+  & .masthead > .links {
+    view-transition-name: links;
+  }
+
+  & .screen {
+    view-transition-name: leaving;
+  }
+
+  & .table-app {
+    view-transition-name: table;
+  }
+
+  & #flash-messages:has(.flash-alert) {
+    view-transition-name: flash;
+  }
+}
+
+html[data-arriving] .screen {
+  view-transition-name: arriving;
+}
+
+::view-transition-group(*) {
+  animation-duration: 0.34s;
+  animation-timing-function: var(--glide);
+}
+
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 0.34s;
+  animation-timing-function: var(--glide);
+}
+
+::view-transition-group(wall) {
+  overflow: clip;
+}
+
+::view-transition-old(wall),
+::view-transition-new(wall) {
+  height: 100%;
+  object-fit: cover;
+  object-position: bottom;
+}
+
+::view-transition-group(table) {
+  z-index: 1;
+}
+
+::view-transition-group(flash) {
+  z-index: 2;
+}
+
+html[data-transition="forward"] {
+  &::view-transition-old(leaving) {
+    animation-name: screen-exit-left;
+  }
+
+  &::view-transition-new(arriving) {
+    animation-name: screen-enter-right;
+  }
+}
+
+html[data-transition="back"] {
+  &::view-transition-old(leaving) {
+    animation-name: screen-exit-right;
+  }
+
+  &::view-transition-new(arriving) {
+    animation-name: screen-enter-left;
+  }
+}
+
+html[data-transition="fade"] {
+  &::view-transition-old(leaving) {
+    animation-duration: 0.12s;
+  }
+
+  &::view-transition-new(arriving) {
+    animation: screen-settle 0.26s 0.06s var(--glide) both;
+  }
+}
+
+html:is([data-transition="raise"], [data-transition="lower"]) {
+  &::view-transition-old(wall),
+  &::view-transition-old(wordmark),
+  &::view-transition-old(links),
+  &::view-transition-old(leaving),
+  &::view-transition-new(wall),
+  &::view-transition-new(wordmark),
+  &::view-transition-new(links),
+  &::view-transition-new(arriving) {
+    animation: none;
+  }
+}
+
+html[data-transition="raise"]::view-transition-new(table) {
+  animation: sheet-raise 0.42s var(--glide) both;
+}
+
+html[data-transition="lower"]::view-transition-old(table) {
+  animation: sheet-lower 0.32s cubic-bezier(0.5, 0, 0.85, 0.5) both;
+}
+
+@keyframes screen-exit-left {
+  to { transform: translateX(calc(-1 * min(100vw, 480px))); opacity: 0; }
+}
+
+@keyframes screen-enter-right {
+  from { transform: translateX(min(100vw, 480px)); opacity: 0; }
+}
+
+@keyframes screen-exit-right {
+  to { transform: translateX(min(100vw, 480px)); opacity: 0; }
+}
+
+@keyframes screen-enter-left {
+  from { transform: translateX(calc(-1 * min(100vw, 480px))); opacity: 0; }
+}
+
+@keyframes screen-settle {
+  from { transform: translateY(10px); opacity: 0; }
+}
+
+@keyframes sheet-raise {
+  from { transform: translateY(100%); }
+}
+
+@keyframes sheet-lower {
+  to { transform: translateY(100%); }
+}
+
+@keyframes overlay-rise {
+  from { transform: translateY(24px); opacity: 0; }
+}
+
+.overlay {
+  animation: overlay-rise 0.24s var(--glide);
+}

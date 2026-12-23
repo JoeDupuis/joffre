@@ -37,3 +37,7 @@ StreamActions.refresh = function() {
     scroll: this.getAttribute("scroll")
   })
 }
+
+document.addEventListener("turbo:before-fetch-request", (event) => {
+  if (event.detail.url?.href === document.baseURI) event.detail.fetchRequest = null
+}, { capture: true })
