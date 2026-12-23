@@ -103,7 +103,7 @@ en:
       bid_help: "Bid the points your team will take · %{min}–%{max}"
       dealer_must_bid: "Everyone passed — as dealer you must bid"
       must_follow: "Must follow %{suit}"
-      tap_again: "Tap again to play %{card}"
+      let_go: "Let go to play %{card}"
       takes_it: "%{name} takes it"
       takes_it_you: "You take it"
       collect_trick: "Pick up the trick"

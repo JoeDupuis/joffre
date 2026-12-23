@@ -10,6 +10,8 @@ const CATCH_UP_EXTRA = 1000
 const REQUEST_TIMEOUT = 15000
 const LONGEST_RETRY = 15000
 const COLLECT_TIME = 620
+const THROW_TIME = 300
+const FASTEST_THROW = 130
 
 export default class extends Controller {
   static targets = ["bar", "caption", "announcer", "offline"]
@@ -315,12 +317,7 @@ export default class extends Controller {
     const score = stage.querySelector(`.score-pill .team.-${trick.dataset.takenBy}`)
     if (!score || document.hidden || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
 
-    const frame = stage.getBoundingClientRect()
-    const zoom = frame.width / stage.offsetWidth
-    const middle = (element) => {
-      const box = element.getBoundingClientRect()
-      return { x: (box.left + box.width / 2 - frame.left) / zoom, y: (box.top + box.height / 2 - frame.top) / zoom }
-    }
+    const middle = (element) => this.middleOf(element.getBoundingClientRect())
     const cards = Array.from(trick.querySelectorAll(":scope > .slot .playing-card"))
     const pile = middle(trick)
     const goal = middle(score)
@@ -351,6 +348,13 @@ export default class extends Controller {
     score.animate([ { scale: 1 }, { scale: 1.16 }, { scale: 1 } ], { duration: 260, delay: COLLECT_TIME * 0.86, easing: "ease-out" })
   }
 
+  middleOf(box) {
+    const stage = this.element.querySelector(".stage")
+    const frame = stage.getBoundingClientRect()
+    const zoom = frame.width / stage.offsetWidth
+    return { x: (box.left + box.width / 2 - frame.left) / zoom, y: (box.top + box.height / 2 - frame.top) / zoom }
+  }
+
   rememberCollected(move) {
     this.collected = move
     try {
@@ -359,7 +363,7 @@ export default class extends Controller {
   }
 
   restoreCollected() {
-    this.element.querySelectorAll(".collected-cards").forEach((layer) => layer.remove())
+    this.element.querySelectorAll(".collected-cards, .thrown-card").forEach((layer) => layer.remove())
     try {
       this.collected = Number(localStorage.getItem(this.collectedKey)) || null
     } catch {}
@@ -449,6 +453,8 @@ export default class extends Controller {
   throwCard(hand, slot, card) {
     this.collectTrick()
     play("card", { buzz: true })
+    const { from, speed } = slot.thrown || { from: card.getBoundingClientRect(), speed: 0 }
+    const start = { ...this.middleOf(from), width: card.offsetWidth }
     slot.remove()
     const slots = hand.querySelectorAll(".slot")
     hand.style.setProperty("--count", slots.length)
@@ -476,6 +482,35 @@ export default class extends Controller {
     card.id = card.id.replace("hand-", "trick-")
     place.querySelector(".place").replaceChildren(card)
     place.classList.add("-filled")
+    this.flyCard(card, start, speed)
+  }
+
+  flyCard(card, start, speed) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+
+    card.getAnimations().forEach((animation) => animation.finish())
+    const { x, y } = this.middleOf(card.getBoundingClientRect())
+    const width = card.offsetWidth
+    const height = card.offsetHeight
+    const away = { x: start.x - x, y: start.y - y }
+    const time = speed > 0 ? Math.hypot(away.x, away.y) / speed : THROW_TIME
+    const duration = Math.max(FASTEST_THROW, Math.min(THROW_TIME, time))
+    const tilt = getComputedStyle(card.closest(".slot")).rotate.replace("none", "0deg")
+
+    const layer = document.createElement("div")
+    layer.className = "thrown-card"
+    layer.ariaHidden = "true"
+    const copy = card.cloneNode(true)
+    copy.removeAttribute("id")
+    Object.assign(copy.style, { width: `${width}px`, left: `${x - width / 2}px`, top: `${y - height / 2}px` })
+    layer.append(copy)
+    this.element.querySelector(".stage").append(layer)
+
+    card.animate({ opacity: [0, 0] }, { duration })
+    copy.animate([
+      { transform: `translate(${away.x}px, ${away.y}px) scale(${start.width / width})` },
+      { transform: `rotate(${tilt})` }
+    ], { duration, easing: "cubic-bezier(0.2, 0.7, 0.3, 1)", fill: "forwards" }).finished.catch(() => {}).then(() => layer.remove())
   }
 
   reportSighting() {

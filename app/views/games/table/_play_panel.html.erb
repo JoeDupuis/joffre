@@ -2,7 +2,7 @@
 <div class="play-panel" data-controller="hand" data-hand-refusal-value="<%= t("games.table.must_follow", suit: suit_name(table.led_suit)) if table.led_suit %>">
   <div class="you-strip <%= "-active" if your_turn %>">
     <% if your_turn %>
-      <span class="turn-flag" data-hand-target="flag"><%= t("games.table.your_turn_play") %></span>
+      <span class="turn-flag" data-hand-target="flag" data-turn="<%= t("games.table.your_turn_play") %>"><%= t("games.table.your_turn_play") %></span>
     <% elsif table.active_player && table.active_player != table.you %>
       <span class="hint"><%= t("games.table.waiting_play", name: seat_name(table.active_player, table)) %></span>
     <% end %>
@@ -12,11 +12,11 @@
   <%= form_with url: game_plays_path(table.game), method: :post, class: "hand", html: { style: "--count: #{table.hand.size}" }, data: { action: "submit->live-table#play" } do %>
     <% table.hand.each_with_index do |card, index| %>
       <% if your_turn && table.playable_card_ids.include?(card.id) %>
-        <%= button_tag name: "play[card_id]", value: card.id, class: "slot -playable", style: "--i: #{index}", aria: { label: card_label(card) }, data: { action: "hand#pick", hand_prompt_param: t("games.table.tap_again", card: card_label(card)) } do %>
+        <%= button_tag name: "play[card_id]", value: card.id, class: "slot -playable", style: "--i: #{index}", aria: { label: card_label(card) }, data: { action: "pointerdown->hand#grab click->hand#click", hand_release_param: t("games.table.let_go", card: card_label(card)) } do %>
           <%= render "games/table/card", card:, id: "hand-#{card.suite}-#{card.rank}" %>
         <% end %>
       <% elsif your_turn %>
-        <%= button_tag type: "button", class: "slot -dim", style: "--i: #{index}", aria: { label: card_label(card), disabled: true }, data: { action: "hand#refuse" } do %>
+        <%= button_tag type: "button", class: "slot -dim", style: "--i: #{index}", aria: { label: card_label(card), disabled: true }, data: { action: "pointerdown->hand#grab click->hand#refuse" } do %>
           <%= render "games/table/card", card:, id: "hand-#{card.suite}-#{card.rank}" %>
         <% end %>
       <% else %>
