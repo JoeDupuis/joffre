@@ -29,7 +29,7 @@ export default class extends Controller {
   }
 
   grab(event) {
-    if (this.held || !event.isPrimary || event.button !== 0) return
+    if (this.held || !event.isPrimary || event.button !== 0 || event.ctrlKey) return
 
     const slot = event.currentTarget
     const hand = slot.parentElement
@@ -57,6 +57,7 @@ export default class extends Controller {
   drag(event) {
     const { held } = this
     if (event.pointerId !== held?.pointer) return
+    if (event.type === "pointermove" && event.buttons === 0) return this.endGesture()
 
     held.x = (event.clientX - held.startX) / held.zoom
     held.y = (event.clientY - held.startY) / held.zoom

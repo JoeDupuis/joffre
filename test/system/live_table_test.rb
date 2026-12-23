@@ -100,6 +100,20 @@ class LiveTableTest < ApplicationSystemTestCase
     assert_equal 7, player.cards.in_hand.count
   end
 
+  test "a card does not stay on the mouse when its release was missed" do
+    player = open_table_on_your_turn
+    mouse = page.driver.browser.action
+
+    mouse.move_to(first(".hand .slot.-playable").native).click_and_hold.move_by(0, -200).perform
+    assert_selector ".hand .slot.-held.-ready"
+    execute_script "window.dispatchEvent(new PointerEvent('pointermove', { pointerId: 1, buttons: 0 }))"
+    assert_no_selector ".hand .slot.-held"
+
+    page.driver.browser.action.release.perform
+    sleep 0.5
+    assert_equal 8, player.cards.in_hand.count
+  end
+
   test "a rematch started by one player is offered to the others" do
     @game.update!(status: :done)
     sign_in(@viewer.user)
