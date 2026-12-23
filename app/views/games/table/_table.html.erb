@@ -1,5 +1,5 @@
 <div class="table-app" data-controller="table live-table presence" data-presence-game-value="<%= table.game.id %>"
-     data-action="keydown.esc@window->table#closeMenu"
+     data-action="keydown.esc@window->table#closeMenu round-result:dismissed->live-table#resultRead"
      data-live-table-moves-url-value="<%= game_moves_path(table.game) %>"
      data-live-table-sighting-url-value="<%= game_sighting_path(table.game) %>"
      data-live-table-pace-value="<%= Rails.configuration.x.table_pace %>"

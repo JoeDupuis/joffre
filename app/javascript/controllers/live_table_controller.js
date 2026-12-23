@@ -6,6 +6,7 @@ const PARTS = ["table-topbar", "table-felt", "table-panel", "table-results", "ta
 const AWAY_AFTER = 5000
 const AWAKE_FOR = 3 * 60 * 1000
 const OPENING_HOLD = 900
+const CATCH_UP_EXTRA = 1000
 const REQUEST_TIMEOUT = 15000
 const LONGEST_RETRY = 15000
 const COLLECT_TIME = 620
@@ -38,6 +39,7 @@ export default class extends Controller {
     document.addEventListener("visibilitychange", () => this.visibilityChanged(), { signal })
     window.addEventListener("pageshow", (event) => event.persisted && this.sync(), { signal })
     window.addEventListener("online", () => this.sync(), { signal })
+    this.element.addEventListener("pointerdown", (event) => this.touched(event), { signal })
 
     const stream = document.getElementById("game-stream")
     this.connectionLost = !stream?.hasAttribute("connected")
@@ -53,6 +55,7 @@ export default class extends Controller {
     this.listeners.abort()
     this.observer.disconnect()
     clearTimeout(this.timer)
+    clearTimeout(this.barTimer)
     clearTimeout(this.retryTimer)
     clearTimeout(this.sleepTimer)
     this.letSleep()
@@ -63,13 +66,18 @@ export default class extends Controller {
     this.queue = []
     this.shown = this.moveValue
     this.shownAt = Date.now()
-    this.hold = Math.min(this.holdValue, OPENING_HOLD)
     this.returning = this.behindValue
+    this.hold = this.openingHold(this.holdValue)
     this.current = !this.behindValue
+    this.hideBar()
     this.restoreCollected()
     this.stayAwake()
     if (this.current) this.settle()
     this.sync()
+  }
+
+  openingHold(hold) {
+    return Math.min(hold, OPENING_HOLD) + this.catchUpExtra
   }
 
   loadFaces() {
@@ -106,7 +114,7 @@ export default class extends Controller {
     if (this.hiddenAt && Date.now() - this.hiddenAt > AWAY_AFTER) this.returning = true
     this.hiddenAt = null
     this.shownAt = Date.now()
-    this.hold = Math.min(this.hold, OPENING_HOLD)
+    this.hold = this.openingHold(this.hold)
     this.stayAwake()
     this.sync()
   }
@@ -162,12 +170,14 @@ export default class extends Controller {
 
     const repeats = Number(next.dataset.move) === this.shown
     const wait = repeats ? 0 : this.shownAt + this.hold * this.paceValue - Date.now()
-    if (this.returning && this.queue.length > 1) this.showBar()
+    if (this.returning && !repeats) this.showBar()
 
     if (wait > 0) {
       this.timer = setTimeout(() => this.advance(), wait)
       return
     }
+
+    if (!repeats && this.readingResult) return
 
     if (!repeats && this.uncollectedTrick && !this.element.querySelector(".hand .slot")) {
       this.collectTrick()
@@ -194,14 +204,14 @@ export default class extends Controller {
       this.announcerTarget.textContent = caption || ""
       this.stayAwake()
     }
-    if (caption) this.captionTarget.textContent = caption
+    if (caption && isNew) this.captionTarget.textContent = caption
     this.tappedAt = null
     this.shown = Number(move)
     this.markCollected()
-    this.hold = Number(hold)
+    if (isNew) this.hold = Number(hold) + this.catchUpExtra
     this.current = past !== "true"
     this.moveValue = this.shown
-    this.holdValue = this.hold
+    this.holdValue = Number(hold)
     this.behindValue = !this.current
 
     if (!this.current) return
@@ -223,8 +233,8 @@ export default class extends Controller {
   }
 
   settle() {
+    if (this.returning) this.hideBarSoon()
     this.returning = false
-    this.hideBar()
     this.reportSighting()
     this.clearNotifications()
   }
@@ -240,19 +250,40 @@ export default class extends Controller {
   }
 
   skip() {
+    this.returning = false
+    this.hideBar()
+    if (this.queue.length === 0) return
+
     this.queue = this.queue.slice(-1)
     this.hold = 0
     this.advance()
   }
 
   showBar() {
+    clearTimeout(this.barTimer)
     if (!this.barTarget.hidden) return
 
     this.captionTarget.textContent = this.captionTarget.dataset.opening ||= this.captionTarget.textContent
     this.barTarget.hidden = false
   }
 
+  hideBarSoon() {
+    clearTimeout(this.barTimer)
+    this.barTimer = setTimeout(() => this.hideBar(), this.hold * this.paceValue)
+  }
+
+  touched(event) {
+    if (!this.returning && event.target.closest("#table-panel, .trick")) this.hideBar()
+  }
+
+  resultRead() {
+    this.shownAt = Date.now()
+    this.hold = this.openingHold(OPENING_HOLD)
+    this.advance()
+  }
+
   hideBar() {
+    clearTimeout(this.barTimer)
     this.barTarget.hidden = true
     if (this.captionTarget.dataset.opening) this.captionTarget.textContent = this.captionTarget.dataset.opening
   }
@@ -339,6 +370,14 @@ export default class extends Controller {
     this.element.querySelector(".stage").classList.toggle("-collected", this.collected === this.shown)
   }
 
+  get catchUpExtra() {
+    return this.returning ? CATCH_UP_EXTRA : 0
+  }
+
+  get readingResult() {
+    return this.element.querySelector("#round-result:not([hidden])")
+  }
+
   get collectedKey() {
     return `joffre:game-${this.gameValue}:collected`
   }
@@ -368,6 +407,8 @@ export default class extends Controller {
     const before = ["table-felt", "table-panel"].map((id) => document.getElementById(id).cloneNode(true))
     const flash = document.getElementById("flash-messages")
 
+    this.returning = false
+    this.hideBar()
     this.sending = true
     this.epoch++
     this.queue = []
