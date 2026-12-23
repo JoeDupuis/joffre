@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
-import { Turbo } from "@hotwired/turbo-rails"
+import { refresh } from "refresh_queue"
 
 export default class extends Controller {
   connect() {
@@ -45,7 +45,7 @@ export default class extends Controller {
     this.timer = setTimeout(() => {
       if (document.visibilityState !== "visible") return
 
-      Turbo.session.refresh(document.baseURI)
+      refresh()
     }, 250)
   }
 }

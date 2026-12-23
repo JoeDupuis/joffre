@@ -75,6 +75,7 @@ fr:
       bid_help: "Annoncez les points de votre équipe · %{min}–%{max}"
       dealer_must_bid: "Tout le monde a passé — le donneur doit annoncer"
       must_follow: "Suivez la couleur : %{suit}"
+      tap_again: "Touchez encore pour jouer %{card}"
       takes_it: "Pli pour %{name}"
       takes_it_you: "Pli pour vous"
       last_trick_of_hand: "Dernier pli · Main %{number}"
@@ -101,6 +102,7 @@ fr:
       taken: "Points faits %{us}–%{them}"
       next: "Main suivante"
     game_over:
+      final_trick: "Le dernier pli"
       kicker: "Partie terminée · premier à %{score}"
       you_win: "Votre équipe gagne"
       they_win: "Les adversaires gagnent"
@@ -204,6 +206,7 @@ fr:
       submit: "Créer la partie"
       back: "Retour à l’accueil"
     lobby:
+      uneven_teams: "Les équipes sont inégales. Déplacez un joueur pour en avoir 2 par équipe."
       game_code: "Code de la partie"
       starting_bid: "Annonce minimale"
       target_score: "Score à atteindre"
@@ -224,6 +227,7 @@ fr:
     create:
       success: "Partie créée."
     update:
+      failure: "La partie ne peut pas commencer. Il faut 4 joueurs, 2 par équipe."
       success: "La partie commence."
     destroy:
       success: "Partie supprimée."

@@ -1,4 +1,4 @@
-<div class="table-app" data-controller="table" data-action="keydown.esc@window->table#closeMenu">
+<div class="table-app" data-controller="table presence" data-presence-game-value="<%= table.game.id %>" data-action="keydown.esc@window->table#closeMenu">
   <div class="stage">
     <%= render "games/table/topbar", table: %>
 

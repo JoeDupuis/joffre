@@ -111,7 +111,7 @@ class GameTable
   def last_trick
     return @last_trick if defined?(@last_trick)
 
-    @last_trick = if game.bidding?
+    @last_trick = if game.bidding? || game.done?
       game.last_hand_trick_summary
     elsif game.playing? && current_trick_cards.empty?
       TrickSummary.from_trick(game.last_completed_trick)

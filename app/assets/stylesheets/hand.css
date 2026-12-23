@@ -99,6 +99,10 @@
   &:not(:has(> .-dim)) > .slot.-playable {
     --lift: 2px;
   }
+
+  & > .slot.-playable.-lifted {
+    --lift: 18px;
+  }
 }
 
 @container table (max-height: 459.98px) {

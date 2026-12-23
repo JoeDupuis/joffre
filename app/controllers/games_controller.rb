@@ -35,7 +35,7 @@ class GamesController < ApplicationController
     if @game.update(status: :bidding)
       redirect_to @game, notice: success_message(@game)
     else
-      head :unprocessable_entity
+      redirect_to @game, alert: failure_message(@game)
     end
   end
 

@@ -75,6 +75,7 @@ en:
       bid_help: "Bid the points your team will take · %{min}–%{max}"
       dealer_must_bid: "Everyone passed — as dealer you must bid"
       must_follow: "Must follow %{suit}"
+      tap_again: "Tap again to play %{card}"
       takes_it: "%{name} takes it"
       takes_it_you: "You take it"
       last_trick_of_hand: "Last trick · Hand %{number}"
@@ -101,6 +102,7 @@ en:
       taken: "Points taken %{us}–%{them}"
       next: "Next hand"
     game_over:
+      final_trick: "The final trick"
       kicker: "Game over · first to %{score}"
       you_win: "Your team wins"
       they_win: "Opponents win"
@@ -204,6 +206,7 @@ en:
       submit: "Create Game"
       back: "Back to Dashboard"
     lobby:
+      uneven_teams: "Teams are uneven. Move a player so each team has 2."
       game_code: "Game code"
       starting_bid: "Starting bid"
       target_score: "Target score"
@@ -224,6 +227,7 @@ en:
     create:
       success: "Game created."
     update:
+      failure: "The game can't start yet. It needs 4 players, 2 on each team."
       success: "Game started."
     destroy:
       success: "Game deleted."

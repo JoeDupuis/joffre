@@ -26,6 +26,10 @@
         <div class="delta <%= them_score >= us_score ? "-up" : "-down" %>"><%= signed_points(them_score - us_score) %></div>
       </div>
     </div>
+    <% if table.last_trick %>
+      <h3 class="section-title"><%= t("games.game_over.final_trick") %></h3>
+      <%= render "games/table/final_trick", table:, trick: table.last_trick %>
+    <% end %>
     <% if summaries.any? %>
       <h3 class="section-title"><%= t("games.menu.history") %></h3>
       <%= render "games/table/score_history", table:, summaries: %>

@@ -104,9 +104,36 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
 
     patch game_url(game), params: { game: { status: :bidding } }
 
-    assert_response :unprocessable_entity
-    game.reload
-    assert game.pending?
+    assert_redirected_to game_url(game)
+    assert_match "2 on each team", flash[:alert]
+    assert_predicate game.reload, :pending?
+  end
+
+  test "uneven teams explain why the game cannot start" do
+    game = games(:full_game)
+    players(:full_game_player_two).update!(team: 2)
+    sign_in_as(game.owner)
+
+    get game_url(game)
+    assert_select "button[disabled]", text: "Start Game"
+    assert_select ".start-hint"
+
+    patch game_url(game), params: { game: { status: :bidding } }
+    assert_match "2 on each team", flash[:alert]
+    assert_predicate game.reload, :pending?
+  end
+
+  test "the result shows the final trick" do
+    game = games(:playing_game)
+    game.update!(max_score: 1)
+    32.times { game.reload.play_card!(game.active_player.playable_cards.first) }
+    assert_predicate game.reload, :done?
+    sign_in_as(game.owner)
+
+    get game_url(game)
+
+    assert_select "#game-over .final-trick .playing-card", 4
+    assert_select "#game-over .final-trick .-winner", 1
   end
 
   test "owner can delete a game in progress" do

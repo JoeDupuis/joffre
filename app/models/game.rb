@@ -35,6 +35,10 @@ class Game < ApplicationRecord
     players.dealer.sole
   end
 
+  def teams_balanced?
+    players.team_one.count == 2 && players.team_two.count == 2
+  end
+
   def in_progress?
     bidding? || playing?
   end
@@ -77,7 +81,7 @@ class Game < ApplicationRecord
       raise ArgumentError, "Player is not in this game" unless player.game_id == id
       raise ArgumentError, "Not a friend of the owner" unless replacement_candidates.include?(user)
 
-      player.update!(user:, voted_to_end: false)
+      player.update!(user:, voted_to_end: false, watching: false, last_seen_at: nil)
       TurnNotificationJob.perform_later(player) if turn_player == player
     end
   end
@@ -134,6 +138,10 @@ class Game < ApplicationRecord
     elsif playing?
       active_player
     end
+  end
+
+  def turn_key
+    [ current_round_number, dealer.id, bids.count, cards.played.count ].join("-")
   end
 
   def notify_turn_player(except: nil)
@@ -370,7 +378,7 @@ class Game < ApplicationRecord
       return
     end
 
-    unless players.team_one.count == 2 && players.team_two.count == 2
+    unless teams_balanced?
       errors.add(:status, :teams_not_balanced)
     end
   end
