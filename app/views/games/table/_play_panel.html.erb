@@ -12,7 +12,7 @@
   <%= form_with url: game_plays_path(table.game), method: :post, class: "hand", html: { style: "--count: #{table.hand.size}" } do %>
     <% table.hand.each_with_index do |card, index| %>
       <% if your_turn && table.playable_card_ids.include?(card.id) %>
-        <%= button_tag name: "play[card_id]", value: card.id, class: "slot -playable", style: "--i: #{index}", aria: { label: card_label(card) } do %>
+        <%= button_tag name: "play[card_id]", value: card.id, class: "slot -playable", style: "--i: #{index}", aria: { label: card_label(card) }, data: { action: "hand#pick", hand_prompt_param: t("games.table.tap_again", card: card_label(card)) } do %>
           <%= render "games/table/card", card: %>
         <% end %>
       <% elsif your_turn %>

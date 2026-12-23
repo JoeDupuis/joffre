@@ -7,6 +7,8 @@ class Player < ApplicationRecord
   has_many :tricks_won, class_name: "Trick", foreign_key: :winner_id, dependent: :nullify
   has_many :bid_round_scores, class_name: "RoundScore", foreign_key: :bidder_id, dependent: :nullify
 
+  PRESENCE_WINDOW = 20.seconds
+
   attr_accessor :password, :invited
 
   validates :user_id, uniqueness: { scope: :game_id, message: :already_joined }
@@ -28,6 +30,14 @@ class Player < ApplicationRecord
     game.current_bidder == self
   end
 
+  def watching?
+    last_seen_at.present? && last_seen_at > PRESENCE_WINDOW.ago
+  end
+
+  def seen!
+    update_columns(last_seen_at: Time.current)
+  end
+
   def active?
     game.active_player == self
   end
@@ -44,8 +54,7 @@ class Player < ApplicationRecord
   def assign_team
     return unless game
 
-    player_count = game.players.count
-    self.team = player_count < 2 ? 1 : 2
+    self.team = game.players.team_one.count < 2 ? 1 : 2
   end
 
   def game_not_full

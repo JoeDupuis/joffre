@@ -51,4 +51,22 @@ class PlayerTest < ActiveSupport::TestCase
     assert game1.dealer.present?
     assert game2.dealer.present?
   end
+
+  test "a player who leaves and rejoins fills the team with room" do
+    game = games(:full_game)
+    players(:full_game_player_two).destroy!
+
+    returning = Player.create!(user: users(:two), game: game.reload)
+
+    assert_equal 1, returning.team
+    assert_predicate game, :teams_balanced?
+  end
+
+  test "watching lapses when the browser stops reporting" do
+    player = players(:playing_game_player_one)
+    player.seen!
+    assert_predicate player, :watching?
+
+    travel(Player::PRESENCE_WINDOW + 1.second) { assert_not_predicate player, :watching? }
+  end
 end

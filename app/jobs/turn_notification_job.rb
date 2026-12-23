@@ -1,13 +1,20 @@
 class TurnNotificationJob < ApplicationJob
   self.enqueue_after_transaction_commit = true
 
+  RECHECK_AFTER = Player::PRESENCE_WINDOW
+  MAX_RECHECKS = 4
+
   queue_as :default
   discard_on ActiveJob::DeserializationError
 
-  def perform(player)
+  def perform(player, turn = nil, rechecks = 0)
     game = player.game
     return unless PushSubscription.enabled?
     return unless game.turn_player == player
+    return if turn && turn != game.turn_key
+    if player.watching? && rechecks < MAX_RECHECKS
+      return self.class.set(wait: RECHECK_AFTER).perform_later(player, game.turn_key, rechecks + 1)
+    end
 
     player.user.push(**notification_for(player, game))
   end

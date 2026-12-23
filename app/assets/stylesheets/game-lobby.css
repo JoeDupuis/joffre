@@ -8,6 +8,16 @@
     margin: 0 0 var(--space-lg);
   }
 
+  & > form:has(> .-large:disabled) {
+    margin-bottom: var(--space-sm);
+  }
+
+  & > .start-hint {
+    margin: 0 0 var(--space-lg);
+    text-align: center;
+    font-weight: 600;
+  }
+
   & > .action-buttons {
     margin: var(--space-lg) 0 var(--space-2xl);
   }

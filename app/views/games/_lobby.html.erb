@@ -4,7 +4,10 @@
   <%= render "team_picker", game: @game %>
 
   <% if @game.owner == Current.user && @game.players.count == 4 %>
-    <%= button_to t(".start"), game_path(@game), method: :patch, params: { game: { status: :bidding } }, class: "button -large" %>
+    <%= button_to t(".start"), game_path(@game), method: :patch, params: { game: { status: :bidding } }, class: "button -large", disabled: !@game.teams_balanced? %>
+    <% unless @game.teams_balanced? %>
+      <p class="start-hint"><%= t(".uneven_teams") %></p>
+    <% end %>
   <% end %>
 
   <% if @game.players.count < 4 %>

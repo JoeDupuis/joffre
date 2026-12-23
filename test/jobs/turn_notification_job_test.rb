@@ -34,6 +34,39 @@ class TurnNotificationJobTest < ActiveJob::TestCase
     assert_empty pushes
   end
 
+  test "waits while the player has the table open" do
+    @bidder.seen!
+
+    pushes = with_vapid_keys { capture_web_pushes { TurnNotificationJob.perform_now(@bidder) } }
+
+    assert_empty pushes
+    assert_enqueued_with job: TurnNotificationJob, args: [ @bidder, @game.turn_key, 1 ]
+  end
+
+  test "alerts on the recheck once the player has left the table" do
+    pushes = with_vapid_keys { capture_web_pushes { TurnNotificationJob.perform_now(@bidder, @game.turn_key) } }
+
+    assert_equal 1, pushes.size
+  end
+
+  test "alerts a player whose table stays open but who does not act" do
+    @bidder.seen!
+
+    pushes = with_vapid_keys do
+      capture_web_pushes { TurnNotificationJob.perform_now(@bidder, @game.turn_key, TurnNotificationJob::MAX_RECHECKS) }
+    end
+
+    assert_equal 1, pushes.size
+  end
+
+  test "the recheck of an earlier turn stays silent" do
+    @bidder.seen!
+
+    assert_no_enqueued_jobs only: TurnNotificationJob do
+      assert_empty with_vapid_keys { capture_web_pushes { TurnNotificationJob.perform_now(@bidder, "earlier-turn") } }
+    end
+  end
+
   test "does nothing when push is not configured" do
     pushes = without_vapid_keys { capture_web_pushes { TurnNotificationJob.perform_now(@bidder) } }
 
