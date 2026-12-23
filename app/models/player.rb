@@ -7,7 +7,7 @@ class Player < ApplicationRecord
   has_many :tricks_won, class_name: "Trick", foreign_key: :winner_id, dependent: :nullify
   has_many :bid_round_scores, class_name: "RoundScore", foreign_key: :bidder_id, dependent: :nullify
 
-  PRESENCE_WINDOW = 40.seconds
+  PRESENCE_WINDOW = 20.seconds
 
   attr_accessor :password, :invited
 
@@ -31,11 +31,11 @@ class Player < ApplicationRecord
   end
 
   def watching?
-    watching && last_seen_at.present? && last_seen_at > PRESENCE_WINDOW.ago
+    last_seen_at.present? && last_seen_at > PRESENCE_WINDOW.ago
   end
 
-  def seen!(watching:)
-    update_columns(watching:, last_seen_at: Time.current)
+  def seen!
+    update_columns(last_seen_at: Time.current)
   end
 
   def active?

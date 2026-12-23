@@ -81,7 +81,7 @@ class Game < ApplicationRecord
       raise ArgumentError, "Player is not in this game" unless player.game_id == id
       raise ArgumentError, "Not a friend of the owner" unless replacement_candidates.include?(user)
 
-      player.update!(user:, voted_to_end: false, watching: false, last_seen_at: nil)
+      player.update!(user:, voted_to_end: false, last_seen_at: nil)
       TurnNotificationJob.perform_later(player) if turn_player == player
     end
   end

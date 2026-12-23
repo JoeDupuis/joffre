@@ -46,6 +46,11 @@ class LiveTableTest < ApplicationSystemTestCase
     assert_text "Tap again to play"
     assert_equal 8, player.cards.in_hand.count
 
+    @game.touch
+    perform_enqueued_jobs { @game.broadcast_refresh_later }
+    sleep 1
+    assert_selector ".hand .slot.-lifted", count: 1
+
     touch_first_playable_card
     assert_selector ".hand .slot", count: 7
     assert_equal 7, player.cards.in_hand.count

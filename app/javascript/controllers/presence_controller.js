@@ -6,12 +6,12 @@ const HEARTBEAT = 15000
 export default class extends Controller {
   static values = { game: Number }
 
-  report = () => this.subscription?.perform(document.visibilityState === "visible" ? "here" : "away")
-  leave = () => this.subscription?.perform("away")
+  report = () => {
+    if (document.visibilityState === "visible") this.subscription?.perform("here")
+  }
 
   connect() {
     document.addEventListener("visibilitychange", this.report)
-    window.addEventListener("pagehide", this.leave)
     this.timer = setInterval(this.report, HEARTBEAT)
     this.subscribing = cable.subscribeTo({ channel: "PresenceChannel", game_id: this.gameValue }, { connected: this.report })
     this.subscribing.then((subscription) => { this.subscription = subscription })
@@ -19,7 +19,6 @@ export default class extends Controller {
 
   disconnect() {
     document.removeEventListener("visibilitychange", this.report)
-    window.removeEventListener("pagehide", this.leave)
     clearInterval(this.timer)
     this.subscribing.then((subscription) => subscription.unsubscribe())
   }

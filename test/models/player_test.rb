@@ -64,12 +64,9 @@ class PlayerTest < ActiveSupport::TestCase
 
   test "watching lapses when the browser stops reporting" do
     player = players(:playing_game_player_one)
-    player.seen!(watching: true)
+    player.seen!
     assert_predicate player, :watching?
 
     travel(Player::PRESENCE_WINDOW + 1.second) { assert_not_predicate player, :watching? }
-
-    player.seen!(watching: false)
-    assert_not_predicate player, :watching?
   end
 end

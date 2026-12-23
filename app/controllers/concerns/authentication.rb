@@ -46,7 +46,9 @@ module Authentication
     end
 
     def terminate_session
+      user = Current.user
       Current.session.destroy
       cookies.delete(:session_id)
+      ActionCable.server.remote_connections.where(current_user: user).disconnect
     end
 end

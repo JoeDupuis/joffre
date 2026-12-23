@@ -74,7 +74,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_103000) do
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
     t.boolean "voted_to_end", default: false, null: false
-    t.boolean "watching", default: false, null: false
     t.datetime "last_seen_at"
     t.index ["game_id", "user_id"], name: "index_players_on_game_id_and_user_id", unique: true
     t.index ["game_id"], name: "index_players_on_game_id"

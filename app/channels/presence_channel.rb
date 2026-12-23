@@ -4,15 +4,7 @@ class PresenceChannel < ApplicationCable::Channel
   end
 
   def here
-    player&.seen!(watching: true)
-  end
-
-  def away
-    player&.seen!(watching: false)
-  end
-
-  def unsubscribed
-    away
+    player&.seen!
   end
 
   private

@@ -4,17 +4,39 @@ export default class extends Controller {
   static targets = ["flag"]
   static values = { refusal: String }
 
+  restore = () => {
+    const slot = this.lifted && this.element.querySelector(`.slot.-playable[value="${this.lifted}"]`)
+    if (slot) this.lift(slot)
+  }
+
+  connect() {
+    document.addEventListener("turbo:morph", this.restore)
+  }
+
+  disconnect() {
+    document.removeEventListener("turbo:morph", this.restore)
+  }
+
   pick(event) {
     const slot = event.currentTarget
-    if (event.detail === 0 || !this.touched(event) || slot.classList.contains("-lifted")) return
+    if (event.detail === 0 || !this.touched(event) || slot.value === this.lifted) {
+      this.lifted = null
+      return
+    }
 
     event.preventDefault()
     this.lower()
+    this.lift(slot)
+  }
+
+  lift(slot) {
+    this.lifted = slot.value
     slot.classList.add("-lifted")
-    if (this.hasFlagTarget) this.flagTarget.textContent = event.params.prompt
+    if (this.hasFlagTarget) this.flagTarget.textContent = slot.dataset.handPromptParam
   }
 
   lower() {
+    this.lifted = null
     this.element.querySelectorAll(".-lifted").forEach((slot) => slot.classList.remove("-lifted"))
   }
 

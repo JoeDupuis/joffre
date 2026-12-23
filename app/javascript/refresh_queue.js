@@ -1,7 +1,7 @@
 import { Turbo } from "@hotwired/turbo-rails"
 
 const BUSY_FORM_STATES = ["requesting", "waiting", "receiving", "stopping"]
-const RETRY_DELAY = 100
+const DELAY = 150
 const { session, StreamActions } = Turbo
 
 let waiting = null
@@ -12,26 +12,22 @@ function busy() {
   return Boolean(currentVisit) || BUSY_FORM_STATES.includes(formSubmission?.state)
 }
 
-function retry() {
-  timer = null
-  if (!waiting) return
-  if (busy()) return schedule()
+function run() {
+  if (busy()) {
+    timer = setTimeout(run, DELAY)
+    return
+  }
 
   const { url, options } = waiting
-  waiting = null
-  if (url === document.baseURI) session.refresh(url, options)
-}
-
-function schedule() {
-  timer ||= setTimeout(retry, RETRY_DELAY)
+  timer = waiting = null
+  if (url === document.baseURI) session.debouncedRefresh(url, options)
 }
 
 export function refresh(url = document.baseURI, options = {}) {
   if (options.requestId && session.recentRequests.has(options.requestId)) return
-  if (!busy()) return session.refresh(url, options)
 
   waiting = { url, options }
-  schedule()
+  timer ||= setTimeout(run, DELAY)
 }
 
 StreamActions.refresh = function() {
