@@ -1,11 +1,5 @@
 module GamesHelper
   SEAT_NAME_LENGTH = 14
-  FIGURE_PIPS = {
-    "blue" => { medallion: "M100,43.5 L106.5,55 H93.5 Z" },
-    "green" => { medallion: "M94.5,50 A5.5,5.5 0 1 0 105.5,50 A5.5,5.5 0 1 0 94.5,50 Z" },
-    "brown" => { medallion: "M95,45 H105 V55 H95 Z" },
-    "red" => { medallion: "M100,44 L106,50 L100,56 L94,50 Z" }
-  }.freeze
 
   def game_password_field(form, method, **options)
     form.text_field method, value: nil, autocomplete: "off", autocapitalize: "off", spellcheck: false, class: "-masked", **options
@@ -29,8 +23,8 @@ module GamesHelper
     t("games.table.card", suit: suit_name(card.suite), rank: card.rank)
   end
 
-  def figure_letter_spacing(name)
-    name.length > 7 ? 1.6 : 2.6
+  def card_face(card)
+    card.rank.zero? ? "cards/#{card.suite}-0-#{I18n.locale}.svg" : "cards/#{card.suite}-#{card.rank}.svg"
   end
 
   def hero_cards

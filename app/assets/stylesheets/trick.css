@@ -65,7 +65,7 @@
       z-index: 2;
 
       & .playing-card {
-        box-shadow: 0 0 0 0.28em var(--wall), 0 8px 20px rgba(4, 41, 44, 0.6);
+        box-shadow: 0 0 0 0.28em var(--hi), 0 8px 20px rgba(4, 41, 44, 0.6);
       }
     }
 

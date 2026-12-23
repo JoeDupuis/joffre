@@ -28,14 +28,10 @@
   --pass: var(--ink);
   --pass-fg: var(--cream);
 
-  --s-brown: #7b4a2a;
-  --s-green: #2c7a45;
-  --s-red: #c4262f;
-  --s-blue: #2659a8;
-  --s-brown-ink: #54301a;
-  --s-green-ink: #1c5530;
-  --s-red-ink: #8c1820;
-  --s-blue-ink: #183d78;
+  --s-brown: #7a4526;
+  --s-green: #23774a;
+  --s-red: #c8242f;
+  --s-blue: #2357a5;
 
   --good: #1f6b3a;
   --bad: #a81e29;
