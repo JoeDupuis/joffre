@@ -18,6 +18,7 @@ export default class extends Controller {
     try {
       localStorage.setItem(this.keyValue, "dismissed")
     } catch {}
+    this.dispatch("dismissed")
   }
 
   dismissed(key) {
