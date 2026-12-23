@@ -1,29 +1,28 @@
-<div class="table-app" data-controller="table" data-action="keydown.esc@window->table#closeMenu">
+<div class="table-app" data-controller="table live-table"
+     data-action="keydown.esc@window->table#closeMenu"
+     data-live-table-moves-url-value="<%= game_moves_path(table.game) %>"
+     data-live-table-sighting-url-value="<%= game_sighting_path(table.game) %>"
+     data-live-table-pace-value="<%= Rails.configuration.x.table_pace %>"
+     data-live-table-release-value="<%= Rails.configuration.x.release %>"
+     data-live-table-game-value="<%= table.game.id %>"
+     data-live-table-move-value="<%= table.move&.number.to_i %>"
+     data-live-table-hold-value="<%= table.move&.hold.to_i %>"
+     data-live-table-behind-value="<%= table.past? %>">
   <div class="stage">
     <%= render "games/table/topbar", table: %>
+    <%= render "games/table/felt", table: %>
 
-    <div class="felt">
-      <div class="seating <%= "-bidding" if table.game.bidding? %>">
-        <% table.seats.each do |seat| %>
-          <%= render "games/table/seat", table:, seat: %>
-        <% end %>
-        <div class="zone">
-          <%= render "games/table/auction", table: table if table.game.bidding? %>
-          <%= render "games/table/trick", table: table if table.show_trick? %>
-        </div>
+    <div class="handbar">
+      <%= render "games/table/panel", table: %>
+      <div class="replay-bar" data-live-table-target="bar" hidden>
+        <span class="caption" data-live-table-target="caption"><%= t("games.replay.away") %></span>
+        <button type="button" class="skip" data-action="live-table#skip"><%= t("games.replay.skip") %></button>
       </div>
     </div>
 
-    <div class="handbar">
-      <% if table.game.bidding? %>
-        <%= render "games/table/bid_panel", table: %>
-      <% elsif table.game.playing? %>
-        <%= render "games/table/play_panel", table: %>
-      <% end %>
-    </div>
-
-    <%= render "games/table/round_result", table:, summary: table.last_round if table.show_last_round? %>
-    <%= render "games/table/game_over", table: table if table.game.over? %>
+    <%= render "games/table/results", table: %>
     <%= render "games/table/menu", table: table unless table.game.over? %>
   </div>
+  <p class="table-announcer" aria-live="polite" data-live-table-target="announcer"></p>
+  <template data-live-table-target="offline"><%= flash_message("alert", t("games.replay.offline")) %></template>
 </div>

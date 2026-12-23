@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_070000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_110000) do
   create_table "bids", force: :cascade do |t|
     t.integer "amount"
     t.datetime "created_at", null: false
@@ -64,6 +64,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_070000) do
     t.index ["game_code"], name: "index_games_on_game_code", unique: true
   end
 
+  create_table "moves", force: :cascade do |t|
+    t.integer "game_id", null: false
+    t.integer "player_id"
+    t.integer "number", null: false
+    t.integer "kind", null: false
+    t.json "state", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["game_id", "number"], name: "index_moves_on_game_id_and_number", unique: true
+    t.index ["player_id"], name: "index_moves_on_player_id"
+  end
+
   create_table "players", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.boolean "dealer", default: false, null: false
@@ -74,6 +86,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_070000) do
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
     t.boolean "voted_to_end", default: false, null: false
+    t.integer "seen_move", default: 0, null: false
     t.index ["game_id", "user_id"], name: "index_players_on_game_id_and_user_id", unique: true
     t.index ["game_id"], name: "index_players_on_game_id"
     t.index ["user_id"], name: "index_players_on_user_id"
@@ -149,6 +162,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_070000) do
   add_foreign_key "cards", "tricks"
   add_foreign_key "friendships", "users"
   add_foreign_key "friendships", "users", column: "friend_id"
+  add_foreign_key "moves", "games"
+  add_foreign_key "moves", "players"
   add_foreign_key "players", "games"
   add_foreign_key "players", "users"
   add_foreign_key "push_subscriptions", "sessions", on_delete: :cascade

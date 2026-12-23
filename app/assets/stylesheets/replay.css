@@ -1,0 +1,95 @@
+#table-results {
+  display: contents;
+}
+
+.table-announcer {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.replay-bar {
+  position: absolute;
+  inset: 0 var(--pad) auto;
+  z-index: 20;
+  height: var(--strip-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--wall-fg);
+  background: var(--wall);
+
+  & > .caption {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  & > .skip {
+    position: relative;
+    flex: none;
+    height: calc(var(--strip-h) - 6px);
+    max-height: 32px;
+    padding: 0 14px;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--cream);
+    background: var(--sash);
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: -8px;
+    }
+  }
+}
+
+.replay-button {
+  --focus: var(--on-table);
+
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 5;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: var(--on-table);
+  background: color-mix(in srgb, var(--table-deep) 75%, transparent);
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+
+  & > svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.table-app:has(.replay-bar:not([hidden])) .replay-button {
+  visibility: hidden;
+}
+
+.bid-button.-sent {
+  outline: 3px solid var(--wall-accent);
+  outline-offset: 2px;
+}

@@ -1,0 +1,53 @@
+class Replay
+  LIMIT = 16
+
+  attr_reader :game, :player
+
+  def initialize(game, player)
+    @game = game
+    @player = player
+  end
+
+  def opening_table
+    move = moves_from(player.seen_move).first
+    return current_table if move.nil? || move == latest
+
+    PastTable.new(game, player, move)
+  end
+
+  def current_table
+    @current_table ||= GameTable.new(game, player)
+  end
+
+  def tables_after(number)
+    past_tables(moves_from(number + 1))
+  end
+
+  def tables_since_your_move
+    past_tables(moves_from(your_last_number))
+  end
+
+  def anything_since_your_move?
+    latest.present? && moves_from(your_last_number).many?
+  end
+
+  def latest
+    @latest ||= game.moves.order(:number).last
+  end
+
+  private
+
+  def your_last_number
+    game.moves.where(player:, kind: [ :bid, :card ]).maximum(:number) || 0
+  end
+
+  def past_tables(moves)
+    moves.excluding(latest).map { |move| PastTable.new(game, player, move) }
+  end
+
+  def moves_from(number)
+    return [] unless latest
+
+    game.moves.where(number: [ number, latest.number - LIMIT ].max..).order(:number).to_a
+  end
+end

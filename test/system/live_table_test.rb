@@ -1,0 +1,164 @@
+require "application_system_test_case"
+
+class LiveTableTest < ApplicationSystemTestCase
+  RECORD_FELT = <<~JS
+    window.feltLog = []
+    const count = () => document.querySelectorAll(".trick > .slot.-filled").length
+    const note = () => {
+      const last = window.feltLog.at(-1)
+      if (last?.cards !== count()) window.feltLog.push({ cards: count(), at: Date.now() })
+    }
+    note()
+    new MutationObserver(note).observe(document.querySelector(".stage"), { childList: true, subtree: true, attributes: true })
+  JS
+
+  setup do
+    @pace = Rails.configuration.x.table_pace
+    Rails.configuration.x.table_pace = 0.6
+    @game = games(:playing_game)
+    @you = players(:playing_game_player_one)
+    @you.user.update!(password: "password")
+  end
+
+  teardown { Rails.configuration.x.table_pace = @pace }
+
+  test "a tapped card lands on the table before the server answers" do
+    open_table
+    execute_script <<~JS
+      const send = window.fetch
+      window.fetch = async (...args) => {
+        if (String(args[0]).endsWith("/plays")) await new Promise((resolve) => setTimeout(resolve, 1500))
+        return send(...args)
+      }
+    JS
+
+    play_from_hand
+
+    assert_selector ".trick > .slot.-S.-filled", wait: 0.5
+    assert_selector ".hand .slot", count: 7, wait: 0
+    assert_equal 0, @game.moves.count
+
+    assert_text "is playing…"
+    assert_selector ".trick > .slot.-S.-filled", count: 1
+    assert_equal 1, @game.moves.count
+  end
+
+  test "a card that could not be sent goes back to the hand" do
+    open_table
+    execute_script <<~JS
+      window.send = window.fetch
+      window.fetch = (...args) => String(args[0]).endsWith("/plays") ? Promise.reject(new TypeError("offline")) : window.send(...args)
+    JS
+
+    play_from_hand
+
+    assert_text "Your move didn't go through"
+    assert_selector ".hand .slot.-playable", count: 8
+    assert_no_selector ".trick > .slot.-filled"
+
+    execute_script "window.fetch = window.send"
+    play_from_hand
+    assert_text "is playing…"
+    assert_no_text "Your move didn't go through"
+    assert_equal 1, @game.moves.count
+  end
+
+  test "quick turns by others show one at a time" do
+    open_table
+    play_from_hand
+    assert_text "is playing…"
+    execute_script RECORD_FELT
+
+    play(3)
+
+    assert_selector ".trick.-last > .slot.-filled", count: 4, wait: 5
+    log = evaluate_script("window.feltLog")
+    assert_equal [ 1, 2, 3, 4 ], log.map { |entry| entry["cards"] }
+    gaps = log.drop(1).each_cons(2).map { |before, after| after["at"] - before["at"] }
+    assert gaps.all? { |gap| gap >= 300 }, "cards landed too close together: #{gaps}"
+    assert_no_selector ".replay-bar"
+  end
+
+  test "coming back plays what was missed, and it can be watched again" do
+    play(3)
+    open_table
+
+    assert_selector ".replay-bar", text: "plays"
+    assert_selector ".trick > .slot.-filled", count: 3, wait: 5
+    assert_no_selector ".replay-bar"
+    wait_until { @you.reload.seen_move == 3 }
+
+    visit current_path
+    assert_selector ".trick > .slot.-filled", count: 3
+    assert_no_selector ".replay-bar"
+
+    find(".replay-button").click
+    assert_selector ".replay-bar"
+    assert_selector ".trick > .slot.-filled", count: 1
+    click_on "Skip"
+    assert_selector ".trick > .slot.-filled", count: 3
+    assert_no_selector ".replay-bar"
+  end
+
+  test "the last trick stays up before the result of the hand" do
+    play(31)
+    @game.players.update_all(seen_move: 31)
+    open_table
+    assert_selector ".trick > .slot.-filled", count: 3
+
+    play(1)
+
+    assert_selector ".trick.-last > .slot.-filled", count: 4
+    assert_no_selector "#round-result"
+    assert_selector "#round-result", wait: 5
+  end
+
+  test "a table left in the background catches up when it is shown again" do
+    open_table
+    play_from_hand
+    assert_text "is playing…"
+    set_hidden(true)
+    play(2)
+    sleep 0.5
+    assert_selector ".trick > .slot.-filled", count: 1
+
+    set_hidden(false)
+    assert_selector ".trick > .slot.-filled", count: 3, wait: 5
+  end
+
+  private
+
+  def open_table
+    visit new_session_path
+    fill_in "email_address", with: @you.user.email_address
+    fill_in "password", with: "password"
+    click_on "Sign in"
+    assert_text "Welcome to Joffre"
+    visit game_path(@game)
+    assert_selector ".table-app"
+    assert_selector "#game-stream[connected]", visible: :all
+  end
+
+  def play_from_hand
+    find(".hand .slot.-playable", match: :first).click
+  end
+
+  def play(count)
+    count.times { @game.play_card!(@game.reload.active_player.playable_cards.first) }
+  end
+
+  def set_hidden(hidden)
+    execute_script <<~JS, hidden
+      Object.defineProperty(document, "hidden", { configurable: true, value: arguments[0] })
+      document.dispatchEvent(new Event("visibilitychange"))
+    JS
+  end
+
+  def wait_until(timeout: 5)
+    deadline = Time.current + timeout
+    until yield
+      flunk "timed out waiting for the server" if Time.current > deadline
+      sleep 0.05
+    end
+  end
+end

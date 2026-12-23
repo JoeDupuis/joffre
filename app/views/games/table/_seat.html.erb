@@ -1,10 +1,10 @@
 <% player = seat.player %>
-<% bid = table.bid_for(player) if table.game.bidding? %>
+<% bid = table.bid_for(player) if table.bidding? %>
 <div class="seat -<%= seat.position %> <%= table.teammate?(player) ? "-us" : "-them" %> <%= "-active" if table.active_player == player %>">
   <div class="token">
     <span class="avatar" aria-hidden="true">
       <%= table.names.initials(player.user) %>
-      <% if player.dealer? %>
+      <% if table.dealer?(player) %>
         <span class="dealer" title="<%= t("games.table.dealer") %>"><%= t("games.table.dealer_mark") %></span>
       <% end %>
     </span>
@@ -27,7 +27,7 @@
       <% else %>
         <span class="bubble -pass"><%= t("games.table.passed") %></span>
       <% end %>
-    <% elsif table.game.playing? && table.high_bid&.player == player %>
+    <% elsif table.playing? && table.high_bid&.player == player %>
       <span class="bubble -win">★ <%= table.high_bid.amount %></span>
     <% end %>
   </div>

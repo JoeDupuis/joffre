@@ -1,4 +1,6 @@
 class GamesController < ApplicationController
+  include SteadyTable
+
   before_action :require_authentication
   before_action :set_game, only: [ :update, :destroy ]
 
@@ -25,7 +27,9 @@ class GamesController < ApplicationController
 
   def show
     Current.game = @game = Current.user.games.find_by(id: params[:id])
-    redirect_to games_path, alert: failure_message unless @game
+    return redirect_to games_path, alert: failure_message unless @game
+
+    render_steady_table(@game.id) { render :show } unless @game.pending?
   end
 
   def update
