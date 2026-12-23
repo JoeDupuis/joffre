@@ -9,6 +9,12 @@ module GamesHelper
     table.names.label(player.user)
   end
 
+  def replacement_options(game, player, friends)
+    options = friends.map { |user| [ user.name, user.id ] }
+    options << [ t("games.stuck.bot"), "bot" ] if game.bot_can_replace?(player)
+    options
+  end
+
   def name_tightness(text)
     longest = text.split(/[\s\-]/).map { |part| part.grapheme_clusters.size }.max.to_i
     "-tight" if longest > 9

@@ -26,8 +26,10 @@ class User < ApplicationRecord
 
   before_create :generate_user_code
 
+  scope :bots, -> { where(bot: true) }
+  scope :humans, -> { where(bot: false) }
   scope :by_email_or_code, ->(identifier) {
-    where(email_address: identifier).or(where(user_code: identifier.upcase))
+    humans.merge(where(email_address: identifier).or(where(user_code: identifier.upcase)))
   }
 
   def active!

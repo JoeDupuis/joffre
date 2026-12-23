@@ -53,7 +53,11 @@
     background-position: right 12px center;
   }
 
-  & > .row > .button {
+  & > .row.-wrap {
+    flex-wrap: wrap;
+  }
+
+  & > .row .button {
     flex: none;
     width: auto;
     min-height: 44px;

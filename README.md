@@ -27,6 +27,7 @@ System tests drive headless Chrome. Run them separately from the unit tests.
 ## Where things are
 
 - `app/models/game.rb`: the rules, from bidding to scoring
+- `app/models/bot.rb` and `app/models/bot`: the bots. A bot sees only what a player in its seat would see, imagines many ways the hidden cards could be dealt, plays each one out and picks what does best on average
 - `app/models/game_table.rb`: what one player sees at the table
 - `app/models/move.rb` and `app/models/replay.rb`: the history used to show moves one at a time
 - `app/views/games/table`: the table

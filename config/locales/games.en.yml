@@ -32,6 +32,14 @@ en:
       add: "Add"
       no_friends_html: "Add people as friends to seat them here directly: %{friends_link}."
       friends_link: "Friends"
+      bots_title: "Play with bots"
+      bots_hint: "Bots play right away, day or night. They only know their own cards and what was played."
+      add_bot: "Add a bot"
+      fill_with_bots: "Fill empty seats"
+    bots:
+      create:
+        success: "Bots added."
+        failure: "No bot could be added."
     invitations:
       create:
         success: "Your friend was added to the game."
@@ -169,9 +177,10 @@ en:
       replace_title: "Give a seat to someone else"
       replace_hint: "The new player takes over that seat, with its hand, team and score."
       replace: "Swap"
+      bot: "A bot"
       replace_with: "Replace %{name} with"
-      replace_confirm: "Give %{name}’s seat to the selected friend?"
-      no_friends_html: "To hand a seat to someone else, add them as a friend first: %{friends_link}."
+      replace_confirm: "Give %{name}’s seat to the player you picked?"
+      no_friends_html: "To hand a seat to a friend, add them as a friend first: %{friends_link}."
       friends_link: "Friends"
     end_votes:
       create:

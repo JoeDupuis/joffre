@@ -1,0 +1,149 @@
+require "test_helper"
+
+class BotTest < ActiveSupport::TestCase
+  include ActiveJob::TestHelper
+
+  RULES = [
+    {},
+    { all_players_pass_strategy: :move_dealer, minimum_bid: 5 },
+    { insult_penalty: true, dealer_can_match: true, bidder_wins_double_finish: true, minimum_bid: 7 }
+  ].freeze
+
+  setup do
+    @game = Game.create!(name: "Bots", players: [ Player.new(user: users(:one), owner: true, dealer: true) ])
+  end
+
+  RULES.each_with_index do |rules, index|
+    test "bots finish a game against a simple player with rule set #{index}" do
+      @game.update!(max_score: 10, **rules)
+      @game.seat_bots!(3)
+      perform_enqueued_jobs { @game.update!(status: :bidding) }
+
+      200.times do
+        break if @game.reload.over?
+
+        turn = Game.find(@game.id)
+        player = turn.turn_player
+        assert_not player.user.bot?, "a bot did not take its turn"
+        perform_enqueued_jobs { act(turn, player) }
+      end
+
+      assert_predicate @game, :done?
+    end
+  end
+
+  test "a bot decides the same way whatever cards the others hold" do
+    game = games(:bidding_game)
+    game.deal_cards!
+    player = game.current_bidder
+    before = Bot::Brain.new(Bot::View.of(game, player), random: Random.new(1)).bid
+    others = game.cards.where.not(player:).to_a
+    others.zip(others.map(&:player_id).rotate(8)).each { |card, id| card.update_columns(player_id: id) }
+
+    assert_equal before, Bot::Brain.new(Bot::View.of(Game.find(game.id), player), random: Random.new(1)).bid
+  end
+
+  test "guesses respect hand sizes and suits a player has run out of" do
+    view = Bot::View.new(
+      seat: 0, hand: 0b1111111, bid: 6, declarer: 1, leader: 1,
+      tricks: [ [ 1, [ 15, 24, 14, 7 ] ] ]
+    )
+
+    20.times do |seed|
+      hands = view.guess(Random.new(seed))
+      assert_equal [ 7 ] * 4, hands.map { |hand| hand.digits(2).sum }
+      assert_equal 0, hands[2] & Bot::Deal::SUIT_MASKS[1]
+      assert_equal Bot::Deal::FULL_DECK, hands.sum | [ 15, 24, 14, 7 ].sum { |card| 1 << card }
+    end
+  end
+
+  test "gives the Joffre to a partner who is winning the last card of a trick" do
+    view = Bot::View.new(
+      seat: 0, hand: [ 24, 25, 1 ].sum { |card| 1 << card }, bid: 6, declarer: 2, leader: 1, trick: [ 26, 31, 27 ],
+      tricks: [ [ 2, [ 15, 14, 2, 13 ] ], [ 2, [ 12, 11, 3, 10 ] ], [ 2, [ 9, 8, 4, 16 ] ], [ 2, [ 23, 22, 5, 17 ] ], [ 2, [ 21, 20, 6, 18 ] ] ]
+    )
+
+    assert_equal Bot::Deal::JOFFRE, Bot::Brain.new(view).card
+  end
+
+  test "keeps the Joffre away from an opponent who is winning" do
+    view = Bot::View.new(
+      seat: 0, hand: [ 24, 25, 1 ].sum { |card| 1 << card }, bid: 6, declarer: 2, leader: 1, trick: [ 31, 26, 27 ],
+      tricks: [ [ 2, [ 15, 14, 2, 13 ] ], [ 2, [ 12, 11, 3, 10 ] ], [ 2, [ 9, 8, 4, 16 ] ], [ 2, [ 23, 22, 5, 17 ] ], [ 2, [ 21, 20, 6, 18 ] ] ]
+    )
+
+    assert_equal 25, Bot::Brain.new(view).card
+  end
+
+  test "simulated deals score like the real game" do
+    game = games(:playing_game)
+    game.update!(insult_penalty: true)
+    game.deal_cards!
+    seats = game.ordered_players
+    game.bids.build(player: seats[1], amount: 6).save!(validate: false)
+    game.round_scores.destroy_all
+    random = Random.new(4)
+
+    31.times do
+      player = game.active_player
+      game.play_card!(player.playable_cards.order(:id).to_a.sample(random:))
+      view = Bot::View.of(game, game.active_player)
+      deal = view.deal([ 0 ] * 4)
+      assert_equal seats.first(2).map { |seat| game.team_round_points(seat.team) }, deal.points
+      assert_equal seats.index(game.active_player), deal.seat
+    end
+  end
+
+  test "bots cannot be found as friends" do
+    @game.seat_bots!(1)
+    bot = User.bots.first
+
+    assert_empty User.by_email_or_code(bot.user_code)
+    assert_empty User.by_email_or_code(bot.email_address)
+  end
+
+  test "a table never gets the same bot twice and bots are reused between games" do
+    @game.seat_bots!(4)
+
+    assert_equal 4, @game.users.distinct.count
+    other = Game.create!(name: "Other", players: [ Player.new(user: users(:two), owner: true, dealer: true) ])
+    other.seat_bots!(3)
+    assert_operator User.bots.count, :<=, Bot::NAMES.size
+  end
+
+  test "a bot that leads again is asked to play again" do
+    @game.seat_bots!(3)
+    @game.update!(status: :bidding)
+    bot = @game.current_bidder
+
+    assert_enqueued_with(job: BotTurnJob, args: [ @game ]) { @game.notify_turn_player(except: bot) }
+  end
+
+  test "bots left waiting are nudged" do
+    @game.seat_bots!(3)
+    @game.update!(status: :bidding)
+    clear_enqueued_jobs
+
+    assert_enqueued_with(job: BotTurnJob, args: [ @game ]) { NudgeBotsJob.perform_now }
+  end
+
+  test "only people vote to end a game" do
+    @game.seat_bots!(3)
+    @game.update!(status: :bidding)
+
+    @game.vote_to_end!(users(:one))
+
+    assert_predicate @game, :ended?
+  end
+
+  private
+
+  def act(game, player)
+    if game.bidding?
+      must = game.dealer_must_bid? && player.dealer? && game.highest_bid.nil?
+      game.place_bid!(player:, amount: must ? game.minimum_bid : nil)
+    else
+      game.play_card!(player.playable_cards.order(:rank).last)
+    end
+  end
+end
