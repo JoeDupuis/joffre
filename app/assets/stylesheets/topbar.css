@@ -102,7 +102,7 @@
     max-width: 150px;
     height: 6px;
     margin-top: 2px;
-    background: linear-gradient(90deg, var(--wall-fg) calc(var(--progress) * 100%), color-mix(in srgb, var(--wall-fg) 24%, transparent) 0);
+    background: linear-gradient(90deg, var(--wall-fg) calc(var(--with-trick) * 100%), color-mix(in srgb, var(--wall-fg) 24%, transparent) 0);
     border-radius: 3px;
   }
 
@@ -152,6 +152,15 @@
       transform: scale(0.94);
     }
   }
+}
+
+.stage.-collected .topbar .round.-before,
+.stage:not(.-collected) .topbar .round.-before + .round {
+  display: none;
+}
+
+.stage:not(.-collected) .topbar .meter {
+  background: linear-gradient(90deg, var(--wall-fg) calc(var(--without-trick) * 100%), color-mix(in srgb, var(--wall-fg) 24%, transparent) 0);
 }
 
 @container table (max-height: 459.98px) {

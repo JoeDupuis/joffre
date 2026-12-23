@@ -56,6 +56,16 @@ class GameTableTest < ActiveSupport::TestCase
     assert_equal 2, table.trick_number
   end
 
+  test "leaves the uncollected trick and its insult out of the collected points" do
+    winner = players(:playing_game_player_three)
+    @game.tricks.create!(sequence: 1, completed: true, value: 2, winner:)
+    @game.tricks.create!(sequence: 2, completed: true, value: 3, winner:, insulted_team: 2)
+    table = GameTable.new(@game.reload, @you)
+
+    assert_equal [ 5, 2 ], [ table.round_points(1), table.collected_points(1) ]
+    assert_equal [ -5, 0 ], [ table.round_points(2), table.collected_points(2) ]
+  end
+
   test "shows the previous trick once the next one is led" do
     4.times { @game.reload.play_card!(@game.active_player.playable_cards.first) }
     completed = @game.reload.last_completed_trick

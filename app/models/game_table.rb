@@ -85,6 +85,20 @@ class GameTable
     game.team_round_points(team)
   end
 
+  def uncollected_trick
+    last_trick if playing?
+  end
+
+  def collected_points(team)
+    trick = uncollected_trick
+    points = round_points(team)
+    return points unless trick
+
+    points -= trick.value if trick.winner.team == team
+    points += Game::INSULT if trick.insulted_team == team
+    points
+  end
+
   def hand_number
     game.current_round_number
   end

@@ -14,7 +14,16 @@
     white-space: nowrap;
     font-size: 18px;
     font-weight: 700;
-    color: var(--wall-accent);
+    padding: 1px 16px 2px;
+    line-height: 1.3;
+    color: var(--cream);
+    background: var(--sash);
+    border-radius: 999px;
+    animation: turn-pop 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+
+    &:empty {
+      display: none;
+    }
   }
 
   & > .hint {
@@ -72,6 +81,7 @@
       --lift: 10px;
 
       cursor: pointer;
+      animation: turn-hop 0.42s ease calc(var(--i, 0) * 35ms);
     }
 
     &.-dim {
@@ -96,10 +106,6 @@
     }
   }
 
-  &:not(:has(> .-dim)) > .slot.-playable {
-    --lift: 2px;
-  }
-
   & > .slot.-playable.-lifted {
     --lift: 18px;
   }
@@ -116,6 +122,19 @@
     --lift: 22px;
 
     z-index: 30;
+  }
+}
+
+@keyframes turn-pop {
+  from {
+    opacity: 0;
+    scale: 0.7;
+  }
+}
+
+@keyframes turn-hop {
+  45% {
+    translate: 0 -12px;
   }
 }
 
