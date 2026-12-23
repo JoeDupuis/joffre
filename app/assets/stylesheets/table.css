@@ -150,7 +150,29 @@ body:has(> .table-app) {
   container: zone / size;
 }
 
-@container felt (max-width: 459.98px) or (max-height: 329.98px) {
+@container felt (max-width: 459.98px) and (min-height: 330px) {
+  .seating {
+    grid-template-columns: 66px minmax(0, 1fr) 66px;
+    grid-template-areas:
+      "partner partner partner"
+      "left zone right";
+    column-gap: 4px;
+    row-gap: 4px;
+    padding-top: 2px;
+  }
+
+  .zone::before {
+    content: "";
+    position: absolute;
+    inset: 4% -6px;
+    border: 1px solid var(--line-soft);
+    border-radius: 50% / 38%;
+    background: radial-gradient(closest-side, rgba(255, 255, 255, 0.035), transparent);
+    pointer-events: none;
+  }
+}
+
+@container felt (max-height: 329.98px) {
   .seating {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-template-areas:

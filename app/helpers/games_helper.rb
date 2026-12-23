@@ -73,6 +73,10 @@ module GamesHelper
     value.negative? ? "−#{value.abs}" : value.to_s
   end
 
+  def score_progress(score, goal)
+    (score.to_i * 100 / goal).clamp(0, 100)
+  end
+
   def signed_points(value)
     return "0" if value.to_i.zero?
 

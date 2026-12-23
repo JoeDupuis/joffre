@@ -40,6 +40,10 @@ fr:
         failure: "Aucune partie ne correspond à ce lien. Vérifiez le code avec la personne qui l’a envoyé."
         password: "Mot de passe de la partie"
     table:
+      auction:
+        high_bid: "Plus haute annonce"
+        no_bids: "Aucune annonce"
+        minimum: "Annonces à partir de %{min}"
       you: "Vous"
       us: "Nous"
       opp: "Adv."

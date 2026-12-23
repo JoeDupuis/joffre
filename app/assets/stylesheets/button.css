@@ -52,6 +52,20 @@
     }
   }
 
+  &.-quiet-danger {
+    min-height: 40px;
+    background: transparent;
+    color: var(--down);
+    font-family: var(--font-ui);
+    font-size: 14px;
+    font-weight: 500;
+
+    &:hover {
+      filter: none;
+      text-decoration: underline;
+    }
+  }
+
   &.-danger {
     background: var(--rust);
     color: var(--cream);

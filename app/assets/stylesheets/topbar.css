@@ -18,11 +18,39 @@
     font-variant-numeric: tabular-nums;
 
     & > .team {
+      position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 3px 10px;
+      padding: 3px 10px 6px;
       line-height: 1;
+
+      & > .progress {
+        position: absolute;
+        right: 9px;
+        bottom: 3px;
+        left: 9px;
+        height: 2px;
+        background: var(--line);
+        border-radius: 2px;
+        overflow: hidden;
+
+        &::after {
+          content: "";
+          display: block;
+          width: var(--p);
+          height: 100%;
+          background: currentColor;
+        }
+      }
+    }
+
+    & > .team.-us > .progress {
+      color: var(--team-us);
+    }
+
+    & > .team.-them > .progress {
+      color: var(--team-them);
     }
 
     & .label {

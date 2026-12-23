@@ -9,6 +9,10 @@
     margin: 0;
   }
 
+  & > form:has(.-quiet-danger) {
+    order: 1;
+  }
+
   & input[type="submit"] {
     display: inline-block;
     width: auto;

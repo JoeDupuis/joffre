@@ -6,34 +6,37 @@
       <ul class="players">
         <% game.players.team_one.includes(:user).each do |player| %>
           <li class="player">
-            <%= player.user.name %>
+            <span class="avatar"><%= player.user.name.strip.first.to_s.upcase %></span>
+            <span class="name"><%= player.user.name %></span>
             <% if player.owner? %>
               <span class="status-badge"><%= t(".owner") %></span>
             <% end %>
             <% if game.owner == Current.user %>
-              <%= button_to t(".move_to_team_two"), games_player_path(player), method: :patch, params: { player: { team: 2 } }, class: "link-button -small" %>
+              <%= button_to "⇄", games_player_path(player), method: :patch, params: { player: { team: 2 } }, class: "icon-action", title: t(".move_to_team_two"), aria: { label: t(".move_to_team_two") } %>
             <% end %>
             <% if game.owner == Current.user && player.user != Current.user %>
-              <%= button_to t(".kick"), games_player_path(player), method: :delete, class: "link-button -small -danger" %>
+              <%= button_to "✕", games_player_path(player), method: :delete, class: "icon-action -danger", title: t(".kick"), aria: { label: t(".kick") } %>
             <% end %>
           </li>
         <% end %>
       </ul>
     </div>
+    <span class="versus" aria-hidden="true">vs</span>
     <div class="team <%= team_side_class(2) %>">
       <h3 class="heading"><%= t(".team", number: 2) %></h3>
       <ul class="players">
         <% game.players.team_two.includes(:user).each do |player| %>
           <li class="player">
-            <%= player.user.name %>
+            <span class="avatar"><%= player.user.name.strip.first.to_s.upcase %></span>
+            <span class="name"><%= player.user.name %></span>
             <% if player.owner? %>
               <span class="status-badge"><%= t(".owner") %></span>
             <% end %>
             <% if game.owner == Current.user %>
-              <%= button_to t(".move_to_team_one"), games_player_path(player), method: :patch, params: { player: { team: 1 } }, class: "link-button -small" %>
+              <%= button_to "⇄", games_player_path(player), method: :patch, params: { player: { team: 1 } }, class: "icon-action", title: t(".move_to_team_one"), aria: { label: t(".move_to_team_one") } %>
             <% end %>
             <% if game.owner == Current.user && player.user != Current.user %>
-              <%= button_to t(".kick"), games_player_path(player), method: :delete, class: "link-button -small -danger" %>
+              <%= button_to "✕", games_player_path(player), method: :delete, class: "icon-action -danger", title: t(".kick"), aria: { label: t(".kick") } %>
             <% end %>
           </li>
         <% end %>

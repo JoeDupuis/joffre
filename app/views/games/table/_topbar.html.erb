@@ -8,6 +8,7 @@
         <% end %>
       </span>
       <span class="value"><%= score_text(table.score(table.us)) %></span>
+      <span class="progress" style="--p: <%= score_progress(table.score(table.us), table.game.max_score) %>%"></span>
     </span>
     <span class="separator"></span>
     <span class="team -them">
@@ -18,6 +19,7 @@
         <% end %>
       </span>
       <span class="value"><%= score_text(table.score(table.them)) %></span>
+      <span class="progress" style="--p: <%= score_progress(table.score(table.them), table.game.max_score) %>%"></span>
     </span>
   </div>
 

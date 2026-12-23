@@ -37,7 +37,7 @@
       <%= button_to t(".start"), game_path(@game), method: :patch, params: { game: { status: :bidding } }, class: "button" %>
     <% end %>
     <% if @game.owner == Current.user %>
-      <%= button_to t(".delete"), game_path(@game), method: :delete, class: "button -danger", data: { turbo_confirm: t("games.menu.delete_confirm", name: @game.name) } %>
+      <%= button_to t(".delete"), game_path(@game), method: :delete, class: "button -quiet-danger", data: { turbo_confirm: t("games.menu.delete_confirm", name: @game.name) } %>
     <% elsif Current.player %>
       <%= button_to t(".quit"), games_player_path(Current.player), method: :delete, class: "button -danger" %>
     <% end %>

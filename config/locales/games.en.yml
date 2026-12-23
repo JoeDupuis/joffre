@@ -40,6 +40,10 @@ en:
         failure: "No game matches that link. Check the code with whoever sent it."
         password: "Game password"
     table:
+      auction:
+        high_bid: "High bid"
+        no_bids: "No bids yet"
+        minimum: "Bids start at %{min}"
       you: "You"
       us: "Us"
       opp: "Opp"
