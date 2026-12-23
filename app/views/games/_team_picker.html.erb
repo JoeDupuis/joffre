@@ -1,3 +1,4 @@
+<% names = PlayerNames.new(game.players.includes(:user).map(&:user)) %>
 <div class="team-display">
   <h2 class="title"><%= t(".title", count: game.players.count) %></h2>
   <div class="container">
@@ -6,8 +7,8 @@
       <ul class="players">
         <% game.players.team_one.includes(:user).each do |player| %>
           <li class="player">
-            <span class="avatar" aria-hidden="true"><%= seat_initial(player) %></span>
-            <span class="name"><%= player.user.name %></span>
+            <span class="avatar" aria-hidden="true"><%= names.initials(player.user) %></span>
+            <span class="name" dir="auto" title="<%= player.user.name %>"><%= player.user.name %></span>
             <% if player.owner? %>
               <span class="status-badge"><%= t(".owner") %></span>
             <% end %>
@@ -26,8 +27,8 @@
       <ul class="players">
         <% game.players.team_two.includes(:user).each do |player| %>
           <li class="player">
-            <span class="avatar" aria-hidden="true"><%= seat_initial(player) %></span>
-            <span class="name"><%= player.user.name %></span>
+            <span class="avatar" aria-hidden="true"><%= names.initials(player.user) %></span>
+            <span class="name" dir="auto" title="<%= player.user.name %>"><%= player.user.name %></span>
             <% if player.owner? %>
               <span class="status-badge"><%= t(".owner") %></span>
             <% end %>

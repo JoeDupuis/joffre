@@ -1,6 +1,4 @@
 module GamesHelper
-  SEAT_NAME_LENGTH = 14
-
   def game_password_field(form, method, **options)
     form.text_field method, value: nil, autocomplete: "off", autocapitalize: "off", spellcheck: false, class: "-masked", **options
   end
@@ -8,11 +6,12 @@ module GamesHelper
   def seat_name(player, table)
     return t("games.table.you") if player == table.you
 
-    truncate(player.user.name.squish, length: SEAT_NAME_LENGTH, omission: "…")
+    table.names.label(player.user)
   end
 
-  def seat_initial(player)
-    player.user.name.strip.first.to_s.upcase
+  def name_tightness(text)
+    longest = text.split(/[\s\-]/).map { |part| part.grapheme_clusters.size }.max.to_i
+    "-tight" if longest > 9
   end
 
   def suit_name(suite)
@@ -34,7 +33,7 @@ module GamesHelper
   end
 
   def other_player_names(game)
-    game.players.reject { |player| player.user_id == Current.user.id }.map { |player| player.user.name }.to_sentence
+    PlayerNames.new(game.players.map(&:user).without(Current.user)).to_sentence
   end
 
   def team_scores_for(game)

@@ -61,4 +61,20 @@ class UserTest < ActiveSupport::TestCase
       assert_includes user.errors[:locale], "is not included in the list"
     end
   end
+
+  test "limits the length of a new name but leaves existing ones alone" do
+    user = users(:one)
+    user.name = "a" * 51
+    assert_not user.valid?
+
+    user.name = "a" * 50
+    assert user.valid?
+
+    user.update_column(:name, "a" * 80)
+    assert user.reload.valid?
+  end
+
+  test "rejects an invisible name" do
+    assert_not User.new(name: "\u200B\u3164").tap(&:valid?).errors[:name].empty?
+  end
 end

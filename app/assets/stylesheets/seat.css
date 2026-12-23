@@ -5,6 +5,10 @@
   flex-direction: column;
   gap: 6px;
 
+  & > .fan:not(:has(> .back)) {
+    padding-top: var(--back-w);
+  }
+
   & > .fan {
     --step: calc(var(--back-w) * 0.26);
 
@@ -32,6 +36,7 @@
   }
 
   & > .token {
+    min-width: 0;
     max-width: 100%;
     display: flex;
     align-items: center;
@@ -58,8 +63,8 @@
 
     & > .dealer {
       position: absolute;
-      left: -5px;
-      top: -5px;
+      left: -8px;
+      top: -7px;
       width: 17px;
       height: 17px;
       display: grid;
@@ -102,10 +107,14 @@
     text-overflow: ellipsis;
 
     & .dev-clickable-name {
+      display: block;
       max-width: 100%;
       overflow: hidden;
       text-overflow: ellipsis;
-      text-decoration: none;
+      text-align: start;
+      white-space: inherit;
+      letter-spacing: inherit;
+      line-height: inherit;
     }
   }
 
@@ -161,6 +170,26 @@
     }
   }
 
+  &:is(.-left, .-right) .avatar {
+    width: 24px;
+    height: 24px;
+    font-size: 13px;
+  }
+
+  &:is(.-left, .-right) :is(.name, .dev-clickable-name) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-height: 1.05;
+    white-space: normal;
+    overflow-wrap: anywhere;
+
+    &.-tight {
+      font-size: 13px;
+      letter-spacing: -0.01em;
+    }
+  }
+
   &.-left,
   &.-right {
     top: calc(var(--north-h) + (100% - var(--north-h)) / 2);
@@ -171,11 +200,13 @@
     & > .token {
       position: absolute;
       bottom: calc(100% + 6px);
+      gap: 5px;
+      padding-right: 8px;
     }
 
     & > .bubble-slot {
       position: absolute;
-      bottom: calc(100% + 46px);
+      bottom: calc(100% + 48px);
     }
 
     & > .fan {
@@ -236,10 +267,24 @@
 
 @container felt (max-height: 339.98px) {
   .seat {
-    &.-partner {
+    &.-partner,
+    &.-partner:has(.bubble) {
       flex-flow: row nowrap;
-      max-width: 40%;
+      max-width: 38%;
       top: 5px;
+    }
+
+    & > .bubble-slot {
+      flex: none;
+    }
+
+    &:is(.-left, .-right) :is(.name, .dev-clickable-name) {
+      display: block;
+      white-space: nowrap;
+
+      &.-tight {
+        font-size: 15px;
+      }
     }
 
     & > .fan,
@@ -251,7 +296,7 @@
     &.-right {
       top: 5px;
       width: auto;
-      max-width: 30%;
+      max-width: calc(31% - 16px);
       height: auto;
       flex-direction: row;
       align-items: center;
@@ -277,12 +322,40 @@
 @container felt (max-height: 339.98px) and (max-width: 560px) {
   .seat {
     &.-partner,
+    &.-partner:has(.bubble),
     &.-left,
     &.-right {
       flex-flow: column nowrap;
       align-items: center;
       gap: 5px;
-      max-width: 32%;
+      max-width: calc((100% - 28px) / 3);
+    }
+  }
+}
+
+@container felt (min-height: 340px) and (min-width: 700px) {
+  .seat {
+    & .name.-tight,
+    & .name {
+      font-size: 17px;
+      letter-spacing: normal;
+    }
+
+    &.-left,
+    &.-right {
+      width: 220px;
+
+      & .avatar {
+        width: 28px;
+        height: 28px;
+        font-size: 14px;
+      }
+
+      & :is(.name, .dev-clickable-name) {
+        display: block;
+        line-height: 1.1;
+        white-space: nowrap;
+      }
     }
   }
 }

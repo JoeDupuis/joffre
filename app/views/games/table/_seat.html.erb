@@ -3,13 +3,13 @@
 <div class="seat -<%= seat.position %> <%= table.teammate?(player) ? "-us" : "-them" %> <%= "-active" if table.active_player == player %>">
   <div class="token">
     <span class="avatar" aria-hidden="true">
-      <%= seat_initial(player) %>
+      <%= table.names.initials(player.user) %>
       <% if player.dealer? %>
         <span class="dealer" title="<%= t("games.table.dealer") %>"><%= t("games.table.dealer_mark") %></span>
       <% end %>
     </span>
     <span class="meta">
-      <span class="name" title="<%= player.user.name %>"><%= dev_clickable_player_name(player, game: table.game, label: seat_name(player, table)) %></span>
+      <span class="name <%= name_tightness(seat_name(player, table)) %>" dir="auto" title="<%= player.user.name %>"><%= dev_clickable_player_name(player, game: table.game, label: seat_name(player, table)) %></span>
       <span class="role"><%= table.teammate?(player) ? t("games.table.your_team") : t("games.table.opponent") %></span>
     </span>
   </div>

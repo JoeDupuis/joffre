@@ -118,6 +118,7 @@ h1, h2, h3, h4, h5, h6 {
 h1 {
   font-size: clamp(2.125rem, 1.7rem + 2vw, 3rem);
   margin: 0 0 var(--space-lg);
+  overflow-wrap: anywhere;
 }
 
 h2 {

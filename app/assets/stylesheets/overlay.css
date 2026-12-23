@@ -63,6 +63,10 @@
       font-size: clamp(30px, var(--stage-w) * 0.09, 46px);
       font-weight: 700;
       line-height: 1.05;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
       overflow-wrap: anywhere;
     }
 
@@ -318,5 +322,47 @@
 
   &.-danger {
     color: var(--bad);
+  }
+}
+
+@container table (max-height: 459.98px) {
+  .overlay {
+    gap: 8px;
+    padding-bottom: 10px;
+
+    & > .head {
+      padding-top: 24px;
+
+      &::before {
+        height: 16px;
+      }
+
+      & > .kicker {
+        margin-top: 2px;
+        font-size: 15px;
+      }
+
+      & > .title {
+        font-size: 28px;
+      }
+
+      & > .lede {
+        margin-top: 0;
+        font-size: 16px;
+      }
+    }
+
+    & .tally .points {
+      font-size: 40px;
+    }
+
+    &.-game-over {
+      background: linear-gradient(180deg, var(--wall) 0 110px, var(--paper) 0);
+    }
+
+    & > .overlay-button.-primary {
+      min-height: 48px;
+      padding-block: 8px;
+    }
   }
 }

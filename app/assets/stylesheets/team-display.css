@@ -75,8 +75,13 @@
       }
 
       & > .name {
-        flex: 1 1 calc(100% - 48px);
+        flex: 0 1 auto;
         min-width: 0;
+        max-width: 100%;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+        overflow: hidden;
         font-size: 1.25rem;
         font-weight: 700;
         line-height: 1.15;
@@ -108,6 +113,16 @@
           text-decoration-thickness: 2px;
         }
       }
+    }
+  }
+}
+
+@media (max-width: 359.98px) {
+  .team-display .team .player {
+    padding-inline: 10px;
+
+    & .link-button.-small {
+      font-size: 0.875rem;
     }
   }
 }

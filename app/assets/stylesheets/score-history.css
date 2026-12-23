@@ -75,3 +75,34 @@
     font-weight: 700;
   }
 }
+
+@container table (max-width: 359.98px) {
+  .score-history {
+    font-size: 15px;
+
+    & th,
+    & td {
+      padding-inline: 3px;
+    }
+
+    & .round {
+      width: 1.4em;
+    }
+
+    & .bid {
+      white-space: nowrap;
+    }
+
+    & .bidder {
+      max-width: 4.6em;
+    }
+
+    & .delta {
+      margin-right: 0;
+    }
+
+    & .total {
+      min-width: 1.8em;
+    }
+  }
+}

@@ -269,9 +269,8 @@
   left: 8px;
   z-index: 4;
   display: grid;
-  grid-template-columns: repeat(2, auto);
-  justify-content: start;
-  gap: 4px 6px;
+  grid-template-columns: 105px;
+  gap: 2px;
   max-width: calc(50% - var(--trick-w) / 2);
   font-size: 13px;
   line-height: 1.15;
@@ -279,7 +278,7 @@
   pointer-events: none;
 
   & > .cards {
-    grid-area: 1 / 1 / 2 / 3;
+    order: -1;
     display: flex;
     gap: 3px;
 
@@ -318,10 +317,17 @@
   }
 
   & > .who {
+    display: flex;
+    gap: 4px;
     font-weight: 700;
+
+    & > .name {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
   }
 }
-
 
 @container felt (max-height: 339.98px) {
   .trick,
@@ -382,5 +388,34 @@
     & > .amount {
       font-size: clamp(36px, 100cqh / 3.4, 96px);
     }
+  }
+}
+
+@container felt (max-height: 129.98px) {
+  .trick,
+  .seating.-bidding .trick {
+    & > .slot > .who {
+      display: none;
+    }
+  }
+
+  .previous-trick > .label {
+    display: none;
+  }
+
+  .seating.-bidding .auction > .amount {
+    font-size: 24px;
+  }
+}
+
+@container felt (min-height: 340px) and (max-height: 419.98px) and (max-width: 560px) {
+  .previous-trick > .label {
+    display: none;
+  }
+}
+
+@container felt (max-height: 74.98px) {
+  .seating.-bidding .auction {
+    display: none;
   }
 }

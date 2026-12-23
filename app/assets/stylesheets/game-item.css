@@ -18,6 +18,10 @@
     font-size: 1.5rem;
     line-height: 1.2;
     overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
 
     & a {
       color: var(--fg);
@@ -36,6 +40,7 @@
     grid-row: 2;
     margin: 0;
     line-height: 1.35;
+    overflow-wrap: anywhere;
     color: var(--fg-dim);
   }
 

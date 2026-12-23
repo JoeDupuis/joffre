@@ -1,5 +1,5 @@
 .hero {
-  --card-w: clamp(88px, 22.5vw, 168px);
+  --card-w: clamp(76px, 22.5vw, 168px);
 
   position: relative;
   padding: calc(18px + env(safe-area-inset-top)) var(--space-md) 0;

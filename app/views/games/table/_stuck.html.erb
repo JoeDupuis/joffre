@@ -7,7 +7,7 @@
   <p class="votes">
     <%= t("games.stuck.votes", count: voters.size, needed: Game::END_VOTES_NEEDED) %>
     <% if voters.any? %>
-      · <%= voters.map { |player| player == you ? t("games.table.you") : player.user.name }.to_sentence %>
+      · <%= voters.map { |player| seat_name(player, table) }.to_sentence %>
     <% end %>
   </p>
   <% if you %>
@@ -30,7 +30,7 @@
       <% game.ordered_players.each do |player| %>
         <%= form_with url: game_replacements_path(game), scope: :replacement, class: "replace-row", data: { turbo_confirm: t("games.stuck.replace_confirm", name: player.user.name) } do |form| %>
           <%= form.hidden_field :player_id, value: player.id %>
-          <span class="name"><%= player == you ? t("games.table.you") : player.user.name %></span>
+          <span class="name" dir="auto"><%= seat_name(player, table) %></span>
           <%= form.select :user_id, candidates.map { |user| [ user.name, user.id ] }, {}, class: "picker", aria: { label: t("games.stuck.replace_with", name: player.user.name) } %>
           <%= form.button t("games.stuck.replace"), class: "overlay-button" %>
         <% end %>
