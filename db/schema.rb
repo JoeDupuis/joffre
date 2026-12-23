@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_130100) do
   create_table "bids", force: :cascade do |t|
     t.integer "amount"
     t.datetime "created_at", null: false
@@ -36,6 +36,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_120000) do
     t.index ["player_id"], name: "index_cards_on_player_id"
     t.index ["trick_id", "trick_sequence"], name: "index_cards_on_trick_id_and_trick_sequence", unique: true
     t.index ["trick_id"], name: "index_cards_on_trick_id"
+  end
+
+  create_table "error_reports", force: :cascade do |t|
+    t.string "fingerprint", null: false
+    t.string "error_class", null: false
+    t.text "message"
+    t.text "backtrace"
+    t.string "source"
+    t.integer "occurrences", default: 0, null: false
+    t.datetime "last_occurred_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["fingerprint"], name: "index_error_reports_on_fingerprint", unique: true
   end
 
   create_table "friendships", force: :cascade do |t|
@@ -160,6 +173,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_120000) do
     t.datetime "updated_at", null: false
     t.string "user_code"
     t.datetime "last_active_at"
+    t.boolean "admin", default: false, null: false
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.index ["user_code"], name: "index_users_on_user_code", unique: true
   end
