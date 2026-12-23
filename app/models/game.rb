@@ -1,7 +1,6 @@
 class Game < ApplicationRecord
   enum :status, { pending: 0, bidding: 1, playing: 2, done: 3, ended: 4 }
   SEATS = 4
-  END_VOTES_NEEDED = 3
   MINIMUM_BIDS = [ 5, 6, 7 ].freeze
   MAXIMUM_BID = 12
   INSULT = 5
@@ -61,7 +60,9 @@ class Game < ApplicationRecord
   end
 
   def end_votes_needed
-    players.includes(:user).reject { |player| player.user.bot? || (player.user.gone? && !player.voted_to_end?) }.size.clamp(1, END_VOTES_NEEDED)
+    humans = players.includes(:user).reject { |player| player.user.bot? }
+    present = humans.count { |player| !player.user.gone? || player.voted_to_end? }
+    [ present, humans.size - 1 ].min.clamp(1..)
   end
 
   def end_if_agreed!
@@ -413,7 +414,7 @@ class Game < ApplicationRecord
   end
 
   def hand_over_ownership!(player)
-    heir = other_humans(player).order(:order).first
+    heir = other_humans(player).includes(:user).max_by { |human| human.user.last_active_at || human.user.created_at }
     raise ArgumentError, "Nobody left to run the game" unless heir
 
     player.update!(owner: false)

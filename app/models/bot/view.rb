@@ -54,6 +54,10 @@ class Bot::View
     @seat & 1
   end
 
+  def on_table
+    @trick.sum { |card| 1 << card }
+  end
+
   def guess(random)
     loop do
       hands = try_guess(random)

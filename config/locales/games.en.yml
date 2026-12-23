@@ -165,7 +165,7 @@ en:
     stuck:
       title: "Someone gone?"
       end_hint:
-        one: "If a player has left for good, the table can end the game. Everyone else has been away for a week or more, so your vote is enough."
+        one: "If a player has left for good, you can end the game. Your vote is enough."
         other: "If a player has left for good, the table can end the game. It ends once %{needed} players vote. Players away for a week or more don’t count."
       votes:
         zero: "No votes to end yet (%{needed} needed)"

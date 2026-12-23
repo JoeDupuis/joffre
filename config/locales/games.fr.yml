@@ -165,7 +165,7 @@ fr:
     stuck:
       title: "Un joueur a disparu ?"
       end_hint:
-        one: "Si un joueur est parti pour de bon, la table peut arrêter la partie. Tous les autres sont absents depuis une semaine ou plus, alors votre vote suffit."
+        one: "Si un joueur est parti pour de bon, vous pouvez arrêter la partie. Votre vote suffit."
         other: "Si un joueur est parti pour de bon, la table peut arrêter la partie. Elle s’arrête dès que %{needed} joueurs votent. Les joueurs absents depuis une semaine ou plus ne comptent pas."
       votes:
         zero: "Aucun vote pour arrêter (%{needed} requis)"

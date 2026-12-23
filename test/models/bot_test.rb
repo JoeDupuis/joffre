@@ -40,7 +40,7 @@ class BotTest < ActiveSupport::TestCase
     others = game.cards.where.not(player:).to_a
     others.zip(others.map(&:player_id).rotate(8)).each { |card, id| card.update_columns(player_id: id) }
 
-    assert_equal before, Bot::Brain.new(Bot::View.of(Game.find(game.id), player), random: Random.new(1)).bid
+    assert_equal [ before ], [ Bot::Brain.new(Bot::View.of(Game.find(game.id), player), random: Random.new(1)).bid ]
   end
 
   test "guesses respect hand sizes and suits a player has run out of" do
@@ -73,6 +73,15 @@ class BotTest < ActiveSupport::TestCase
     )
 
     assert_equal 25, Bot::Brain.new(view).card
+  end
+
+  test "takes a trick with the higher of two cards around the one on the table" do
+    view = Bot::View.new(
+      seat: 0, hand: [ 5, 7, 25 ].sum { |card| 1 << card }, bid: 6, declarer: 2, leader: 3, trick: [ 6 ],
+      tricks: [ [ 2, [ 15, 14, 2, 13 ] ], [ 2, [ 12, 11, 3, 10 ] ], [ 2, [ 9, 8, 4, 16 ] ], [ 2, [ 23, 22, 17, 1 ] ], [ 2, [ 21, 20, 18, 0 ] ] ]
+    )
+
+    assert_equal 7, Bot::Brain.new(view).card
   end
 
   test "simulated deals score like the real game" do
@@ -134,6 +143,29 @@ class BotTest < ActiveSupport::TestCase
     @game.vote_to_end!(users(:one))
 
     assert_predicate @game, :ended?
+  end
+
+  test "one missing person cannot keep a game with bots going" do
+    @game.players.create!(user: users(:two), invited: true)
+    @game.seat_bots!(2)
+    @game.update!(status: :bidding)
+
+    @game.vote_to_end!(users(:two))
+
+    assert_predicate @game, :ended?
+  end
+
+  test "the game goes to the most recently active person when the owner leaves" do
+    @game.players.create!(user: users(:two), invited: true)
+    @game.players.create!(user: users(:stranger_one), invited: true)
+    @game.seat_bots!(1)
+    @game.update!(status: :bidding)
+    users(:two).update!(last_active_at: 10.days.ago)
+    users(:stranger_one).update!(last_active_at: 1.hour.ago)
+
+    @game.replace_player!(@game.players.owner.sole, Bot.free_for(@game))
+
+    assert_equal users(:stranger_one), @game.reload.owner
   end
 
   private

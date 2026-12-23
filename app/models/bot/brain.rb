@@ -74,7 +74,7 @@ class Bot::Brain
   end
 
   def distinct(legal)
-    hidden = @view.unseen
+    hidden = @view.unseen | @view.on_table
     cards = []
     (0...32).each do |card|
       next if legal[card].zero?
