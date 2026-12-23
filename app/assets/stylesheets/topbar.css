@@ -11,7 +11,7 @@
     display: flex;
     overflow: hidden;
     border-radius: 10px;
-    box-shadow: inset 0 0 0 2px var(--ink);
+    box-shadow: inset 0 0 0 2px var(--wall-fg);
     font-variant-numeric: tabular-nums;
 
     & > .team {
@@ -21,10 +21,11 @@
       align-items: center;
       padding: 4px 8px 3px;
       line-height: 1.02;
+      color: var(--wall-fg);
 
       &.-us {
-        color: var(--wall);
-        background: var(--ink);
+        color: var(--us-fg);
+        background: var(--us);
       }
     }
 
@@ -99,7 +100,7 @@
     max-width: 150px;
     height: 6px;
     margin-top: 2px;
-    background: linear-gradient(90deg, var(--ink) calc(var(--progress) * 100%), rgba(23, 40, 43, 0.22) 0);
+    background: linear-gradient(90deg, var(--wall-fg) calc(var(--progress) * 100%), color-mix(in srgb, var(--wall-fg) 24%, transparent) 0);
     border-radius: 3px;
   }
 
@@ -139,7 +140,7 @@
     padding: 0;
     font-size: 24px;
     line-height: 1;
-    color: var(--ink);
+    color: var(--wall-fg);
     background: none;
     border: none;
     border-radius: 10px;

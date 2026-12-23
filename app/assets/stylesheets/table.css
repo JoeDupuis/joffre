@@ -28,7 +28,7 @@ body:has(> .table-app) {
   justify-content: center;
   overflow: hidden;
   background: var(--wall);
-  color: var(--ink);
+  color: var(--wall-fg);
   font-family: var(--font-ui);
   line-height: normal;
   text-wrap: pretty;
@@ -47,7 +47,7 @@ body:has(> .table-app) {
 }
 
 .table-app {
-  --focus: var(--sash);
+  --focus: var(--wall-accent);
 
   & :focus-visible {
     outline: 3px solid var(--focus);
@@ -94,7 +94,7 @@ body:has(> .table-app) {
 
 @container table (min-width: 1401px) {
   .stage {
-    box-shadow: 0 0 0 100vmax var(--wall-shade), 0 0 60px rgba(23, 40, 43, 0.35);
+    box-shadow: 0 0 0 100vmax var(--wall-edge), 0 0 60px rgba(23, 40, 43, 0.35);
   }
 }
 
@@ -112,8 +112,8 @@ body:has(> .table-app) {
   overflow: clip;
   overflow-clip-margin: border-box;
   container: felt / size;
-  color: var(--cream);
-  background: radial-gradient(70% 60% at 50% 45%, rgba(255, 255, 255, 0.12), transparent), url("formica.svg"), var(--table);
+  color: var(--on-table);
+  background: radial-gradient(70% 60% at 50% 45%, rgba(255, 255, 255, 0.12), transparent), var(--table-bg);
   border-block: 12px solid transparent;
 
   &::before,
@@ -124,7 +124,7 @@ body:has(> .table-app) {
     right: 0;
     z-index: 6;
     height: 12px;
-    background: var(--chrome);
+    background: var(--edge);
   }
 
   &::before {

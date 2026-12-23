@@ -23,14 +23,14 @@
       margin: 0;
       padding: 7px 14px;
       font-size: 1.125rem;
-      color: var(--ink);
-      background: var(--wall);
+      color: var(--hi-fg);
+      background: var(--hi);
       border-radius: 14px 14px 0 0;
     }
 
     &.-us > .heading {
-      color: var(--wall);
-      background: var(--ink);
+      color: var(--us-fg);
+      background: var(--us);
     }
 
     & > .players {
@@ -69,8 +69,8 @@
         place-items: center;
         font-size: 1.125rem;
         font-weight: 700;
-        color: var(--ink);
-        background: var(--wall);
+        color: var(--hi-fg);
+        background: var(--hi);
         border-radius: 50%;
       }
 

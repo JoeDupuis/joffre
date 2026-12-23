@@ -88,7 +88,7 @@
   }
 
   &:has(.game-status:is(.-done, .-ended)) {
-    background: #dfe9e6;
+    background: color-mix(in srgb, var(--paper) 86%, var(--table));
     box-shadow: none;
   }
 }

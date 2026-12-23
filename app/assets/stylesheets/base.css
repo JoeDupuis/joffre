@@ -1,6 +1,6 @@
 html {
   min-width: 320px;
-  background: var(--table) url("formica.svg");
+  background: var(--table-bg);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }

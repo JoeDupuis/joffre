@@ -34,26 +34,26 @@
   background: var(--paper);
   border: none;
   border-radius: 10px;
-  box-shadow: 0 4px 0 #a87c17;
+  box-shadow: 0 4px 0 var(--wall-edge);
   cursor: pointer;
 
   &:active {
     transform: translateY(3px);
-    box-shadow: 0 1px 0 #a87c17;
+    box-shadow: 0 1px 0 var(--wall-edge);
   }
 
   &.-pass {
     font-size: 19px;
     font-weight: 600;
-    color: var(--cream);
-    background: var(--ink);
-    box-shadow: 0 4px 0 #000;
+    color: var(--pass-fg);
+    background: var(--pass);
+    box-shadow: 0 4px 0 color-mix(in srgb, var(--pass) 60%, black);
   }
 
   &.-special {
     color: var(--cream);
     background: var(--sash);
-    box-shadow: 0 4px 0 #711019;
+    box-shadow: 0 4px 0 color-mix(in srgb, var(--sash) 62%, black);
   }
 }
 

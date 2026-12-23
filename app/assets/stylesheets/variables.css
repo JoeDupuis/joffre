@@ -4,15 +4,29 @@
      ======================================== */
 
   --wall: #f4cd62;
-  --wall-shade: #e8bb45;
   --table: #1d6b70;
   --table-deep: #0f474c;
+  --table-bg: var(--table) url("formica.svg");
   --paper: #fffcf3;
   --paper-shade: #f3ebd6;
   --ink: #17282b;
   --cream: #fff6df;
   --sash: #b4232f;
-  --chrome: linear-gradient(180deg, #8d9a9b 0, #f7f9f9 18%, #b9c3c4 34%, #f2f5f5 46%, #a3afb0 58%, #eef2f2 72%, #7d8b8c 100%);
+  --edge: linear-gradient(180deg, #8d9a9b 0, #f7f9f9 18%, #b9c3c4 34%, #f2f5f5 46%, #a3afb0 58%, #eef2f2 72%, #7d8b8c 100%);
+
+  --weave: url("sash.svg") 0 0 / 28px;
+
+  --wall-fg: var(--ink);
+  --wall-accent: var(--sash);
+  --wall-edge: #a87c17;
+  --on-table: var(--cream);
+  --table-accent: var(--wall);
+  --hi: var(--wall);
+  --hi-fg: var(--ink);
+  --us: var(--ink);
+  --us-fg: var(--wall);
+  --pass: var(--ink);
+  --pass-fg: var(--cream);
 
   --s-brown: #7b4a2a;
   --s-green: #2c7a45;
@@ -30,12 +44,12 @@
      Surface tokens
      ======================================== */
 
-  --fg: var(--cream);
-  --fg-dim: #d3e6e2;
-  --line: rgba(255, 246, 223, 0.32);
-  --accent: var(--wall);
-  --accent-ink: var(--ink);
-  --focus: var(--wall);
+  --fg: var(--on-table);
+  --fg-dim: color-mix(in srgb, var(--on-table) 82%, var(--table));
+  --line: color-mix(in srgb, var(--on-table) 32%, transparent);
+  --accent: var(--hi);
+  --accent-ink: var(--hi-fg);
+  --focus: var(--hi);
 
   --font-display: "Jost", "Futura", "Century Gothic", system-ui, sans-serif;
   --font-ui: "Jost", "Futura", "Century Gothic", system-ui, sans-serif;

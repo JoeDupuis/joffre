@@ -15,8 +15,8 @@
     color: var(--ink);
 
     &.-us {
-      color: var(--wall);
-      background: var(--ink);
+      color: var(--us-fg);
+      background: var(--us);
     }
 
     & > .label {

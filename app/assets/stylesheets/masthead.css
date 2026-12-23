@@ -2,7 +2,7 @@
   font-family: var(--font-script);
   font-weight: 400;
   line-height: 1;
-  color: var(--sash);
+  color: var(--wall-accent);
   text-decoration: none;
 }
 
@@ -13,7 +13,7 @@
   justify-content: space-between;
   gap: var(--space-md);
   padding: calc(6px + env(safe-area-inset-top)) max(var(--space-md), (100vw - 1200px) / 2) 16px;
-  color: var(--ink);
+  color: var(--wall-fg);
   background: var(--wall);
 
   &::after {
@@ -21,7 +21,7 @@
     position: absolute;
     inset: auto 0 0;
     height: 10px;
-    background: var(--chrome);
+    background: var(--edge);
     box-shadow: 0 3px 8px rgba(4, 41, 44, 0.45);
   }
 
@@ -41,19 +41,19 @@
     min-height: 44px;
     padding: 0 12px;
     font-weight: 600;
-    color: var(--ink);
+    color: var(--wall-fg);
     text-decoration: none;
     border-radius: 10px;
 
     &:hover {
-      background: rgba(23, 40, 43, 0.08);
+      background: color-mix(in srgb, currentColor 9%, transparent);
     }
 
     &[aria-current="page"] {
       text-decoration: underline;
       text-decoration-thickness: 3px;
       text-underline-offset: 6px;
-      text-decoration-color: var(--sash);
+      text-decoration-color: var(--wall-accent);
     }
   }
 }

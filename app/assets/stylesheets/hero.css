@@ -14,7 +14,7 @@
     right: 0;
     bottom: calc(var(--card-w) * 0.62);
     height: 14px;
-    background: var(--chrome);
+    background: var(--edge);
   }
 
   & > .wordmark {

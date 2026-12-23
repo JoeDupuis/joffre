@@ -14,7 +14,7 @@
     white-space: nowrap;
     font-size: 18px;
     font-weight: 700;
-    color: var(--sash);
+    color: var(--wall-accent);
   }
 
   & > .hint {
@@ -25,7 +25,7 @@
     white-space: nowrap;
     font-size: 17px;
     font-weight: 500;
-    color: var(--ink);
+    color: var(--wall-fg);
   }
 
   & > .dealer-chip {
@@ -81,7 +81,7 @@
         content: "";
         position: absolute;
         inset: -0.3em;
-        background: rgba(244, 205, 98, 0.5);
+        background: color-mix(in srgb, var(--wall) 50%, transparent);
       }
     }
 

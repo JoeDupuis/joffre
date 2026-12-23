@@ -16,7 +16,7 @@
       flex: none;
       width: var(--back-w);
       aspect-ratio: 2 / 3;
-      background: url("sash.svg") center / 28px;
+      background: var(--weave);
       border: 2.5px solid var(--paper);
       border-radius: 6px;
       box-shadow: 0 0 0 1px rgba(23, 40, 43, 0.4);
@@ -75,11 +75,12 @@
   }
 
   &.-us > .token {
-    color: var(--wall);
-    background: var(--ink);
+    color: var(--us-fg);
+    background: var(--us);
 
     & > .avatar {
-      background: var(--wall);
+      color: var(--us);
+      background: var(--us-fg);
     }
   }
 
@@ -122,8 +123,8 @@
     font-weight: 700;
     line-height: 1.1;
     white-space: nowrap;
-    color: var(--ink);
-    background: var(--wall);
+    color: var(--hi-fg);
+    background: var(--hi);
     border-radius: 8px;
 
     &.-pass {
@@ -134,7 +135,7 @@
   }
 
   &.-active > .token {
-    outline: 4px solid var(--wall);
+    outline: 4px solid var(--hi);
     animation: seat-pulse 1.5s ease-in-out infinite;
   }
 
@@ -225,7 +226,7 @@
 @keyframes seat-pulse {
   0%,
   100% {
-    outline-color: var(--wall);
+    outline-color: var(--hi);
   }
 
   50% {

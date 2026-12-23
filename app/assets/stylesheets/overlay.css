@@ -9,7 +9,7 @@
   gap: 14px;
   padding: 0 16px 16px;
   border-radius: 18px;
-  box-shadow: 0 0 0 200vmax rgba(9, 42, 45, 0.66);
+  box-shadow: 0 0 0 200vmax color-mix(in srgb, color-mix(in srgb, var(--table-deep) 55%, black) 66%, transparent);
   user-select: text;
   -webkit-user-select: text;
 
@@ -27,18 +27,29 @@
 
   &.-game-over {
     background: linear-gradient(180deg, var(--wall) 0 210px, var(--paper) 0);
+
+    & > .head {
+      color: var(--wall-fg);
+    }
   }
 
   & > .head {
     flex: 0 0 auto;
+    position: relative;
     padding-top: 34px;
     margin-inline: -16px;
     padding-inline: 16px;
     text-align: center;
-    background: url("sash.svg") 0 0 / 32px 32px repeat-x;
-    background-size: 24px 24px;
-    background-repeat: repeat-x;
     border-radius: 18px 18px 0 0;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 24px;
+      background: var(--weave);
+      border-radius: 18px 18px 0 0;
+    }
 
     & > .kicker {
       margin-top: 6px;
@@ -48,6 +59,7 @@
 
     & > .title {
       margin: 0;
+      color: inherit;
       font-size: clamp(30px, var(--stage-w) * 0.09, 46px);
       font-weight: 700;
       line-height: 1.05;
@@ -98,8 +110,8 @@
       text-align: center;
 
       &.-us {
-        color: var(--wall);
-        background: var(--ink);
+        color: var(--us-fg);
+        background: var(--us);
       }
     }
 
@@ -120,7 +132,7 @@
     }
 
     & > .-us .delta {
-      color: var(--cream);
+      color: var(--us-fg);
     }
   }
 
