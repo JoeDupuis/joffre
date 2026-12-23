@@ -36,11 +36,7 @@
     <% end %>
   </div>
   <div class="overlay-actions">
-    <% if table.game.rematch %>
-      <%= link_to t("games.game_over.join_rematch"), table.game.rematch, class: "overlay-button -primary" %>
-    <% else %>
-      <%= button_to t("games.game_over.rematch"), game_rematch_path(table.game), class: "overlay-button -primary", form_class: "form" %>
-    <% end %>
+    <%= button_to t(table.game.rematch ? "games.game_over.join_rematch" : "games.game_over.rematch"), game_rematch_path(table.game), class: "overlay-button -primary", form_class: "form" %>
     <%= link_to t("games.game_over.back"), games_path, class: "overlay-button -ghost" %>
   </div>
 </div>

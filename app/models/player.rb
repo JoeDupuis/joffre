@@ -8,7 +8,6 @@ class Player < ApplicationRecord
   has_many :bid_round_scores, class_name: "RoundScore", foreign_key: :bidder_id, dependent: :nullify
 
   PRESENCE_WINDOW = 20.seconds
-  GONE_AFTER = 7.days
 
   attr_accessor :password, :invited
 
@@ -34,10 +33,6 @@ class Player < ApplicationRecord
 
   def watching?
     last_seen_at.present? && last_seen_at > PRESENCE_WINDOW.ago
-  end
-
-  def gone?
-    (last_seen_at || updated_at) < GONE_AFTER.ago
   end
 
   def seen!

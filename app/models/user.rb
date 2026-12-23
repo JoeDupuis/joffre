@@ -1,5 +1,6 @@
 class User < ApplicationRecord
   PASSWORD_MINIMUM = 8
+  GONE_AFTER = 7.days
   has_secure_password
   has_many :sessions, dependent: :destroy
   has_many :push_subscriptions, dependent: :destroy
@@ -28,6 +29,14 @@ class User < ApplicationRecord
   scope :by_email_or_code, ->(identifier) {
     where(email_address: identifier).or(where(user_code: identifier.upcase))
   }
+
+  def active!
+    update_columns(last_active_at: Time.current) if last_active_at.nil? || last_active_at < 1.hour.ago
+  end
+
+  def gone?
+    (last_active_at || created_at) < GONE_AFTER.ago
+  end
 
   def owned_games
     games.merge(Player.owner)

@@ -34,7 +34,34 @@ module Games
 
       assert_redirected_to rematch
       get game_url(@game)
-      assert_select "#game-over a[href='#{game_path(rematch)}']"
+      assert_select "#game-over form[action='#{game_rematch_path(@game)}'] button", text: "Go to the rematch"
+    end
+
+    test "a player who left the rematch can come back" do
+      rematch = @game.rematch!(users(:one))
+      rematch.players.find_by(user: users(:two)).destroy!
+      sign_in_as(users(:two))
+
+      post game_rematch_url(@game)
+
+      assert_redirected_to rematch
+      assert rematch.players.exists?(user: users(:two))
+    end
+
+    test "the owner deals when the next dealer left the rematch" do
+      rematch = @game.rematch!(users(:one))
+      rematch.dealer.destroy!
+      @game.rematch!(users(:two))
+
+      rematch.reload.update!(status: :bidding)
+
+      assert_equal users(:one), rematch.dealer.user
+    end
+
+    test "a game with a long old name can have a rematch" do
+      @game.update_column(:name, "a" * 80)
+
+      assert_equal 60, @game.rematch!(users(:one)).name.length
     end
 
     test "invites the others" do

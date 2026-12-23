@@ -18,7 +18,7 @@ module Authentication
     end
 
     def require_authentication
-      resume_session || request_authentication
+      resume_session ? Current.user.active! : request_authentication
     end
 
     def resume_session

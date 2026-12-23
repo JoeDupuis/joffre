@@ -62,13 +62,22 @@ class RuleOptionsTest < ActiveSupport::TestCase
     assert_equal 2, @playing.reload.winning_team
   end
 
-  test "fewer votes end a game when players are gone" do
-    @playing.players.update_all(last_seen_at: Time.current)
-    assert_equal 3, @playing.reload.end_votes_needed
+  test "players who left the app a week ago are not needed to end a game" do
+    seats = @playing.players.order(:id).to_a
+    assert_equal 3, @playing.end_votes_needed
 
-    @playing.players.order(:id).last(2).each { |player| player.update!(last_seen_at: 8.days.ago) }
+    seats.last(2).each { |player| player.user.update!(last_active_at: 8.days.ago) }
+    assert_equal 2, @playing.end_votes_needed
 
-    assert_equal 2, @playing.reload.end_votes_needed
+    seats.last.update!(voted_to_end: true)
+    assert_equal 3, @playing.end_votes_needed
+  end
+
+  test "players are told when a bid of 12 cannot be beaten" do
+    @bidding.update!(dealer_can_match: true)
+    @bidding.place_bid!(player: @bidding.turn_player, amount: 12)
+
+    assert_empty GameTable.new(@bidding, @bidding.turn_player).bid_options
   end
 
   private

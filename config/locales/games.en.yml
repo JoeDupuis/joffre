@@ -57,6 +57,7 @@ en:
         failure: "No game matches that link. Check the code with whoever sent it."
         password: "Game password"
     table:
+      cannot_outbid: "Only the dealer can match a bid of %{max}"
       insult_us: "Insult! Your team loses 5"
       insult_them: "Insult! They lose 5"
       you: "You"

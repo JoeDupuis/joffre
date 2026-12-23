@@ -57,6 +57,7 @@ fr:
         failure: "Aucune partie ne correspond à ce lien. Vérifiez le code avec la personne qui l’a envoyé."
         password: "Mot de passe de la partie"
     table:
+      cannot_outbid: "Seul le donneur peut égaler une annonce de %{max}"
       insult_us: "Insulte ! Votre équipe perd 5"
       insult_them: "Insulte ! Ils perdent 5"
       you: "Vous"

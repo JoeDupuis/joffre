@@ -59,7 +59,7 @@ class Game < ApplicationRecord
   end
 
   def end_votes_needed
-    players.reject(&:gone?).size.clamp(1, END_VOTES_NEEDED)
+    players.includes(:user).reject { |player| player.user.gone? && !player.voted_to_end? }.size.clamp(1, END_VOTES_NEEDED)
   end
 
   def end_if_agreed!
@@ -91,9 +91,9 @@ class Game < ApplicationRecord
     with_lock do
       raise ArgumentError, "Game is not over" unless over?
       raise ArgumentError, "Not a player in this game" unless players.exists?(user:)
-      return rematch if rematch
+      return rejoin_rematch!(user) if rematch
 
-      update!(rematch: Game.create!(slice(*RULES, "name", "password_digest")))
+      update!(rematch: Game.create!(slice(*RULES, "password_digest").merge(name: name.first(NAME_LIMIT))))
       ordered_players(dealer).each_with_index do |player, index|
         seat = rematch.players.create!(user: player.user, team: player.team, dealer: index.zero?, owner: player.user == user, invited: true)
         GameInviteNotificationJob.perform_later(seat) unless seat.owner?
@@ -387,6 +387,11 @@ class Game < ApplicationRecord
     highest_bid&.amount == MAXIMUM_BID && !dealer_can_match?
   end
 
+  def rejoin_rematch!(user)
+    rematch.players.create!(user:, invited: true) unless rematch.players.exists?(user:)
+    rematch
+  end
+
   def starting?
     will_save_change_to_status? && status == "bidding" && status_was == "pending"
   end
@@ -402,6 +407,7 @@ class Game < ApplicationRecord
   end
 
   def assign_player_orders!
+    players.owner.sole.update!(dealer: true) if players.dealer.none?
     dealer_player = dealer
     dealer_player.update!(order: 1)
 
