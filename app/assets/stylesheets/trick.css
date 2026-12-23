@@ -272,7 +272,7 @@
   grid-template-columns: repeat(2, auto);
   justify-content: start;
   gap: 4px 6px;
-  max-width: calc(50% - var(--trick-w) / 2 - 14px);
+  max-width: calc(50% - var(--trick-w) / 2);
   font-size: 13px;
   line-height: 1.15;
   color: var(--cream);
