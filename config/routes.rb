@@ -4,6 +4,7 @@ Rails.application.routes.draw do
   resource :session
   resource :registration, only: %i[new create]
   resource :locale, only: :update
+  resource :account, only: [ :edit, :update ]
   resource :push_subscription, only: %i[create destroy]
   resources :passwords, param: :token
   resources :games, only: [ :index, :new, :create, :show, :update, :destroy ] do
@@ -11,6 +12,8 @@ Rails.application.routes.draw do
       resources :bids, only: [ :create ]
       resources :plays, only: [ :create ]
       resource :end_vote, only: [ :create, :destroy ]
+      resource :rematch, only: [ :create ]
+      resource :hiding, only: [ :create ]
       resources :replacements, only: [ :create ]
       resources :invitations, only: [ :create ]
     end

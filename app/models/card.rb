@@ -28,6 +28,14 @@ class Card < ApplicationRecord
     super
   end
 
+  def joffre?
+    red? && rank.zero?
+  end
+
+  def kaiser?
+    brown? && rank.zero?
+  end
+
   def playable?
     player.playable_cards.include?(self)
   end
@@ -45,9 +53,9 @@ class Card < ApplicationRecord
   private
 
   def set_score_modifier
-    self.score_modifier = if red? && rank == 0
+    self.score_modifier = if joffre?
       5
-    elsif brown? && rank == 0
+    elsif kaiser?
       -3
     else
       0

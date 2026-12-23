@@ -1,4 +1,17 @@
 fr:
+  accounts:
+    edit:
+      title: "Votre compte"
+      email: "Courriel"
+      new_password: "Nouveau mot de passe"
+      new_password_placeholder: "Inchangé si vide"
+      confirm_password: "Confirmer le nouveau mot de passe"
+      current_password: "Mot de passe actuel"
+      current_password_help: "Requis seulement pour changer le courriel ou le mot de passe."
+      submit: "Enregistrer"
+      back: "Retour à l’accueil"
+    update:
+      success: "Votre compte est à jour."
   hello: "Bonjour tout le monde"
   activerecord:
     models:
@@ -36,6 +49,10 @@ fr:
         team: "Équipe"
     errors:
       models:
+        user:
+          attributes:
+            base:
+              current_password: "Le mot de passe actuel est requis pour changer le courriel ou le mot de passe"
         player:
           attributes:
             user_id:
@@ -101,6 +118,7 @@ fr:
   rate_limited: "Réessayez plus tard."
   dashboard:
     index:
+      edit_account: "Modifier le compte"
       title: "Bienvenue au Joffre"
       waiting_on_you: "On vous attend"
       signed_in_as: "Vous êtes connecté en tant que %{email}"
@@ -127,7 +145,7 @@ fr:
       title: "Inscription"
       name_placeholder: "Votre nom"
       email_placeholder: "Votre adresse courriel"
-      password_placeholder: "Votre mot de passe"
+      password_placeholder: "Choisissez un mot de passe (%{count} caractères ou plus)"
       password_confirmation_placeholder: "Confirmez votre mot de passe"
       submit: "S’inscrire"
       sign_in: "Déjà un compte ? Connectez-vous"
@@ -146,7 +164,7 @@ fr:
       submit: "Enregistrer"
     update:
       success: "Votre mot de passe a été réinitialisé."
-      failure: "Les mots de passe ne correspondent pas."
+      failure: "Ce mot de passe est trop court, ou les deux ne correspondent pas."
   passwords_mailer:
     reset:
       subject: "Réinitialiser votre mot de passe"
@@ -155,6 +173,8 @@ fr:
       body: "Vous pouvez réinitialiser votre mot de passe dans les 15 prochaines minutes sur cette page :"
   friendships:
     index:
+      remove: "Retirer cet ami"
+      remove_confirm: "Retirer %{name} de vos amis ?"
       title: "Amis"
       friends: "Vos amis"
       email: "Courriel : %{email}"
@@ -189,4 +209,5 @@ fr:
     update:
       success: "Vous êtes maintenant ami avec %{name}"
     destroy:
+      removed: "Ami retiré"
       success: "Demande d’ami retirée"

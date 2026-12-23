@@ -1,0 +1,5 @@
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
+<%= turbo_stream_from Current.user, :games, data: { controller: "live-refresh" } %>
+<% games.reject(&:over?).each do |game| %>
+  <%= turbo_stream_from game %>
+<% end %>

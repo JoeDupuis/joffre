@@ -1,3 +1,4 @@
+<%= render "live_list", games: @games %>
 <div class="container">
   <h1><%= t(".title") %></h1>
 
@@ -31,7 +32,9 @@
               <% end %>
             </p>
           <% end %>
-          <% if owner %>
+          <% if game.over? %>
+            <%= button_to t(".hide"), game_hiding_path(game), class: "text-button" %>
+          <% elsif owner && game.pending? %>
             <%= button_to t(".delete"), game_path(game), method: :delete, class: "text-button -danger", data: { turbo_confirm: t("games.menu.delete_confirm", name: game.name) } %>
           <% elsif game.pending? && (player = game.players.find { |member| member.user_id == Current.user.id }) %>
             <%= button_to t(".quit"), games_player_path(player), method: :delete, class: "text-button -danger" %>

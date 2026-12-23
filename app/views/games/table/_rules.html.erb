@@ -5,6 +5,7 @@
   <h4><%= t("games.rules.bidding") %></h4>
   <p>
     <%= t("games.rules.bidding_body", min: game.minimum_bid, max: GameTable::MAX_BID) %>
+    <%= game.dealer_can_match? ? t("games.rules.dealer_can_match") : t("games.rules.maximum_ends_bidding", max: GameTable::MAX_BID) %>
     <%= t("games.rules.all_pass.#{game.all_players_pass_strategy}") %>
   </p>
   <h4><%= t("games.rules.play") %></h4>
@@ -14,6 +15,12 @@
     <% t("games.rules.scoring_items").each do |item| %>
       <li><%= item %></li>
     <% end %>
+    <% if game.insult_penalty? %>
+      <li><%= t("games.rules.insult_penalty") %></li>
+    <% end %>
   </ul>
-  <p><%= t("games.rules.goal", score: game.max_score) %></p>
+  <p>
+    <%= t("games.rules.goal", score: game.max_score) %>
+    <%= t("games.rules.#{game.bidder_wins_double_finish? ? "bidder_wins_double_finish" : "higher_score_wins"}") %>
+  </p>
 </section>

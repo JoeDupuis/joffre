@@ -5,7 +5,7 @@
     <%= form_errors(@user) %>
     <%= form.text_field :name, required: true, autofocus: true, maxlength: User::NAME_LIMIT, placeholder: t(".name_placeholder") %>
     <%= form.email_field :email_address, required: true, autocomplete: "username", placeholder: t(".email_placeholder") %>
-    <%= form.password_field :password, required: true, autocomplete: "new-password", placeholder: t(".password_placeholder"), maxlength: 72 %>
+    <%= form.password_field :password, required: true, autocomplete: "new-password", minlength: User::PASSWORD_MINIMUM, placeholder: t(".password_placeholder", count: User::PASSWORD_MINIMUM), maxlength: 72 %>
     <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password", placeholder: t(".password_confirmation_placeholder"), maxlength: 72 %>
     <%= form.submit t(".submit") %>
   <% end %>

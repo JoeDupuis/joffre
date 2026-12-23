@@ -8,6 +8,7 @@ class Player < ApplicationRecord
   has_many :bid_round_scores, class_name: "RoundScore", foreign_key: :bidder_id, dependent: :nullify
 
   PRESENCE_WINDOW = 20.seconds
+  GONE_AFTER = 7.days
 
   attr_accessor :password, :invited
 
@@ -20,6 +21,7 @@ class Player < ApplicationRecord
   validate :game_not_started, on: :create
 
   before_create :assign_team
+  after_commit :refresh_game_lists, if: -> { destroyed? || saved_change_to_user_id? }
 
   scope :owner, -> { where(owner: true) }
   scope :dealer, -> { where(dealer: true) }
@@ -32,6 +34,10 @@ class Player < ApplicationRecord
 
   def watching?
     last_seen_at.present? && last_seen_at > PRESENCE_WINDOW.ago
+  end
+
+  def gone?
+    (last_seen_at || updated_at) < GONE_AFTER.ago
   end
 
   def seen!
@@ -51,8 +57,12 @@ class Player < ApplicationRecord
 
   private
 
+  def refresh_game_lists
+    User.where(id: [ user_id, user_id_previously_was ].compact.uniq).each { |member| broadcast_refresh_later_to(member, :games) }
+  end
+
   def assign_team
-    return unless game
+    return if game.nil? || team
 
     self.team = game.players.team_one.count < 2 ? 1 : 2
   end

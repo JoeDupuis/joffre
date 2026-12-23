@@ -35,5 +35,12 @@
       <%= render "games/table/score_history", table:, summaries: %>
     <% end %>
   </div>
-  <%= link_to t("games.game_over.back"), games_path, class: "overlay-button -primary" %>
+  <div class="overlay-actions">
+    <% if table.game.rematch %>
+      <%= link_to t("games.game_over.join_rematch"), table.game.rematch, class: "overlay-button -primary" %>
+    <% else %>
+      <%= button_to t("games.game_over.rematch"), game_rematch_path(table.game), class: "overlay-button -primary", form_class: "form" %>
+    <% end %>
+    <%= link_to t("games.game_over.back"), games_path, class: "overlay-button -ghost" %>
+  </div>
 </div>

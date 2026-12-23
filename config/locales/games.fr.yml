@@ -1,5 +1,22 @@
 fr:
   games:
+    house_rules:
+      insult_penalty:
+        name: "L’insulte"
+        description: "Si le 0 brun remporte un pli contenant le 0 rouge, l’équipe qui a joué le 0 rouge perd 5 points."
+      dealer_can_match:
+        name: "Le donneur peut égaler"
+        description: "Le donneur peut remporter les annonces en égalant la plus haute."
+      bidder_wins_double_finish:
+        name: "Le preneur gagne en cas de double arrivée"
+        description: "Si les deux équipes atteignent le score dans la même main, celle qui a pris l’annonce gagne."
+    hidings:
+      create:
+        success: "Partie retirée de votre liste."
+        failure: "Seules les parties terminées peuvent être retirées de votre liste."
+    rematches:
+      create:
+        failure: "La revanche n’a pas pu commencer."
     invite:
       title: "Inviter des joueurs"
       hint: "Envoyez ce lien. Toute personne qui l’ouvre peut rejoindre la partie."
@@ -40,6 +57,8 @@ fr:
         failure: "Aucune partie ne correspond à ce lien. Vérifiez le code avec la personne qui l’a envoyé."
         password: "Mot de passe de la partie"
     table:
+      insult_us: "Insulte ! Votre équipe perd 5"
+      insult_them: "Insulte ! Ils perdent 5"
       you: "Vous"
       us: "Nous"
       opp: "Adv."
@@ -102,6 +121,8 @@ fr:
       taken: "Points faits %{us}–%{them}"
       next: "Main suivante"
     game_over:
+      rematch: "Revanche"
+      join_rematch: "Aller à la revanche"
       final_trick: "Le dernier pli"
       kicker: "Partie terminée · premier à %{score}"
       you_win: "Votre équipe gagne"
@@ -114,11 +135,12 @@ fr:
       language: "Langue"
       history: "Historique des scores"
       all_games: "Toutes les parties"
-      delete_game: "Supprimer la partie"
       delete_confirm: "Supprimer %{name} pour tout le monde ?"
     stuck:
       title: "Un joueur a disparu ?"
-      end_hint: "Si un joueur est parti pour de bon, la table peut arrêter la partie. Elle s’arrête dès que %{needed} joueurs votent."
+      end_hint:
+        one: "Si un joueur est parti pour de bon, la table peut arrêter la partie. Tous les autres sont absents depuis une semaine ou plus, alors votre vote suffit."
+        other: "Si un joueur est parti pour de bon, la table peut arrêter la partie. Elle s’arrête dès que %{needed} joueurs votent. Les joueurs absents depuis une semaine ou plus ne comptent pas."
       votes:
         zero: "Aucun vote pour arrêter (%{needed} requis)"
         one: "1 vote sur %{needed} pour arrêter"
@@ -150,11 +172,16 @@ fr:
       made: "✓"
       set: "✗"
     rules:
+      maximum_ends_bidding: "Une annonce de %{max} clôt aussitôt les enchères."
+      dealer_can_match: "Le donneur peut remporter les annonces en égalant la plus haute."
+      insult_penalty: "Si le 0 brun remporte un pli contenant le 0 rouge, l’équipe qui a joué le 0 rouge perd 5 points."
+      bidder_wins_double_finish: "Si les deux équipes atteignent le score dans la même main, celle qui a pris l’annonce gagne."
+      higher_score_wins: "Si les deux équipes y arrivent dans la même main, le score le plus élevé gagne."
       title: "Comment jouer au Joffre"
       deck: "Le jeu"
       deck_body: "32 cartes — quatre couleurs (Brun, Vert, Rouge, Bleu), rangs 0 à 7, le 7 étant le plus fort. Huit cartes chacun ; quatre joueurs en deux équipes face à face."
       bidding: "Les annonces"
-      bidding_body: "Chaque joueur annonce les points que son équipe fera, de %{min} à %{max}, ou passe. Le plus haut preneur entame le premier pli, et une annonce de %{max} clôt aussitôt les enchères."
+      bidding_body: "Chaque joueur annonce les points que son équipe fera, de %{min} à %{max}, ou passe. Le plus haut preneur entame le premier pli."
       all_pass:
         move_dealer: "Si tout le monde passe, la donne passe au joueur suivant et les cartes sont rebattues."
         dealer_must_bid: "Si tout le monde passe, le donneur doit annoncer."
@@ -182,6 +209,7 @@ fr:
       not_in_hand: "Cette carte n’est pas dans votre main."
       must_follow_suit: "Vous devez fournir la couleur demandée."
     index:
+      hide: "Retirer de ma liste"
       title: "Mes parties"
       code: "Code :"
       settings: "Annonce minimale %{bid} · Objectif %{score}"
@@ -194,6 +222,8 @@ fr:
       join_game: "Rejoindre une partie"
       back: "Retour à l’accueil"
     new:
+      house_rules: "Règles maison"
+      remembered: "La prochaine fois, ce formulaire reprendra les règles choisies ici."
       title: "Nouvelle partie"
       name_placeholder: "Nom de la partie"
       password: "Mot de passe (facultatif)"
@@ -230,4 +260,5 @@ fr:
       failure: "La partie ne peut pas commencer. Il faut 4 joueurs, 2 par équipe."
       success: "La partie commence."
     destroy:
+      failure: "Cette partie est commencée et ne peut pas être supprimée. La table peut voter pour l’arrêter."
       success: "Partie supprimée."

@@ -1,0 +1,23 @@
+.rules-panel {
+  margin: 0 0 var(--space-lg);
+  padding: 0 var(--space-md);
+  color: var(--ink);
+  background: var(--paper);
+  border-radius: 14px;
+  box-shadow: 0 4px 0 rgba(4, 41, 44, 0.35);
+
+  & > .summary {
+    min-height: 48px;
+    padding: 12px 0;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  & > .rules {
+    padding-bottom: var(--space-md);
+
+    & > .section-title {
+      display: none;
+    }
+  }
+}

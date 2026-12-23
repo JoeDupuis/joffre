@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_103000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_110100) do
   create_table "bids", force: :cascade do |t|
     t.integer "amount"
     t.datetime "created_at", null: false
@@ -61,7 +61,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_103000) do
     t.integer "status", default: 0, null: false
     t.datetime "updated_at", null: false
     t.json "last_hand_trick"
+    t.boolean "insult_penalty", default: false, null: false
+    t.boolean "dealer_can_match", default: false, null: false
+    t.boolean "bidder_wins_double_finish", default: false, null: false
+    t.integer "rematch_id"
     t.index ["game_code"], name: "index_games_on_game_code", unique: true
+    t.index ["rematch_id"], name: "index_games_on_rematch_id"
   end
 
   create_table "players", force: :cascade do |t|
@@ -75,6 +80,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_103000) do
     t.integer "user_id", null: false
     t.boolean "voted_to_end", default: false, null: false
     t.datetime "last_seen_at"
+    t.boolean "hidden", default: false, null: false
     t.index ["game_id", "user_id"], name: "index_players_on_game_id_and_user_id", unique: true
     t.index ["game_id"], name: "index_players_on_game_id"
     t.index ["user_id"], name: "index_players_on_user_id"
@@ -126,6 +132,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_103000) do
     t.datetime "updated_at", null: false
     t.integer "value"
     t.integer "winner_id"
+    t.integer "insulted_team"
     t.index ["game_id", "sequence"], name: "index_tricks_on_game_id_and_sequence", unique: true
     t.index ["game_id"], name: "index_tricks_on_game_id"
     t.index ["winner_id"], name: "index_tricks_on_winner_id"
@@ -150,6 +157,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_103000) do
   add_foreign_key "cards", "tricks"
   add_foreign_key "friendships", "users"
   add_foreign_key "friendships", "users", column: "friend_id"
+  add_foreign_key "games", "games", column: "rematch_id", on_delete: :nullify
   add_foreign_key "players", "games"
   add_foreign_key "players", "users"
   add_foreign_key "push_subscriptions", "sessions", on_delete: :cascade

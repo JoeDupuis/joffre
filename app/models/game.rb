@@ -1,6 +1,10 @@
 class Game < ApplicationRecord
   enum :status, { pending: 0, bidding: 1, playing: 2, done: 3, ended: 4 }
   END_VOTES_NEEDED = 3
+  MINIMUM_BIDS = [ 5, 6, 7 ].freeze
+  MAXIMUM_BID = 12
+  INSULT = 5
+  RULES = %w[ minimum_bid max_score all_players_pass_strategy insult_penalty dealer_can_match bidder_wins_double_finish ].freeze
   NAME_LIMIT = 60
   enum :all_players_pass_strategy, { move_dealer: 0, dealer_must_bid: 1 }
   has_secure_password validations: false
@@ -10,6 +14,8 @@ class Game < ApplicationRecord
   validate :startable, if: :starting?
   after_update :setup_bidding_phase!, if: :just_started_bidding?
 
+  belongs_to :rematch, class_name: "Game", optional: true
+  has_one :original, class_name: "Game", foreign_key: :rematch_id, dependent: :nullify
   has_many :players, dependent: :destroy
   has_many :users, through: :players
   has_many :cards, dependent: :destroy
@@ -22,10 +28,15 @@ class Game < ApplicationRecord
   validates :name, presence: true
   validates :name, length: { maximum: NAME_LIMIT }, if: :name_changed?
   validates :game_code, presence: true, uniqueness: true
-  validates :minimum_bid, inclusion: { in: [ 6, 7 ] }
+  validates :minimum_bid, inclusion: { in: MINIMUM_BIDS }
   validates :max_score, numericality: { only_integer: true, greater_than: 0 }
 
   before_validation :generate_game_code, on: :create
+
+  def self.with_usual_rules(user)
+    usual = user.owned_games.where.missing(:original).order(:id).last
+    new(usual ? usual.slice(*RULES) : {})
+  end
 
   def owner
     players.owner.first&.user
@@ -47,6 +58,14 @@ class Game < ApplicationRecord
     done? || ended?
   end
 
+  def end_votes_needed
+    players.reject(&:gone?).size.clamp(1, END_VOTES_NEEDED)
+  end
+
+  def end_if_agreed!
+    update!(status: :ended) if in_progress? && end_votes.positive? && end_votes >= end_votes_needed
+  end
+
   def end_votes
     players.where(voted_to_end: true).count
   end
@@ -56,7 +75,7 @@ class Game < ApplicationRecord
       raise ArgumentError, "Game is not in progress" unless in_progress?
 
       seat_for!(user).update!(voted_to_end: true)
-      update!(status: :ended) if end_votes >= END_VOTES_NEEDED
+      end_if_agreed!
     end
   end
 
@@ -65,6 +84,21 @@ class Game < ApplicationRecord
       raise ArgumentError, "Game is not in progress" unless in_progress?
 
       seat_for!(user).update!(voted_to_end: false)
+    end
+  end
+
+  def rematch!(user)
+    with_lock do
+      raise ArgumentError, "Game is not over" unless over?
+      raise ArgumentError, "Not a player in this game" unless players.exists?(user:)
+      return rematch if rematch
+
+      update!(rematch: Game.create!(slice(*RULES, "name", "password_digest")))
+      ordered_players(dealer).each_with_index do |player, index|
+        seat = rematch.players.create!(user: player.user, team: player.team, dealer: index.zero?, owner: player.user == user, invited: true)
+        GameInviteNotificationJob.perform_later(seat) unless seat.owner?
+      end
+      rematch
     end
   end
 
@@ -129,7 +163,14 @@ class Game < ApplicationRecord
   end
 
   def highest_bid
-    bids.where.not(amount: nil).order(amount: :desc, created_at: :asc).first
+    bids.where.not(amount: nil).order(amount: :desc, id: :desc).first
+  end
+
+  def minimum_bid_for(player)
+    high = highest_bid&.amount
+    return minimum_bid unless high
+
+    dealer_can_match? && player == dealer ? high : high + 1
   end
 
   def turn_player
@@ -288,7 +329,8 @@ class Game < ApplicationRecord
   end
 
   def team_round_points(team)
-    tricks.where(completed: true, winner: players.where(team: team)).sum(:value)
+    completed = tricks.where(completed: true)
+    completed.where(winner: players.where(team:)).sum(:value) - INSULT * completed.where(insulted_team: team).count
   end
 
   def last_completed_trick
@@ -316,8 +358,11 @@ class Game < ApplicationRecord
   def winning_team
     team_one_score = team_total_score(1)
     team_two_score = team_total_score(2)
-    return if team_one_score == team_two_score
     return if [ team_one_score, team_two_score ].max < max_score
+    if bidder_wins_double_finish? && [ team_one_score, team_two_score ].min >= max_score
+      return round_scores.order(:number).last.bidder&.team
+    end
+    return if team_one_score == team_two_score
 
     team_one_score > team_two_score ? 1 : 2
   end
@@ -337,7 +382,9 @@ class Game < ApplicationRecord
   end
 
   def bid_complete?
-    (bids.count == 4 && highest_bid.present?) || highest_bid&.amount == 12
+    return highest_bid.present? if bids.count == 4
+
+    highest_bid&.amount == MAXIMUM_BID && !dealer_can_match?
   end
 
   def starting?

@@ -43,7 +43,15 @@ class Trick < ApplicationRecord
     winner = calculate_winner
     trick_value = calculate_value
 
-    update!(winner:, completed: true, value: trick_value)
+    update!(winner:, completed: true, value: trick_value, insulted_team: insulted_team_for(winner))
+  end
+
+  def insulted_team_for(winner)
+    return unless game.insult_penalty?
+
+    joffre = cards.find(&:joffre?)
+    kaiser = cards.find(&:kaiser?)
+    joffre.player.team if joffre && kaiser && kaiser.player == winner
   end
 
   def calculate_winner

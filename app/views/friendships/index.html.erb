@@ -12,6 +12,9 @@
                 <div class="content"><strong><%= friend.name %></strong></div>
                 <div class="content"><%= t(".email", email: friend.email_address) %></div>
                 <div class="content"><%= t(".friend_code") %> <span class="code"><%= friend.user_code %></span></div>
+                <div class="actions">
+                  <%= button_to t(".remove"), friendship_path(@friendships[friend.id]), method: :delete, class: "link-button -small -danger", data: { turbo_confirm: t(".remove_confirm", name: friend.name) } %>
+                </div>
               </div>
             </li>
           <% end %>
@@ -31,7 +34,6 @@
             <li class="item">
               <div class="invitation-card">
                 <div class="content"><%= t(".wants_to_be_friends_html", name: tag.strong(request.user.name)) %></div>
-                <div class="content"><%= t(".email", email: request.user.email_address) %></div>
                 <div class="content"><%= t(".friend_code") %> <span class="code"><%= request.user.user_code %></span></div>
                 <div class="actions">
                   <%= button_to t(".accept"), friendship_path(request), method: :patch, class: "link-button" %>
@@ -56,7 +58,6 @@
             <li class="item">
               <div class="invitation-card">
                 <div class="content"><%= t(".sent_to_html", name: tag.strong(request.friend.name)) %></div>
-                <div class="content"><%= t(".email", email: request.friend.email_address) %></div>
                 <div class="content"><%= t(".friend_code") %> <span class="code"><%= request.friend.user_code %></span></div>
                 <div class="actions">
                   <%= button_to t(".cancel"), friendship_path(request), method: :delete, class: "link-button -small" %>

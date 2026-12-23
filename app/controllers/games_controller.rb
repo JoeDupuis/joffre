@@ -1,15 +1,17 @@
 class GamesController < ApplicationController
+  include ConsistentReads
   before_action :require_authentication
   before_action :set_game, only: [ :update, :destroy ]
+  read_consistently only: [ :index, :show ]
 
   def index
-    games = Current.user.games.includes(:round_scores, players: :user).order(created_at: :desc).to_a
+    games = Current.user.listed_games.to_a
     @your_turn_games = games.select { |game| game.turn_player&.user_id == Current.user.id }
     @games = @your_turn_games + (games - @your_turn_games)
   end
 
   def new
-    @game = Game.new
+    @game = Game.with_usual_rules(Current.user)
   end
 
   def create
@@ -41,6 +43,8 @@ class GamesController < ApplicationController
 
   def destroy
     return head :not_found unless @game.players.exists?(user: Current.user, owner: true)
+    return redirect_to @game, alert: failure_message(@game) unless @game.pending?
+
     @game.destroy
     redirect_to games_path, notice: success_message(@game)
   end
@@ -52,7 +56,7 @@ class GamesController < ApplicationController
   end
 
   def game_params
-    params.require(:game).permit(:name, :password, :password_confirmation, :all_players_pass_strategy, :minimum_bid, :max_score)
+    params.require(:game).permit(:name, :password, :password_confirmation, *Game::RULES)
   end
 
   def update_game_params

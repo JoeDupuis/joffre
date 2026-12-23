@@ -1,4 +1,5 @@
 <% content_for :hero, render("application/hero") %>
+<%= render "games/live_list", games: @games %>
 <div class="dashboard">
   <h1><%= t(".title") %></h1>
 
@@ -23,6 +24,7 @@
     <%= render "locales/switcher" %>
     <div class="account">
       <p><%= t(".signed_in_as", email: Current.session.user.email_address) %></p>
+      <%= link_to t(".edit_account"), edit_account_path, class: "text-button" %>
       <%= button_to t(".sign_out"), session_path, method: :delete, class: "text-button" %>
     </div>
   </div>

@@ -1,6 +1,10 @@
 class DashboardController < ApplicationController
+  include ConsistentReads
+
+  read_consistently only: :index
+
   def index
-    @your_turn_games = Current.user.games.includes(:round_scores, players: :user).order(created_at: :desc).select do |game|
+    @your_turn_games = (@games = Current.user.listed_games.to_a).select do |game|
       game.turn_player&.user_id == Current.user.id
     end
   end

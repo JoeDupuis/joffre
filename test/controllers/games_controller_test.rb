@@ -136,26 +136,22 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#game-over .final-trick .-winner", 1
   end
 
-  test "owner can delete a game in progress" do
-    game = games(:playing_game)
-    game.play_card!(game.active_player.playable_cards.first)
-    sign_in_as(game.owner)
+  test "owner cannot delete a game that has started" do
+    %i[ bidding_game playing_game ].each do |name|
+      game = games(name)
+      sign_in_as(game.owner)
 
-    assert_difference("Game.count", -1) do
-      delete game_url(game)
+      assert_no_difference("Game.count") { delete game_url(game) }
+
+      assert_redirected_to game_url(game)
+      assert_equal I18n.t("games.destroy.failure"), flash[:alert]
     end
-
-    assert_redirected_to games_url
-    assert_equal 0, Card.where(game_id: game.id).count
   end
 
-  test "owner can delete a game during bidding" do
-    game = games(:bidding_game)
-    sign_in_as(game.owner)
+  test "owner can delete a pending game" do
+    sign_in_as(games(:one).owner)
 
-    assert_difference("Game.count", -1) do
-      delete game_url(game)
-    end
+    assert_difference("Game.count", -1) { delete game_url(games(:one)) }
 
     assert_redirected_to games_url
   end
@@ -236,13 +232,14 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".flash-alert", text: "Vous ne jouez pas dans cette partie, ou elle a été supprimée."
   end
 
-  test "owner sees a delete option in game" do
+  test "the table has no delete option" do
     game = games(:playing_game)
     sign_in_as(game.owner)
 
     get game_url(game)
 
-    assert_select ".overlay.-menu[hidden] form[action='#{game_path(game)}'] button[data-turbo-confirm]", text: "Delete game"
+    assert_select ".overlay.-menu"
+    assert_select "form[action='#{game_path(game)}'] input[name='_method'][value='delete']", 0
   end
 
   test "non owner does not see a delete option in game" do
@@ -282,7 +279,7 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
   test "new game form includes settings" do
     get new_game_url
 
-    assert_select "select[name='game[minimum_bid]'] option", count: 2
+    assert_select "select[name='game[minimum_bid]'] option", count: 3
     assert_select "input[name='game[max_score]'][value='41']"
   end
 
@@ -356,16 +353,14 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     assert game.reload.pending?
   end
 
-  test "owner can delete finished game" do
+  test "owner cannot delete a finished game" do
     game = games(:playing_game)
     game.update_column(:status, Game.statuses[:done])
     sign_in_as(game.owner)
 
-    assert_difference("Game.count", -1) do
-      delete game_url(game)
-    end
+    assert_no_difference("Game.count") { delete game_url(game) }
 
-    assert_redirected_to games_url
+    assert_redirected_to game_url(game)
   end
 
   test "non owner cannot delete finished game" do
@@ -393,14 +388,45 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".game-item", text: /Playing Game.*Finished: Team 1 won 42 to 12/m
   end
 
-  test "index lets owner delete games in any status with a confirmation" do
+  test "index offers delete for pending games and removal for finished ones" do
     games(:playing_game).update_column(:status, Game.statuses[:done])
 
     get games_url
 
     assert_select "form[action='#{game_path(games(:one))}'] button[data-turbo-confirm]", text: "Delete"
-    assert_select "form[action='#{game_path(games(:playing_game))}'] button[data-turbo-confirm]", text: "Delete"
-    assert_select "form[action='#{game_path(games(:bidding_game))}'] button[data-turbo-confirm]", text: "Delete"
+    assert_select "form[action='#{game_hiding_path(games(:playing_game))}'] button", text: "Remove from my list"
+    assert_select "form[action='#{game_path(games(:bidding_game))}']", 0
+  end
+
+  test "index and dashboard refresh when games change" do
+    get games_url
+    assert_select "turbo-cable-stream-source", minimum: 2
+
+    get root_url
+    assert_select "turbo-cable-stream-source", minimum: 2
+  end
+
+  test "new game form starts with the rules used last time" do
+    post games_url, params: { game: { name: "House", minimum_bid: 5, max_score: 52, insult_penalty: "1", dealer_can_match: "1", bidder_wins_double_finish: "0", all_players_pass_strategy: "move_dealer" } }
+
+    get new_game_url
+
+    assert_select "select[name='game[minimum_bid]'] option[selected]", text: "5"
+    assert_select "input[name='game[max_score]'][value='52']"
+    assert_select "input[type=checkbox][name='game[insult_penalty]'][checked]"
+    assert_select "input[type=checkbox][name='game[dealer_can_match]'][checked]"
+    assert_select "input[type=checkbox][name='game[bidder_wins_double_finish]'][checked]", 0
+    assert_select "input[name='game[name]'][value='House']", 0
+  end
+
+  test "lobby shows the house rules and the full rules" do
+    games(:one).update!(insult_penalty: true, dealer_can_match: true)
+
+    get game_url(games(:one))
+
+    assert_select ".item .value", text: "Insult, Dealer can match"
+    assert_select ".rules-panel .rules", text: /loses 5 points/
+    assert_select ".rules-panel .rules", text: /by matching the high bid/
   end
 
   test "index only lets non owners quit pending games" do
