@@ -1,7 +1,5 @@
 .error-messages {
-  background: rgba(155, 74, 38, 0.18);
-  border: 1px solid rgba(224, 122, 99, 0.45);
-  color: var(--cream);
+  border: 3px solid var(--bad);
   padding: var(--space-md);
   border-radius: 14px;
   margin-bottom: var(--space-lg);
@@ -22,7 +20,7 @@
       }
 
       &::marker {
-        color: var(--down);
+        color: var(--bad);
       }
     }
   }

@@ -1,108 +1,113 @@
 .team-display {
-  margin: var(--space-xl) 0;
+  margin: 0 0 var(--space-lg);
 
   & > .title {
-    margin-bottom: var(--space-md);
+    margin-bottom: var(--space-sm);
+    font-size: 1.125rem;
+    font-weight: 600;
   }
 
   & > .container {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-md);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-12);
     max-width: none;
-    margin: var(--space-md) 0 0;
+    margin: 0;
     padding: 0;
   }
 
-  & > .container > .team {
+  & .team {
     min-width: 0;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: var(--space-md);
-    background: rgba(0, 0, 0, 0.24);
 
     & > .heading {
-      display: flex;
-      align-items: center;
-      gap: var(--space-sm);
-      margin: 0 0 var(--space-12);
-      padding-bottom: var(--space-12);
-      border-bottom: 1px solid var(--line-soft);
-      color: var(--cream);
+      margin: 0;
+      padding: 7px 14px;
       font-size: 1.125rem;
-
-      &::before {
-        content: "";
-        flex: none;
-        width: 10px;
-        height: 10px;
-        border-radius: 999px;
-        background: var(--cream-dim);
-        opacity: 0.45;
-      }
+      color: var(--ink);
+      background: var(--wall);
+      border-radius: 14px 14px 0 0;
     }
 
-    &.-us > .heading::before {
-      background: var(--team-us);
-      opacity: 1;
-    }
-
-    &.-them > .heading::before {
-      background: var(--team-them);
-      opacity: 1;
+    &.-us > .heading {
+      color: var(--wall);
+      background: var(--ink);
     }
 
     & > .players {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-sm);
-      list-style: none;
+      display: grid;
+      grid-auto-rows: minmax(118px, auto);
+      gap: 3px;
       padding: 0;
       margin: 0;
+      list-style: none;
+      border-radius: 0 0 14px 14px;
+      overflow: hidden;
 
       &:not(:has(> .player))::before,
       &:not(:has(> .player + .player))::after {
         content: "";
-        display: block;
-        min-height: 54px;
-        border: 1px dashed var(--line);
-        border-radius: 12px;
+        margin: 3px;
+        border: 2px dashed var(--line);
+        border-radius: 10px;
+      }
+    }
+
+    & .player {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      align-content: center;
+      gap: 0 10px;
+      margin: 0;
+      padding: 12px 14px;
+
+      & > .avatar {
+        flex: none;
+        width: 38px;
+        height: 38px;
+        display: grid;
+        place-items: center;
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: var(--ink);
+        background: var(--wall);
+        border-radius: 50%;
       }
 
-      & > .player {
-        min-height: 54px;
-        padding: 6px 6px 6px 14px;
-        margin: 0;
-        background: rgba(0, 0, 0, 0.22);
-        border-radius: 12px;
-        border: 1px solid var(--line-soft);
-        display: flex;
-        align-items: center;
-        gap: var(--space-sm);
-        flex-wrap: wrap;
-        color: var(--cream);
-        font-weight: 500;
+      & > .name {
+        flex: 1 1 calc(100% - 48px);
+        min-width: 0;
+        font-size: 1.25rem;
+        font-weight: 700;
+        line-height: 1.15;
         overflow-wrap: anywhere;
+      }
 
-        & > .status-badge {
-          margin-right: 0;
-        }
+      & > .status-badge {
+        margin: 0;
+      }
 
-        & > form {
-          margin: 0;
-        }
+      & > form {
+        flex-basis: 100%;
+        margin: 0;
+      }
 
-        & > form:first-of-type,
-        & > button:first-of-type {
-          margin-left: auto;
+      & .link-button.-small {
+        min-height: 36px;
+        padding: 0;
+        font-size: 0.9375rem;
+        font-weight: 500;
+        text-align: left;
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 3px;
+        border: none;
+
+        &:hover {
+          background: none;
+          text-decoration-thickness: 2px;
         }
       }
     }
-  }
-}
-
-@media (max-width: 768px) {
-  .team-display > .container {
-    grid-template-columns: 1fr;
   }
 }

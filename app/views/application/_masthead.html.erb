@@ -1,0 +1,9 @@
+<header class="masthead">
+  <%= link_to "Joffre", root_path, class: "wordmark" %>
+  <% if Current.user %>
+    <nav class="links">
+      <%= link_to t("games.index.title"), games_path, class: "link", aria: { current: ("page" if current_page?(games_path)) } %>
+      <%= link_to t("friendships.index.title"), friendships_path, class: "link", aria: { current: ("page" if current_page?(friendships_path)) } %>
+    </nav>
+  <% end %>
+</header>

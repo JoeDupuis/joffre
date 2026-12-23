@@ -2,9 +2,14 @@
   <% if card.rank.zero? %>
     <%= render "games/table/figure", card: %>
   <% else %>
-    <span class="frame" aria-hidden="true"></span>
-    <span class="corner -top" aria-hidden="true"><b><%= card.rank %></b><span class="suit-pip -<%= card.suite %>"></span></span>
-    <span class="rank" aria-hidden="true"><%= card.rank %></span>
-    <span class="corner -bottom" aria-hidden="true"><b><%= card.rank %></b><span class="suit-pip -<%= card.suite %>"></span></span>
+    <span class="emblem -<%= card.suite %>" aria-hidden="true"></span>
+    <span class="rank -<%= card.suite %>" aria-hidden="true"><%= card.rank %></span>
   <% end %>
+  <span class="corner" aria-hidden="true">
+    <b><%= card.rank %></b>
+    <span class="suit-pip -<%= card.suite %>"></span>
+    <% unless card.score_modifier.zero? %>
+      <span class="bonus"><%= signed_points(card.score_modifier) %></span>
+    <% end %>
+  </span>
 </div>

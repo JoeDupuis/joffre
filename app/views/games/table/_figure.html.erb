@@ -37,19 +37,12 @@
   <text class="country" x="100" y="237.5" text-anchor="middle" font-size="11" font-weight="700" letter-spacing="<%= figure_letter_spacing(country) %>" fill="#fbf6e8"><%= country %></text>
   <text x="100" y="258" text-anchor="middle" font-size="7.5" font-style="italic" style="fill: var(--suit-ink)"><%= t("games.table.figures.#{suite}.figure") %></text>
 
-  <circle cx="100" cy="50" r="13" fill="currentColor" stroke="#fbf6e8" stroke-width="1.5"></circle>
-  <circle cx="100" cy="50" r="10.5" fill="none" stroke="#fbf6e8" stroke-width="0.5"></circle>
+  <circle cx="100" cy="46" r="23" fill="currentColor" stroke="#fbf6e8" stroke-width="1.5"></circle>
+  <circle cx="100" cy="46" r="20" fill="none" stroke="#fbf6e8" stroke-width="0.5"></circle>
   <% if card.score_modifier.zero? %>
-    <path d="<%= pips[:medallion] %>" fill="#fbf6e8"></path>
+    <path d="<%= pips[:medallion] %>" transform="translate(100 46) scale(1.7) translate(-100 -50)" fill="#fbf6e8"></path>
   <% else %>
-    <text class="value" x="100" y="54.6" text-anchor="middle" font-size="12.5" font-weight="800" fill="#fbf6e8"><%= signed_points(card.score_modifier) %></text>
+    <text class="value" x="100" y="54" text-anchor="middle" font-size="22" font-weight="800" fill="#fbf6e8"><%= signed_points(card.score_modifier) %></text>
   <% end %>
 
-  <% [nil, "rotate(180 100 150)"].each do |transform| %>
-    <g transform="<%= transform %>">
-      <circle cx="29" cy="31" r="13" fill="#fbf6e8" stroke="currentColor" stroke-width="1.3"></circle>
-      <text x="29" y="38" text-anchor="middle" font-size="19" font-weight="700" fill="currentColor">0</text>
-      <path d="<%= pips[:corner] %>" transform="translate(1 5)" fill="currentColor"></path>
-    </g>
-  <% end %>
 </svg>

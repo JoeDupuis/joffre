@@ -1,13 +1,12 @@
 .invitations-section {
   margin: 0;
   padding: 0 var(--space-md);
-  border: 1px solid var(--line);
   border-radius: 14px;
-  background: rgba(0, 0, 0, 0.24);
+  box-shadow: 0 4px 0 rgba(4, 41, 44, 0.35);
 
   & > .title {
     margin-top: 0;
-    color: var(--cream);
+    color: var(--fg);
   }
 
   & > .list {
@@ -18,7 +17,7 @@
     & > .item {
       margin: 0;
       padding: var(--space-md) 0;
-      border-bottom: 1px solid var(--line-soft);
+      border-bottom: 1px solid var(--line);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -29,7 +28,7 @@
       }
 
       & > .friendcode {
-        color: var(--gold);
+        color: var(--accent);
         font-size: var(--font-sm);
         margin-left: var(--space-md);
         font-weight: var(--font-weight-semibold);

@@ -1,0 +1,24 @@
+.user-info,
+.up-next-game,
+.game-item,
+.game-invite,
+.game-settings,
+.push-toggle,
+.invitations-section,
+.info-panel,
+.flash-alert,
+.error-display,
+.error-messages,
+.team-display .player,
+.container.-narrow > form,
+.overlay {
+  --fg: var(--ink);
+  --fg-dim: #4d5c5c;
+  --line: rgba(23, 40, 43, 0.18);
+  --accent: var(--sash);
+  --accent-ink: var(--cream);
+  --focus: var(--table);
+
+  color: var(--fg);
+  background: var(--paper);
+}

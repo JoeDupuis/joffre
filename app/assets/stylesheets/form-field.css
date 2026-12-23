@@ -9,9 +9,9 @@
   & > .help {
     display: block;
     margin-top: var(--space-sm);
-    color: var(--cream-dim);
-    font-size: 13px;
+    color: var(--fg-dim);
+    font-size: 0.9375rem;
     line-height: 1.45;
-    opacity: 0.75;
+  
   }
 }

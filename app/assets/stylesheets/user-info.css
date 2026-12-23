@@ -1,21 +1,42 @@
 .user-info {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-  margin-bottom: var(--space-lg);
-  padding: var(--space-md);
-  background: rgba(0, 0, 0, 0.24);
-  border: 1px solid var(--line);
+  padding: var(--space-12) var(--space-md);
   border-radius: 14px;
-  color: var(--cream-dim);
-  font-size: 15px;
+  box-shadow: 0 4px 0 rgba(4, 41, 44, 0.35);
   overflow-wrap: anywhere;
 
-  & > p {
+  & p {
     margin: 0;
   }
 
-  & .code {
-    margin-left: var(--space-xs);
+  & > .friend-code {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 var(--space-md);
+
+    & > .code {
+      font-size: 1.25rem;
+    }
+  }
+
+  & > .language-row {
+    margin: var(--space-sm) 0;
+    padding: var(--space-sm) 0;
+    border-block: 1px solid var(--line);
+  }
+
+  & > .account {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 var(--space-md);
+    color: var(--fg-dim);
+    font-size: 0.9375rem;
+
+    & > form {
+      margin: 0 0 0 auto;
+    }
   }
 }

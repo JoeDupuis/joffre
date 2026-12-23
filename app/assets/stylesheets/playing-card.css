@@ -1,14 +1,13 @@
-.suit-pip {
+.suit-pip,
+.emblem {
   --suit: var(--s-brown);
 
   display: block;
-  width: 0.52em;
-  height: 0.52em;
   background: var(--suit);
 
   &.-brown {
     --suit: var(--s-brown);
-    border-radius: 0.06em;
+    border-radius: 12%;
   }
 
   &.-green {
@@ -18,14 +17,18 @@
 
   &.-red {
     --suit: var(--s-red);
-    border-radius: 0.05em;
-    transform: rotate(45deg);
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
   }
 
   &.-blue {
     --suit: var(--s-blue);
-    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    clip-path: polygon(50% 4%, 100% 96%, 0 96%);
   }
+}
+
+.suit-pip {
+  width: 0.52em;
+  height: 0.52em;
 }
 
 .playing-card {
@@ -37,70 +40,119 @@
   aspect-ratio: 2 / 3;
   overflow: hidden;
   color: var(--suit);
-  background: linear-gradient(160deg, #fbf6e8 0%, #f2e8d1 100%);
-  border-radius: 0.42em;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+  background: var(--suit);
+  border: 0.24em solid var(--paper);
+  border-radius: 0.55em;
+  box-shadow: 0 0 0 1px rgba(23, 40, 43, 0.28), 0 2px 7px rgba(4, 41, 44, 0.4);
 
   &.-brown { --suit: var(--s-brown); --suit-ink: var(--s-brown-ink); }
   &.-green { --suit: var(--s-green); --suit-ink: var(--s-green-ink); }
   &.-red { --suit: var(--s-red); --suit-ink: var(--s-red-ink); }
   &.-blue { --suit: var(--s-blue); --suit-ink: var(--s-blue-ink); }
 
+  &.-figure {
+    background: var(--paper);
+  }
+
   & > .figure {
     position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
+    inset: -0.1em;
+    width: calc(100% + 0.2em);
+    height: calc(100% + 0.2em);
 
     & text {
       font-family: var(--font-display);
     }
   }
 
-  & > .frame {
+  & > .emblem {
     position: absolute;
-    inset: 7%;
-    border: 1px solid var(--suit);
-    border-radius: 0.24em;
-    opacity: 0.32;
+    right: 9%;
+    bottom: 7%;
+    width: 3.35em;
+    height: 3.35em;
+    background: var(--paper);
+
+    &.-red,
+    &.-blue {
+      right: 5%;
+      width: 3.9em;
+      height: 3.9em;
+    }
+
+    &.-brown {
+      width: 2.95em;
+      height: 2.95em;
+    }
   }
 
   & > .rank {
     position: absolute;
-    inset: 0;
+    right: 9%;
+    bottom: 7%;
+    width: 1.523em;
+    height: 1.523em;
     display: grid;
     place-items: center;
+    color: var(--suit);
     font-family: var(--font-display);
-    font-size: 2.25em;
+    font-size: 2.2em;
     font-weight: 700;
     line-height: 1;
-    color: var(--suit);
-    opacity: 0.95;
+
+    &.-red,
+    &.-blue {
+      right: 5%;
+      width: 1.773em;
+      height: 1.773em;
+    }
+
+    &.-blue {
+      padding-top: 0.5em;
+      font-size: 1.9em;
+      width: 2.053em;
+      height: 2.053em;
+    }
+
+    &.-brown {
+      width: 1.341em;
+      height: 1.341em;
+    }
   }
 
   & > .corner {
     position: absolute;
+    top: 0;
+    left: 0;
+    width: 1.75em;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.16em;
-    font-size: 0.86em;
+    gap: 0.1em;
+    padding: 0.1em 0 0.3em;
     line-height: 1;
+    color: var(--paper);
+    background: var(--suit);
+    border-radius: 0 0 0.5em 0;
 
     & > b {
       font-family: var(--font-display);
+      font-size: 2em;
       font-weight: 700;
+      line-height: 1;
     }
 
-    &.-top {
-      top: 0.34em;
-      left: 0.36em;
+    & > .suit-pip {
+      width: 0.8em;
+      height: 0.8em;
+      background: var(--paper);
     }
 
-    &.-bottom {
-      right: 0.36em;
-      bottom: 0.34em;
-      transform: rotate(180deg);
+    & > .bonus {
+      margin-top: 0.25em;
+      font-size: 0.95em;
+      font-weight: 700;
+      color: var(--wall);
     }
   }
 }

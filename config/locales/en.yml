@@ -103,6 +103,7 @@ en:
   dashboard:
     index:
       title: "Welcome to Joffre"
+      waiting_on_you: "Waiting on you"
       signed_in_as: "You are logged in as %{email}"
       friend_code: "Your friend code:"
       my_games: "My Games"

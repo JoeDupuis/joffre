@@ -4,30 +4,17 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 0 4px;
+  padding: 4px 4px 0;
   text-align: center;
 
   & > .turn-flag {
     max-width: 100%;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-family: var(--font-display);
-    font-size: 12px;
-    color: var(--gold);
-
-    &::before {
-      content: "";
-      flex: 0 0 auto;
-      width: 7px;
-      height: 7px;
-      background: var(--gold);
-      border-radius: 50%;
-      box-shadow: 0 0 8px var(--gold);
-    }
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--sash);
   }
 
   & > .hint {
@@ -36,34 +23,35 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 11px;
-    color: var(--cream-dim);
-    opacity: 0.62;
+    font-size: 17px;
+    font-weight: 500;
+    color: var(--ink);
   }
 
   & > .dealer-chip {
     flex: 0 0 auto;
-    padding: 1px 7px;
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--gold-ink);
-    background: var(--cream);
-    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--cream);
+    background: var(--sash);
+    border-radius: 6px;
   }
 }
 
 .hand {
-  --step: min(var(--hand-w) * 0.82, (var(--inner) - var(--hand-w)) / max(var(--count, 1) - 1, 1));
+  --step: min(var(--hand-w) * 0.8, (var(--inner) - var(--hand-w) * 1.06) / max(var(--count, 1) - 1, 1));
 
   position: relative;
-  height: calc(var(--hand-w) * 1.5);
+  height: calc(var(--hand-w) * 1.5 + 20px);
   display: flex;
   align-items: flex-end;
   justify-content: center;
 
   & > .slot {
+    --d: calc(var(--i, 0) - (var(--count, 1) - 1) / 2);
+    --lift: 0px;
+
     position: relative;
     flex: 0 0 auto;
     width: var(--hand-w);
@@ -71,8 +59,9 @@
     font-size: calc(var(--hand-w) * 0.185);
     background: none;
     border: none;
-    border-radius: 0.42em;
+    border-radius: 0.55em;
     cursor: default;
+    transform: translateY(calc(var(--d) * var(--d) * 0.6px - var(--lift))) rotate(calc(var(--d) * 1.1deg));
     transition: transform 0.16s ease;
 
     & + .slot {
@@ -80,15 +69,20 @@
     }
 
     &.-playable {
-      cursor: pointer;
+      --lift: 10px;
 
-      & .playing-card {
-        box-shadow: 0 0 0 1.5px var(--gold), 0 4px 12px rgba(0, 0, 0, 0.45);
-      }
+      cursor: pointer;
     }
 
-    &.-dim .playing-card {
-      filter: grayscale(0.72) brightness(0.68) contrast(0.95);
+    &.-dim {
+      --lift: -6px;
+
+      & .playing-card::after {
+        content: "";
+        position: absolute;
+        inset: -0.3em;
+        background: rgba(244, 205, 98, 0.5);
+      }
     }
 
     &.-shake {
@@ -96,34 +90,46 @@
     }
 
     &:focus-visible {
+      --lift: 20px;
+
       z-index: 30;
-      transform: translateY(-10px);
     }
+  }
+
+  &:not(:has(> .-dim)) > .slot.-playable {
+    --lift: 2px;
+  }
+}
+
+@container table (max-height: 459.98px) {
+  .hand {
+    height: calc(var(--hand-w) * 1.5 + 8px);
   }
 }
 
 @media (hover: hover) {
   .hand > .slot.-playable:hover {
+    --lift: 22px;
+
     z-index: 30;
-    transform: translateY(-10px);
   }
 }
 
 @keyframes hand-shake {
   0%,
   100% {
-    transform: translateX(0);
+    translate: 0;
   }
 
   25% {
-    transform: translateX(-4px);
+    translate: -4px;
   }
 
   55% {
-    transform: translateX(4px);
+    translate: 4px;
   }
 
   80% {
-    transform: translateX(-2px);
+    translate: -2px;
   }
 }

@@ -4,19 +4,12 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-sm);
-  margin: var(--space-sm) 0 var(--space-md);
+  margin: 0 0 var(--space-lg);
   padding: 10px 14px;
-  background: rgba(0, 0, 0, 0.24);
-  border: 1px solid var(--line);
   border-radius: 14px;
 
   & > .label {
-    font-family: var(--font-ui);
-    font-size: 11px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--cream-dim);
-    opacity: 0.75;
+    font-weight: 600;
   }
 
   & > .state {
@@ -33,13 +26,13 @@
   & .hint {
     margin: 0;
     flex-basis: 100%;
-    font-size: 13px;
+    font-size: 0.9375rem;
     line-height: 1.4;
-    color: var(--cream-dim);
+    color: var(--fg-dim);
 
     &.-on {
       flex-basis: auto;
-      color: var(--up);
+      color: var(--good);
     }
   }
 
@@ -47,18 +40,18 @@
     min-height: 40px;
     padding: 0 16px;
     font-family: var(--font-ui);
-    font-size: 13px;
+    font-size: 1rem;
     font-weight: 700;
-    color: var(--gold-ink);
-    background: var(--gold);
-    border: 1px solid var(--gold);
-    border-radius: 999px;
+    color: var(--accent-ink);
+    background: var(--accent);
+    border: 2px solid var(--accent);
+    border-radius: 10px;
     cursor: pointer;
 
     &.-ghost {
-      color: var(--cream-dim);
+      color: var(--fg-dim);
       background: none;
-      border-color: var(--line);
+      border-color: currentColor;
     }
   }
 }

@@ -13,11 +13,12 @@
       <span class="role"><%= table.teammate?(player) ? t("games.table.your_team") : t("games.table.opponent") %></span>
     </span>
   </div>
-  <div class="fan">
-    <span class="back" aria-hidden="true"></span>
-    <span class="back" aria-hidden="true"></span>
-    <span class="back" aria-hidden="true"></span>
-    <span class="count"><%= table.cards_left(player) %></span>
+  <% cards_left = table.cards_left(player) %>
+  <div class="fan" style="--count: <%= cards_left %>">
+    <% cards_left.times do %>
+      <span class="back" aria-hidden="true"></span>
+    <% end %>
+    <span class="count"><%= cards_left %></span>
   </div>
   <div class="bubble-slot">
     <% if bid %>

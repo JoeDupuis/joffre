@@ -1,19 +1,14 @@
 .score-history {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: 16px;
   font-variant-numeric: tabular-nums;
-  color: var(--cream);
 
   & th {
     padding: 4px 6px 6px;
-    font-size: 9.5px;
+    font-size: 15px;
     font-weight: 600;
-    letter-spacing: 0.1em;
     text-align: left;
-    text-transform: uppercase;
-    color: var(--cream-dim);
-    opacity: 0.75;
     border-bottom: 1px solid var(--line);
   }
 
@@ -21,12 +16,12 @@
     padding: 6px;
     vertical-align: baseline;
     border: 0;
-    border-bottom: 1px solid var(--line-soft);
+    border-bottom: 1px solid var(--line);
   }
 
   & .round {
     width: 2.2em;
-    color: var(--cream-dim);
+    color: var(--fg-dim);
   }
 
   & .points {
@@ -34,22 +29,14 @@
     white-space: nowrap;
   }
 
-  & th.points.-us {
-    color: var(--team-us);
-  }
-
-  & th.points.-them {
-    color: var(--team-them);
-  }
-
   & .bidder {
     display: inline-block;
-    max-width: 9em;
+    max-width: 6em;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     vertical-align: bottom;
-    color: var(--cream-dim);
+    color: var(--fg-dim);
   }
 
   & .amount {
@@ -62,21 +49,21 @@
     margin-left: 3px;
 
     &.-made {
-      color: var(--up);
+      color: var(--good);
     }
 
     &.-set {
-      color: var(--down);
+      color: var(--bad);
     }
   }
 
   & .delta {
     margin-right: 6px;
-    font-size: 11px;
-    color: var(--up);
+    font-size: 14px;
+    color: var(--good);
 
     &.-negative {
-      color: var(--down);
+      color: var(--bad);
     }
   }
 
@@ -84,7 +71,7 @@
     display: inline-block;
     min-width: 2.2em;
     font-family: var(--font-display);
-    font-size: 14px;
-    font-weight: 600;
+    font-size: 18px;
+    font-weight: 700;
   }
 }

@@ -6,7 +6,8 @@
       <ul class="players">
         <% game.players.team_one.includes(:user).each do |player| %>
           <li class="player">
-            <%= player.user.name %>
+            <span class="avatar" aria-hidden="true"><%= seat_initial(player) %></span>
+            <span class="name"><%= player.user.name %></span>
             <% if player.owner? %>
               <span class="status-badge"><%= t(".owner") %></span>
             <% end %>
@@ -25,7 +26,8 @@
       <ul class="players">
         <% game.players.team_two.includes(:user).each do |player| %>
           <li class="player">
-            <%= player.user.name %>
+            <span class="avatar" aria-hidden="true"><%= seat_initial(player) %></span>
+            <span class="name"><%= player.user.name %></span>
             <% if player.owner? %>
               <span class="status-badge"><%= t(".owner") %></span>
             <% end %>

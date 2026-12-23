@@ -40,6 +40,9 @@
         <span class="bid -pending">—</span>
       <% end %>
     </div>
+    <% if table.game.playing? && table.high_bid %>
+      <div class="meter" style="--progress: <%= bid_progress(table) %>" aria-hidden="true"></div>
+    <% end %>
   </div>
 
   <% if table.trump %>

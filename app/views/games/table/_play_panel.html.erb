@@ -10,17 +10,17 @@
   </div>
 
   <%= form_with url: game_plays_path(table.game), method: :post, class: "hand", html: { style: "--count: #{table.hand.size}" } do %>
-    <% table.hand.each do |card| %>
+    <% table.hand.each_with_index do |card, index| %>
       <% if your_turn && table.playable_card_ids.include?(card.id) %>
-        <%= button_tag name: "play[card_id]", value: card.id, class: "slot -playable", aria: { label: card_label(card) } do %>
+        <%= button_tag name: "play[card_id]", value: card.id, class: "slot -playable", style: "--i: #{index}", aria: { label: card_label(card) } do %>
           <%= render "games/table/card", card: %>
         <% end %>
       <% elsif your_turn %>
-        <%= button_tag type: "button", class: "slot -dim", aria: { label: card_label(card), disabled: true }, data: { action: "hand#refuse" } do %>
+        <%= button_tag type: "button", class: "slot -dim", style: "--i: #{index}", aria: { label: card_label(card), disabled: true }, data: { action: "hand#refuse" } do %>
           <%= render "games/table/card", card: %>
         <% end %>
       <% else %>
-        <div class="slot" role="img" aria-label="<%= card_label(card) %>">
+        <div class="slot" role="img" style="--i: <%= index %>" aria-label="<%= card_label(card) %>">
           <%= render "games/table/card", card: %>
         </div>
       <% end %>
