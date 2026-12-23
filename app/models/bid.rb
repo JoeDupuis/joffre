@@ -8,7 +8,7 @@ class Bid < ApplicationRecord
     numericality: {
       only_integer: true,
       greater_than_or_equal_to: :minimum_valid_amount,
-      less_than_or_equal_to: 12
+      less_than_or_equal_to: Game::MAXIMUM_BID
     },
     allow_nil: true
   validate :player_is_current_bidder, on: :create
@@ -19,7 +19,7 @@ class Bid < ApplicationRecord
 
   def minimum_valid_amount
     return 0 unless game
-    game.highest_bid&.amount&.+(1) || game.minimum_bid
+    game.minimum_bid_for(player)
   end
 
   def player_is_current_bidder

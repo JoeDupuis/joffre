@@ -4,7 +4,7 @@ class GameTable
   POSITIONS = { 1 => :left, 2 => :partner, 3 => :right }.freeze
   TRICK_SLOTS = { left: "W", partner: "N", right: "E", you: "S" }.freeze
   TRICKS_PER_HAND = 8
-  MAX_BID = 12
+  MAX_BID = Game::MAXIMUM_BID
 
   attr_reader :game, :you
 
@@ -120,8 +120,7 @@ class GameTable
   end
 
   def bid_options
-    minimum = high_bid ? high_bid.amount + 1 : game.minimum_bid
-    (minimum..MAX_BID).to_a
+    (game.minimum_bid_for(you)..MAX_BID).to_a
   end
 
   def can_pass?

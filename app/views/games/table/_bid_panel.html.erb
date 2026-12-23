@@ -31,7 +31,13 @@
       <% end %>
     <% end %>
     <p class="bid-foot">
-      <%= table.can_pass? ? t("games.table.bid_help", min: options.first, max: GameTable::MAX_BID) : t("games.table.dealer_must_bid") %>
+      <% if options.empty? %>
+        <%= t("games.table.cannot_outbid", max: GameTable::MAX_BID) %>
+      <% elsif table.can_pass? %>
+        <%= t("games.table.bid_help", min: options.first, max: GameTable::MAX_BID) %>
+      <% else %>
+        <%= t("games.table.dealer_must_bid") %>
+      <% end %>
     </p>
   <% end %>
 </div>

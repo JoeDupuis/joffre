@@ -69,6 +69,15 @@
       }
     }
 
+    &.-insulted {
+      z-index: 3;
+
+      & .points {
+        right: auto;
+        left: -0.7em;
+      }
+    }
+
     & .points {
       position: absolute;
       right: -0.7em;
@@ -91,7 +100,7 @@
     }
   }
 
-  &.-last .slot:not(.-winner) .playing-card::after {
+  &.-last .slot:not(.-winner, .-insulted) .playing-card::after {
     content: "";
     position: absolute;
     inset: -0.3em;
@@ -151,6 +160,11 @@
     border-radius: 12px;
     box-shadow: 0 6px 20px rgba(4, 41, 44, 0.5);
     animation: won-pop 1.6s ease both;
+
+    & > .insult {
+      display: block;
+      font-size: 0.75em;
+    }
   }
 }
 

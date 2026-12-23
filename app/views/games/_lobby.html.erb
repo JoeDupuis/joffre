@@ -33,6 +33,13 @@
       <dt class="label"><%= t(".all_pass") %></dt>
       <dd class="value"><%= t("activerecord.attributes.game.all_players_pass_strategies.#{@game.all_players_pass_strategy}") %></dd>
     </div>
+    <% house_rules = %i[ insult_penalty dealer_can_match bidder_wins_double_finish ].select { |rule| @game[rule] } %>
+    <% if house_rules.any? %>
+      <div class="item">
+        <dt class="label"><%= t("games.new.house_rules") %></dt>
+        <dd class="value"><%= house_rules.map { |rule| t("games.house_rules.#{rule}.name") }.join(", ") %></dd>
+      </div>
+    <% end %>
     <% if @game.password_digest.present? %>
       <div class="item">
         <dt class="label"><%= t(".access") %></dt>
@@ -40,6 +47,8 @@
       </div>
     <% end %>
   </dl>
+
+  <%= render "rules_panel", game: @game %>
 
   <div class="action-buttons">
     <% if @game.owner == Current.user %>

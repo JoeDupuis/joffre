@@ -21,7 +21,7 @@
 
     <div class="form-field">
       <%= form.label :minimum_bid, t(".starting_bid") %>
-      <%= form.select :minimum_bid, [ 6, 7 ] %>
+      <%= form.select :minimum_bid, Game::MINIMUM_BIDS %>
     </div>
 
     <div class="form-field">
@@ -42,6 +42,18 @@
                       {},
                       { required: true } %>
     </div>
+
+    <fieldset class="rule-options">
+      <legend class="legend"><%= t(".house_rules") %></legend>
+      <% %i[ insult_penalty dealer_can_match bidder_wins_double_finish ].each do |rule| %>
+        <label class="option">
+          <%= form.check_box rule %>
+          <span class="text"><b><%= t("games.house_rules.#{rule}.name") %></b> <%= t("games.house_rules.#{rule}.description") %></span>
+        </label>
+      <% end %>
+    </fieldset>
+
+    <p class="form-note"><%= t(".remembered") %></p>
 
     <div>
       <%= form.submit t(".submit") %>

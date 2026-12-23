@@ -7,6 +7,17 @@ class Friendship < ApplicationRecord
 
   scope :pending, -> { where(pending: true) }
   scope :accepted, -> { where(pending: false) }
+  scope :involving, ->(user) { where(user:).or(where(friend: user)) }
+
+  def other(user)
+    user_id == user.id ? friend_id : user_id
+  end
+
+  def remove!
+    return destroy! if pending?
+
+    transaction { Friendship.where(user: [ user, friend ], friend: [ user, friend ]).destroy_all }
+  end
 
   def accept!
     transaction do

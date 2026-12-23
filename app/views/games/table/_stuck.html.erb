@@ -2,10 +2,10 @@
 <% you = table.you %>
 <section class="stuck">
   <h3 class="section-title"><%= t("games.stuck.title") %></h3>
-  <p class="hint"><%= t("games.stuck.end_hint", needed: Game::END_VOTES_NEEDED) %></p>
+  <p class="hint"><%= t("games.stuck.end_hint", needed: game.end_votes_needed, count: game.end_votes_needed) %></p>
   <% voters = game.players.select(&:voted_to_end?) %>
   <p class="votes">
-    <%= t("games.stuck.votes", count: voters.size, needed: Game::END_VOTES_NEEDED) %>
+    <%= t("games.stuck.votes", count: voters.size, needed: game.end_votes_needed) %>
     <% if voters.any? %>
       · <%= voters.map { |player| seat_name(player, table) }.to_sentence %>
     <% end %>

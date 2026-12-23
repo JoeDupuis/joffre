@@ -35,6 +35,22 @@ module Games
       assert_equal %w[1 2 3], templates.map { |template| template["data-move"] }
     end
 
+    test "a player who loses their seat while the page loads gets no table" do
+      seat = players(:playing_game_player_one)
+      calls = 0
+      original = Game.method(:find)
+      Game.define_singleton_method(:find) do |*args|
+        seat.update!(user: User.find_by!(name: "Stranger Two")) if (calls += 1) == 2
+        original.call(*args)
+      end
+
+      get game_moves_url(@game, after: 0)
+
+      assert_response :not_found
+    ensure
+      Game.singleton_class.remove_method(:find)
+    end
+
     test "works for a game with no recorded moves" do
       get game_moves_url(@game, after: 0)
 

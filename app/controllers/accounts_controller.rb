@@ -1,0 +1,38 @@
+class AccountsController < ApplicationController
+  rate_limit to: 10, within: 3.minutes, only: :update, with: -> { redirect_to edit_account_path, alert: t("rate_limited") }
+
+  before_action :set_user
+
+  def edit
+  end
+
+  def update
+    @user.assign_attributes(account_params)
+    confirmed = !sensitive_change? || User.find(@user.id).authenticate(params[:user][:current_password].to_s)
+
+    if @user.valid? && confirmed
+      @user.save!
+      @user.sessions.where.not(id: Current.session.id).destroy_all if @user.saved_change_to_password_digest?
+      redirect_to edit_account_path, notice: success_message
+    else
+      @user.errors.add(:base, :current_password) unless confirmed
+      render :edit, status: :unprocessable_entity
+    end
+  end
+
+  private
+
+  def set_user
+    @user = User.find(Current.user.id)
+  end
+
+  def sensitive_change?
+    @user.email_address_changed? || @user.password_digest_changed?
+  end
+
+  def account_params
+    params.require(:user).permit(:name, :email_address, :password, :password_confirmation).tap do |permitted|
+      permitted.extract!(:password, :password_confirmation) if permitted[:password].blank?
+    end
+  end
+end

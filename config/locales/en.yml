@@ -28,6 +28,19 @@
 #       enabled: "ON"
 
 en:
+  accounts:
+    edit:
+      title: "Your account"
+      email: "Email"
+      new_password: "New password"
+      new_password_placeholder: "Leave blank to keep it"
+      confirm_password: "Confirm new password"
+      current_password: "Current password"
+      current_password_help: "Only needed to change your email or password."
+      submit: "Save"
+      back: "Back to Dashboard"
+    update:
+      success: "Your account was updated."
   hello: "Hello world"
   activerecord:
     attributes:
@@ -37,6 +50,10 @@ en:
           move_dealer: "Move dealer and reshuffle"
     errors:
       models:
+        user:
+          attributes:
+            base:
+              current_password: "Your current password is needed to change your email or password"
         player:
           attributes:
             user_id:
@@ -102,6 +119,7 @@ en:
   rate_limited: "Try again later."
   dashboard:
     index:
+      edit_account: "Edit account"
       title: "Welcome to Joffre"
       waiting_on_you: "Waiting on you"
       signed_in_as: "You are logged in as %{email}"
@@ -128,7 +146,7 @@ en:
       title: "Sign up"
       name_placeholder: "Enter your name"
       email_placeholder: "Enter your email address"
-      password_placeholder: "Enter your password"
+      password_placeholder: "Choose a password (%{count} characters or more)"
       password_confirmation_placeholder: "Confirm your password"
       submit: "Sign up"
       sign_in: "Already have an account? Sign in"
@@ -147,7 +165,7 @@ en:
       submit: "Save"
     update:
       success: "Password has been reset."
-      failure: "Passwords did not match."
+      failure: "That password is too short, or the two did not match."
   passwords_mailer:
     reset:
       subject: "Reset your password"
@@ -156,6 +174,8 @@ en:
       body: "You can reset your password within the next 15 minutes on this password reset page:"
   friendships:
     index:
+      remove: "Remove friend"
+      remove_confirm: "Remove %{name} from your friends?"
       title: "Friends"
       friends: "Your Friends"
       email: "Email: %{email}"
@@ -190,4 +210,5 @@ en:
     update:
       success: "You are now friends with %{name}"
     destroy:
+      removed: "Friend removed"
       success: "Friend request removed"

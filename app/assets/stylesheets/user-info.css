@@ -35,6 +35,15 @@
     color: var(--fg-dim);
     font-size: 0.9375rem;
 
+    & > p {
+      flex-basis: 100%;
+    }
+
+    & > .text-button {
+      margin-inline: 0;
+      padding-inline: 0;
+    }
+
     & > form {
       margin: 0 0 0 auto;
     }

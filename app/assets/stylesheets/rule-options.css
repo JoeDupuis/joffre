@@ -1,0 +1,38 @@
+.rule-options {
+  display: grid;
+  gap: 12px;
+  margin: var(--space-md) 0;
+  padding: 0;
+  border: none;
+
+  & > .legend {
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+
+  & > .option {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin: 0;
+    font-weight: 400;
+    cursor: pointer;
+
+    & b {
+      display: block;
+    }
+
+    & > input[type="checkbox"] {
+      flex: 0 0 auto;
+      width: 24px;
+      height: 24px;
+      margin: 0;
+      accent-color: var(--accent);
+    }
+  }
+}
+
+.form-note {
+  margin: 0 0 var(--space-md);
+  color: var(--fg-dim);
+}

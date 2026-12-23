@@ -1,0 +1,21 @@
+.rules {
+  & h4 {
+    margin: 12px 0 2px;
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  & p,
+  & li {
+    margin: 4px 0;
+    font-size: 16px;
+    line-height: 1.45;
+    color: var(--fg-dim);
+  }
+
+  & ul {
+    margin: 4px 0;
+    padding-left: 17px;
+    list-style: disc;
+  }
+}

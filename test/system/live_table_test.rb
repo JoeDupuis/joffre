@@ -56,6 +56,30 @@ class LiveTableTest < ApplicationSystemTestCase
     assert_equal 7, player.cards.in_hand.count
   end
 
+  test "a rematch started by one player is offered to the others" do
+    @game.update!(status: :done)
+    sign_in(@viewer.user)
+    visit game_path(@game)
+    assert_button "Rematch"
+
+    @game.rematch!(@game.owner)
+    click_on "Go to the rematch"
+
+    assert_text "Teams (4/4 players)"
+    assert_current_path game_path(@game.reload.rematch)
+  end
+
+  test "a new game shows up in the list by itself" do
+    sign_in(@viewer.user)
+    visit games_path
+    assert_no_selector "turbo-cable-stream-source:not([connected])", visible: :all
+    game = Game.create!(name: "Just added")
+
+    Player.create!(game:, user: @viewer.user)
+
+    assert_text "Just added"
+  end
+
   private
 
   def touch_first_playable_card

@@ -35,5 +35,7 @@
   <% end %>
   <% end %>
 
+  <%= render "games/rules_panel", game: @game if @game %>
+
   <%= link_to t(".back"), root_path, class: "button -secondary" %>
 </div>

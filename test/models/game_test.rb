@@ -283,13 +283,13 @@ class GameTest < ActiveSupport::TestCase
     assert_equal 6, Game.new.minimum_bid
   end
 
-  test "minimum_bid must be 6 or 7" do
+  test "minimum_bid must be 5, 6 or 7" do
     game = games(:one)
 
     game.minimum_bid = 7
     assert game.valid?
 
-    [ 5, 8, nil ].each do |amount|
+    [ 4, 8, nil ].each do |amount|
       game.minimum_bid = amount
       assert_not game.valid?, "expected minimum_bid #{amount.inspect} to be invalid"
       assert game.errors[:minimum_bid].any?

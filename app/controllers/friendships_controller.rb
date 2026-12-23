@@ -3,6 +3,7 @@ class FriendshipsController < ApplicationController
 
   def index
     @friends = Current.user.all_friends
+    @friendships = Friendship.accepted.involving(Current.user).index_by { |friendship| friendship.other(Current.user) }
     @sent_requests = Current.user.sent_friend_requests
     @received_requests = Current.user.received_friend_requests
   end
@@ -43,8 +44,8 @@ class FriendshipsController < ApplicationController
   end
 
   def destroy
-    @friendship = Current.user.received_friend_requests.or(Current.user.sent_friend_requests).find(params[:id])
-    @friendship.destroy
-    redirect_to friendships_path, notice: success_message
+    @friendship = Friendship.involving(Current.user).find(params[:id])
+    @friendship.remove!
+    redirect_to friendships_path, notice: @friendship.pending? ? success_message : t(".removed")
   end
 end

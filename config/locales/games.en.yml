@@ -1,5 +1,22 @@
 en:
   games:
+    house_rules:
+      insult_penalty:
+        name: "Insult"
+        description: "If the Brown 0 takes a trick with the Red 0 in it, the team that played the Red 0 loses 5 points."
+      dealer_can_match:
+        name: "Dealer can match"
+        description: "The dealer can win the bidding by matching the high bid."
+      bidder_wins_double_finish:
+        name: "Bidder wins a double finish"
+        description: "If both teams reach the target in the same hand, the team that bid wins."
+    hidings:
+      create:
+        success: "Game removed from your list."
+        failure: "Only finished games can be removed from your list."
+    rematches:
+      create:
+        failure: "The rematch could not be started."
     invite:
       title: "Invite players"
       hint: "Send this link. Anyone who opens it can join this game."
@@ -40,6 +57,9 @@ en:
         failure: "No game matches that link. Check the code with whoever sent it."
         password: "Game password"
     table:
+      cannot_outbid: "Only the dealer can match a bid of %{max}"
+      insult_us: "Insult! Your team loses 5"
+      insult_them: "Insult! They lose 5"
       you: "You"
       us: "Us"
       opp: "Opp"
@@ -119,6 +139,8 @@ en:
       taken: "Points taken %{us}–%{them}"
       next: "Next hand"
     game_over:
+      rematch: "Rematch"
+      join_rematch: "Go to the rematch"
       final_trick: "The final trick"
       kicker: "Game over · first to %{score}"
       you_win: "Your team wins"
@@ -131,11 +153,12 @@ en:
       language: "Language"
       history: "Score history"
       all_games: "All games"
-      delete_game: "Delete game"
       delete_confirm: "Delete %{name} for everyone?"
     stuck:
       title: "Someone gone?"
-      end_hint: "If a player has left for good, the table can end the game. It ends once %{needed} players vote."
+      end_hint:
+        one: "If a player has left for good, the table can end the game. Everyone else has been away for a week or more, so your vote is enough."
+        other: "If a player has left for good, the table can end the game. It ends once %{needed} players vote. Players away for a week or more don’t count."
       votes:
         zero: "No votes to end yet (%{needed} needed)"
         one: "1 of %{needed} votes to end"
@@ -167,11 +190,16 @@ en:
       made: "✓"
       set: "✗"
     rules:
+      maximum_ends_bidding: "A bid of %{max} ends the bidding at once."
+      dealer_can_match: "The dealer can win the bidding by matching the high bid."
+      insult_penalty: "If the Brown 0 takes a trick with the Red 0 in it, the team that played the Red 0 loses 5 points."
+      bidder_wins_double_finish: "If both teams reach the target in the same hand, the team that bid wins."
+      higher_score_wins: "If both teams get there in the same hand, the higher score wins."
       title: "How Joffre works"
       deck: "The deck"
       deck_body: "32 cards — four suits (Brown, Green, Red, Blue), ranks 0–7 with 7 high. Eight cards each; four players in two partnerships facing each other."
       bidding: "Bidding"
-      bidding_body: "Each player bids the points their team will take, from %{min} to %{max}, or passes. The high bidder leads the first trick, and a bid of %{max} ends the bidding at once."
+      bidding_body: "Each player bids the points their team will take, from %{min} to %{max}, or passes. The high bidder leads the first trick."
       all_pass:
         move_dealer: "If everyone passes, the deal moves to the next player and the cards are shuffled again."
         dealer_must_bid: "If everyone passes, the dealer must bid."
@@ -199,6 +227,7 @@ en:
       not_in_hand: "That card is not in your hand."
       must_follow_suit: "You must follow suit."
     index:
+      hide: "Remove from my list"
       title: "My Games"
       code: "Code:"
       settings: "Starting bid %{bid} · Target %{score}"
@@ -211,6 +240,8 @@ en:
       join_game: "Join Game"
       back: "Back to Dashboard"
     new:
+      house_rules: "House rules"
+      remembered: "Next time, this form starts with the rules you pick here."
       title: "New Game"
       name_placeholder: "Enter game name"
       password: "Password (optional)"
@@ -247,4 +278,5 @@ en:
       failure: "The game can't start yet. It needs 4 players, 2 on each team."
       success: "Game started."
     destroy:
+      failure: "This game has started, so it can't be deleted. The table can vote to end it."
       success: "Game deleted."

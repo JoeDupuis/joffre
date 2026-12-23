@@ -4,13 +4,16 @@
   <% GameTable::TRICK_SLOTS.each do |position, compass| %>
     <% card = cards[position] %>
     <% winner = last_trick && card && card.player == last_trick.winner %>
-    <div class="slot -<%= compass %> <%= "-filled" if card %> <%= "-winner" if winner %>">
+    <% insulted = last_trick&.insulted_team && card&.joffre? %>
+    <div class="slot -<%= compass %> <%= "-filled" if card %> <%= "-winner" if winner %> <%= "-insulted" if insulted %>">
       <div class="place">
         <% if card %>
           <%= render "games/table/card", card:, id: "trick-#{card.suite}-#{card.rank}" %>
         <% end %>
         <% if winner %>
           <span class="points <%= last_trick.value.negative? ? "-negative" : "-positive" %>"><%= signed_points(last_trick.value) %></span>
+        <% elsif insulted %>
+          <span class="points -negative"><%= signed_points(-Game::INSULT) %></span>
         <% end %>
       </div>
       <span class="who"><%= seat_name(table.player_at(position), table) %></span>
@@ -36,6 +39,9 @@
         <%= t("games.table.takes_it_you") %>
       <% else %>
         <%= t("games.table.takes_it", name: seat_name(last_trick.winner, table)) %>
+      <% end %>
+      <% if last_trick.insulted_team %>
+        <span class="insult"><%= t(last_trick.insulted_team == table.us ? "games.table.insult_us" : "games.table.insult_them") %></span>
       <% end %>
     </span>
   </div>

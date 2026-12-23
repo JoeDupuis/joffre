@@ -1,4 +1,6 @@
 class User < ApplicationRecord
+  PASSWORD_MINIMUM = 8
+  GONE_AFTER = 7.days
   has_secure_password
   has_many :sessions, dependent: :destroy
   has_many :push_subscriptions, dependent: :destroy
@@ -19,6 +21,7 @@ class User < ApplicationRecord
   validates :name, presence: true
   validates :name, length: { maximum: NAME_LIMIT }, if: :name_changed?
   validates :email_address, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
+  validates :password, length: { minimum: PASSWORD_MINIMUM }, allow_nil: true
   validates :locale, inclusion: { in: I18n.available_locales.map(&:to_s) }, allow_nil: true
 
   before_create :generate_user_code
@@ -27,8 +30,20 @@ class User < ApplicationRecord
     where(email_address: identifier).or(where(user_code: identifier.upcase))
   }
 
+  def active!
+    update_columns(last_active_at: Time.current) if last_active_at.nil? || last_active_at < 1.hour.ago
+  end
+
+  def gone?
+    (last_active_at || created_at) < GONE_AFTER.ago
+  end
+
   def owned_games
-    games.joins(:players).where(players: { user_id: id, owner: true })
+    games.merge(Player.owner)
+  end
+
+  def listed_games
+    games.merge(Player.where(hidden: false)).includes(:round_scores, players: :user).order(created_at: :desc)
   end
 
   def all_friends
