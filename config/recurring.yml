@@ -2,3 +2,6 @@ production:
   end_abandoned_games:
     class: EndAbandonedGamesJob
     schedule: every day at 4am
+  nightly_maintenance:
+    class: NightlyMaintenanceJob
+    schedule: every day at 3am

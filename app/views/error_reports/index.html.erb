@@ -1,0 +1,34 @@
+<div class="container">
+  <h1><%= t(".title") %></h1>
+
+  <p>
+    <% if @latest_backup %>
+      <%= t(".latest_backup", time: l(@latest_backup.created_at, format: :long), size: number_to_human_size(@latest_backup.size)) %>
+    <% else %>
+      <%= t(".no_backup") %>
+    <% end %>
+  </p>
+
+  <% if @error_reports.any? %>
+    <div class="games-list">
+      <% @error_reports.each do |report| %>
+        <div class="game-item">
+          <h3 class="title"><%= report.error_class %></h3>
+          <p class="info"><%= report.message %></p>
+          <p class="info">
+            <%= t(".occurrences", count: report.occurrences) %> · <%= l(report.last_occurred_at, format: :long) %><%= " · #{report.source}" if report.source.present? %>
+          </p>
+          <details class="backtrace">
+            <summary><%= t(".backtrace") %></summary>
+            <pre><%= report.backtrace %></pre>
+          </details>
+          <%= button_to t(".remove"), error_report_path(report), method: :delete, class: "text-button" %>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <p><%= t(".empty") %></p>
+  <% end %>
+
+  <%= link_to t(".back"), root_path, class: "button -secondary" %>
+</div>

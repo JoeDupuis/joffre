@@ -1,4 +1,18 @@
 fr:
+  error_reports:
+    index:
+      title: "Rapports d’erreurs"
+      latest_backup: "Dernière sauvegarde : %{time} (%{size})."
+      no_backup: "Aucune sauvegarde pour l’instant. Il s’en fait une chaque nuit."
+      occurrences:
+        one: "Arrivé une fois"
+        other: "Arrivé %{count} fois"
+      backtrace: "Détails"
+      remove: "Retirer"
+      empty: "Aucune erreur. Tout va bien."
+      back: "Retour à l’accueil"
+    destroy:
+      success: "Rapport retiré."
   accounts:
     edit:
       title: "Votre compte"
@@ -97,6 +111,8 @@ fr:
     update:
       failure: "Impossible de changer la langue."
   notifications:
+    error:
+      title: "Un problème est survenu dans Joffre"
     invite:
       title: "%{game} : vous êtes dans la partie"
       body: "%{owner} vous a ajouté à la partie."
@@ -118,6 +134,7 @@ fr:
   rate_limited: "Réessayez plus tard."
   dashboard:
     index:
+      error_reports: "Erreurs"
       edit_account: "Modifier le compte"
       title: "Bienvenue au Joffre"
       waiting_on_you: "On vous attend"

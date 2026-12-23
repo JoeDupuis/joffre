@@ -28,6 +28,20 @@
 #       enabled: "ON"
 
 en:
+  error_reports:
+    index:
+      title: "Error reports"
+      latest_backup: "Last backup: %{time} (%{size})."
+      no_backup: "No backup yet. One is made every night."
+      occurrences:
+        one: "Happened once"
+        other: "Happened %{count} times"
+      backtrace: "Details"
+      remove: "Remove"
+      empty: "No errors. All good."
+      back: "Back to Dashboard"
+    destroy:
+      success: "Error report removed."
   accounts:
     edit:
       title: "Your account"
@@ -98,6 +112,8 @@ en:
     update:
       failure: "Your language could not be changed."
   notifications:
+    error:
+      title: "Something broke in Joffre"
     invite:
       title: "%{game}: you're in"
       body: "%{owner} added you to the game."
@@ -119,6 +135,7 @@ en:
   rate_limited: "Try again later."
   dashboard:
     index:
+      error_reports: "Errors"
       edit_account: "Edit account"
       title: "Welcome to Joffre"
       waiting_on_you: "Waiting on you"

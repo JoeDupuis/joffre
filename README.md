@@ -1,24 +1,67 @@
-# README
+# Joffre
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+An online table for Joffre, the French Canadian version of the card game Kaiser. Four players, two teams, 32 cards. Play live together or one move at a time, with alerts when it is your turn. Available in English and French.
 
-Things you may want to cover:
+## Stack
 
-* Ruby version
+Rails with SQLite, Solid Queue, Solid Cable and Solid Cache, Hotwire (Turbo and Stimulus) and plain CSS. No build step.
 
-* System dependencies
+## Development
 
-* Configuration
+```sh
+bin/setup
+bin/dev
+```
 
-* Database creation
+Checks to run before opening a pull request:
 
-* Database initialization
+```sh
+bin/rails test
+bin/rails test:system
+bundle exec rubocop -A
+bin/brakeman --no-pager
+```
 
-* How to run the test suite
+System tests drive headless Chrome. Run them separately from the unit tests.
 
-* Services (job queues, cache servers, search engines, etc.)
+## Where things are
 
-* Deployment instructions
+- `app/models/game.rb`: the rules, from bidding to scoring
+- `app/models/game_table.rb`: what one player sees at the table
+- `app/models/move.rb` and `app/models/replay.rb`: the history used to show moves one at a time
+- `app/views/games/table`: the table
+- `config/locales`: English and French text
 
-* ...
+## Turn alerts
+
+Alerts use web push and need VAPID keys. Create a pair with:
+
+```sh
+bin/rails runner 'key = WebPush.generate_key; puts key.public_key, key.private_key'
+```
+
+Put them in the Rails credentials (`bin/rails credentials:edit`) under `vapid: public_key` and `vapid: private_key`, or set `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`.
+
+## Deployment
+
+Merging to `main` deploys with Kamal once CI passes. See `.github/workflows/deploy.yml` and `config/deploy.yml`.
+
+## Backups
+
+Every night the app writes a checked copy of the database to `storage/backups` and keeps the last 14. They are on the same server as the app, so they protect against mistakes, not against losing the server.
+
+Make one now:
+
+```sh
+bin/kamal app exec --reuse "bin/rails backup"
+```
+
+To restore one, stop the app, copy the chosen file over `storage/production.sqlite3`, delete `production.sqlite3-wal` and `production.sqlite3-shm` next to it, and start the app again.
+
+## Error reports
+
+Errors in production are saved and listed at `/error_reports` for admins, who also get a push alert for new ones. Make someone an admin with:
+
+```sh
+bin/kamal app exec --reuse "bin/rails admin:grant EMAIL=someone@example.com"
+```
