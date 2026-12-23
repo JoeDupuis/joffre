@@ -152,6 +152,44 @@ class TableMovesTest < ApplicationSystemTestCase
     assert_selector "#round-result", wait: 5
   end
 
+  test "the last missed move keeps its caption until the player touches their cards" do
+    play_until_your_turn
+    open_table
+    last = @game.moves.order(:number).last.played_card
+
+    assert_selector ".replay-bar", text: "plays #{I18n.t("games.table.suits.#{last.suite}")} #{last.rank}", wait: 10
+    assert_no_selector ".you-strip"
+
+    execute_script "document.querySelector('.hand .slot.-playable').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))"
+    assert_no_selector ".replay-bar", wait: 0.3
+    assert_text "Your turn — play a card"
+  end
+
+  test "a single missed move is announced too" do
+    play_until_your_turn
+    @you.update!(seen_move: @game.moves.maximum(:number) - 1)
+    open_table
+
+    assert_selector ".replay-bar", text: "plays"
+    assert_no_selector ".replay-bar", wait: 5
+    assert_text "Your turn — play a card"
+  end
+
+  test "new bids wait until the result of the hand is closed" do
+    play(32)
+    @game.reload.place_bid!(player: @game.current_bidder, amount: 6)
+    @game.players.update_all(seen_move: @game.moves.card.maximum(:number))
+    open_table
+
+    assert_selector "#round-result", wait: 5
+    sleep 1.5
+    assert_equal "0", evaluate_script("document.querySelectorAll('.auction .amount').length").to_s
+
+    click_on "Next hand"
+    assert_selector ".replay-bar", text: "6", wait: 5
+    assert_selector ".auction .amount", text: "6"
+  end
+
   test "a table left in the background catches up when it is shown again" do
     open_table
     play_from_hand
@@ -163,6 +201,20 @@ class TableMovesTest < ApplicationSystemTestCase
 
     set_hidden(false)
     assert_selector ".trick > .slot.-filled", count: 3, wait: 5
+  end
+
+  test "skipping right after coming back to an open table shows the latest move" do
+    open_table
+    play_from_hand
+    assert_text "is playing…"
+    set_hidden(true)
+    play(2)
+    execute_script "const now = Date.now; Date.now = () => now() + 6000"
+    set_hidden(false)
+
+    click_on "Skip"
+    assert_selector ".trick > .slot.-filled", count: 3, wait: 0.4
+    assert_no_selector ".replay-bar"
   end
 
   test "the turn alert switch moves from the lobby to the menu when the game starts" do
@@ -211,6 +263,11 @@ class TableMovesTest < ApplicationSystemTestCase
 
   def play(count)
     count.times { @game.play_card!(@game.reload.active_player.playable_cards.first) }
+  end
+
+  def play_until_your_turn
+    play(1)
+    play(1) until @game.reload.active_player == @you
   end
 
   def set_hidden(hidden)
