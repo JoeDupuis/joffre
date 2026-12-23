@@ -1,6 +1,7 @@
 <% cards = table.trick_cards_by_position %>
 <% last_trick = table.last_trick %>
-<div class="trick <%= "-last" if last_trick %>">
+<% uncollected = table.uncollected_trick %>
+<%= tag.div class: [ "trick", ("-last" if last_trick) ], data: { taken_by: (table.teammate?(uncollected.winner) ? "us" : "them" if uncollected) } do %>
   <% GameTable::TRICK_SLOTS.each do |position, compass| %>
     <% card = cards[position] %>
     <% winner = last_trick && card && card.player == last_trick.winner %>
@@ -19,7 +20,7 @@
       <span class="who"><%= seat_name(table.player_at(position), table) %></span>
     </div>
   <% end %>
-  <% if cards.empty? %>
+  <% if cards.empty? || (uncollected && table.hand.any?) %>
     <span class="tag">
       <span class="line"><%= t("games.table.trick") %></span>
       <span class="line"><%= t("games.table.trick_of", number: table.trick_number, total: GameTable::TRICKS_PER_HAND) %></span>
@@ -28,7 +29,10 @@
       <% end %>
     </span>
   <% end %>
-</div>
+  <% if uncollected && uncollected.winner == table.you %>
+    <button type="button" class="collect" aria-label="<%= t("games.table.collect_trick") %>" data-action="live-table#collect"></button>
+  <% end %>
+<% end %>
 <% if table.bidding? %>
   <div class="trick-caption"><%= t("games.table.last_trick_of_hand", number: table.hand_number - 1) %></div>
 <% end %>
@@ -46,4 +50,5 @@
     </span>
   </div>
 <% end %>
-<%= render "games/table/previous_trick", table:, trick: table.previous_trick if table.previous_trick %>
+<% previous_trick = table.previous_trick || uncollected %>
+<%= render "games/table/previous_trick", table:, trick: previous_trick, uncollected: uncollected.present? if previous_trick %>

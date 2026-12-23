@@ -77,9 +77,8 @@ module GamesHelper
     trick.winner == table.you ? t("games.replay.takes_you") : t("games.replay.takes", name: seat_name(trick.winner, table))
   end
 
-  def bid_progress(table)
-    bid = table.high_bid
-    (table.round_points(bid.player.team) / bid.amount.to_f).clamp(0, 1).round(2)
+  def bid_progress(table, points)
+    (points / table.high_bid.amount.to_f).clamp(0, 1).round(2)
   end
 
   def bid_columns(count)

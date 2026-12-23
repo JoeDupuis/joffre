@@ -4,7 +4,7 @@
       <span class="label">
         <%= t("games.table.us") %>
         <% if table.playing? %>
-          <span class="round" title="<%= t("games.table.round_points", points: table.round_points(table.us)) %>"><%= signed_points(table.round_points(table.us)) %></span>
+          <%= render "games/table/round_points", table:, team: table.us %>
         <% end %>
       </span>
       <span class="value"><%= score_text(table.score(table.us)) %></span>
@@ -14,7 +14,7 @@
       <span class="label">
         <%= t("games.table.opp") %>
         <% if table.playing? %>
-          <span class="round" title="<%= t("games.table.round_points", points: table.round_points(table.them)) %>"><%= signed_points(table.round_points(table.them)) %></span>
+          <%= render "games/table/round_points", table:, team: table.them %>
         <% end %>
       </span>
       <span class="value"><%= score_text(table.score(table.them)) %></span>
@@ -41,7 +41,7 @@
       <% end %>
     </div>
     <% if table.playing? && table.high_bid %>
-      <div class="meter" style="--progress: <%= bid_progress(table) %>" aria-hidden="true"></div>
+      <div class="meter" style="--with-trick: <%= bid_progress(table, table.round_points(table.high_bid.player.team)) %>; --without-trick: <%= bid_progress(table, table.collected_points(table.high_bid.player.team)) %>" aria-hidden="true"></div>
     <% end %>
   </div>
 

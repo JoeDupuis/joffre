@@ -7,6 +7,7 @@ const AWAKE_FOR = 3 * 60 * 1000
 const OPENING_HOLD = 900
 const REQUEST_TIMEOUT = 15000
 const LONGEST_RETRY = 15000
+const COLLECT_TIME = 620
 
 export default class extends Controller {
   static targets = ["bar", "caption", "announcer", "offline"]
@@ -64,6 +65,7 @@ export default class extends Controller {
     this.hold = Math.min(this.holdValue, OPENING_HOLD)
     this.returning = this.behindValue
     this.current = !this.behindValue
+    this.restoreCollected()
     this.stayAwake()
     if (this.current) this.settle()
     this.sync()
@@ -166,6 +168,12 @@ export default class extends Controller {
       return
     }
 
+    if (!repeats && this.uncollectedTrick && !this.element.querySelector(".hand .slot")) {
+      this.collectTrick()
+      this.timer = setTimeout(() => this.advance(), COLLECT_TIME * this.paceValue)
+      return
+    }
+
     this.queue.shift()
     this.show(next)
     if (this.queue.length > 0) this.advance()
@@ -174,6 +182,7 @@ export default class extends Controller {
   show(template) {
     const { move, hold, caption, past, release } = template.dataset
     const isNew = Number(move) !== this.shown
+    if (Number(move) > this.shown) this.collectTrick()
 
     PARTS.forEach((id) => this.replacePart(id, template.content.getElementById(id), past === "true"))
     document.dispatchEvent(new CustomEvent("turbo:morph"))
@@ -186,6 +195,7 @@ export default class extends Controller {
     if (caption) this.captionTarget.textContent = caption
     this.tappedAt = null
     this.shown = Number(move)
+    this.markCollected()
     this.hold = Number(hold)
     this.current = past !== "true"
     this.moveValue = this.shown
@@ -223,6 +233,7 @@ export default class extends Controller {
     this.epoch++
     this.returning = true
     this.hold = 0
+    this.rememberCollected(null)
     this.sync({ again: 1 })
   }
 
@@ -242,6 +253,93 @@ export default class extends Controller {
   hideBar() {
     this.barTarget.hidden = true
     if (this.captionTarget.dataset.opening) this.captionTarget.textContent = this.captionTarget.dataset.opening
+  }
+
+  collect(event) {
+    this.collectTrick()
+    if (event.detail === 0) this.element.querySelector(".hand .slot.-playable")?.focus()
+    if (this.sending) return
+
+    this.shownAt = Date.now()
+    this.hold = COLLECT_TIME
+    this.advance()
+  }
+
+  collectTrick() {
+    const trick = this.uncollectedTrick
+    if (!trick) return
+
+    this.slideToScore(trick)
+    this.rememberCollected(this.shown)
+    this.markCollected()
+  }
+
+  slideToScore(trick) {
+    const stage = this.element.querySelector(".stage")
+    const score = stage.querySelector(`.score-pill .team.-${trick.dataset.takenBy}`)
+    if (!score || document.hidden || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+
+    const frame = stage.getBoundingClientRect()
+    const zoom = frame.width / stage.offsetWidth
+    const middle = (element) => {
+      const box = element.getBoundingClientRect()
+      return { x: (box.left + box.width / 2 - frame.left) / zoom, y: (box.top + box.height / 2 - frame.top) / zoom }
+    }
+    const cards = Array.from(trick.querySelectorAll(":scope > .slot .playing-card"))
+    const pile = middle(trick)
+    const goal = middle(score)
+    const layer = document.createElement("div")
+    layer.className = "collected-cards"
+    layer.ariaHidden = "true"
+
+    const slides = cards.map((card, index) => {
+      const { x, y } = middle(card)
+      const width = card.offsetWidth
+      const height = card.offsetHeight
+      const copy = card.cloneNode(true)
+      copy.removeAttribute("id")
+      Object.assign(copy.style, { width: `${width}px`, left: `${x - width / 2}px`, top: `${y - height / 2}px` })
+      layer.append(copy)
+
+      const to = (point) => `translate(${point.x - x}px, ${point.y - y}px)`
+      return () => copy.animate([
+        { transform: "none", easing: "ease-out" },
+        { transform: `${to(pile)} rotate(${index * 5 - 8}deg)`, offset: 0.32, easing: "ease-in" },
+        { transform: `${to(goal)} rotate(${index * 5 - 20}deg) scale(0.22)`, opacity: 1, offset: 0.94 },
+        { transform: `${to(goal)} scale(0.15)`, opacity: 0 }
+      ], { duration: COLLECT_TIME, fill: "forwards" }).finished
+    })
+
+    stage.append(layer)
+    Promise.allSettled(slides.map((slide) => slide())).then(() => layer.remove())
+    score.animate([ { scale: 1 }, { scale: 1.16 }, { scale: 1 } ], { duration: 260, delay: COLLECT_TIME * 0.86, easing: "ease-out" })
+  }
+
+  rememberCollected(move) {
+    this.collected = move
+    try {
+      move === null ? localStorage.removeItem(this.collectedKey) : localStorage.setItem(this.collectedKey, move)
+    } catch {}
+  }
+
+  restoreCollected() {
+    this.element.querySelectorAll(".collected-cards").forEach((layer) => layer.remove())
+    try {
+      this.collected = Number(localStorage.getItem(this.collectedKey)) || null
+    } catch {}
+    this.markCollected()
+  }
+
+  markCollected() {
+    this.element.querySelector(".stage").classList.toggle("-collected", this.collected === this.shown)
+  }
+
+  get collectedKey() {
+    return `joffre:game-${this.gameValue}:collected`
+  }
+
+  get uncollectedTrick() {
+    return this.collected === this.shown ? null : this.element.querySelector(".trick[data-taken-by]")
   }
 
   play(event) {
@@ -300,6 +398,7 @@ export default class extends Controller {
   }
 
   throwCard(hand, slot, card) {
+    this.collectTrick()
     slot.remove()
     const slots = hand.querySelectorAll(".slot")
     hand.style.setProperty("--count", slots.length)
@@ -313,6 +412,8 @@ export default class extends Controller {
     const trick = this.element.querySelector(".trick")
     if (trick.classList.contains("-last")) {
       trick.classList.remove("-last")
+      delete trick.dataset.takenBy
+      trick.querySelector(":scope > .collect")?.remove()
       trick.querySelectorAll(":scope > .slot").forEach((place) => {
         place.classList.remove("-filled", "-winner")
         place.querySelector(".place").replaceChildren()
