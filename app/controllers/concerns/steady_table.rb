@@ -11,10 +11,14 @@ module SteadyTable
       Game.connection.clear_query_cache
       before = last_move_number(game_id)
       Current.game = @game = Game.find(game_id)
+      return false unless Current.player
 
       begin
         page = yield
-        return render html: page if last_attempt || last_move_number(game_id) == before
+        if last_attempt || last_move_number(game_id) == before
+          render html: page
+          return true
+        end
       rescue ActionView::Template::Error
         raise if last_attempt
         sleep 0.05

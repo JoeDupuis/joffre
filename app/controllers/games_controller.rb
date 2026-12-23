@@ -31,7 +31,9 @@ class GamesController < ApplicationController
     Current.game = @game = Current.user.games.find_by(id: params[:id])
     return redirect_to games_path, alert: failure_message unless @game
 
-    render_steady_table(@game.id) { render_to_string :show } unless @game.pending?
+    return if @game.pending? || render_steady_table(@game.id) { render_to_string :show }
+
+    redirect_to games_path, alert: failure_message
   end
 
   def update
