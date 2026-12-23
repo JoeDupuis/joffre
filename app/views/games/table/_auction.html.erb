@@ -1,0 +1,11 @@
+<% bid = table.high_bid %>
+<div class="auction">
+  <% if bid %>
+    <span class="label"><%= t("games.table.high_bid") %></span>
+    <span class="amount"><%= bid.amount %></span>
+    <span class="who"><%= seat_name(bid.player, table) %></span>
+  <% else %>
+    <span class="label"><%= t("games.table.no_bid") %></span>
+    <span class="who"><%= t("games.table.bids_from", min: table.game.minimum_bid) %></span>
+  <% end %>
+</div>

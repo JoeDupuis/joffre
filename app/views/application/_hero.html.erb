@@ -1,0 +1,8 @@
+<div class="hero">
+  <div class="wordmark" aria-hidden="true">Joffre</div>
+  <div class="fan" aria-hidden="true">
+    <% hero_cards.each do |card| %>
+      <div class="slot"><%= render "games/table/card", card: %></div>
+    <% end %>
+  </div>
+</div>

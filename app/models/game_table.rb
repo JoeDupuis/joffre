@@ -21,6 +21,10 @@ class GameTable
     end
   end
 
+  def names
+    @names ||= PlayerNames.new(seats.filter_map { |seat| seat.player&.user })
+  end
+
   def player_at(position)
     return you if position == :you
 

@@ -54,7 +54,14 @@ en:
       bidding: "Bidding…"
       trump: "Trump"
       trump_suit: "Trump · %{suit}"
+      high_bid: "High bid"
+      no_bid: "No bids yet"
+      bids_from: "Bidding starts at %{min}"
+      sets_trump: "The first card you play sets trump"
       trick: "Trick"
+      cards_left:
+        one: "1 card left"
+        other: "%{count} cards left"
       trick_of: "%{number} / %{total}"
       your_turn_play: "Your turn — play a card"
       your_turn_bid: "Your turn — make a bid"
@@ -81,19 +88,6 @@ en:
         green: "Green"
         red: "Red"
         blue: "Blue"
-      figures:
-        blue:
-          country: "ENGLAND"
-          figure: "The royal arms"
-        green:
-          country: "RUSSIA"
-          figure: "A Russian soldier"
-        brown:
-          country: "GERMANY"
-          figure: "Kaiser Wilhelm II"
-        red:
-          country: "FRANCE"
-          figure: "Marshal Joffre"
     round_result:
       kicker: "Hand %{number}"
       made: "Bid made"
@@ -102,6 +96,7 @@ en:
       missed_by: "%{name}’s team bid %{amount} and took only %{taken}."
       made_by_you: "Your team bid %{amount} and took %{taken}."
       missed_by_you: "Your team bid %{amount} and took only %{taken}."
+      took: "Took"
       this_hand: "this hand"
       taken: "Points taken %{us}–%{them}"
       next: "Next hand"

@@ -1,30 +1,21 @@
 .status-badge {
   display: inline-flex;
   align-items: center;
-  min-height: 22px;
-  padding: 2px 10px;
+  min-height: 24px;
+  padding: 1px 9px;
   margin-right: var(--space-sm);
-  background: rgba(216, 162, 74, 0.1);
-  color: var(--gold);
-  border: 1px solid rgba(216, 162, 74, 0.4);
-  border-radius: 999px;
+  color: var(--fg);
+  background: var(--paper-shade);
+  border-radius: 6px;
   font-family: var(--font-ui);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
+  font-size: 0.875rem;
+  font-weight: 600;
   line-height: 1.2;
-  text-transform: uppercase;
   white-space: nowrap;
 
-  &.-dealer {
-    background: rgba(216, 162, 74, 0.1);
-    color: var(--gold);
-    border-color: rgba(216, 162, 74, 0.4);
-  }
-
   &.-active {
-    background: rgba(110, 201, 138, 0.1);
-    color: var(--up);
-    border-color: rgba(110, 201, 138, 0.4);
+    color: var(--cream);
+    background: var(--sash);
+    font-weight: 700;
   }
 }

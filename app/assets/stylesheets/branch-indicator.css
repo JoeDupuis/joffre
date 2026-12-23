@@ -9,8 +9,8 @@ body:has(> .branch-indicator):not(:has(> .table-app)) {
   max-width: calc(100vw - 140px);
   padding: 6px 12px;
   overflow: hidden;
-  background-color: rgba(10, 21, 18, 0.92);
-  color: var(--cream-dim);
+  background-color: var(--ink);
+  color: var(--cream);
   border: 1px solid var(--line);
   border-radius: 999px;
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -26,7 +26,7 @@ body:has(> .branch-indicator):not(:has(> .table-app)) {
 
   &::before {
     content: "⎇ ";
-    color: var(--gold);
+    color: var(--wall);
     font-size: 12px;
   }
 }

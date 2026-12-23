@@ -652,36 +652,37 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".seat .bubble.-win", 0
   end
 
-  test "marks the counting cards on their faces" do
-    game = games(:playing_game)
-    game.cards.find_by!(suite: :red, rank: 0).update_column(:score_modifier, 5)
-    sign_in_as(users(:stranger_one))
-
-    get game_url(game)
-
-    assert_select ".hand .playing-card.-red .figure .value", text: "+5"
-    assert_select ".hand .playing-card .figure .value", 1
-  end
-
-  test "draws the country figure on the zero cards" do
+  test "draws each card in hand with its own face" do
     game = games(:playing_game)
     sign_in_as(users(:stranger_one))
 
     get game_url(game)
 
-    assert_select ".hand .playing-card.-red.-figure .figure .country", text: "FRANCE"
-    assert_select ".hand .playing-card.-figure .rank", 0
-    assert_select ".hand .playing-card:not(.-figure) .rank"
+    faces = css_select(".hand .playing-card > .face").map { |face| face["src"][%r{cards/(\w+-\d(?:-\w\w)?)-}, 1] }
+    expected = game.players.find_by!(user: users(:stranger_one)).cards.in_hand.map { |card| card.rank.zero? ? "#{card.suite}-0-en" : "#{card.suite}-#{card.rank}" }
+    assert_equal expected.sort, faces.sort
+    assert_includes faces, "red-0-en"
   end
 
-  test "names the country figures in French for a French-speaking user" do
+  test "names the countries on the zero cards in French for a French-speaking user" do
     users(:stranger_one).update!(locale: "fr")
     game = games(:playing_game)
     sign_in_as(users(:stranger_one))
 
     get game_url(game)
 
-    assert_select ".hand .playing-card.-red.-figure .figure text", text: "Maréchal Joffre"
+    assert_select ".hand .playing-card.-red > .face[src*='cards/red-0-fr']"
+  end
+
+  test "has a face for every card in both languages" do
+    Card.suites.each_key do |suite|
+      (0..7).each do |rank|
+        I18n.available_locales.each do |locale|
+          face = I18n.with_locale(locale) { ApplicationController.helpers.card_face(Card.new(suite:, rank:)) }
+          assert Rails.application.assets.load_path.find(face), "missing #{face}"
+        end
+      end
+    end
   end
 
   test "the menu offers both languages" do

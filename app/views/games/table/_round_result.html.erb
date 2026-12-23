@@ -24,6 +24,18 @@
         <div class="delta <%= summary.score(them).negative? ? "-down" : "-up" %>"><%= signed_points(summary.score(them)) %> <%= t("games.round_result.this_hand") %></div>
       </div>
     </div>
+    <div class="contract-bars">
+      <div class="bar -bid" style="--points: <%= summary.bid_amount %>">
+        <span class="label"><%= t("games.score_history.bid") %></span>
+        <span class="track"></span>
+        <b class="value"><%= summary.bid_amount %></b>
+      </div>
+      <div class="bar <%= summary.made? ? "-made" : "-missed" %>" style="--points: <%= summary.points_taken(summary.bidding_team).to_i.clamp(0, GameTable::MAX_BID) %>">
+        <span class="label"><%= t("games.round_result.took") %></span>
+        <span class="track"></span>
+        <b class="value"><%= summary.points_taken(summary.bidding_team).to_i %></b>
+      </div>
+    </div>
     <div class="breakdown">
       <span class="chip"><%= t("games.round_result.taken", us: summary.points_taken(us).to_i, them: summary.points_taken(them).to_i) %></span>
     </div>

@@ -11,9 +11,13 @@ class User < ApplicationRecord
   has_many :sent_friend_requests, -> { pending }, class_name: "Friendship", foreign_key: "user_id"
   has_many :received_friend_requests, -> { pending }, class_name: "Friendship", foreign_key: "friend_id"
 
+  NAME_LIMIT = 50
+
   normalizes :email_address, with: ->(e) { e.strip.downcase }
+  normalizes :name, with: ->(name) { PlayerNames.clean(name) }
 
   validates :name, presence: true
+  validates :name, length: { maximum: NAME_LIMIT }, if: :name_changed?
   validates :email_address, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :locale, inclusion: { in: I18n.available_locales.map(&:to_s) }, allow_nil: true
 

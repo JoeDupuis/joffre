@@ -102,6 +102,7 @@ fr:
   dashboard:
     index:
       title: "Bienvenue au Joffre"
+      waiting_on_you: "On vous attend"
       signed_in_as: "Vous êtes connecté en tant que %{email}"
       friend_code: "Votre code ami :"
       my_games: "Mes parties"

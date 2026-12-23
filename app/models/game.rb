@@ -1,6 +1,7 @@
 class Game < ApplicationRecord
   enum :status, { pending: 0, bidding: 1, playing: 2, done: 3, ended: 4 }
   END_VOTES_NEEDED = 3
+  NAME_LIMIT = 60
   enum :all_players_pass_strategy, { move_dealer: 0, dealer_must_bid: 1 }
   has_secure_password validations: false
   broadcasts_refreshes
@@ -16,7 +17,10 @@ class Game < ApplicationRecord
   has_many :tricks, dependent: :destroy
   has_many :round_scores, dependent: :destroy
 
+  normalizes :name, with: ->(name) { PlayerNames.clean(name) }
+
   validates :name, presence: true
+  validates :name, length: { maximum: NAME_LIMIT }, if: :name_changed?
   validates :game_code, presence: true, uniqueness: true
   validates :minimum_bid, inclusion: { in: [ 6, 7 ] }
   validates :max_score, numericality: { only_integer: true, greater_than: 0 }

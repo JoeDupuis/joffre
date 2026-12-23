@@ -1,12 +1,4 @@
 module GamesHelper
-  SEAT_NAME_LENGTH = 14
-  FIGURE_PIPS = {
-    "blue" => { corner: "M28,44.8 L33,54 H23 Z", medallion: "M100,43.5 L106.5,55 H93.5 Z" },
-    "green" => { corner: "M23.5,49.5 A4.5,4.5 0 1 0 32.5,49.5 A4.5,4.5 0 1 0 23.5,49.5 Z", medallion: "M94.5,50 A5.5,5.5 0 1 0 105.5,50 A5.5,5.5 0 1 0 94.5,50 Z" },
-    "brown" => { corner: "M24,45.5 H32 V53.5 H24 Z", medallion: "M95,45 H105 V55 H95 Z" },
-    "red" => { corner: "M28,45 L32.5,49.5 L28,54 L23.5,49.5 Z", medallion: "M100,44 L106,50 L100,56 L94,50 Z" }
-  }.freeze
-
   def game_password_field(form, method, **options)
     form.text_field method, value: nil, autocomplete: "off", autocapitalize: "off", spellcheck: false, class: "-masked", **options
   end
@@ -14,11 +6,12 @@ module GamesHelper
   def seat_name(player, table)
     return t("games.table.you") if player == table.you
 
-    truncate(player.user.name.squish, length: SEAT_NAME_LENGTH, omission: "…")
+    table.names.label(player.user)
   end
 
-  def seat_initial(player)
-    player.user.name.strip.first.to_s.upcase
+  def name_tightness(text)
+    longest = text.split(/[\s\-]/).map { |part| part.grapheme_clusters.size }.max.to_i
+    "-tight" if longest > 9
   end
 
   def suit_name(suite)
@@ -29,8 +22,28 @@ module GamesHelper
     t("games.table.card", suit: suit_name(card.suite), rank: card.rank)
   end
 
-  def figure_letter_spacing(name)
-    name.length > 7 ? 1.6 : 2.6
+  def card_face(card)
+    card.rank.zero? ? "cards/#{card.suite}-0-#{I18n.locale}.svg" : "cards/#{card.suite}-#{card.rank}.svg"
+  end
+
+  def hero_cards
+    [ [ "blue", 0 ], [ "green", 0 ], [ "brown", -3 ], [ "red", 5 ] ].map do |suite, score_modifier|
+      Card.new(suite:, rank: 0, score_modifier:)
+    end
+  end
+
+  def other_player_names(game)
+    PlayerNames.new(game.players.map(&:user).without(Current.user)).to_sentence
+  end
+
+  def team_scores_for(game)
+    scores = team_scores(game)
+    game.players.find { |player| player.user_id == Current.user.id }&.team == 2 ? [ scores[2], scores[1] ] : [ scores[1], scores[2] ]
+  end
+
+  def bid_progress(table)
+    bid = table.high_bid
+    (table.round_points(bid.player.team) / bid.amount.to_f).clamp(0, 1).round(2)
   end
 
   def bid_columns(count)

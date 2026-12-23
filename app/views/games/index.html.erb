@@ -1,8 +1,6 @@
 <div class="container">
   <h1><%= t(".title") %></h1>
 
-  <%= render "push_subscriptions/toggle" %>
-
   <% if @games.any? %>
     <div class="games-list">
       <% @games.each do |game| %>
@@ -15,6 +13,10 @@
             <% end %>
             <span class="game-status -<%= game.status %>"><%= game_status_text(game) %></span>
           </p>
+          <% if game.players.many? %>
+            <p class="with"><%= other_player_names(game) %></p>
+          <% end %>
+          <%= render("games/score", game:) unless game.pending? %>
           <p class="info">
             <strong><%= t(".code") %></strong> <span class="code"><%= game.game_code %></span>
             <span class="count"><%= t(".settings", bid: game.minimum_bid, score: game.max_score) %></span>
@@ -30,9 +32,9 @@
             </p>
           <% end %>
           <% if owner %>
-            <%= button_to t(".delete"), game_path(game), method: :delete, class: "button -danger -small", data: { turbo_confirm: t("games.menu.delete_confirm", name: game.name) } %>
+            <%= button_to t(".delete"), game_path(game), method: :delete, class: "text-button -danger", data: { turbo_confirm: t("games.menu.delete_confirm", name: game.name) } %>
           <% elsif game.pending? && (player = game.players.find { |member| member.user_id == Current.user.id }) %>
-            <%= button_to t(".quit"), games_player_path(player), method: :delete, class: "button -danger -small" %>
+            <%= button_to t(".quit"), games_player_path(player), method: :delete, class: "text-button -danger" %>
           <% end %>
         </div>
       <% end %>
@@ -41,9 +43,11 @@
     <p><%= t(".empty") %></p>
   <% end %>
 
+  <%= render "push_subscriptions/toggle" %>
+
   <div class="action-buttons">
     <%= link_to t(".new_game"), new_game_path, class: "button" %>
-    <%= link_to t(".join_game"), new_games_player_path, class: "button" %>
+    <%= link_to t(".join_game"), new_games_player_path, class: "button -secondary" %>
     <%= link_to t(".back"), root_path, class: "button -secondary" %>
   </div>
 </div>

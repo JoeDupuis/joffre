@@ -1,17 +1,11 @@
 .dev-signin {
-  border-top: 1px solid var(--line-soft);
+  border-top: 1px solid var(--line);
   margin-top: var(--space-xl);
   padding-top: var(--space-lg);
 
   & h3 {
     margin: 0 0 var(--space-12);
-    color: var(--gold);
-    font-family: var(--font-ui);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.18em;
-    line-height: 1.4;
-    text-transform: uppercase;
+    font-size: 1.125rem;
   }
 }
 
@@ -26,7 +20,7 @@
   padding: 8px 14px;
   background: transparent;
   color: var(--cream);
-  border: 1px solid var(--line);
+  border: 2px solid currentColor;
   border-radius: 12px;
   cursor: pointer;
   font-family: var(--font-ui);
@@ -36,8 +30,7 @@
   transition: background var(--transition-fast), border-color var(--transition-fast);
 
   &:hover {
-    background: rgba(244, 234, 214, 0.06);
-    border-color: rgba(244, 234, 214, 0.28);
+    background: rgba(255, 246, 223, 0.12);
   }
 
   &:active {
@@ -45,7 +38,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--gold);
+    outline: 2px solid var(--focus);
     outline-offset: 2px;
   }
 }
@@ -61,7 +54,7 @@
   left: var(--space-12);
   min-height: 44px;
   padding: 8px 16px;
-  background: var(--rust);
+  background: var(--ink);
   color: var(--cream);
   border: none;
   border-radius: 999px;
@@ -83,7 +76,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--gold);
+    outline: 2px solid var(--focus);
     outline-offset: 2px;
   }
 }

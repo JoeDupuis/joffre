@@ -6,7 +6,7 @@
 
     <div class="form-field">
       <%= form.label :name %>
-      <%= form.text_field :name, required: true, autofocus: true, placeholder: t(".name_placeholder") %>
+      <%= form.text_field :name, required: true, autofocus: true, maxlength: Game::NAME_LIMIT, placeholder: t(".name_placeholder") %>
     </div>
 
     <div class="form-field">

@@ -20,6 +20,9 @@
     <span class="tag">
       <span class="line"><%= t("games.table.trick") %></span>
       <span class="line"><%= t("games.table.trick_of", number: table.trick_number, total: GameTable::TRICKS_PER_HAND) %></span>
+      <% if table.your_turn? && table.trick_number == 1 %>
+        <span class="line -tip"><%= t("games.table.sets_trump") %></span>
+      <% end %>
     </span>
   <% end %>
 </div>

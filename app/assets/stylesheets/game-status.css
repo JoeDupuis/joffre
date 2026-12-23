@@ -1,49 +1,13 @@
 .game-status {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-sm);
   max-width: 100%;
-  padding: 4px 12px;
-  border-radius: 999px;
-  border: 1px solid rgba(216, 162, 74, 0.4);
-  background: rgba(216, 162, 74, 0.1);
-  color: var(--cream);
-  font-family: var(--font-ui);
-  font-size: 13px;
-  font-weight: 600;
+  color: var(--fg);
+  font-size: 1rem;
+  font-weight: 500;
   line-height: 1.35;
   font-variant-numeric: tabular-nums;
 
-  &::before {
-    content: "";
-    flex: none;
-    width: 7px;
-    height: 7px;
-    border-radius: 999px;
-    background: var(--gold);
-  }
-
-  &.-bidding,
-  &.-playing {
-    border-color: rgba(110, 201, 138, 0.4);
-    background: rgba(110, 201, 138, 0.1);
-    color: var(--cream);
-
-    &::before {
-      background: var(--up);
-      box-shadow: 0 0 0 3px rgba(110, 201, 138, 0.2);
-    }
-  }
-
   &.-done,
   &.-ended {
-    border-color: var(--line);
-    background: rgba(0, 0, 0, 0.2);
-    color: var(--cream-dim);
-
-    &::before {
-      background: var(--cream-dim);
-      opacity: 0.5;
-    }
+    color: var(--fg-dim);
   }
 }

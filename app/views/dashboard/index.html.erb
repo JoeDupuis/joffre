@@ -1,17 +1,29 @@
+<% content_for :hero, render("application/hero") %>
 <div class="dashboard">
   <h1><%= t(".title") %></h1>
-  <div class="user-info">
-    <p><%= t(".signed_in_as", email: Current.session.user.email_address) %></p>
-    <p><%= t(".friend_code") %> <strong class="code"><%= Current.session.user.user_code %></strong></p>
-  </div>
 
-  <div class="action-buttons">
+  <% if @your_turn_games.any? %>
+    <section class="up-next">
+      <h2 class="title"><%= t(".waiting_on_you") %></h2>
+      <% @your_turn_games.first(3).each do |game| %>
+        <%= render "games/up_next", game: %>
+      <% end %>
+    </section>
+  <% end %>
+
+  <nav class="home-nav">
     <%= link_to t(".my_games"), games_path, class: "button" %>
-    <%= link_to t(".new_game"), new_game_path, class: "button" %>
-    <%= link_to t(".join_game"), new_games_player_path, class: "button" %>
-    <%= link_to t(".friends"), friendships_path, class: "button" %>
-    <%= button_to t(".sign_out"), session_path, method: :delete, class: "button -secondary" %>
-  </div>
+    <%= link_to t(".new_game"), new_game_path, class: "button -secondary" %>
+    <%= link_to t(".join_game"), new_games_player_path, class: "button -secondary" %>
+    <%= link_to t(".friends"), friendships_path, class: "button -secondary" %>
+  </nav>
 
-  <%= render "locales/switcher" %>
+  <div class="user-info">
+    <p class="friend-code"><%= t(".friend_code") %> <strong class="code"><%= Current.session.user.user_code %></strong></p>
+    <%= render "locales/switcher" %>
+    <div class="account">
+      <p><%= t(".signed_in_as", email: Current.session.user.email_address) %></p>
+      <%= button_to t(".sign_out"), session_path, method: :delete, class: "text-button" %>
+    </div>
+  </div>
 </div>

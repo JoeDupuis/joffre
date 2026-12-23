@@ -1,0 +1,5 @@
+<% ours, theirs = team_scores_for(game) %>
+<span class="game-score">
+  <span class="side -us"><span class="label"><%= t("games.table.us") %></span> <b class="value"><%= score_text(ours) %></b></span>
+  <span class="side -them"><span class="label"><%= t("games.table.opp") %></span> <b class="value"><%= score_text(theirs) %></b></span>
+</span>

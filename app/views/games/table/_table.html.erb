@@ -3,11 +3,12 @@
     <%= render "games/table/topbar", table: %>
 
     <div class="felt">
-      <div class="seating">
+      <div class="seating <%= "-bidding" if table.game.bidding? %>">
         <% table.seats.each do |seat| %>
           <%= render "games/table/seat", table:, seat: %>
         <% end %>
         <div class="zone">
+          <%= render "games/table/auction", table: table if table.game.bidding? %>
           <%= render "games/table/trick", table: table if table.show_trick? %>
         </div>
       </div>

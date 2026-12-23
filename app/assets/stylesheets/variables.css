@@ -1,84 +1,57 @@
 :root {
   /* ========================================
-     Table design tokens
+     Palette
      ======================================== */
 
-  --felt-0: #16302a;
-  --felt-1: #1f4339;
-  --felt-2: #27513f;
-  --felt-deep: #0f231e;
-  --cream: #f4ead6;
-  --cream-dim: #e7dcc4;
-  --ink: #2a2018;
-  --rust: #9b4a26;
-  --gold: #d8a24a;
-  --gold-ink: #3a2a10;
-  --line: rgba(244, 234, 214, 0.16);
-  --line-soft: rgba(244, 234, 214, 0.09);
-  --s-brown: #a8663a;
-  --s-green: #3f8a55;
-  --s-red: #c8452f;
-  --s-blue: #2f6fa8;
-  --s-brown-ink: #6e4122;
-  --s-green-ink: #245a37;
-  --s-red-ink: #8f2f1f;
-  --s-blue-ink: #1f4b75;
-  --team-us: #d8a24a;
-  --team-them: #8aa7ad;
-  --up: #6ec98a;
-  --down: #e07a63;
-  --font-display: "Spectral", Georgia, "Times New Roman", serif;
-  --font-ui: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --wall: #f4cd62;
+  --table: #1d6b70;
+  --table-deep: #0f474c;
+  --table-bg: var(--table) url("formica.svg");
+  --paper: #fffcf3;
+  --paper-shade: #f3ebd6;
+  --ink: #17282b;
+  --cream: #fff6df;
+  --sash: #b4232f;
+  --edge: linear-gradient(180deg, #8d9a9b 0, #f7f9f9 18%, #b9c3c4 34%, #f2f5f5 46%, #a3afb0 58%, #eef2f2 72%, #7d8b8c 100%);
+
+  --weave: url("sash.svg") 0 0 / 28px;
+
+  --wall-fg: var(--ink);
+  --wall-accent: var(--sash);
+  --wall-edge: #a87c17;
+  --on-table: var(--cream);
+  --table-accent: var(--wall);
+  --hi: var(--wall);
+  --hi-fg: var(--ink);
+  --us: var(--ink);
+  --us-fg: var(--wall);
+  --pass: var(--ink);
+  --pass-fg: var(--cream);
+
+  --s-brown: #7a4526;
+  --s-green: #23774a;
+  --s-red: #c8242f;
+  --s-blue: #2357a5;
+
+  --good: #1f6b3a;
+  --bad: #a81e29;
 
   /* ========================================
-     Colors
+     Surface tokens
      ======================================== */
 
-  /* Primary colors */
-  --color-primary: var(--felt-0);
-  --color-primary-dark: var(--felt-deep);
-  --color-accent: var(--gold);
-  --color-accent-dim: #b98a3e;
+  --fg: var(--on-table);
+  --fg-dim: color-mix(in srgb, var(--on-table) 82%, var(--table));
+  --line: color-mix(in srgb, var(--on-table) 32%, transparent);
+  --accent: var(--hi);
+  --accent-ink: var(--hi-fg);
+  --focus: var(--hi);
 
-  /* Semantic colors */
-  --color-success: var(--up);
-  --color-success-dark: #57b374;
-  --color-danger: var(--down);
-  --color-warning: #e39a52;
+  --font-display: "Jost", "Futura", "Century Gothic", system-ui, sans-serif;
+  --font-ui: "Jost", "Futura", "Century Gothic", system-ui, sans-serif;
+  --font-script: "Yellowtail", "Brush Script MT", cursive;
 
-  /* Neutral colors */
-  --color-white: var(--cream);
-  --color-black: #0a1512;
-  --color-gray: rgba(231, 220, 196, 0.6);
-
-  /* Alpha colors (backgrounds) */
-  --color-white-alpha-5: rgba(244, 234, 214, 0.05);
-  --color-white-alpha-10: rgba(244, 234, 214, 0.1);
-  --color-white-alpha-15: rgba(244, 234, 214, 0.15);
-  --color-white-alpha-20: rgba(244, 234, 214, 0.2);
-  --color-white-alpha-30: rgba(244, 234, 214, 0.3);
-  --color-white-alpha-50: rgba(244, 234, 214, 0.5);
-  --color-white-alpha-70: rgba(244, 234, 214, 0.7);
-  --color-white-alpha-80: rgba(244, 234, 214, 0.8);
-  --color-white-alpha-90: rgba(244, 234, 214, 0.9);
-
-  --color-black-alpha-10: rgba(0, 0, 0, 0.1);
-  --color-black-alpha-20: rgba(0, 0, 0, 0.2);
-  --color-black-alpha-30: rgba(0, 0, 0, 0.3);
-  --color-black-alpha-40: rgba(0, 0, 0, 0.4);
-
-  --color-accent-alpha-20: rgba(216, 162, 74, 0.2);
-  --color-accent-alpha-30: rgba(216, 162, 74, 0.3);
-  --color-accent-alpha-40: rgba(216, 162, 74, 0.4);
-
-  --color-success-alpha-20: rgba(110, 201, 138, 0.2);
-  --color-success-alpha-30: rgba(110, 201, 138, 0.3);
-  --color-success-alpha-40: rgba(110, 201, 138, 0.4);
-  --color-success-alpha-50: rgba(110, 201, 138, 0.5);
-
-  --color-danger-alpha-20: rgba(224, 122, 99, 0.2);
-  --color-danger-alpha-40: rgba(224, 122, 99, 0.4);
-  --color-danger-alpha-50: rgba(224, 122, 99, 0.5);
+  --color-gray: var(--fg-dim);
 
   /* ========================================
      Spacing Scale
@@ -151,25 +124,10 @@
      Effects
      ======================================== */
 
-  /* Glass-morphism */
-  --glass-bg: rgba(0, 0, 0, 0.24);
-  --glass-bg-light: rgba(0, 0, 0, 0.28);
-  --glass-border: var(--line);
-  --glass-blur: blur(10px);
-
   /* Shadows */
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.1);
   --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.3);
   --shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.4);
-
-  /* Text shadows */
-  --text-shadow-glow: 0 0 10px currentColor;
-  --text-shadow-glow-lg: 0 0 10px currentColor, 0 0 20px currentColor;
-
-  /* Glow effects (for active states) */
-  --glow-accent: 0 0 10px var(--color-accent), 0 0 20px var(--color-accent);
-  --glow-success: 0 0 10px var(--color-success-alpha-50);
-  --glow-danger: 0 0 10px var(--color-danger-alpha-50);
 
   /* ========================================
      Transitions
