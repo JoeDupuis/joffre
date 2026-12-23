@@ -724,7 +724,7 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".you-strip .turn-flag", text: "Your turn — play a card"
     assert_select ".play-panel[data-hand-refusal-value='Must follow Blue']"
     assert_select "form.hand[action='#{game_plays_path(game)}'] button.slot.-playable[type=submit][name='play[card_id]']", 4
-    assert_select "form.hand button.slot.-dim[type=button][data-action='hand#refuse']", 4
+    assert_select "form.hand button.slot.-dim[type=button][data-action~='click->hand#refuse']", 4
     assert_select ".trick > .slot.-S.-filled", 0
     assert_select ".trick > .slot.-E.-filled .playing-card.-blue"
   end
