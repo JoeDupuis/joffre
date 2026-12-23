@@ -1,6 +1,6 @@
 class Game < ApplicationRecord
   enum :status, { pending: 0, bidding: 1, playing: 2, done: 3, ended: 4 }
-  END_VOTES_NEEDED = 3
+  SEATS = 4
   MINIMUM_BIDS = [ 5, 6, 7 ].freeze
   MAXIMUM_BID = 12
   INSULT = 5
@@ -60,7 +60,9 @@ class Game < ApplicationRecord
   end
 
   def end_votes_needed
-    players.includes(:user).reject { |player| player.user.gone? && !player.voted_to_end? }.size.clamp(1, END_VOTES_NEEDED)
+    humans = players.includes(:user).reject { |player| player.user.bot? }
+    present = humans.count { |player| !player.user.gone? || player.voted_to_end? }
+    [ present, humans.size - 1 ].min.clamp(1..)
   end
 
   def end_if_agreed!
@@ -97,7 +99,7 @@ class Game < ApplicationRecord
       update!(rematch: Game.create!(slice(*RULES, "password_digest").merge(name: name.first(NAME_LIMIT))))
       ordered_players(dealer).each_with_index do |player, index|
         seat = rematch.players.create!(user: player.user, team: player.team, dealer: index.zero?, owner: player.user == user, invited: true)
-        GameInviteNotificationJob.perform_later(seat) unless seat.owner?
+        GameInviteNotificationJob.perform_later(seat) unless seat.owner? || seat.user.bot?
       end
       rematch
     end
@@ -114,10 +116,25 @@ class Game < ApplicationRecord
     with_lock do
       raise ArgumentError, "Game is not in progress" unless in_progress?
       raise ArgumentError, "Player is not in this game" unless player.game_id == id
-      raise ArgumentError, "Not a friend of the owner" unless replacement_candidates.include?(user)
+      raise ArgumentError, "Not a friend of the owner" unless user&.bot? || replacement_candidates.include?(user)
 
+      hand_over_ownership!(player) if user.bot? && player.owner?
+      players.update_all(voted_to_end: false) if user.bot?
       player.update!(user:, voted_to_end: false, last_seen_at: nil, seen_move: moves.maximum(:number) || 0)
-      TurnNotificationJob.perform_later(player) if turn_player == player
+      prompt(player) if turn_player == player
+    end
+  end
+
+  def bot_can_replace?(player)
+    !player.user.bot? && (!player.owner? || other_humans(player).any?)
+  end
+
+  def seat_bots!(count)
+    with_lock do
+      raise ArgumentError, "Game has started" unless pending?
+      raise ArgumentError, "Game is full" if players.count >= SEATS
+
+      [ count, SEATS - players.count ].min.times { players.create!(user: Bot.free_for(self), invited: true) }
     end
   end
 
@@ -196,7 +213,7 @@ class Game < ApplicationRecord
 
   def notify_turn_player(except: nil)
     player = turn_player
-    TurnNotificationJob.perform_later(player) if player && player != except
+    prompt(player) if player && (player != except || player.user.bot?)
   end
 
   def place_bid!(player:, amount:)
@@ -387,6 +404,22 @@ class Game < ApplicationRecord
   end
 
   private
+
+  def prompt(player)
+    player.user.bot? ? BotTurnJob.perform_later(self) : TurnNotificationJob.perform_later(player)
+  end
+
+  def other_humans(player)
+    players.where.not(id: player.id).joins(:user).merge(User.humans)
+  end
+
+  def hand_over_ownership!(player)
+    heir = other_humans(player).includes(:user).max_by { |human| human.user.last_active_at || human.user.created_at }
+    raise ArgumentError, "Nobody left to run the game" unless heir
+
+    player.update!(owner: false)
+    heir.update!(owner: true)
+  end
 
   def announce_move
     broadcast_refresh

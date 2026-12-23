@@ -19,6 +19,7 @@ Rails.application.routes.draw do
       resource :hiding, only: [ :create ]
       resources :replacements, only: [ :create ]
       resources :invitations, only: [ :create ]
+      resources :bots, only: [ :create ]
     end
   end
 

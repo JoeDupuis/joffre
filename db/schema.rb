@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_130100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_200000) do
   create_table "bids", force: :cascade do |t|
     t.integer "amount"
     t.datetime "created_at", null: false
@@ -174,6 +174,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_130100) do
     t.string "user_code"
     t.datetime "last_active_at"
     t.boolean "admin", default: false, null: false
+    t.boolean "bot", default: false, null: false
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.index ["user_code"], name: "index_users_on_user_code", unique: true
   end

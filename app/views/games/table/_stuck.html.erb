@@ -23,18 +23,19 @@
   <% if game.owner == Current.user %>
     <h4 class="subtitle"><%= t("games.stuck.replace_title") %></h4>
     <% candidates = game.replacement_candidates.sort_by(&:name) %>
+    <p class="hint"><%= t("games.stuck.replace_hint") %></p>
+    <% game.ordered_players.each do |player| %>
+      <% options = replacement_options(game, player, candidates) %>
+      <% next if options.empty? %>
+      <%= form_with url: game_replacements_path(game), scope: :replacement, class: "replace-row", data: { turbo_confirm: t("games.stuck.replace_confirm", name: player.user.name) } do |form| %>
+        <%= form.hidden_field :player_id, value: player.id %>
+        <span class="name" dir="auto"><%= seat_name(player, table) %></span>
+        <%= form.select :user_id, options, {}, class: "picker", aria: { label: t("games.stuck.replace_with", name: player.user.name) } %>
+        <%= form.button t("games.stuck.replace"), class: "overlay-button" %>
+      <% end %>
+    <% end %>
     <% if candidates.empty? %>
       <p class="hint"><%= t("games.stuck.no_friends_html", friends_link: link_to(t("games.stuck.friends_link"), friendships_path)) %></p>
-    <% else %>
-      <p class="hint"><%= t("games.stuck.replace_hint") %></p>
-      <% game.ordered_players.each do |player| %>
-        <%= form_with url: game_replacements_path(game), scope: :replacement, class: "replace-row", data: { turbo_confirm: t("games.stuck.replace_confirm", name: player.user.name) } do |form| %>
-          <%= form.hidden_field :player_id, value: player.id %>
-          <span class="name" dir="auto"><%= seat_name(player, table) %></span>
-          <%= form.select :user_id, candidates.map { |user| [ user.name, user.id ] }, {}, class: "picker", aria: { label: t("games.stuck.replace_with", name: player.user.name) } %>
-          <%= form.button t("games.stuck.replace"), class: "overlay-button" %>
-        <% end %>
-      <% end %>
     <% end %>
   <% end %>
 </section>

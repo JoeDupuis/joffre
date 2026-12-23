@@ -6,7 +6,7 @@ module Games
 
     def create
       player = @game.players.find(replacement_params[:player_id])
-      user = User.find_by(id: replacement_params[:user_id])
+      user = replacement_params[:user_id] == "bot" ? Bot.free_for(@game) : User.humans.find_by(id: replacement_params[:user_id])
 
       replaced_self = player.user == Current.user
       @game.replace_player!(player, user)

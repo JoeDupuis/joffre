@@ -32,6 +32,14 @@ fr:
       add: "Ajouter"
       no_friends_html: "Ajoutez des gens comme amis pour les placer ici directement : %{friends_link}."
       friends_link: "Amis"
+      bots_title: "Jouer avec des bots"
+      bots_hint: "Les bots jouent tout de suite, jour et nuit. Ils ne connaissent que leurs cartes et ce qui a été joué."
+      add_bot: "Ajouter un bot"
+      fill_with_bots: "Remplir les places libres"
+    bots:
+      create:
+        success: "Bots ajoutés."
+        failure: "Aucun bot n’a pu être ajouté."
     invitations:
       create:
         success: "Votre ami a été ajouté à la partie."
@@ -157,7 +165,7 @@ fr:
     stuck:
       title: "Un joueur a disparu ?"
       end_hint:
-        one: "Si un joueur est parti pour de bon, la table peut arrêter la partie. Tous les autres sont absents depuis une semaine ou plus, alors votre vote suffit."
+        one: "Si un joueur est parti pour de bon, vous pouvez arrêter la partie. Votre vote suffit."
         other: "Si un joueur est parti pour de bon, la table peut arrêter la partie. Elle s’arrête dès que %{needed} joueurs votent. Les joueurs absents depuis une semaine ou plus ne comptent pas."
       votes:
         zero: "Aucun vote pour arrêter (%{needed} requis)"
@@ -169,9 +177,10 @@ fr:
       replace_title: "Donner une place à quelqu’un d’autre"
       replace_hint: "Le nouveau joueur reprend cette place, avec sa main, son équipe et son score."
       replace: "Échanger"
+      bot: "Un bot"
       replace_with: "Remplacer %{name} par"
-      replace_confirm: "Donner la place de %{name} à l’ami choisi ?"
-      no_friends_html: "Pour donner une place à quelqu’un, ajoutez-le d’abord comme ami : %{friends_link}."
+      replace_confirm: "Donner la place de %{name} au joueur choisi ?"
+      no_friends_html: "Pour donner une place à un ami, ajoutez-le d’abord comme ami : %{friends_link}."
       friends_link: "Amis"
     end_votes:
       create:

@@ -2,6 +2,12 @@ production:
   end_abandoned_games:
     class: EndAbandonedGamesJob
     schedule: every day at 4am
+  nudge_bots:
+    class: NudgeBotsJob
+    schedule: every minute
   nightly_maintenance:
     class: NightlyMaintenanceJob
     schedule: every day at 3am
+  clear_finished_jobs:
+    command: "SolidQueue::Job.clear_finished_in_batches(sleep_between_batches: 0.3)"
+    schedule: every hour at minute 12
