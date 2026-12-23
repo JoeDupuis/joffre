@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
+import { play } from "sounds"
 
 const PARTS = ["table-topbar", "table-felt", "table-panel", "table-results", "table-menu"]
 const AWAY_AFTER = 5000
@@ -180,7 +181,7 @@ export default class extends Controller {
   }
 
   show(template) {
-    const { move, hold, caption, past, release } = template.dataset
+    const { move, hold, caption, past, release, sound } = template.dataset
     const isNew = Number(move) !== this.shown
     if (Number(move) > this.shown) this.collectTrick()
 
@@ -188,6 +189,8 @@ export default class extends Controller {
     document.dispatchEvent(new CustomEvent("turbo:morph"))
 
     if (isNew) {
+      if (sound && !this.tappedAt) play(sound)
+      if (template.content.querySelector("#game-over .column.-us.-win")) play("win")
       this.shownAt = this.tappedAt || Date.now()
       this.announcerTarget.textContent = caption || ""
       this.stayAwake()
@@ -270,6 +273,7 @@ export default class extends Controller {
     if (!trick) return
 
     this.slideToScore(trick)
+    play("sweep")
     this.rememberCollected(this.shown)
     this.markCollected()
   }
@@ -348,7 +352,10 @@ export default class extends Controller {
   }
 
   bid(event) {
-    this.submit(event, () => event.submitter?.classList.add("-sent"))
+    this.submit(event, () => {
+      event.submitter?.classList.add("-sent")
+      play(event.submitter?.value ? "bid" : "pass", { buzz: true })
+    })
   }
 
   async submit(event, preview) {
@@ -399,6 +406,7 @@ export default class extends Controller {
 
   throwCard(hand, slot, card) {
     this.collectTrick()
+    play("card", { buzz: true })
     slot.remove()
     const slots = hand.querySelectorAll(".slot")
     hand.style.setProperty("--count", slots.length)

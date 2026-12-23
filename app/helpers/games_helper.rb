@@ -73,6 +73,14 @@ module GamesHelper
     end
   end
 
+  def move_sound(move)
+    case move&.kind
+    when "bid" then move.bid_amount ? "bid" : "pass"
+    when "deal", "redeal" then "shuffle"
+    when "card" then "card"
+    end
+  end
+
   def trick_taken_text(trick, table)
     trick.winner == table.you ? t("games.replay.takes_you") : t("games.replay.takes", name: seat_name(trick.winner, table))
   end

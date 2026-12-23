@@ -3,6 +3,7 @@
 pin "application"
 pin "refresh_queue"
 pin "screen_transitions"
+pin "sounds"
 pin "@hotwired/turbo-rails", to: "turbo.min.js"
 pin "@hotwired/stimulus", to: "stimulus.min.js"
 pin "@hotwired/stimulus-loading", to: "stimulus-loading.js"
