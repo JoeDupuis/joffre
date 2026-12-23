@@ -11,10 +11,14 @@ module Games
         amount: bid_params[:amount].presence
       )
 
-      if @bid.errors.empty?
-        redirect_to @game
-      else
-        redirect_to @game, alert: failure_message(@bid)
+      respond_to do |format|
+        if @bid.errors.empty?
+          format.html { redirect_to @game }
+          format.json { head :no_content }
+        else
+          format.html { redirect_to @game, alert: failure_message(@bid) }
+          format.json { render json: { message: helpers.flash_message("alert", failure_message(@bid)) }, status: :unprocessable_entity }
+        end
       end
     end
 

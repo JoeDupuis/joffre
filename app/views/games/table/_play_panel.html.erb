@@ -3,25 +3,25 @@
   <div class="you-strip <%= "-active" if your_turn %>">
     <% if your_turn %>
       <span class="turn-flag" data-hand-target="flag"><%= t("games.table.your_turn_play") %></span>
-    <% elsif table.active_player %>
+    <% elsif table.active_player && table.active_player != table.you %>
       <span class="hint"><%= t("games.table.waiting_play", name: seat_name(table.active_player, table)) %></span>
     <% end %>
-    <%= render "games/table/dealer_chip" if table.you.dealer? %>
+    <%= render "games/table/dealer_chip" if table.dealer?(table.you) %>
   </div>
 
-  <%= form_with url: game_plays_path(table.game), method: :post, class: "hand", html: { style: "--count: #{table.hand.size}" } do %>
+  <%= form_with url: game_plays_path(table.game), method: :post, class: "hand", html: { style: "--count: #{table.hand.size}" }, data: { action: "submit->live-table#play" } do %>
     <% table.hand.each_with_index do |card, index| %>
       <% if your_turn && table.playable_card_ids.include?(card.id) %>
         <%= button_tag name: "play[card_id]", value: card.id, class: "slot -playable", style: "--i: #{index}", aria: { label: card_label(card) }, data: { action: "hand#pick", hand_prompt_param: t("games.table.tap_again", card: card_label(card)) } do %>
-          <%= render "games/table/card", card: %>
+          <%= render "games/table/card", card:, id: "hand-#{card.suite}-#{card.rank}" %>
         <% end %>
       <% elsif your_turn %>
         <%= button_tag type: "button", class: "slot -dim", style: "--i: #{index}", aria: { label: card_label(card), disabled: true }, data: { action: "hand#refuse" } do %>
-          <%= render "games/table/card", card: %>
+          <%= render "games/table/card", card:, id: "hand-#{card.suite}-#{card.rank}" %>
         <% end %>
       <% else %>
         <div class="slot" role="img" style="--i: <%= index %>" aria-label="<%= card_label(card) %>">
-          <%= render "games/table/card", card: %>
+          <%= render "games/table/card", card:, id: "hand-#{card.suite}-#{card.rank}" %>
         </div>
       <% end %>
     <% end %>

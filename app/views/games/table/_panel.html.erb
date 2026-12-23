@@ -1,0 +1,7 @@
+<div id="table-panel">
+  <% if table.bidding? %>
+    <%= render "games/table/bid_panel", table: %>
+  <% elsif table.playing? %>
+    <%= render "games/table/play_panel", table: %>
+  <% end %>
+</div>

@@ -1,0 +1,9 @@
+<% @tables.each do |table| %>
+  <%= tag.template data: { move: table.move&.number.to_i, hold: table.move&.hold.to_i, caption: move_caption(table), past: table.past?, release: Rails.configuration.x.release } do %>
+    <%= render "games/table/topbar", table: %>
+    <%= render "games/table/felt", table: %>
+    <%= render "games/table/panel", table: %>
+    <%= render "games/table/results", table: %>
+    <%= render "games/table/menu", table: table unless table.past? || table.over? %>
+  <% end %>
+<% end %>

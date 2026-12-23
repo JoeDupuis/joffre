@@ -10,9 +10,15 @@ module Games
 
       begin
         @game.play_card!(card)
-        redirect_to @game
+        respond_to do |format|
+          format.html { redirect_to @game }
+          format.json { head :no_content }
+        end
       rescue ArgumentError => e
-        redirect_to @game, alert: e.message
+        respond_to do |format|
+          format.html { redirect_to @game, alert: e.message }
+          format.json { render json: { message: helpers.flash_message("alert", e.message) }, status: :unprocessable_entity }
+        end
       end
     end
 

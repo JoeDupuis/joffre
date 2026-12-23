@@ -13,6 +13,34 @@ class GameTable
     @you = you
   end
 
+  def past?
+    false
+  end
+
+  def move
+    replay.latest
+  end
+
+  def replayable?
+    replay.anything_since_your_move?
+  end
+
+  def bidding?
+    game.bidding?
+  end
+
+  def playing?
+    game.playing?
+  end
+
+  def over?
+    game.over?
+  end
+
+  def dealer?(player)
+    player.dealer?
+  end
+
   def seats
     @seats ||= begin
       order = game.ordered_players
@@ -76,7 +104,7 @@ class GameTable
   end
 
   def playable_card_ids
-    @playable_card_ids ||= your_turn? && game.playing? ? you.playable_cards.pluck(:id).to_set : Set.new
+    @playable_card_ids ||= your_turn? && playing? ? you.playable_cards.pluck(:id).to_set : Set.new
   end
 
   def cards_left(player)
@@ -125,7 +153,7 @@ class GameTable
   end
 
   def show_trick?
-    game.playing? || last_trick.present?
+    playing? || last_trick.present?
   end
 
   def trick_cards_by_position
@@ -146,7 +174,7 @@ class GameTable
   end
 
   def show_last_round?
-    game.bidding? && last_round&.bid_known?
+    bidding? && last_round&.bid_known?
   end
 
   def winning_team
@@ -154,6 +182,10 @@ class GameTable
   end
 
   private
+
+  def replay
+    @replay ||= Replay.new(game, you)
+  end
 
   def bids_by_player
     @bids_by_player ||= game.bids.index_by(&:player_id)
