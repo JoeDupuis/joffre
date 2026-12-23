@@ -79,7 +79,7 @@ class GameTableTest < ActiveSupport::TestCase
     assert_equal 1, table.trick_cards_by_position.size
   end
 
-  test "shows the final trick of the last hand while bidding" do
+  test "keeps the final trick of the last hand for the result, off the table, while bidding" do
     game = games(:bidding_game)
     winner = game.players.first
     game.update!(last_hand_trick: {
@@ -90,7 +90,7 @@ class GameTableTest < ActiveSupport::TestCase
 
     table = GameTable.new(game.reload, winner)
 
-    assert table.show_trick?
+    assert_not table.show_trick?
     assert_equal winner, table.last_trick.winner
     assert_equal 6, table.last_trick.value
     assert_equal 4, table.trick_cards_by_position.size
