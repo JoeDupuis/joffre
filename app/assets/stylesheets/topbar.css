@@ -77,6 +77,8 @@
 
     & > .name {
       min-width: 0;
+      padding-inline-start: 0.2em;
+      margin-inline-start: -0.2em;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;

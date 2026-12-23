@@ -100,6 +100,8 @@
 
   & .name {
     display: block;
+    padding-inline-start: 0.2em;
+    margin-inline-start: -0.2em;
     font-size: 15px;
     font-weight: 600;
     white-space: nowrap;
@@ -108,7 +110,9 @@
 
     & .dev-clickable-name {
       display: block;
-      max-width: 100%;
+      max-width: calc(100% + 0.2em);
+      padding-inline-start: 0.2em;
+      margin-inline-start: -0.2em;
       overflow: hidden;
       text-overflow: ellipsis;
       text-align: start;

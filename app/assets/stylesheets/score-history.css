@@ -32,6 +32,8 @@
   & .bidder {
     display: inline-block;
     max-width: 6em;
+    padding-inline-start: 0.2em;
+    margin-inline-start: -0.2em;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
