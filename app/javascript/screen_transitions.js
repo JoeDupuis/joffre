@@ -71,3 +71,7 @@ document.addEventListener("turbo:load", () => {
 window.addEventListener("popstate", (event) => {
   swiped = Boolean(event.hasUAVisualTransition)
 }, { capture: true })
+
+window.addEventListener("pointerdown", () => {
+  if ("arriving" in root.dataset) running?.skipTransition()
+}, { capture: true })
