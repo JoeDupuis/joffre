@@ -184,6 +184,20 @@
     color: var(--fg-dim);
   }
 
+  & .last-trick {
+    flex: 0 0 auto;
+
+    & > .section-title {
+      margin: 0;
+      font-size: 18px;
+      text-align: center;
+    }
+
+    & > .final-trick {
+      max-width: 300px;
+    }
+  }
+
   & .language-row {
     margin-top: 16px;
 

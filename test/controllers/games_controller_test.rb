@@ -543,7 +543,7 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".previous-trick .cards .card.-winner", 1
   end
 
-  test "shows the final trick of the previous hand during bidding" do
+  test "shows the final trick of the previous hand in the hand result, not on the table" do
     game = games(:playing_game)
     winner = players(:playing_game_player_two)
     8.times do |i|
@@ -560,10 +560,10 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert game.reload.bidding?
-    assert_select ".trick.-last > .slot.-filled .playing-card", 4
-    assert_select ".trick > .slot.-winner", 1
-    assert_select ".trick-caption", text: "Last trick · Hand 1"
-    assert_select ".won-flash .tag", text: /takes it/
+    assert_select ".trick", 0
+    assert_select ".won-flash", 0
+    assert_select "#round-result .final-trick .playing-card", 4
+    assert_select "#round-result .final-trick .-winner", 1
   end
 
   test "the table follows its own live updates and the lobby refreshes the page" do

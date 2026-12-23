@@ -152,7 +152,7 @@ class GameTable
   end
 
   def show_trick?
-    playing? || last_trick.present?
+    !bidding? && (playing? || last_trick.present?)
   end
 
   def trick_cards_by_position

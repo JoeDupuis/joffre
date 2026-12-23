@@ -106,7 +106,6 @@ en:
       tap_again: "Tap again to play %{card}"
       takes_it: "%{name} takes it"
       takes_it_you: "You take it"
-      last_trick_of_hand: "Last trick · Hand %{number}"
       previous_trick: "Previous trick"
       previous_trick_label: "Previous trick: %{cards}. %{name} took it."
       card: "%{suit} %{rank}"

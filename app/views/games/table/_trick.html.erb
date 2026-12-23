@@ -29,9 +29,6 @@
     </span>
   <% end %>
 </div>
-<% if table.bidding? %>
-  <div class="trick-caption"><%= t("games.table.last_trick_of_hand", number: table.hand_number - 1) %></div>
-<% end %>
 <% if last_trick %>
   <div class="won-flash">
     <span class="tag">
