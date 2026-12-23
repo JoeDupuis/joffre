@@ -1,3 +1,3 @@
-<div class="playing-card -<%= card.suite %>" title="<%= card_label(card) %>">
+<%= tag.div id: local_assigns[:id], class: "playing-card -#{card.suite}", title: card_label(card) do %>
   <%= image_tag card_face(card), alt: "", class: "face", width: 200, height: 300, draggable: false %>
-</div>
+<% end %>

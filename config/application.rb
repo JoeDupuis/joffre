@@ -20,6 +20,9 @@ module Joffre
     config.i18n.default_locale = :en
     config.i18n.fallbacks = [ :en ]
 
+    config.x.table_pace = 1
+    config.x.release = ENV["KAMAL_VERSION"]
+
     # Configuration for the application, engines, and railties goes here.
     #
     # These settings can be overridden in specific environments using the files

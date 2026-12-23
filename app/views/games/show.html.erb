@@ -1,10 +1,12 @@
 <% turbo_refreshes_with method: :morph, scroll: :preserve %>
-<%= turbo_stream_from @game, data: { controller: "live-refresh" } %>
 <% if @game.pending? %>
+  <%= turbo_stream_from @game, id: "game-stream", data: { controller: "live-refresh" } %>
   <div class="game-page">
     <%= render "lobby" %>
   </div>
 <% else %>
   <% content_for :immersive, true %>
-  <%= render "games/table/table", table: GameTable.new(@game, Current.player) %>
+  <% content_for :head, tag.meta(name: "turbo-cache-control", content: "no-preview") %>
+  <%= turbo_stream_from @game, id: "game-stream" %>
+  <%= render "games/table/table", table: Replay.new(@game, Current.player).opening_table %>
 <% end %>
