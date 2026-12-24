@@ -101,7 +101,7 @@ class PhotosControllerTest < ActionDispatch::IntegrationTest
 
   def sign_up(**params)
     delete session_path
-    perform_enqueued_jobs { SignInLink.send_to("fresh@example.com") }
+    perform_enqueued_jobs { SignInLink.send_to("fresh@example.com", opens_in_app: true) }
     token = ActionMailer::Base.deliveries.last.text_part.decoded[/token=(\w+)/, 1]
     post sign_in_path, params: { token:, name: "Fresh", **params }
   end

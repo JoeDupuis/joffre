@@ -3,7 +3,7 @@ fr:
     show:
       about: "À propos de %{name}"
       at_the_table: "Joueurs à cette table"
-      at_the_table_hint: "Choisissez quelqu’un à mettre en sourdine, à bloquer ou à signaler."
+      at_the_table_hint: "Choisissez quelqu’un à mettre en sourdine, à bloquer ou à dénoncer."
       muted: "En sourdine : vous ne voyez pas ses messages et ne l’entendez pas pendant les appels."
       blocked: "Joueur bloqué : vous ne voyez pas ses messages, ne l’entendez pas pendant les appels, et nous ne vous placerons pas ensemble dans de nouvelles parties."
       mute: "Mettre en sourdine"
@@ -13,7 +13,7 @@ fr:
       block_hint: "Vous ne verrez plus ses messages et ne l’entendrez plus, vous ne serez plus amis, et nous ne vous placerons plus ensemble dans de nouvelles parties. Une partie déjà commencée continue. Cette personne n’en est pas avisée."
       block_confirm: "Bloquer %{name}?"
       unblock: "Débloquer"
-      report: "Signaler"
+      report: "Dénoncer ce joueur"
       report_hint: "Parlez-nous d’insultes, de menaces, d’un nom ou d’une photo choquante, ou de tricherie."
       back_to_game: "Retour à la partie"
       back_to_friends: "Retour aux amis"
@@ -32,15 +32,15 @@ fr:
         success: "Vous avez débloqué %{name}."
     reports:
       new:
-        title: "Signaler %{name}"
+        title: "Dénoncer %{name}"
         reason: "De quoi s’agit-il?"
         details: "Que s’est-il passé? (facultatif)"
-        sent_along: "Les messages de votre partie ensemble sont envoyés avec le signalement, pour que nous puissions voir ce qui s’est dit. Nous gardons les signalements 90 jours. Cette personne n’en est pas avisée."
+        sent_along: "Les messages de votre partie ensemble sont envoyés avec votre plainte contre ce joueur, pour que nous puissions voir ce qui s’est dit. Nous la gardons 90 jours. Cette personne n’en est pas avisée."
         block_too: "Bloquer aussi %{name}"
-        submit: "Envoyer le signalement"
+        submit: "Envoyer la plainte"
         back: "Annuler"
       create:
-        success: "Merci. Votre signalement est bien reçu et nous allons l’examiner."
+        success: "Merci. Votre plainte contre %{name} est envoyée et nous allons l’examiner."
   player_reports:
     reasons:
       messages: "Messages blessants ou menaçants"
@@ -49,22 +49,22 @@ fr:
       unfair_play: "Tricherie ou partie gâchée"
       something_else: "Autre chose"
     index:
-      title: "Joueurs signalés"
-      empty: "Aucun signalement."
-      by: "Signalé par %{name}, %{time}"
+      title: "Plaintes contre des joueurs"
+      empty: "Aucune plainte contre un joueur."
+      by: "Plainte de %{name}, %{time}"
       game: "Partie : %{name}"
       email: "Courriel : %{email}"
       no_account: "Ce compte n’existe plus."
       no_messages: "Aucun message dans cette partie."
       messages: "Messages de la table (%{count})"
-      handled: "Traité"
-      mark_handled: "Marquer comme traité"
+      handled: "Traitée"
+      mark_handled: "Marquer comme traitée"
       reopen: "Rouvrir"
       suspended: "Suspendu"
       suspended_accounts: "Comptes suspendus"
       suspended_since: "Suspendu le %{time}"
     update:
-      success: "Signalement mis à jour."
+      success: "Plainte mise à jour."
     suspension:
       start: "Suspendre le compte"
       start_person: "Suspendre le compte de %{name}"
@@ -89,8 +89,8 @@ fr:
       delete_account: "Supprimer mon compte"
   player_report_mailer:
     alert:
-      by: "Signalé par %{name}"
-      open: "Voir les signalements"
+      by: "Plainte de %{name}"
+      open: "Voir les plaintes contre des joueurs"
   features:
     names:
       glasses_cards: "Les zéros avec des lunettes"
@@ -191,7 +191,7 @@ fr:
         one: "Un bot prend votre place dans votre partie en cours, pour que les autres puissent continuer. Dans les parties terminées, le nom d’un bot remplace le vôtre."
         other: "Un bot prend votre place dans vos %{count} parties en cours, pour que les autres puissent continuer. Dans les parties terminées, le nom d’un bot remplace le vôtre."
       any_games: "Un bot prend votre place dans vos parties en cours, pour que les autres puissent continuer. Dans les parties terminées, le nom d’un bot remplace le vôtre."
-      leftovers_html: "Les copies de sauvegarde disparaissent en 14 jours au plus, et les données techniques en 30 jours au plus. Les signalements sont gardés 90 jours. Pour en savoir plus : %{privacy}."
+      leftovers_html: "Les copies de sauvegarde disparaissent en 14 jours au plus, et les données techniques en 30 jours au plus. Les plaintes contre des joueurs sont gardées 90 jours. Pour en savoir plus : %{privacy}."
       forever: "C’est définitif."
     new:
       title: "Supprimer votre compte Joffre"
@@ -403,7 +403,7 @@ fr:
       failure: "Impossible de changer la langue."
   notifications:
     player_report:
-      title: "Signalement : %{name}"
+      title: "Plainte contre %{name}"
     reminder:
       title: "%{game} : à vous de jouer"
       body:
@@ -417,7 +417,7 @@ fr:
       body: "Tout le monde est absent. Ouvrez la partie et touchez « Je suis là » pour continuer."
     error:
       title: "Un problème est survenu dans Joffre"
-      feedback: "%{name} signale un problème"
+      feedback: "%{name} a un problème"
       idea: "%{name} a une idée"
     invite:
       title: "%{game} : vous êtes dans la partie"
@@ -531,18 +531,20 @@ fr:
       failed: "La vérification anti-robot n’a pas pu se charger. Vérifiez votre connexion ou votre bloqueur de publicités, puis réessayez."
     form:
       email: "Votre adresse courriel"
-      submit: "M’envoyer un lien de connexion"
-      new_here: "Nouveau sur Joffre? Le lien crée votre compte. Aucun mot de passe requis."
+      submit: "Continuer par courriel"
+      new_here: "Nouveau sur Joffre? Votre compte sera créé. Aucun mot de passe requis."
       agree_html: "En continuant, vous acceptez les %{terms} et la %{privacy}."
     create:
       failure: "Vérifiez l’adresse courriel et réessayez."
       human_check: "Nous n’avons pas pu confirmer que vous n’êtes pas un robot. Veuillez réessayer."
     show:
       title: "Vérifiez vos courriels"
-      sent_html: "Nous avons envoyé un courriel à %{email}. Touchez le bouton qu’il contient, ou entrez son code ici."
-      code: "Code reçu par courriel"
+      sent_html: "Nous avons envoyé un courriel à %{email}. Entrez ici le code qu’il contient."
+      link_sent_html: "Nous avons envoyé un courriel à %{email}. Touchez le bouton qu’il contient pour vous connecter."
+      opened_elsewhere: "Si le bouton s’ouvre ailleurs, un code y apparaît. Entrez-le ici."
+      code: "Votre code"
       submit: "Continuer"
-      hint: "Ils fonctionnent pendant %{minutes} minutes. Si vous ne voyez pas le courriel, regardez dans les indésirables."
+      hint: "Il fonctionne pendant %{minutes} minutes. Si vous ne voyez pas le courriel, regardez dans les indésirables."
       back: "Changer d’adresse ou réessayer"
     update:
       failure: "Ce code ne fonctionne pas. Vérifiez-le ou demandez un nouveau courriel."
@@ -551,9 +553,13 @@ fr:
       subject: "Votre lien de connexion à Joffre"
       intro: "Bonjour! Touchez le bouton pour vous connecter à Joffre."
       submit: "Se connecter à Joffre"
-      code: "Ou entrez ce code dans Joffre :"
-      expires: "Le lien et le code fonctionnent une seule fois, pendant %{minutes} minutes."
+      expires: "Le bouton fonctionne une seule fois, pendant %{minutes} minutes."
       ignore: "Si vous n’avez rien demandé, ignorez ce courriel."
+    code:
+      subject: "Votre code de connexion à Joffre"
+      intro: "Bonjour! Entrez ce code dans Joffre pour vous connecter :"
+      expires: "Le code fonctionne une seule fois, pendant %{minutes} minutes."
+      ignore: "Si vous n’avez rien demandé, ignorez ce courriel. Ne donnez jamais ce code à personne."
   email_changes:
     invalid: "Ce lien a expiré ou a déjà servi."
     show:
