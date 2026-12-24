@@ -34,7 +34,7 @@
     white-space: nowrap;
     font-size: 17px;
     font-weight: 500;
-    color: var(--wall-fg);
+    color: var(--on-table);
   }
 
   & > .dealer-chip {
@@ -49,6 +49,7 @@
 }
 
 .hand {
+  --focus: var(--on-table);
   --step: min(var(--hand-w) * 0.8, (var(--inner) - var(--hand-w) * 1.06) / max(var(--count, 1) - 1, 1));
 
   position: relative;
@@ -56,6 +57,15 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: calc(100% - var(--hand-w) * 0.75 - 6px) calc(var(--pad) * -1) -100vh;
+    z-index: -1;
+    background: var(--edge) top / 100% 12px no-repeat, var(--wall);
+    box-shadow: 0 -3px 8px rgba(4, 41, 44, 0.3);
+  }
 
   & > .slot {
     --d: calc(var(--i, 0) - (var(--count, 1) - 1) / 2);
@@ -100,7 +110,7 @@
         content: "";
         position: absolute;
         inset: -0.3em;
-        background: color-mix(in srgb, var(--wall) 50%, transparent);
+        background: color-mix(in srgb, var(--table) 50%, transparent);
       }
     }
 
