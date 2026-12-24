@@ -112,7 +112,7 @@ class BotLab::Study
   end
 
   def points_lost(hand, move)
-    values = Bot::Brain.new(view_at(hand, move, max_score: Float::INFINITY), random: @random).card_values
+    values = Bot::Brain.new(view_at(hand, move, max_score: nil), random: @random).card_values
     return if values.one?
 
     same = values.keys.select { |card| card >> 3 == move.value >> 3 && card <= move.value }.max

@@ -82,9 +82,13 @@ module BotLab
   end
 
   def twice(first, second, random)
-    hands = (0...32).to_a.shuffle(random:).each_slice(8).map { |cards| cards.sum { |card| 1 << card } }
+    hands = shuffled(random)
     dealer = random.rand(4)
     [ play([ first, second ] * 2, hands, dealer, random), play([ second, first ] * 2, hands, dealer, random) ]
+  end
+
+  def shuffled(random)
+    (0...32).to_a.shuffle(random:).each_slice(8).map { |cards| cards.sum { |card| 1 << card } }
   end
 
   def tally(results)

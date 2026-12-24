@@ -153,6 +153,15 @@ class BotTest < ActiveSupport::TestCase
     assert_equal 25, trick.([ 27, 26, 16 ], [ 24, 25, 31 ])
   end
 
+  test "a team far ahead is better off, and winning the game is best" do
+    view = Bot::View.new(seat: 0, hand: 0, scores: [ 20, 30 ], max_score: 41)
+
+    assert_operator view.standing(5, 3, 0), :>, view.standing(3, 5, 0)
+    assert_equal Bot::View::GAME, view.standing(21, 5, 0)
+    assert_equal 0, view.standing(5, 11, 0)
+    assert_in_delta Bot::View::GAME / 2, Bot::View.new(seat: 0, hand: 0).standing(4, 4, 0)
+  end
+
   test "nobody's style makes them outbid their partner" do
     view = Bot::View.new(seat: 3, hand: [ 1, 2, 9, 10, 17, 18, 25, 26 ].sum { |card| 1 << card }, bids: [ 7, nil ], bid: 7, declarer: 1, dealer: 0)
     pushy = Bot::Style[:gambler].with(nerve: 50..50)

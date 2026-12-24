@@ -1,5 +1,7 @@
 class Bot::View
   Deal = Bot::Deal
+  GAME = 75.0
+  PACE = 0.3
 
   attr_reader :seat, :hand, :bid, :bids, :declarer, :insult, :unseen, :trump, :played
 
@@ -89,6 +91,16 @@ class Bot::View
 
   def bidder(index)
     (@dealer + 1 + index) & 3
+  end
+
+  def standing(ours, theirs, bidding_team)
+    return ours - theirs if @max_score.nil?
+
+    result = game_won(ours, theirs, bidding_team)
+    return GAME * (result + 1) / 2.0 unless result.zero?
+
+    needed = [ @max_score - @scores[team] - ours, @max_score - @scores[1 - team] - theirs ].map { |points| [ points, 0 ].max }
+    GAME / (1 + Math.exp((needed.first - needed.last) * PACE / Math.sqrt(needed.min + 6)))
   end
 
   def game_won(ours, theirs, bidding_team)

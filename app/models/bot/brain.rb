@@ -1,7 +1,6 @@
 class Bot::Brain
   Deal = Bot::Deal
   Instinct = Bot::Instinct
-  WIN = 25
 
   def initialize(view, level: Bot::Level[:strong], style: Bot::Style[:steady], random: Random.new)
     @view = view
@@ -22,7 +21,7 @@ class Bot::Brain
     totals = Hash.new(0.0)
     worlds(@level.worlds).each do |hands|
       deal = @view.deal(hands)
-      choices.each { |card| totals[card] += worth(Instinct.finish(deal.dup.play(card)), @view.bid) }
+      choices.each { |card| totals[card] += worth(@level.imagines.finish(deal.dup.play(card)), @view.bid) }
     end
     totals.to_h { |card, total| [ card, (total / @level.worlds) + (@view.trump ? 0 : @style.lead_taste * (card & 7)) ] }
   end
@@ -42,7 +41,7 @@ class Bot::Brain
         outcomes[declarer] ||= begin
           deal = Deal.new(hands: hands.dup, leader: declarer, insult: @view.insult)
           deal.play(lead) if declarer == @view.seat
-          Instinct.finish(deal)
+          @level.imagines.finish(deal)
         end
         totals[amount] += worth(outcomes[declarer], final, declarer)
       end
@@ -93,7 +92,7 @@ class Bot::Brain
     elsif theirs < bid
       theirs = -bid
     end
-    ours - theirs + (WIN * @view.game_won(ours, theirs, declarer & 1))
+    @view.standing(ours, theirs, declarer & 1)
   end
 
   def distinct(legal)

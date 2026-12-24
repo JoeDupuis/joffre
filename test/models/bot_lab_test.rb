@@ -41,6 +41,17 @@ class BotLabTest < ActiveSupport::TestCase
     assert_operator spread, :<, Bot::Belief::BID_SPREAD
   end
 
+  test "habits learn from what a bot worked out" do
+    teacher = BotLab::Teacher.new(hands: 1, workers: 1)
+    lessons = teacher.lessons
+    assert lessons.any?
+    teacher.instance_variable_set(:@lessons, lessons * 20)
+
+    weights, before, after = teacher.learn(Array.new(Bot::Habits::LEARNED.size, 0.0))
+    assert_equal Bot::Habits::LEARNED.size, weights.size
+    assert_operator after, :<, before
+  end
+
   test "two bots are compared on the same cards" do
     result = BotLab.compare(BotLab::Seat.parse("easy-sitter"), BotLab::Seat.parse("easy"), deals: 2, workers: 1)
 
