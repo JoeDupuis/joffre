@@ -20,7 +20,7 @@ module TraceTestHelper
   end
 
   def traces(kind = nil)
-    rows = Tracing.directory.glob("*.jsonl").sort.flat_map { |path| path.readlines.map { |line| JSON.parse(line) } }
+    rows = Tracing.directory.glob("*.jsonl").sort.flat_map { |path| path.readlines.select { |line| line.end_with?("\n") }.map { |line| JSON.parse(line) } }
     kind ? rows.select { |row| row["kind"] == kind } : rows
   end
 end
