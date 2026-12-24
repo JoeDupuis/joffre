@@ -32,6 +32,14 @@ module ApplicationHelper
     Feature.on?(:christmas_presents, Current.user)
   end
 
+  def christmas_hats?
+    Feature.on?(:christmas_hats, Current.user)
+  end
+
+  def tab_icon
+    christmas_hats? ? "hat-christmas" : "hat"
+  end
+
   def count_badge(count)
     tag.span(count, class: "count-badge") if count.positive?
   end
