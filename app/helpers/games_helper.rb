@@ -76,6 +76,10 @@ module GamesHelper
     time < 1.day ? t("games.turn_limits.minutes", count: time.in_minutes.to_i) : t("games.turn_limits.days", count: time.in_days.to_i)
   end
 
+  def away_text(game)
+    t(game.everyone_away? ? "games.table.waits_for_you" : "games.table.bot_plays_for_you")
+  end
+
   def move_caption(table)
     move = table.move
     return if move.nil?

@@ -74,7 +74,7 @@ module Game::TurnClock
 
   def set_alarms(player)
     TurnTimeoutJob.set(wait_until: turn_ends_at).perform_later(self)
-    TurnNoticeJob.set(wait_until: REMINDER.before(turn_ends_at)).perform_later(player, :reminder, turn_key) if slow?
+    TurnNoticeJob.set(wait_until: REMINDER.before(turn_ends_at)).perform_later(player, :reminder, turn_ends_at) if slow?
   end
 
   def check_bot_may_play!(player)

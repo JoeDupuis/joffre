@@ -10,11 +10,11 @@ class TurnNoticeJobTest < ActiveJob::TestCase
   end
 
   test "reminds the player whose turn is about to end" do
-    assert_equal "3 hours left. After that, a bot plays this turn for you.", body_of(:reminder, @game.turn_key)
+    assert_equal "3 hours left. After that, a bot plays this turn for you.", body_of(:reminder, @game.turn_ends_at)
   end
 
   test "stays silent once the turn was played" do
-    turn = @game.turn_key
+    turn = @game.turn_ends_at
     @game.place_bid!(player: @player, amount: nil)
 
     assert_nil body_of(:reminder, turn)
@@ -23,7 +23,7 @@ class TurnNoticeJobTest < ActiveJob::TestCase
   test "stays silent while the player has the table open" do
     @player.seen!
 
-    assert_nil body_of(:reminder, @game.turn_key)
+    assert_nil body_of(:reminder, @game.turn_ends_at)
   end
 
   test "tells an away player that a bot took over" do
@@ -31,6 +31,20 @@ class TurnNoticeJobTest < ActiveJob::TestCase
     @player.update!(missed_turns: 2)
 
     assert_match "I'm back", body_of(:away)
+  end
+
+  test "stays silent when someone else took the seat and has a new clock" do
+    before = @game.turn_ends_at
+    @game.update_columns(turn_ends_at: before + 1.hour)
+
+    assert_nil body_of(:reminder, before)
+  end
+
+  test "says the game is waiting when everyone is away" do
+    @game.players.update_all(missed_turns: 2)
+    @player.reload
+
+    assert_match "Everyone is away", body_of(:away)
   end
 
   test "the turn alert says how long the player has" do

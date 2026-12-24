@@ -39,10 +39,10 @@ class FrenchScreensTest < ActionDispatch::IntegrationTest
     get settings_path
     assert_select "h1", "Réglages"
     assert_select ".settings-panel .segment.-on", "FR"
-    assert_select "a[href='#{new_problem_path}']", "Un problème?"
+    assert_select "a[href='#{new_problem_path}']", "Un commentaire?"
 
     get new_problem_path
-    assert_select "h1", "Un problème?"
+    assert_select "h1", "Un commentaire?"
 
     get games_path
     assert_select "h1", "Mes parties"

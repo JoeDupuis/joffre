@@ -1,0 +1,33 @@
+(() => {
+  if (window !== window.top) return
+
+  const tell = (message) => window.joffreApp.postMessage(JSON.stringify(message))
+  const show = (body) => {
+    if (!body?.dataset.level) return
+
+    tell({
+      kind: "screen",
+      path: window.location.pathname,
+      tabs: Boolean(body.dataset.player) && Number(body.dataset.level) < 2 && !body.classList.contains("-immersive"),
+      table: body.classList.contains("-immersive")
+    })
+  }
+
+  Object.defineProperty(navigator, "canShare", { configurable: true, value: () => true })
+  Object.defineProperty(navigator, "share", {
+    configurable: true,
+    value: async ({ title = "", text = "", url = "" }) => tell({ kind: "share", title, text, url })
+  })
+
+  document.addEventListener("turbo:before-render", ({ detail }) => show(detail.newBody))
+  document.addEventListener("turbo:load", () => show(document.body))
+  document.addEventListener("DOMContentLoaded", () => {
+    const style = document.createElement("style")
+    style.textContent = `
+      body[data-player]:not([data-player=""]):is([data-level="0"], [data-level="1"]):not(.-immersive) { padding-bottom: 80px; }
+      body[data-player]:not([data-player=""]) .masthead .links { display: none; }
+    `
+    document.head.append(style)
+    show(document.body)
+  })
+})()

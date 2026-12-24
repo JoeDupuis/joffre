@@ -9,7 +9,7 @@ class ErrorReport < ApplicationRecord
 
   UNEXPECTED = %w[ ActiveRecord::RecordInvalid ActiveRecord::RecordNotSaved ActionController::InvalidAuthenticityToken ].freeze
 
-  enum :kind, { server: 0, browser: 1, feedback: 2, visitor: 3 }
+  enum :kind, { server: 0, browser: 1, feedback: 2, visitor: 3, idea: 4 }
 
   has_many :events, class_name: "ErrorEvent", dependent: :delete_all
 
@@ -39,8 +39,8 @@ class ErrorReport < ApplicationRecord
       track(kind, [ kind, name, message.gsub(/\d+/, "#").first(200), stack[%r{[\w/.-]+\.js}] ], error_class: name, message:, backtrace: stack, request_id:, **context)
     end
 
-    def record_feedback(message, **context)
-      track(:feedback, [ SecureRandom.uuid ], error_class: "Feedback", message:, **context)
+    def record_message(kind, message, **context)
+      track(kind, [ SecureRandom.uuid ], error_class: kind.to_s.capitalize, message:, **context)
     end
 
     def each_admin
@@ -62,7 +62,7 @@ class ErrorReport < ApplicationRecord
         new_report.error_class = error_class
         new_report.last_occurred_at = Time.current
       end
-      message = Redactor.clean(message).truncate(MESSAGE_LIMIT) unless kind == :feedback
+      message = Redactor.clean(message).truncate(MESSAGE_LIMIT) unless report.written?
       event = report.events.create!(message:, backtrace:, steps: ErrorEvent.steps_from(steps), **context)
       report.occurred!(message:, backtrace:, source:)
       event.copy_to_bucket
@@ -83,9 +83,13 @@ class ErrorReport < ApplicationRecord
   end
 
   def occurred!(message:, backtrace:, source:)
-    alert = feedback? || (serious? && !alerted_lately? && !too_many_alerts?)
+    alert = written? || (serious? && !alerted_lately? && !too_many_alerts?)
     update!(message:, backtrace:, source:, occurrences: occurrences + 1, last_occurred_at: Time.current, alerted_at: alert ? Time.current : alerted_at)
     ErrorNotificationJob.perform_later(self) if alert
+  end
+
+  def written?
+    feedback? || idea?
   end
 
   def latest_event
@@ -97,7 +101,7 @@ class ErrorReport < ApplicationRecord
   end
 
   def serious?
-    return false if feedback? || visitor?
+    return false if written? || visitor?
 
     lately = events.where(created_at: 1.hour.ago..)
     lately.distinct.count(:user_id) >= SERIOUS_PLAYERS || lately.count >= SERIOUS_REPEATS
@@ -107,8 +111,8 @@ class ErrorReport < ApplicationRecord
     who = players.map(&:name).to_sentence.presence
     path = Rails.application.routes.url_helpers.error_report_path(self)
     self.class.each_admin do |admin|
-      title = feedback? ? I18n.t("notifications.error.feedback", name: who) : I18n.t("notifications.error.title")
-      body = feedback? ? message.presence || I18n.t("error_reports.no_words") : [ "#{error_class}: #{message}".truncate(100), who ].compact.join(" · ")
+      title = written? ? I18n.t("notifications.error.#{kind}", name: who) : I18n.t("notifications.error.title")
+      body = written? ? message.presence || I18n.t("error_reports.no_words") : [ "#{error_class}: #{message}".truncate(100), who ].compact.join(" · ")
       pushed = PushSubscription.enabled? && admin.push(title:, body: body.truncate(150), path:, tag: "error-#{id}")
       ErrorMailer.alert(admin, self).deliver_later if feedback? || !pushed
     end
@@ -121,6 +125,6 @@ class ErrorReport < ApplicationRecord
   end
 
   def too_many_alerts?
-    self.class.where.not(kind: :feedback).where(alerted_at: 1.hour.ago..).count >= SERIOUS_ALERTS_PER_HOUR
+    self.class.where.not(kind: %i[feedback idea]).where(alerted_at: 1.hour.ago..).count >= SERIOUS_ALERTS_PER_HOUR
   end
 end

@@ -14,13 +14,15 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#table-menu a[href='#{new_problem_path(game_id: @game.id)}']"
     get settings_url
     assert_select "a[href='#{new_problem_path}']"
+    get root_url
+    assert_select "a[href='#{new_problem_path(from: "home")}']"
   end
 
   test "a message is saved with its game, tells the admins and goes back to the game" do
     users(:two).update!(admin: true)
 
     perform_enqueued_jobs do
-      post problem_url, params: { game_id: @game.id, message: "My card <b>vanished</b>", details: { screen: "400x800", steps: [ [ 2, "tap" ] ] }.to_json }
+      post problem_url, params: { game_id: @game.id, kind: "broken", message: "My card <b>vanished</b>", details: { screen: "400x800", steps: [ [ 2, "tap" ] ] }.to_json }
     end
 
     assert_redirected_to game_url(@game)
@@ -33,6 +35,22 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     assert_match @user.name, email.subject
     assert_match "&lt;b&gt;vanished", email.html_part.decoded
     assert_match error_report_path(report), email.text_part.decoded
+  end
+
+  test "an idea sent from the home page is marked as one and goes back there" do
+    get new_problem_url(from: "home")
+    assert_select "a[href='#{root_path}']", text: "Back to Dashboard"
+    assert_select "input[type=radio][name=kind]", 2
+
+    post problem_url, params: { from: "home", kind: "idea", message: "Bigger cards" }
+    assert_redirected_to root_url
+    report = ErrorReport.last
+    assert_predicate report, :idea?
+    assert_equal "Bigger cards", report.message
+
+    @user.update!(admin: true)
+    get error_reports_url
+    assert_select ".game-item .title", text: "A player has an idea"
   end
 
   test "every message stands alone, even without words or scripts" do

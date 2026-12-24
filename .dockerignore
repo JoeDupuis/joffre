@@ -64,3 +64,6 @@ vendor/bundle
 
 # Ignore the photo cell, which has its own image.
 /hotcell
+
+# Ignore the Android app, which is built on its own.
+/android

@@ -1,4 +1,4 @@
-<% if @error_report.feedback? -%>
+<% if @error_report.written? -%>
 <%= @error_report.message.presence || t("error_reports.no_words") %>
 <% else -%>
 <%= @error_report.error_class %>: <%= @error_report.message %>

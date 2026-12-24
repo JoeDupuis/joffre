@@ -255,7 +255,7 @@ class Game < ApplicationRecord
           update!(status: :playing)
           Move.record!(self, :contract)
         end
-        start_turn!(except: (player unless playing?))
+        start_turn!(except: (player unless playing? || by_bot))
       end
 
       bid
@@ -334,7 +334,7 @@ class Game < ApplicationRecord
       Move.record!(self, :card, player: card.player, by_bot:)
 
       check_round_complete!
-      start_turn!(except: (card.player if playing?))
+      start_turn!(except: (card.player if playing? && !by_bot))
     end
 
     announce_move
