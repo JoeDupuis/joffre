@@ -10,6 +10,10 @@
   </p>
   <h4><%= t("games.rules.play") %></h4>
   <p><%= t("games.rules.play_body") %></p>
+  <% if game.turn_time %>
+    <h4><%= t("games.turn_limits.title") %></h4>
+    <p><%= t("games.turn_limits.rule", time: turn_limit_name(game.turn_limit)) %></p>
+  <% end %>
   <h4><%= t("games.rules.scoring") %></h4>
   <ul>
     <% t("games.rules.scoring_items").each do |item| %>

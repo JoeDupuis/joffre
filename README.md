@@ -57,7 +57,7 @@ Merging to `main` deploys with Kamal once CI passes. See `.github/workflows/depl
 
 Players delete their own account at `/account/deletion/new`, which also opens signed out for the app stores. `AccountDeletion` removes the `users` row and everything tied to it. A bot takes the seat in games with other people, and games with nobody else are deleted. A new table that points at `users` must say what happens to its rows; a test checks it.
 
-`/privacy` and `/terms` are in `app/views/pages`, one file per language. Update them, and their date, when the app records something new, keeps it longer or uses another service.
+`/privacy` and `/terms` are in `app/views/pages`, one file per language. Update them, and their date, when the app records something new, keeps it longer or uses another service. The contact address they show is `config.x.contact_email` in `config/application.rb`; without one, they point to the feedback form.
 
 ## Backups
 

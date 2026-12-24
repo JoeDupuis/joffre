@@ -30,6 +30,11 @@ Game.prepend(OneGameChangeAtATime)
 GamesController.prepend(OneGameChangeAtATime)
 Games::MovesController.prepend(OneGameChangeAtATime)
 
+class NowOrNeverAdapter < ActiveJob::QueueAdapters::InlineAdapter
+  def enqueue_at(...)
+  end
+end
+
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   extend ShardTestHelper
 
@@ -48,6 +53,6 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   setup { Capybara.default_max_wait_time = 5 }
 
   def queue_adapter_for_test
-    ActiveJob::QueueAdapters::InlineAdapter.new
+    NowOrNeverAdapter.new
   end
 end

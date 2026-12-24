@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_100000) do
   create_table "bids", force: :cascade do |t|
     t.integer "amount"
     t.datetime "created_at", null: false
@@ -99,6 +99,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_090000) do
     t.boolean "dealer_can_match", default: false, null: false
     t.boolean "bidder_wins_double_finish", default: false, null: false
     t.integer "rematch_id"
+    t.integer "turn_limit", default: 0, null: false
+    t.datetime "turn_ends_at"
     t.index ["game_code"], name: "index_games_on_game_code", unique: true
     t.index ["rematch_id"], name: "index_games_on_rematch_id"
   end
@@ -138,6 +140,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_090000) do
     t.json "state", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "by_bot", default: false, null: false
     t.index ["game_id", "number"], name: "index_moves_on_game_id_and_number", unique: true
     t.index ["player_id"], name: "index_moves_on_player_id"
   end
@@ -180,6 +183,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_090000) do
     t.boolean "hidden", default: false, null: false
     t.integer "cleared_move", default: 0, null: false
     t.integer "read_message", default: 0, null: false
+    t.integer "missed_turns", default: 0, null: false
     t.index ["game_id", "user_id"], name: "index_players_on_game_id_and_user_id", unique: true
     t.index ["game_id"], name: "index_players_on_game_id"
     t.index ["user_id"], name: "index_players_on_user_id"

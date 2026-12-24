@@ -17,7 +17,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     %w[ privacy terms ].each do |page|
       counts = %w[ en fr ].map do |locale|
         text = Rails.root.join("app/views/pages/_#{page}.#{locale}.html.erb").read
-        [ "<h2>", "<li>", "<p>", "link_to" ].map { |part| text.scan(part).size }
+        [ "<h2>", "<li>", "<p>", "link_to", "contact_link" ].map { |part| text.scan(part).size }
       end
       assert_equal(*counts, page)
     end
@@ -32,5 +32,19 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     get settings_path
     assert_select "a[href='#{privacy_path}']"
     assert_select "a[href='#{terms_path}']"
+  end
+
+  test "contact is the feedback form until there is a public address" do
+    get privacy_path
+    assert_select ".policy a[href='#{new_problem_path}']"
+
+    Rails.configuration.x.contact_email = "contact@example.com"
+    [ privacy_path, terms_path ].each do |path|
+      get path
+      assert_select ".policy a[href='mailto:contact@example.com']"
+      assert_select ".policy a[href='#{new_problem_path}']", 0
+    end
+  ensure
+    Rails.configuration.x.contact_email = nil
   end
 end

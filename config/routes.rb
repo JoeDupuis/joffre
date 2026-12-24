@@ -39,6 +39,7 @@ Rails.application.routes.draw do
       resources :messages, only: [ :index, :create ]
       resource :message_reading, only: [ :create ]
       resource :call, only: [ :show ]
+      resource :return, only: [ :create ]
       resource :end_vote, only: [ :create, :destroy ]
       resource :rematch, only: [ :create ]
       resource :hiding, only: [ :create ]
