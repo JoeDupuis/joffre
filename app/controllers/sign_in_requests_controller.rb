@@ -9,16 +9,16 @@ class SignInRequestsController < ApplicationController
   end
 
   def create
-    link = SignInLink.send_to(params[:email_address], return_to: requested_page)
+    link = SignInLink.send_to(params[:email_address], return_to: requested_page, opens_in_app: opens_in_app?)
     return refuse(failure_message) unless link.persisted?
 
     session[:sign_in_link_id] = link.id
+    session[:sign_in_by_link] = opens_in_app?
     redirect_to sign_in_request_path
   end
 
   def update
     if token = @link.exchange_code(params[:code])
-      session.delete(:sign_in_link_id)
       redirect_to sign_in_path(token:)
     else
       redirect_to sign_in_request_path, alert: failure_message
@@ -32,13 +32,17 @@ class SignInRequestsController < ApplicationController
   end
 
   def set_link
-    @link = SignInLink.usable.find_by(id: session[:sign_in_link_id]) if session[:sign_in_link_id]
+    @link = SignInLink.waiting_for_code.find_by(id: session[:sign_in_link_id]) if session[:sign_in_link_id]
     refuse_code unless @link
   end
 
   def refuse_code
     worth_saying = session.delete(:sign_in_link_id) || action_name == "update"
     redirect_to authenticated? ? root_path : new_session_path, alert: (t("sign_in_requests.expired") if worth_saying)
+  end
+
+  def opens_in_app?
+    params[:opens_in_app] == "1"
   end
 
   def refuse(message)
