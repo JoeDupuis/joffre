@@ -498,7 +498,7 @@ class CallTest < ApplicationSystemTestCase
       form.requestSubmit()
     JS
     assert_current_path new_session_path
-    assert_field "password"
+    assert_field "email_address"
   end
 
   def in_call?
@@ -553,7 +553,7 @@ class CallTest < ApplicationSystemTestCase
   end
 
   def open_game(player, game = @game)
-    visit new_session_path
+    visit password_session_path
     fill_in "email_address", with: player.user.email_address
     fill_in "password", with: "password"
     click_on "Sign in"

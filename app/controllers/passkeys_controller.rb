@@ -4,6 +4,8 @@ class PasskeysController < ApplicationController
   rate_limit to: 20, within: 3.minutes, only: %i[ create options ], with: -> { render json: { error: t("rate_limited") }, status: :too_many_requests }
 
   def new
+    session.delete(:after_passkey_offer) unless params[:offer]
+    @destination = session[:after_passkey_offer] || root_path
   end
 
   def options
@@ -18,7 +20,7 @@ class PasskeysController < ApplicationController
     if passkey&.persisted?
       remember_passkey_device
       flash[:notice] = success_message
-      render json: { location: root_path }, status: :created
+      render json: { location: session.delete(:after_passkey_offer) || root_path }, status: :created
     else
       render json: { error: failure_message }, status: :unprocessable_entity
     end

@@ -4,17 +4,17 @@ class FrenchScreensTest < ActionDispatch::IntegrationTest
   test "sign in and sign up pages follow a french browser" do
     get new_session_path, headers: { "Accept-Language" => "fr-CA,fr;q=0.9" }
     assert_select "h1", "Connexion"
-    assert_select "input[type=submit][value='Se connecter']"
+    assert_select "input[type=submit][value='M’envoyer un lien de connexion']"
 
-    get new_registration_path, headers: { "Accept-Language" => "fr-CA" }
-    assert_select "h1", "Inscription"
+    get password_session_path, headers: { "Accept-Language" => "fr-CA" }
+    assert_select "h1", "Connexion avec un mot de passe"
 
     get new_password_path, headers: { "Accept-Language" => "fr-CA" }
     assert_select "h1", "Mot de passe oublié ?"
   end
 
   test "signed out pages offer both languages" do
-    [ new_session_path, new_registration_path, new_password_path ].each do |path|
+    [ new_session_path, password_session_path, new_password_path ].each do |path|
       get path
       assert_select "form[action='#{locale_path}'] button.segment", 2
     end

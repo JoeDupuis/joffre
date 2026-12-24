@@ -8,6 +8,11 @@ module SessionTestHelper
     end
   end
 
+  def emailed_sign_in_token(email_address)
+    perform_enqueued_jobs(only: ActionMailer::MailDeliveryJob) { SignInLink.send_to(email_address) }
+    ActionMailer::Base.deliveries.last.text_part.decoded[/token=(\w+)/, 1]
+  end
+
   def sign_out
     Current.session&.destroy!
     cookies.delete(:session_id)

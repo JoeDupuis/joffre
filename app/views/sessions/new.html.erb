@@ -1,38 +1,20 @@
 <% content_for :level, "0" %>
 <% content_for :hero, render("application/hero") %>
 <div class="container -narrow -hero">
-  <h1><%= t(".title") %></h1>
+  <h1><%= t("sessions.new.title") %></h1>
 
   <% if cookies[:passkey_device].present? %>
     <%= render "passkey_sessions/button", primary: true %>
-    <details class="password-instead">
-      <summary class="text-button"><%= t(".use_password") %></summary>
-      <%= render "sessions/form", autofocus: false %>
-    </details>
+    <%= tag.details class: "email-instead", open: flash.now[:alert].present? do %>
+      <summary class="text-button"><%= t("sessions.new.use_email") %></summary>
+      <%= render "sign_in_requests/form", autofocus: false %>
+    <% end %>
   <% else %>
-    <%= render "sessions/form", autofocus: true %>
+    <%= render "sign_in_requests/form", autofocus: true %>
     <%= render "passkey_sessions/button", primary: false %>
   <% end %>
 
-  <div class="link-list">
-    <%= link_to t(".forgot_password"), new_password_path %>
-    <%= link_to t(".sign_up"), new_registration_path %>
+  <div class="link-list -small">
+    <%= link_to t("sessions.new.use_password"), password_session_path %>
   </div>
-
-  <% if Rails.env.development? %>
-    <div class="dev-signin" data-controller="dev-signin">
-      <h3>Development Sign In</h3>
-      <div class="dev-signin-buttons">
-        <% dev_users = User.where(email_address: ["alice@example.com", "bob@example.com", "carol@example.com", "david@example.com", "eve@example.com"]) %>
-        <% dev_users.each do |user| %>
-          <%= button_tag user.name,
-              class: "dev-user-button",
-              data: {
-                action: "click->dev-signin#signIn",
-                email: user.email_address
-              } %>
-        <% end %>
-      </div>
-    </div>
-  <% end %>
 </div>

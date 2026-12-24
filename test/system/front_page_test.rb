@@ -97,11 +97,11 @@ class FrontPageTest < ApplicationSystemTestCase
   end
 
   test "the page works when the card drawings cannot be read" do
-    visit new_session_path
+    visit password_session_path
     execute_script("sessionStorage.clear()")
     page.driver.browser.execute_cdp("Network.enable")
     page.driver.browser.execute_cdp("Network.setBlockedURLs", urls: [ "*blue-0-*" ])
-    visit new_session_path
+    visit password_session_path
 
     assert_selector ".hero.-dealt .slot > .playing-card", count: 4
     assert_no_selector ".hero .mover"
@@ -111,7 +111,7 @@ class FrontPageTest < ApplicationSystemTestCase
 
   private
     def open_front_page
-      visit new_session_path
+      visit password_session_path
       assert_selector ".hero.-alive"
       assert_eventually { evaluate_script("document.querySelectorAll('.hero .mover.-over').length").zero? && cards_home? }
     end

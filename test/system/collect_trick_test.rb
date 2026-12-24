@@ -179,7 +179,7 @@ class CollectTrickTest < ApplicationSystemTestCase
   def open_table_as(player, seen: @game.moves.maximum(:number))
     player.user.update!(password: "password")
     @game.players.update_all(seen_move: seen)
-    visit new_session_path
+    visit password_session_path
     fill_in "email_address", with: player.user.email_address
     fill_in "password", with: "password"
     click_on "Sign in"

@@ -8,14 +8,14 @@ class AccountsController < ApplicationController
 
   def update
     @user.assign_attributes(account_params)
-    confirmed = !sensitive_change? || User.find(@user.id).authenticate(params[:user][:current_password].to_s)
+    confirmed = !sensitive_change? || identity_confirmed?(params[:user][:current_password])
 
     if @user.valid? && confirmed
       @user.save!
       @user.sessions.where.not(id: Current.session.id).destroy_all if @user.saved_change_to_password_digest?
       redirect_to edit_account_path, notice: success_message
     else
-      @user.errors.add(:base, :current_password) unless confirmed
+      @user.errors.add(:base, Current.user.password_digest? ? :current_password : :sign_in_again) unless confirmed
       render :edit, status: :unprocessable_entity
     end
   end

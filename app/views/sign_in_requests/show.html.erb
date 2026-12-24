@@ -1,0 +1,10 @@
+<div class="container -narrow">
+  <h1><%= t(".title") %></h1>
+
+  <div class="passkey-panel">
+    <p class="intro"><%= t(".sent_html", email: tag.strong(@email_address)) %></p>
+    <p class="hint"><%= t(".hint", minutes: SignInLink::EMAIL_LIFETIME.in_minutes.to_i) %></p>
+  </div>
+
+  <%= link_to t(".back"), new_session_path, class: "button -secondary" %>
+</div>

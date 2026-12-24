@@ -2,11 +2,21 @@
 <% content_for :hero, render("application/hero") %>
 <% content_for :head do %><meta name="robots" content="noindex"><% end %>
 <div class="container -narrow -hero">
-  <h1><%= t(".title", name: @user.name) %></h1>
+  <h1><%= @user.persisted? ? t("sign_ins.show.title", name: @user.name) : t("sign_ins.show.welcome") %></h1>
 
-  <div class="passkey-panel">
-    <p class="intro"><%= t(".intro") %></p>
-    <p class="problem" data-controller="passkey-support" hidden><%= t(".other_browser") %></p>
-    <%= button_to t(".submit"), sign_in_path, params: { token: params[:token] }, class: "button -large" %>
-  </div>
+  <%= form_with url: sign_in_path, data: { controller: "passkey-support" } do |form| %>
+    <%= form_errors(@user) %>
+    <% if @user.persisted? %>
+      <p class="note -first"><%= t("sign_ins.show.intro") %></p>
+    <% else %>
+      <div class="form-field">
+        <%= form.label :name, t("sign_ins.show.name") %>
+        <%= form.text_field :name, value: @user.name, required: true, autofocus: true, maxlength: User::NAME_LIMIT, autocomplete: "name" %>
+      </div>
+    <% end %>
+    <p class="note" data-passkey-support-target="missing" hidden><%= t("sign_ins.show.other_browser") %></p>
+    <%= form.hidden_field :token, value: params[:token] %>
+    <%= form.hidden_field :offer_passkey, value: "", data: { passkey_support_target: "offer" } %>
+    <%= form.submit @user.persisted? ? t("sign_ins.show.submit") : t("sign_ins.show.start") %>
+  <% end %>
 </div>

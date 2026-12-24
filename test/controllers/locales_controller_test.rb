@@ -4,9 +4,9 @@ class LocalesControllerTest < ActionDispatch::IntegrationTest
   setup { @user = users(:one) }
 
   test "a signed out visitor keeps the language they pick" do
-    patch locale_path, params: { locale: "fr" }, headers: { "HTTP_REFERER" => new_registration_url, "Accept-Language" => "en" }
+    patch locale_path, params: { locale: "fr" }, headers: { "HTTP_REFERER" => new_password_url, "Accept-Language" => "en" }
 
-    assert_redirected_to new_registration_url
+    assert_redirected_to new_password_url
     get new_session_path, headers: { "Accept-Language" => "en" }
     assert_select "html[lang=fr]"
   end
@@ -21,7 +21,7 @@ class LocalesControllerTest < ActionDispatch::IntegrationTest
 
   test "a language picked before signing up is saved on the new account" do
     patch locale_path, params: { locale: "fr" }
-    post registration_path, params: { user: { name: "Test User", email_address: "test@example.com", password: "password123", password_confirmation: "password123" } }
+    sign_up
 
     assert_equal "fr", User.find_by!(email_address: "test@example.com").locale
   end
@@ -69,7 +69,7 @@ class LocalesControllerTest < ActionDispatch::IntegrationTest
     patch locale_path, params: { locale: "fr" }
 
     travel 11.minutes do
-      post registration_path, params: { user: { name: "Test User", email_address: "test@example.com", password: "password123", password_confirmation: "password123" } }
+      sign_up
     end
 
     assert_equal "fr", User.find_by!(email_address: "test@example.com").locale
@@ -124,5 +124,11 @@ class LocalesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to games_url
     assert_equal "Impossible de changer la langue.", flash[:alert]
     assert_equal "fr", @user.reload.locale
+  end
+
+  private
+
+  def sign_up
+    post sign_in_path, params: { token: emailed_sign_in_token("test@example.com"), name: "Test User" }
   end
 end

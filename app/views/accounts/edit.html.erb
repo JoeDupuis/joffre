@@ -16,7 +16,7 @@
 
     <div class="form-field">
       <%= form.label :password, t(".new_password") %>
-      <%= form.password_field :password, autocomplete: "new-password", minlength: User::PASSWORD_MINIMUM, maxlength: 72, placeholder: t(".new_password_placeholder") %>
+      <%= form.password_field :password, autocomplete: "new-password", minlength: User::PASSWORD_MINIMUM, maxlength: 72, placeholder: Current.user.password_digest? ? t(".new_password_placeholder") : t(".no_password_placeholder") %>
     </div>
 
     <div class="form-field">
@@ -24,11 +24,13 @@
       <%= form.password_field :password_confirmation, autocomplete: "new-password", maxlength: 72 %>
     </div>
 
-    <div class="form-field">
-      <%= form.label :current_password, t(".current_password") %>
-      <%= form.password_field :current_password, value: nil, autocomplete: "current-password", maxlength: 72 %>
-      <small class="help"><%= t(".current_password_help") %></small>
-    </div>
+    <% if Current.user.password_digest? %>
+      <div class="form-field">
+        <%= form.label :current_password, t(".current_password") %>
+        <%= form.password_field :current_password, value: nil, autocomplete: "current-password", maxlength: 72 %>
+        <small class="help"><%= t(".current_password_help") %></small>
+      </div>
+    <% end %>
 
     <%= form.submit t(".submit") %>
   <% end %>

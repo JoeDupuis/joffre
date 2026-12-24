@@ -11,3 +11,8 @@
     min-height: 44px;
   }
 }
+
+.link-list.-small {
+  align-items: center;
+  font-size: 0.9375rem;
+}

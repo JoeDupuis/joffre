@@ -5,11 +5,11 @@ class SignInLinksController < ApplicationController
   end
 
   def create
-    if Current.user.authenticate(params[:current_password].to_s)
+    if identity_confirmed?(params[:current_password])
       flash[:sign_in_token] = SignInLink.issue(Current.user)
       redirect_to sign_in_link_path
     else
-      redirect_to new_sign_in_link_path, alert: failure_message
+      redirect_to new_sign_in_link_path, alert: Current.user.password_digest? ? failure_message : t("sign_in_links.create.sign_in_again")
     end
   end
 

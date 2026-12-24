@@ -1,7 +1,7 @@
 class User < ApplicationRecord
   PASSWORD_MINIMUM = 8
   GONE_AFTER = 7.days
-  has_secure_password
+  has_secure_password validations: false
   has_many :sessions, dependent: :destroy
   has_many :passkeys, dependent: :destroy
   has_one :sign_in_link, dependent: :destroy
@@ -26,11 +26,12 @@ class User < ApplicationRecord
   validates :name, presence: true
   validates :name, length: { maximum: NAME_LIMIT }, if: :name_changed?
   validates :email_address, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
-  validates :password, length: { minimum: PASSWORD_MINIMUM }, allow_nil: true
+  validates :password, length: { minimum: PASSWORD_MINIMUM }, confirmation: true, allow_nil: true
+  validate :password_fits_bcrypt
   validates :locale, inclusion: { in: I18n.available_locales.map(&:to_s) }, allow_nil: true
 
   before_create :generate_user_code
-  after_update :cancel_sign_in_link, if: :saved_change_to_password_digest?
+  after_update :cancel_sign_in_links, if: -> { saved_change_to_password_digest? || saved_change_to_email_address? }
 
   scope :bots, -> { where(bot: true) }
   scope :humans, -> { where(bot: false) }
@@ -96,8 +97,12 @@ class User < ApplicationRecord
 
   private
 
-  def cancel_sign_in_link
-    SignInLink.where(user: self).delete_all
+  def cancel_sign_in_links
+    SignInLink.cancel_for(self)
+  end
+
+  def password_fits_bcrypt
+    errors.add(:password, :password_too_long) if password.present? && password.bytesize > ActiveModel::SecurePassword::MAX_PASSWORD_LENGTH_ALLOWED
   end
 
   def generate_user_code
