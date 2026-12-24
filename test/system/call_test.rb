@@ -140,14 +140,14 @@ class CallTest < ApplicationSystemTestCase
       open_game(@you)
       execute_script <<~JS
         const ask = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices)
-        navigator.mediaDevices.getUserMedia = async (...args) => window.asked = await ask(...args)
+        navigator.mediaDevices.getUserMedia = (...args) => window.asking = ask(...args)
         const send = window.fetch
         window.fetch = (...args) => String(args[0]).endsWith("/call") ? Promise.reject(new TypeError("offline")) : send(...args)
       JS
       find(".chat-button").click
       click_on "Join"
       assert_text "The call didn't start"
-      assert_equal "ended", evaluate_script("window.asked.getTracks()[0].readyState")
+      assert_equal "ended", evaluate_async_script("window.asking.then((stream) => setTimeout(arguments[0], 0, stream.getTracks()[0].readyState))")
     end
   end
 
