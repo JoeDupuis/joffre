@@ -2,14 +2,13 @@ import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
 
 export default class extends Controller {
-  static targets = ["button", "hint", "problem"]
+  static targets = ["button", "problem"]
   static values = { optionsUrl: String, url: String, canceled: String, failed: String, already: String, unavailable: String }
 
   connect() {
     if (window.PublicKeyCredential && navigator.credentials) return
 
     this.buttonTarget.hidden = true
-    this.hintTargets.forEach((hint) => { hint.hidden = true })
     if (this.unavailableValue) this.explain(this.unavailableValue)
   }
 

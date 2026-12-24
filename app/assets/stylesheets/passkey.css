@@ -96,18 +96,10 @@
     display: none;
   }
 
-  & > .hint {
-    margin: var(--space-sm) 0 0;
-  }
-
   & > .problem {
     margin: var(--space-md) 0 0;
     font-size: 1.125rem;
     font-weight: 600;
-  }
-
-  &.-primary > .hint {
-    font-size: 1.1875rem;
   }
 }
 

@@ -33,18 +33,18 @@ fr:
       failed: "Un problème est survenu. Réessayez dans un instant."
       already: "Cet appareil a déjà une clé d’accès pour Joffre. Tout est prêt."
     new:
-      title: "Activer la connexion par visage ou empreinte ?"
-      intro: "Aucun mot de passe à retenir. Votre téléphone ou votre ordinateur vous connecte avec votre visage, votre empreinte ou le verrouillage de l’écran."
+      title: "Activer le déverrouillage biométrique ?"
+      intro: "La prochaine fois, ouvrez Joffre avec votre visage ou votre empreinte. Aucun mot de passe à retenir."
       submit: "Oui, activer"
       later: "Non"
     create:
-      success: "C’est prêt. La prochaine fois, utilisez votre visage ou votre empreinte."
+      success: "Le déverrouillage biométrique est activé."
       failure: "Impossible d’enregistrer la clé d’accès. Réessayez."
     destroy:
       success: "Clé d’accès retirée."
     list:
       title: "Connexion sans mot de passe"
-      hint: "Une clé d’accès vous connecte avec votre visage, votre empreinte ou le verrouillage de l’écran."
+      hint: "Une clé d’accès vous connecte par déverrouillage biométrique."
       other_device: "Autre appareil"
       used: "Dernière utilisation : %{date}"
       added: "Ajoutée : %{date}"
@@ -54,8 +54,7 @@ fr:
       link: "Se connecter sur un autre appareil"
   passkey_sessions:
     button:
-      submit: "Utiliser visage ou empreinte"
-      hint: "Ou le verrouillage de l’écran, si vous l’avez activé."
+      submit: "Déverrouillage biométrique"
       canceled: "Ça n’a pas fonctionné. Réessayez, ou utilisez plutôt votre courriel."
     create:
       failure: "Cette clé d’accès ne fonctionne pas ici. Utilisez plutôt votre courriel."

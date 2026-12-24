@@ -62,18 +62,18 @@ en:
       failed: "Something went wrong. Try again in a moment."
       already: "This device already has a passkey for Joffre. You're all set."
     new:
-      title: "Turn on face or fingerprint sign-in?"
-      intro: "No password to remember. Your phone or computer signs you in with your face, your fingerprint or your screen lock."
+      title: "Turn on biometric unlock?"
+      intro: "Next time, open Joffre with your face or fingerprint. No password to remember."
       submit: "Yes, turn it on"
       later: "No"
     create:
-      success: "All set. Next time, use your face or fingerprint."
+      success: "Biometric unlock is on."
       failure: "The passkey could not be saved. Try again."
     destroy:
       success: "Passkey removed."
     list:
       title: "Signing in without a password"
-      hint: "A passkey signs you in with your face, fingerprint or screen lock."
+      hint: "A passkey signs you in with biometric unlock."
       other_device: "Other device"
       used: "Last used %{date}"
       added: "Added %{date}"
@@ -83,8 +83,7 @@ en:
       link: "Sign in on another device"
   passkey_sessions:
     button:
-      submit: "Use face or fingerprint"
-      hint: "Or your screen lock, if you've turned it on."
+      submit: "Biometric unlock"
       canceled: "That didn't go through. Try again, or use your email instead."
     create:
       failure: "That passkey doesn't work here. Use your email instead."
