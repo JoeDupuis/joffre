@@ -108,7 +108,7 @@ class ErrorReport < ApplicationRecord
     path = Rails.application.routes.url_helpers.error_report_path(self)
     self.class.each_admin do |admin|
       title = feedback? ? I18n.t("notifications.error.feedback", name: who) : I18n.t("notifications.error.title")
-      body = feedback? ? message.presence || I18n.t("error_reports.no_words") : [ who, "#{error_class}: #{message}" ].compact.join(" · ")
+      body = feedback? ? message.presence || I18n.t("error_reports.no_words") : [ "#{error_class}: #{message}".truncate(100), who ].compact.join(" · ")
       pushed = PushSubscription.enabled? && admin.push(title:, body: body.truncate(150), path:, tag: "error-#{id}")
       ErrorMailer.alert(admin, self).deliver_later if feedback? || !pushed
     end
