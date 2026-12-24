@@ -133,11 +133,12 @@ class TableMovesTest < ApplicationSystemTestCase
         clearInterval(waiting)
         window.fetch = async (...args) => {
           const response = await send(...args)
-          if (String(args[0]).includes("/moves")) await new Promise((resolve) => setTimeout(resolve, 2500))
+          if (!String(args[0]).includes("/moves")) return response
+          await new Promise((resolve) => setTimeout(resolve, 2500))
           window.answered = true
           return response
         }
-        table.sync()
+        table.sync({ after: 1 })
       }, 5)
     JS
     set_hidden(false)
