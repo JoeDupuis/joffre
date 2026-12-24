@@ -498,6 +498,7 @@ class CallTest < ApplicationSystemTestCase
       form.requestSubmit()
     JS
     assert_current_path new_session_path
+    assert_field "password"
   end
 
   def in_call?
