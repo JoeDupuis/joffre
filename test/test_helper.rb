@@ -4,12 +4,14 @@ require "rails/test_help"
 require_relative "test_helpers/session_test_helper"
 require_relative "test_helpers/broadcast_test_helper"
 require_relative "test_helpers/web_push_test_helper"
+require_relative "test_helpers/turnstile_test_helper"
 
 module ActiveSupport
   class TestCase
     include SessionTestHelper
     include BroadcastTestHelper
     include WebPushTestHelper
+    include TurnstileTestHelper
     # Run tests in parallel with specified workers
     parallelize(workers: :number_of_processors)
 

@@ -7,6 +7,7 @@
     <%= form.email_field :email_address, required: true, autocomplete: "username", placeholder: t(".email_placeholder") %>
     <%= form.password_field :password, required: true, autocomplete: "new-password", minlength: User::PASSWORD_MINIMUM, placeholder: t(".password_placeholder", count: User::PASSWORD_MINIMUM), maxlength: 72 %>
     <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password", placeholder: t(".password_confirmation_placeholder"), maxlength: 72 %>
+    <%= render "human_check" if HumanCheck.enabled? %>
     <%= form.submit t(".submit") %>
   <% end %>
 

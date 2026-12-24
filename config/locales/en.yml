@@ -68,6 +68,7 @@ en:
           attributes:
             base:
               current_password: "Your current password is needed to change your email or password"
+              human_check: "We couldn't confirm that you're not a robot. Enter your password and try again."
         player:
           attributes:
             user_id:
@@ -174,6 +175,9 @@ en:
       password_confirmation_placeholder: "Confirm your password"
       submit: "Sign up"
       sign_in: "Already have an account? Sign in"
+    human_check:
+      waiting: "Checking that you're not a robot…"
+      failed: "The robot check didn't load. Check your connection or ad blocker, then try again."
   passwords:
     invalid_token: "Password reset link is invalid or has expired."
     new:

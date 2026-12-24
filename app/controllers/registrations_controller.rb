@@ -9,7 +9,7 @@ class RegistrationsController < ApplicationController
   def create
     @user = User.new(user_params.with_defaults(locale: device_locale))
 
-    if @user.save
+    if @user.valid? && human? && @user.save
       start_new_session_for @user
       redirect_to after_authentication_url
     else
@@ -18,6 +18,12 @@ class RegistrationsController < ApplicationController
   end
 
   private
+
+  def human?
+    HumanCheck.passed?(params[HumanCheck::FIELD]).tap do |passed|
+      @user.errors.add(:base, :human_check) unless passed
+    end
+  end
 
   def user_params
     params.require(:user).permit(:name, :email_address, :password, :password_confirmation)
