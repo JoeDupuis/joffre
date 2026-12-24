@@ -61,7 +61,7 @@ module Authentication
 
     def terminate_session
       user = Current.user
-      remember_locale(user.locale) if user.locale
+      remember_locale(user.locale || I18n.locale)
       Current.session.destroy
       cookies.delete(:session_id)
       ActionCable.server.remote_connections.where(current_user: user).disconnect

@@ -13,7 +13,7 @@ class ApplicationController < ActionController::Base
   end
 
   def requested_locale
-    saved_user_locale || device_locale || accept_language_locale || I18n.default_locale
+    saved_user_locale || device_locale || first_visit_locale || accept_language_locale || I18n.default_locale
   end
 
   def saved_user_locale
@@ -30,6 +30,15 @@ class ApplicationController < ActionController::Base
 
   def remember_locale(locale)
     cookies.permanent[:locale] = { value: locale, httponly: true, same_site: :lax }
+  end
+
+  def first_visit_locale
+    location_locale unless authenticated?
+  end
+
+  def location_locale
+    country = request.headers["CF-IPCountry"]
+    "fr" if country == "FR" || (country == "CA" && request.headers["CF-Region-Code"] == "QC")
   end
 
   def accept_language_locale

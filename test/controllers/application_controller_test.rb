@@ -1,6 +1,9 @@
 require "test_helper"
 
 class ApplicationControllerTest < ActionDispatch::IntegrationTest
+  QUEBEC = { "CF-IPCountry" => "CA", "CF-Region-Code" => "QC" }
+  FRANCE = { "CF-IPCountry" => "FR", "CF-Region-Code" => "IDF" }
+
   setup { @user = users(:one) }
 
   test "saved user locale wins over the Accept-Language header" do
@@ -65,6 +68,48 @@ class ApplicationControllerTest < ActionDispatch::IntegrationTest
 
   test "default locale is used when no header language is available" do
     get new_session_path, headers: { "Accept-Language" => "de-DE,es;q=0.8,*;q=0.5" }
+
+    assert_select "html[lang=en]"
+  end
+
+  test "a first visit from Quebec or France is in French whatever the browser asks for" do
+    [ QUEBEC, FRANCE ].each do |location|
+      get new_session_path, headers: { "Accept-Language" => "en-CA,en;q=0.9", **location }
+
+      assert_select "html[lang=fr]"
+    end
+  end
+
+  test "a first visit from anywhere else follows the browser" do
+    [ { "CF-IPCountry" => "CA", "CF-Region-Code" => "ON" }, { "CF-IPCountry" => "CA" }, { "CF-IPCountry" => "AR", "CF-Region-Code" => "QC" } ].each do |location|
+      get new_session_path, headers: { "Accept-Language" => "en", **location }
+      assert_select "html[lang=en]"
+
+      get new_session_path, headers: { "Accept-Language" => "fr", **location }
+      assert_select "html[lang=fr]"
+    end
+  end
+
+  test "a language picked on the device wins over the location" do
+    patch locale_path, params: { locale: "en" }
+    get new_session_path, headers: QUEBEC
+
+    assert_select "html[lang=en]"
+  end
+
+  test "a saved user locale wins over the location" do
+    @user.update!(locale: "en")
+    sign_in_as(@user)
+
+    get root_path, headers: QUEBEC
+
+    assert_select "html[lang=en]"
+  end
+
+  test "the location does not change the language of an account that never picked one" do
+    sign_in_as(@user)
+
+    get root_path, headers: { "Accept-Language" => "en", **QUEBEC }
 
     assert_select "html[lang=en]"
   end
