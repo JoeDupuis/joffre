@@ -56,13 +56,13 @@ class PasskeySessionsControllerTest < ActionDispatch::IntegrationTest
 
   test "a device with a passkey gets the easy button first" do
     get new_session_path
-    assert_select ".passkey-sign-in.-primary"
+    assert_select ".button.-large[data-action='passkey#signIn']"
     assert_select "details.email-instead input[type=email]"
 
     cookies[:passkey_device] = ""
     get new_session_path
-    assert_select ".passkey-sign-in.-primary", 0
+    assert_select ".button.-large", 0
     assert_select "details", 0
-    assert_select ".passkey-sign-in"
+    assert_select ".link-list .text-button[hidden][data-action='passkey#signIn']"
   end
 end

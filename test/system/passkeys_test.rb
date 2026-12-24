@@ -13,15 +13,7 @@ class PasskeysTest < ApplicationSystemTestCase
 
   test "a link gets someone started, then a passkey signs them in" do
     with_authenticator do
-      visit sign_in_path(token: SignInLink.issue(@user))
-      click_button "Sign in", exact: true
-      click_on "Yes, turn it on"
-      assert_text "Biometric unlock is on."
-
-      execute_script "PublicKeyCredential.isConditionalMediationAvailable = async () => false"
-      click_on "Settings"
-      click_on "Sign out"
-      assert_no_field "email_address"
+      turn_on_then_sign_out
       click_on "Biometric unlock"
       assert_text "Welcome to Joffre"
       click_on "Settings"
@@ -58,11 +50,11 @@ class PasskeysTest < ApplicationSystemTestCase
     assert_selector ".qr svg"
   end
 
-  test "a refused passkey explains itself and leaves the password" do
+  test "a refused passkey explains itself and moves to the email" do
     with_authenticator(verified: false) do
       visit new_session_path
-      click_on "Biometric unlock"
-      assert_text "sign in with your email first"
+      click_on "Already turned on biometric unlock?"
+      assert_text "Use your email this time"
       assert_field "email_address"
     end
   end
@@ -83,8 +75,8 @@ class PasskeysTest < ApplicationSystemTestCase
     click_on "Sign in with a password"
     click_on "Sign in without a password"
     assert_eventually { evaluate_script("window.asked.length") == 1 }
-    click_on "Biometric unlock"
-    assert_text "sign in with your email first"
+    click_on "Already turned on biometric unlock?"
+    assert_text "Use your email this time"
 
     offer, button = evaluate_script("window.asked")
     assert_equal [ "conditional", false ], offer.first(2)
@@ -98,12 +90,12 @@ class PasskeysTest < ApplicationSystemTestCase
     execute_script <<~JS
       navigator.credentials.get = async () => { throw new DOMException("Operation failed", "NotAllowedError") }
     JS
-    click_on "Biometric unlock"
-    assert_text "sign in with your email first"
+    click_on "Already turned on biometric unlock?"
+    assert_text "Use your email this time"
     assert_eventually { ErrorReport.where(error_class: "Passkey failed", message: "NotAllowedError: Operation failed").one? }
   end
 
-  test "a phone browser that can't do it says to open Safari or Chrome" do
+  test "a phone browser that can't do it goes straight to the email" do
     as_iphone do
       assert_no_biometric_unlock
     end
@@ -113,6 +105,30 @@ class PasskeysTest < ApplicationSystemTestCase
     with_authenticator do
       as_iphone(" [FBAN/MessengerForiOS;FBAV/500.0]") do
         assert_no_biometric_unlock
+      end
+    end
+  end
+
+  test "on a device that used it before, a failure opens the email form" do
+    with_authenticator do
+      turn_on_then_sign_out
+      execute_script "navigator.credentials.get = async () => { throw new DOMException('Operation failed', 'NotAllowedError') }"
+      click_on "Biometric unlock"
+      assert_text "Use your email this time"
+      assert_equal "email_address", evaluate_script("document.activeElement.name")
+      fill_in "email_address", with: @user.email_address
+      assert_button "Biometric unlock"
+    end
+  end
+
+  test "on a device that used it before, a browser that can't anymore opens the email form" do
+    with_authenticator do
+      turn_on_then_sign_out
+      as_iphone(" [FBAN/MessengerForiOS;FBAV/500.0]") do
+        visit new_session_path
+        assert_text "open Joffre in Safari or Chrome"
+        assert_field "email_address"
+        assert_no_button "Biometric unlock"
       end
     end
   end
@@ -142,11 +158,22 @@ class PasskeysTest < ApplicationSystemTestCase
 
   private
 
+  def turn_on_then_sign_out
+    visit sign_in_path(token: SignInLink.issue(@user))
+    click_button "Sign in", exact: true
+    click_on "Yes, turn it on"
+    assert_text "Biometric unlock is on."
+    execute_script "PublicKeyCredential.isConditionalMediationAvailable = async () => false"
+    click_on "Settings"
+    click_on "Sign out"
+    assert_no_field "email_address"
+  end
+
   def assert_no_biometric_unlock
     visit new_session_path
-    assert_text "open Joffre in Safari or Chrome"
     assert_field "email_address"
-    assert_no_button "Biometric unlock"
+    assert_no_button "Already turned on biometric unlock?"
+    assert_no_text "Biometric unlock"
 
     visit sign_in_path(token: SignInLink.issue(@user))
     assert_text "open this link in Safari or Chrome"

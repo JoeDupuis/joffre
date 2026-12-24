@@ -117,7 +117,8 @@ en:
   passkey_sessions:
     button:
       submit: "Biometric unlock"
-      canceled: "That didn't work. If biometric unlock isn't on for this device yet, sign in with your email first. Then say yes when Joffre offers to turn it on."
+      already_on: "Already turned on biometric unlock?"
+      failed: "That didn't work. Use your email this time."
     create:
       failure: "That passkey doesn't work here. Use your email instead."
   sign_in_links:
