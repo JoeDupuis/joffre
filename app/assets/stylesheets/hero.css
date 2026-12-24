@@ -17,6 +17,19 @@
     background: var(--edge);
   }
 
+  & > .language {
+    position: relative;
+    z-index: var(--z-base);
+    display: flex;
+    justify-content: flex-end;
+
+    @media (min-width: 700px) {
+      position: absolute;
+      top: calc(18px + env(safe-area-inset-top));
+      right: max(var(--space-md), (100vw - 1200px) / 2);
+    }
+  }
+
   & > .wordmark {
     padding: 0.12em 0.1em 0;
     font-size: clamp(6rem, 30vw, 10.5rem);

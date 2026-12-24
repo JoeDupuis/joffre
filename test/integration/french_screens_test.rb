@@ -13,6 +13,13 @@ class FrenchScreensTest < ActionDispatch::IntegrationTest
     assert_select "h1", "Mot de passe oublié ?"
   end
 
+  test "signed out pages offer both languages" do
+    [ new_session_path, new_registration_path, new_password_path ].each do |path|
+      get path
+      assert_select "form[action='#{locale_path}'] button.segment", 2
+    end
+  end
+
   test "a failed sign in explains itself in french" do
     post session_path, params: { email_address: "nobody@example.com", password: "nope" }, headers: { "Accept-Language" => "fr" }
     follow_redirect!(headers: { "Accept-Language" => "fr" })
@@ -27,7 +34,7 @@ class FrenchScreensTest < ActionDispatch::IntegrationTest
 
     get root_path
     assert_select "h1", "Bienvenue au Joffre"
-    assert_select ".language-row .segment.-on", "FR"
+    assert_select ".hero .segment.-on", "FR"
 
     get games_path
     assert_select "h1", "Mes parties"

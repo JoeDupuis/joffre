@@ -26,7 +26,6 @@
 
   <div class="user-info">
     <p class="friend-code"><%= t(".friend_code") %> <strong class="code"><%= Current.session.user.user_code %></strong></p>
-    <%= render "locales/switcher" %>
     <%= render "sounds/switch" %>
     <div class="account">
       <p><%= t(".signed_in_as", email: Current.session.user.email_address) %></p>
