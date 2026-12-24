@@ -39,7 +39,8 @@ module Authentication
     end
 
     def start_new_session_for(user)
-      user.update(locale: session.delete(:picked_locale) || user.locale || device_locale)
+      user.update(locale: cookies[:picked_locale]) if cookies[:picked_locale]
+      cookies.delete(:picked_locale)
       user.sessions.create!(user_agent: request.user_agent, ip_address: request.remote_ip).tap do |session|
         Current.session = session
         cookies.signed.permanent[:session_id] = { value: session.id, httponly: true, same_site: :lax }
@@ -48,6 +49,7 @@ module Authentication
 
     def terminate_session
       user = Current.user
+      remember_locale(user.locale) if user.locale
       Current.session.destroy
       cookies.delete(:session_id)
       ActionCable.server.remote_connections.where(current_user: user).disconnect

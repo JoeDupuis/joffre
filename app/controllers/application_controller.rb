@@ -28,6 +28,10 @@ class ApplicationController < ActionController::Base
     locale if I18n.locale_available?(locale)
   end
 
+  def remember_locale(locale)
+    cookies.permanent[:locale] = { value: locale, httponly: true, same_site: :lax }
+  end
+
   def accept_language_locale
     accept_language_ranges.find { |language| I18n.locale_available?(language) }
   end

@@ -45,9 +45,39 @@ class LocalesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "en", @user.reload.locale
   end
 
-  test "signing out keeps the language" do
-    sign_in_as(@user)
+  test "a language left on the device is not saved on an account without one" do
+    sign_in_as(users(:two))
     patch locale_path, params: { locale: "fr" }
+    delete session_path
+    post session_path, params: { email_address: @user.email_address, password: "password" }
+
+    assert_nil @user.reload.locale
+  end
+
+  test "an old pick on the sign in page does not replace the saved language" do
+    @user.update!(locale: "en")
+    patch locale_path, params: { locale: "fr" }
+
+    travel 11.minutes do
+      post session_path, params: { email_address: @user.email_address, password: "password" }
+    end
+
+    assert_equal "en", @user.reload.locale
+  end
+
+  test "signing up long after picking a language still saves it" do
+    patch locale_path, params: { locale: "fr" }
+
+    travel 11.minutes do
+      post registration_path, params: { user: { name: "Test User", email_address: "test@example.com", password: "password123", password_confirmation: "password123" } }
+    end
+
+    assert_equal "fr", User.find_by!(email_address: "test@example.com").locale
+  end
+
+  test "signing out keeps the account language" do
+    @user.update!(locale: "fr")
+    post session_path, params: { email_address: @user.email_address, password: "password" }
     delete session_path
     follow_redirect!
 

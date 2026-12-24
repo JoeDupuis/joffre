@@ -7,7 +7,7 @@ class RegistrationsController < ApplicationController
   end
 
   def create
-    @user = User.new(user_params)
+    @user = User.new(user_params.with_defaults(locale: device_locale))
 
     if @user.save
       start_new_session_for @user

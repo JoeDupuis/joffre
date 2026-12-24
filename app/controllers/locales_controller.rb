@@ -15,7 +15,7 @@ class LocalesController < ApplicationController
     return false unless I18n.locale_available?(locale)
     return false if authenticated? && !Current.user.update(locale:)
 
-    session[:picked_locale] = locale unless authenticated?
-    cookies.permanent[:locale] = { value: locale, httponly: true, same_site: :lax }
+    cookies[:picked_locale] = { value: locale, expires: 10.minutes, httponly: true, same_site: :lax } unless authenticated?
+    remember_locale(locale)
   end
 end
