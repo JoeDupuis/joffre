@@ -27,6 +27,7 @@ class Game < ApplicationRecord
   has_many :bids, dependent: :destroy
   has_many :tricks, dependent: :destroy
   has_many :round_scores, dependent: :destroy
+  has_many :played_hands, dependent: :nullify
 
   normalizes :name, with: ->(name) { PlayerNames.clean(name) }
 
@@ -277,7 +278,10 @@ class Game < ApplicationRecord
       if bid.save
         count_turn!(player, by_bot:)
         Move.record!(self, :bid, player:, by_bot:)
+        played_hand = PlayedHand.current(self)
+        played_hand&.record!(:bid, player:, value: bid.amount, by_bot:)
         if all_players_passed?
+          played_hand&.passed!
           handle_all_players_passed!
           Move.record!(self, :redeal)
         elsif bid_complete?
@@ -300,6 +304,7 @@ class Game < ApplicationRecord
     end
     bids.destroy_all
     deal_cards!
+    PlayedHand.start!(self)
   end
 
   def current_trick
@@ -361,6 +366,7 @@ class Game < ApplicationRecord
       trick.add_card(card)
       count_turn!(card.player, by_bot:)
       Move.record!(self, :card, player: card.player, by_bot:)
+      PlayedHand.current(self)&.record!(:card, player: card.player, value: card.code, by_bot:)
 
       check_round_complete!
       start_turn!(except: (card.player if playing? && !by_bot))
@@ -377,6 +383,7 @@ class Game < ApplicationRecord
   def check_round_complete!
     return unless all_cards_played?
 
+    PlayedHand.current(self)&.finish!
     update!(last_hand_trick: TrickSummary.snapshot(last_completed_trick))
     calculate_and_save_round_scores!
     rotate_dealer!
@@ -403,6 +410,7 @@ class Game < ApplicationRecord
     bids.destroy_all
     deal_cards!
     tricks.destroy_all
+    PlayedHand.start!(self)
     update!(status: :bidding)
   end
 
@@ -535,6 +543,7 @@ class Game < ApplicationRecord
     invitations.destroy_all
     assign_player_orders!
     deal_cards!
+    PlayedHand.start!(self)
     Move.record!(self, :deal)
     start_turn!
   end
