@@ -32,17 +32,18 @@ class ErrorReportTest < ActiveSupport::TestCase
   end
 
   test "every message from a player is an alert" do
-    assert_enqueued_jobs(4, only: ErrorNotificationJob) { 4.times { ErrorReport.record_feedback("Help", user: users(:one)) } }
+    assert_enqueued_jobs(4, only: ErrorNotificationJob) { %i[feedback idea].each { |kind| 2.times { ErrorReport.record_message(kind, "Help", user: users(:one)) } } }
   end
 
-  test "emails an error only when push reaches no device, and always emails a message" do
+  test "emails an error or an idea only when push reaches no device, and always emails a problem" do
     users(:one).update!(admin: true)
     report = ErrorReport.record(failure)
-    feedback = ErrorReport.record_feedback("Help", user: users(:two))
+    feedback = ErrorReport.record_message(:feedback, "Help", user: users(:two))
+    idea = ErrorReport.record_message(:idea, "Bigger cards", user: users(:two))
 
     with_vapid_keys do
       capture_web_pushes do
-        assert_no_enqueued_emails { report.notify_admins }
+        assert_no_enqueued_emails { [ report, idea ].each(&:notify_admins) }
         assert_enqueued_emails(1) { feedback.notify_admins }
       end
     end
@@ -52,7 +53,7 @@ class ErrorReportTest < ActiveSupport::TestCase
       failing = ->(**) { raise WebPush::ExpiredSubscription.new(expired, "push.test") }
       original = WebPush.method(:payload_send)
       WebPush.define_singleton_method(:payload_send, failing)
-      assert_enqueued_emails(1) { report.notify_admins }
+      assert_enqueued_emails(2) { [ report, idea ].each(&:notify_admins) }
     ensure
       WebPush.define_singleton_method(:payload_send, original)
     end
@@ -137,11 +138,13 @@ class ErrorReportTest < ActiveSupport::TestCase
 
   test "copies for the bucket leave out typed text, names, emails and codes" do
     with_traces do
-      ErrorReport.record_feedback("Bob keeps cheating", user: users(:one), page: "/games/12")
+      ErrorReport.record_message(:feedback, "Bob keeps cheating", user: users(:one), page: "/games/12")
+      ErrorReport.record_message(:idea, "Let Bob play twice", user: users(:one))
       ErrorReport.record_from_browser(name: "SyntaxError", message: %(Unexpected "Bob said hi" from bob@example.com code 482913), stack: "SyntaxError: Unexpected \"Bob said hi\"\n    at read (https://joffre.test/assets/controllers/chat_controller-0a1b2c3d.js:12:34)", page: "/join/ABCD1234")
 
-      feedback, error = copies
+      feedback, idea, error = copies
       assert_equal [ "feedback", "[hidden]", users(:one).id ], feedback.values_at("kind", "message", "user")
+      assert_equal [ "idea", "[hidden]" ], idea.values_at("kind", "message")
       assert_equal [ "SyntaxError: Unexpected [hidden]", "at read (controllers/chat_controller.js:12:34)" ], error["backtrace"]
       assert_no_match(/Bob|bob@|482913|ABCD1234|#{users(:one).name}/, copies.to_json)
     end

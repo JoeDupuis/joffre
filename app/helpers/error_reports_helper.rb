@@ -1,10 +1,10 @@
 module ErrorReportsHelper
   def error_title(report)
-    report.feedback? ? t("error_reports.feedback") : report.error_class
+    report.written? ? t("error_reports.#{report.kind}") : report.error_class
   end
 
   def error_message(report)
-    report.message.presence || (t("error_reports.no_words") if report.feedback?)
+    report.message.presence || (t("error_reports.no_words") if report.written?)
   end
 
   def error_facts(report, event)

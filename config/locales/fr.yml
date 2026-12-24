@@ -1,8 +1,11 @@
 fr:
   problems:
     new:
-      title: "Un problème?"
-      message: "Dites-nous ce qui s’est passé."
+      title: "Un commentaire?"
+      about: "C’est à quel sujet?"
+      broken: "Quelque chose ne marche pas"
+      idea: "Une idée"
+      message: "Dites-nous-en plus."
       sent_along: "Nous recevrons aussi la page où vous étiez, votre appareil et vos derniers gestes."
       submit: "Envoyer"
       back_to_game: "Retour à la partie"
@@ -16,6 +19,7 @@ fr:
       success: "La clé ne fonctionne plus."
   error_reports:
     feedback: "Message d’un joueur"
+    idea: "Idée d’un joueur"
     no_words: "Envoyé sans message."
     player: "Joueur : %{name}"
     signed_out: "Joueur : non connecté"
@@ -210,6 +214,7 @@ fr:
     error:
       title: "Un problème est survenu dans Joffre"
       feedback: "%{name} signale un problème"
+      idea: "%{name} a une idée"
     invite:
       title: "%{game} : vous êtes dans la partie"
       body: "%{owner} vous a ajouté à la partie."

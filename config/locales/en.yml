@@ -30,8 +30,11 @@
 en:
   problems:
     new:
-      title: "Something wrong?"
-      message: "Tell us what happened."
+      title: "Feedback"
+      about: "What is it about?"
+      broken: "Something’s broken"
+      idea: "An idea"
+      message: "Tell us more."
       sent_along: "We'll also get the page you were on, your device and your last few taps."
       submit: "Send"
       back_to_game: "Back to the game"
@@ -45,6 +48,7 @@ en:
       success: "The key no longer works."
   error_reports:
     feedback: "A player wrote"
+    idea: "A player has an idea"
     no_words: "Sent without a message."
     player: "Player: %{name}"
     signed_out: "Player: not signed in"
@@ -214,6 +218,7 @@ en:
     error:
       title: "Something broke in Joffre"
       feedback: "%{name} says something is wrong"
+      idea: "%{name} has an idea"
     invite:
       title: "%{game}: you're in"
       body: "%{owner} added you to the game."
