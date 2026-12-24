@@ -1,0 +1,37 @@
+<% content_for :level, "3" %>
+<% content_for :title, t(".title") %>
+<% with_password = Current.user&.password_digest? %>
+<div class="container -narrow">
+  <h1><%= t(".title") %></h1>
+
+  <% if Current.user.nil? %>
+    <section class="settings-panel">
+      <%= render "account_deletions/about", user: nil %>
+      <%= link_to t(".sign_in"), new_account_deletion_path(sign_in: 1), class: "button", data: { turbo_prefetch: false } %>
+    </section>
+  <% else %>
+    <%= form_with url: account_deletion_path do |form| %>
+      <%= render "account_deletions/about", user: Current.user %>
+      <% if with_password %>
+        <div class="form-field">
+          <%= form.label :password, t(".password") %>
+          <%= form.password_field :password, required: true, autocomplete: "current-password", maxlength: 72 %>
+        </div>
+        <%= form.submit t(".by_password"), data: { turbo_confirm: t(".confirm") } %>
+      <% elsif Current.session.fresh? %>
+        <%= form.submit t(".now"), data: { turbo_confirm: t(".confirm") } %>
+      <% else %>
+        <p class="note"><%= t(".email_hint_html", email: tag.strong(Current.user.email_address)) %></p>
+        <%= form.submit t(".by_email") %>
+      <% end %>
+    <% end %>
+
+    <% if with_password %>
+      <div class="link-list -small">
+        <%= button_to t(".by_email_instead"), account_deletion_path, params: { by_email: 1 }, class: "text-button" %>
+      </div>
+    <% end %>
+
+    <%= link_to t(".keep"), edit_account_path, class: "button -secondary" %>
+  <% end %>
+</div>

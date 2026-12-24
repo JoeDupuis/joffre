@@ -1,0 +1,7 @@
+<div style="max-width: 460px; font-family: Futura, 'Century Gothic', sans-serif; font-size: 18px; line-height: 1.5; color: #17282b;">
+  <p><%= t(".intro", name: @user.name) %></p>
+  <p>
+    <%= link_to t(".submit"), account_deletion_url(token: @token), style: "display: inline-block; padding: 14px 28px; border-radius: 12px; background: #b4232f; color: #fff6df; font-size: 20px; font-weight: bold; text-decoration: none;" %>
+  </p>
+  <p style="font-size: 16px;"><%= t(".expires", minutes: AccountDeletion::LIFETIME.in_minutes.to_i) %> <%= t(".ignore") %></p>
+</div>
