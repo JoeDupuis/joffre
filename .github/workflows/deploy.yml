@@ -49,4 +49,11 @@ jobs:
           OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
           OP_ACCOUNT: ${{ secrets.OP_ACCOUNT }}
           OP_SECRETS: ${{ secrets.OP_SECRETS }}
-        run: bin/kamal deploy
+        run: |
+          bin/kamal registry login --skip-remote
+          docker build --pull --push -t joedupuis/joffre:photos hotcell
+          bin/kamal accessory reboot photos
+          bin/kamal server exec "timeout 30 sh -c 'until docker exec joffre-photos bundle exec hotcell-health; do sleep 1; done' || (docker logs --tail 20 joffre-photos; exit 1)"
+          bin/kamal deploy
+          bin/kamal app exec --reuse "bin/rails photos:check"
+          bin/kamal server exec "docker image prune --force --filter label=cell=joffre-photos"

@@ -1,0 +1,4 @@
+source "https://rubygems.org"
+
+gem "hotcell-server", "1.2.0"
+gem "ruby-vips", "~> 2.2"

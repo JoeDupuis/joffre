@@ -13,6 +13,12 @@ bin/setup
 bin/dev
 ```
 
+Photos are resized outside Rails, in a separate process. To add one in development, run this next to `bin/dev` (it needs libvips):
+
+```sh
+bin/photo_cell
+```
+
 Checks to run before opening a pull request:
 
 ```sh

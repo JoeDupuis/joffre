@@ -1,7 +1,32 @@
+require "chunky_png"
+
 module PhotoTestHelper
-  def picture(width: 600, height: 400, color: [ 200, 40, 40 ], format: ".png")
-    require "vips"
-    Vips::Image.black(width, height, bands: 3).linear(1, color).cast(:uchar).copy(interpretation: :srgb).write_to_buffer(format)
+  module PretendCell
+    attr_accessor :failure
+
+    def perform_in_hotcell(input, output, payload = {})
+      raise failure if failure
+
+      bytes = input.read
+      raise HotCell::PermanentFailure, "unreadable" unless bytes.start_with?("\x89PNG".b, "\xFF\xD8".b)
+
+      output.write(bytes)
+    end
+  end
+
+  def self.included(_)
+    Photo::Squarer.singleton_class.prepend(PretendCell) if ENV["HOTCELL_ROOT"].blank?
+  end
+
+  def picture(width: 60, height: 40, color: [ 200, 40, 40 ])
+    ChunkyPNG::Image.new(width, height, ChunkyPNG::Color.rgb(*color)).to_blob
+  end
+
+  def with_broken_cell(failure = HotCell::TransientFailure.new("down"))
+    Photo::Squarer.failure = failure
+    yield
+  ensure
+    Photo::Squarer.failure = nil
   end
 
   def picture_upload(bytes = picture)

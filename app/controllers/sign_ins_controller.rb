@@ -30,8 +30,8 @@ class SignInsController < ApplicationController
   end
 
   def keep_photo
-    kept = Rails.error.handle(fallback: -> { false }) { Photo.take(@user, params[:photo]) }
-    flash[:alert] = t("photos.create.failure") unless kept
+    problem = Rails.error.handle(fallback: -> { :unavailable }) { :failure unless Photo.take(@user, params[:photo]) }
+    flash[:alert] = t(problem, scope: "photos.create") if problem
   end
 
   def new_account(name: nil)

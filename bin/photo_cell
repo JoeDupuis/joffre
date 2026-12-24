@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -e
+cd "$(dirname "$0")/.."
+
+export BUNDLE_GEMFILE="$PWD/hotcell/Gemfile"
+export HOTCELL_CONFIG="$PWD/hotcell/config.rb"
+export HOTCELL_OPERATIONS="$PWD/hotcell/operations"
+export HOTCELL_DIR="${HOTCELL_ROOT:-$PWD/tmp/hotcell}/photos"
+
+mkdir -p "$HOTCELL_DIR"
+bundle check > /dev/null || bundle install
+exec bundle exec hotcell --development
