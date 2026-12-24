@@ -33,7 +33,12 @@ class SignInRequestsController < ApplicationController
 
   def set_link
     @link = SignInLink.usable.find_by(id: session[:sign_in_link_id]) if session[:sign_in_link_id]
-    redirect_to new_session_path unless @link
+    refuse_code unless @link
+  end
+
+  def refuse_code
+    worth_saying = session.delete(:sign_in_link_id) || action_name == "update"
+    redirect_to authenticated? ? root_path : new_session_path, alert: (t("sign_in_requests.expired") if worth_saying)
   end
 
   def refuse(message)
