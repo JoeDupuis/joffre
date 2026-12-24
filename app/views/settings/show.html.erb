@@ -15,6 +15,7 @@
   <section class="settings-panel">
     <%= render "locales/switcher" %>
     <%= render "sounds/switch" %>
+    <%= render "word_filters/switch" %>
     <%= render "push_subscriptions/toggle", place: "settings" %>
   </section>
 
@@ -22,15 +23,28 @@
     <%= link_to t("problems.new.title"), new_problem_path, class: "button -secondary" %>
   </section>
 
+  <% if @silences.any? %>
+    <section class="settings-panel">
+      <h2 class="title"><%= t(".silenced") %></h2>
+      <%= render "people/silenced", silences: @silences %>
+    </section>
+  <% end %>
+
   <section class="settings-panel">
     <h2 class="title"><%= t(".account") %></h2>
     <p class="hint"><%= t(".signed_in_as", email: Current.user.email_address) %></p>
     <%= link_to t(".edit_account"), edit_account_path, class: "button -secondary" %>
     <% if Current.user.admin? %>
       <%= link_to t(".error_reports"), error_reports_path, class: "button -secondary" %>
+      <%= link_to t("player_reports.index.title"), player_reports_path, class: "button -secondary" %>
     <% end %>
     <%= button_to t(".sign_out"), session_path, method: :delete, class: "text-button" %>
   </section>
+
+  <div class="link-list -small">
+    <%= link_to t("pages.privacy.title"), privacy_path %>
+    <%= link_to t("pages.terms.title"), terms_path %>
+  </div>
 
   <%= link_to t(".back"), root_path, class: "button -secondary" %>
 </div>

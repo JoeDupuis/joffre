@@ -32,6 +32,11 @@ class FriendshipsController < ApplicationController
       return
     end
 
+    if Current.user.blocks?(target_user)
+      redirect_to person_path(target_user), alert: t(".blocked", name: target_user.name)
+      return
+    end
+
     @friendship = Current.user.invite(target_user)
 
     if @friendship.is_a?(Friendship) && @friendship.persisted?

@@ -11,7 +11,11 @@
     <% players.each do |player| %>
       <li class="seat-row">
         <%= avatar(player.user, names) %>
-        <span class="name" dir="auto"><%= player == you ? t("games.public.table.you") : names.label(player.user) %></span>
+        <% if player == you %>
+          <span class="name"><%= t("games.public.table.you") %></span>
+        <% else %>
+          <%= link_to names.label(player.user), person_path(player.user, game_id: game.id), class: "name", dir: "auto" %>
+        <% end %>
         <% if asking && player != you %>
           <span class="answer"><%= t(player.bots_answer ? "games.public.table.agreed" : "games.public.table.no_answer") %></span>
         <% end %>

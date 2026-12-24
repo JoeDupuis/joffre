@@ -22,8 +22,14 @@ class Message < ApplicationRecord
     joins(game: :players)
       .where(players: { user_id: user.id })
       .where("messages.id > players.read_message")
-      .where.not(user_id: user.id)
+      .where.not(user_id: [ user.id, *user.silenced_ids ])
   }
+
+  def text_for(reader)
+    return I18n.t("games.messages.phrases.#{phrase}") if phrase
+
+    reader.hide_bad_words? ? BadWords.hide(body) : body
+  end
 
   def fresh?
     created_at > FRESH_FOR.ago

@@ -1,16 +1,20 @@
-<template data-read="<%= @talk.you.read_message %>" data-open="<%= @talk.open? %>">
+<template data-read="<%= @talk.you.read_message %>" data-open="<%= @talk.open? %>" data-silenced="<%= @talk.silenced_ids.to_json %>">
   <% @messages.each do |message| %>
     <% yours = @talk.yours?(message) %>
     <% name = yours ? t("games.table.you") : @talk.names.label(message.user) %>
-    <%= tag.li id: dom_id(message), class: class_names("message", "-you": yours, "-us": !yours && @talk.teammate?(message)), data: { id: message.id, position: @talk.position(message), fresh: message.fresh?, yours:, hand: (t("games.table.hand_number", number: message.hand_number) if message.hand_number) } do %>
+    <%= tag.li id: dom_id(message), class: class_names("message", "-you": yours, "-us": !yours && @talk.teammate?(message)), data: { id: message.id, user: message.user_id, position: @talk.position(message), fresh: message.fresh?, yours:, hand: (t("games.table.hand_number", number: message.hand_number) if message.hand_number) } do %>
       <span class="who">
-        <b class="name" dir="auto"><%= name %></b>
+        <% if yours || message.user.bot? %>
+          <b class="name" dir="auto"><%= name %></b>
+        <% else %>
+          <%= link_to name, person_path(message.user, game_id: @game.id), class: "name", dir: "auto", aria: { label: t("people.show.about", name:) } %>
+        <% end %>
         <time datetime="<%= message.created_at.iso8601 %>"></time>
       </span>
       <% unless yours %>
         <%= avatar(message.user, @talk.names) %>
       <% end %>
-      <span class="text" dir="auto"><%= message.phrase ? t("games.messages.phrases.#{message.phrase}") : message.body %></span>
+      <span class="text" dir="auto"><%= message.text_for(Current.user) %></span>
     <% end %>
   <% end %>
 </template>

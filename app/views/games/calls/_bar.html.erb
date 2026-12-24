@@ -1,4 +1,4 @@
-<div id="call-bar" class="call-bar" role="region" aria-label="<%= t("games.call.title") %>" data-controller="call-bar" hidden>
+<div id="call-bar" class="call-bar" role="region" aria-label="<%= t("games.call.title") %>" data-controller="call-bar" data-call-bar-silenced-value="<%= Current.user.silenced_ids.to_json %>" hidden>
   <a class="back" data-call-bar-target="back">
     <b class="name" dir="auto" data-call-bar-target="name"></b>
     <span class="who" data-call-bar-target="status" data-alone="<%= t("games.call.alone") %>" data-names="<%= t("games.call.names", names: "NAMES") %>" data-refused="<%= t("games.call.refused") %>" data-failed="<%= t("games.call.failed") %>" data-lost="<%= t("games.call.lost") %>"></span>

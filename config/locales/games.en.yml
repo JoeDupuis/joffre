@@ -161,9 +161,10 @@ en:
       update:
         success: "Player moved."
       destroy:
-        gave_up_seat: "You gave up your seat."
+        gave_up_seat: "You no longer have a seat at that table."
         success: "Player removed."
       new:
+        blocked_here: "Someone you blocked is at this table: %{names}"
         title: "Join Game"
         game_code: "Game Code"
         game_code_placeholder: "Enter 6-character code"

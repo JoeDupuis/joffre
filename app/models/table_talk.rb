@@ -11,7 +11,11 @@ class TableTalk
   end
 
   def messages_after(id)
-    game.messages.where("messages.id > ?", id).includes(:user).order(id: :desc).limit(Message::SHOWN).reverse
+    game.messages.where("messages.id > ?", id).where.not(user_id: silenced_ids).includes(:user).order(id: :desc).limit(Message::SHOWN).reverse
+  end
+
+  def silenced_ids
+    @silenced_ids ||= you.user.silenced_ids
   end
 
   def yours?(message)

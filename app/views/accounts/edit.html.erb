@@ -39,4 +39,8 @@
   <%= render "passkeys/list", passkeys: @user.passkeys.order(:created_at) %>
 
   <%= link_to t("settings.show.back_here"), settings_path, class: "button -secondary" %>
+
+  <div class="link-list -small">
+    <%= link_to t(".delete_account"), new_account_deletion_path %>
+  </div>
 </div>

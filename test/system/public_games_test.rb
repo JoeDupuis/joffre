@@ -48,7 +48,7 @@ class PublicGamesTest < ApplicationSystemTestCase
       assert_selector ".seat .name", text: "Bo"
       find("[aria-label=Menu]").click
       accept_confirm { click_on "Give up my seat" }
-      assert_text "You gave up your seat."
+      assert_text "You no longer have a seat at that table."
     end
 
     as(@ana) { assert_selector ".seat .name", text: "Bot", count: 2 }
@@ -66,7 +66,7 @@ class PublicGamesTest < ApplicationSystemTestCase
     end
     as(@bo) do
       click_on "I'd rather wait"
-      assert_text "OK, you keep waiting."
+      assert_text "OK, you keep waiting at this table."
       assert_text "You're the first one here"
     end
     as(@ana) do

@@ -145,6 +145,11 @@
       overflow-wrap: anywhere;
     }
 
+    & > a.name {
+      padding: 14px 0;
+      color: inherit;
+    }
+
     & > .answer {
       flex: none;
       color: var(--fg-dim);

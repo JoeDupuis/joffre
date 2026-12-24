@@ -73,19 +73,6 @@ module Game::PublicTable
     end
   end
 
-  def give_up_seat!(user)
-    with_lock do
-      player = seat_for!(user)
-      if pending?
-        leave_waiting_table!(player)
-      elsif in_progress?
-        leave_public_game!(player)
-      else
-        raise ArgumentError, "Game is over"
-      end
-    end
-  end
-
   def take_bot_seat!(user)
     with_lock do
       raise ArgumentError, "Not a public game" unless public? && in_progress?
@@ -93,7 +80,7 @@ module Game::PublicTable
       seat = players.joins(:user).merge(User.bots).order(:id).first
       raise ArgumentError, "No bot to replace" unless seat
 
-      hand_seat!(seat, user)
+      change_seat!(seat, user)
       seat
     end
   end
@@ -121,24 +108,12 @@ module Game::PublicTable
   def leave_waiting_table!(player)
     called_off = player.proposed? || (starts_at && !asking?)
     player.destroy!
-    return destroy! if players.none?
 
     if called_off
       players.each { |other| other.update!(bots_answer: nil) }
       update!(starts_at: nil)
     elsif asking? && players.unanswered.none?
       start_public_game!
-    end
-  end
-
-  def leave_public_game!(player)
-    raise ArgumentError, "Not a public game" unless public?
-
-    if other_humans(player).any?
-      hand_seat!(player, Bot.free_for(self))
-    else
-      player.update!(hidden: true)
-      update!(status: :ended)
     end
   end
 

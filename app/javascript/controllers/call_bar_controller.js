@@ -1,8 +1,9 @@
 import { Controller } from "@hotwired/stimulus"
-import { dismiss, elsewhere, leave, state, toggleMute } from "call"
+import { dismiss, elsewhere, hush, leave, state, toggleMute } from "call"
 
 export default class extends Controller {
   static targets = ["back", "name", "status", "mute", "leave", "close"]
+  static values = { silenced: Array }
 
   connect() {
     this.listeners = new AbortController()
@@ -14,6 +15,10 @@ export default class extends Controller {
 
   disconnect() {
     this.listeners.abort()
+  }
+
+  silencedValueChanged(users) {
+    hush(users)
   }
 
   mute() {

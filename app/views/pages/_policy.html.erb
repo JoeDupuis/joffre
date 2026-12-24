@@ -1,0 +1,11 @@
+<%# locals: (name:, updated:) -%>
+<% content_for :level, "2" %>
+<% content_for :title, "#{t("pages.#{name}.title")} · Joffre" %>
+<div class="container">
+  <h1><%= t("pages.#{name}.title") %></h1>
+  <article class="policy">
+    <p class="updated"><%= t("pages.updated", date: l(updated, format: :long)) %></p>
+    <%= render "pages/#{name}" %>
+  </article>
+  <%= link_to t("pages.back"), authenticated? ? settings_path : new_session_path, class: "button -secondary" %>
+</div>

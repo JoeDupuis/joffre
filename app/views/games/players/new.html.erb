@@ -11,6 +11,10 @@
     <h1><%= t(".title") %></h1>
   <% end %>
 
+  <% if @blocked.present? %>
+    <p class="join-hint"><strong><%= t(".blocked_here", names: @blocked.map(&:name).to_sentence) %></strong></p>
+  <% end %>
+
   <% if @invitation %>
     <div class="invitation-answer"><%= render "games/invitations/actions", invitation: @invitation %></div>
   <% elsif @player.errors.none? && @game && (!@game.pending? || @game.players.count >= 4) %>

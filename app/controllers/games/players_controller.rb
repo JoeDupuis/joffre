@@ -14,6 +14,7 @@ module Games
       flash.now[:alert] = failure_message if params[:game_code].present? && @game.nil?
       @player = Player.new(game: @game)
       @invitation = Current.user.invitations.answerable.find_by(game: @game) if @game
+      @blocked = @game.users.where(id: Current.user.silences.blocked.select(:other_id)) if @game
     end
 
     def create

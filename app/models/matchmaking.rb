@@ -46,6 +46,8 @@ class Matchmaking
 
   def give_up_seat!(game, user)
     Game.transaction do
+      raise ArgumentError, "Game is over" if game.over?
+
       game.give_up_seat!(user)
       bring_tables_together!
     end
@@ -99,7 +101,7 @@ class Matchmaking
   end
 
   def welcomes?(game, user)
-    game.players.none? { |player| player.user_id == user.id }
+    game.players.none? { |player| player.user_id == user.id } && !game.kept_apart_from?(user)
   end
 
   def here?(player)

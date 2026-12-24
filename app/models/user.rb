@@ -17,7 +17,8 @@ class User < ApplicationRecord
   has_many :inverse_friendships, class_name: "Friendship", foreign_key: "friend_id", dependent: :destroy
   has_many :inverse_friends, -> { where(friendships: { pending: false }) }, through: :inverse_friendships, source: :user
   has_many :sent_friend_requests, -> { pending }, class_name: "Friendship", foreign_key: "user_id"
-  has_many :received_friend_requests, -> { pending }, class_name: "Friendship", foreign_key: "friend_id"
+  has_many :silences, dependent: :destroy
+  has_many :inverse_silences, class_name: "Silence", foreign_key: :other_id, dependent: :destroy
 
   NAME_LIMIT = 50
 
@@ -26,6 +27,7 @@ class User < ApplicationRecord
 
   validates :name, presence: true
   validates :name, length: { maximum: NAME_LIMIT }, if: :name_changed?
+  validate :name_is_decent, if: :name_changed?
   validates :email_address, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :password, length: { minimum: PASSWORD_MINIMUM }, confirmation: true, allow_nil: true
   validate :password_fits_bcrypt
@@ -78,6 +80,35 @@ class User < ApplicationRecord
     games.for_everyone.where(turn_limit: pace, status: [ :pending, :bidding, :playing ]).order("players.id").last
   end
 
+  def received_friend_requests
+    Friendship.pending.where(friend: self).where.not(user_id: blocked_ids)
+  end
+
+  def silenced_ids
+    silences.pluck(:other_id)
+  end
+
+  def blocks?(person)
+    silences.blocked.exists?(other: person)
+  end
+
+  def silence!(person, blocked: false)
+    silence = silences.find_or_create_by!(other: person) { |new_silence| new_silence.blocked = blocked }
+    silence.update!(blocked: true) if blocked && !silence.blocked?
+    silence
+  end
+
+  def people_met
+    known = [
+      Player.where(game_id: players.select(:game_id)).select(:user_id),
+      friendships.select(:friend_id),
+      inverse_friendships.select(:user_id),
+      Message.where(game_id: players.select(:game_id)).select(:user_id),
+      silences.select(:other_id)
+    ]
+    User.humans.where.not(id:).and(known.map { |ids| User.where(id: ids) }.reduce(:or))
+  end
+
   def invitations_to_answer
     invitations.answerable.includes(:inviter, game: { players: :user }).order(:updated_at)
   end
@@ -85,11 +116,13 @@ class User < ApplicationRecord
   def played_with
     User.humans.joins(players: :game)
       .where(games: { id: games.where.not(status: :pending).select(:id) })
-      .where.not(id: [ id, *Friendship.involving(self).map { |friendship| friendship.other(self) } ])
+      .where.not(id: [ id, *blocked_ids, *Friendship.involving(self).map { |friendship| friendship.other(self) } ])
       .group(:id).order(Arel.sql("MAX(games.updated_at) DESC"))
   end
 
   def invite(invitee)
+    raise ArgumentError, "Blocked by the inviter" if blocks?(invitee)
+
     request = received_friend_requests.find_by(user: invitee)
     return request.tap(&:accept!) if request
 
@@ -113,6 +146,14 @@ class User < ApplicationRecord
   end
 
   private
+
+  def blocked_ids
+    silences.blocked.select(:other_id)
+  end
+
+  def name_is_decent
+    errors.add(:name, :bad_words) if BadWords.in_name?(name.to_s)
+  end
 
   def look_up_gravatar
     Photo.forget_gravatar(self)

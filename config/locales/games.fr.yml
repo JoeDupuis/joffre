@@ -161,9 +161,10 @@ fr:
       update:
         success: "Joueur déplacé."
       destroy:
-        gave_up_seat: "Vous avez laissé votre place."
+        gave_up_seat: "Vous n’avez plus de place à cette table."
         success: "Joueur retiré."
       new:
+        blocked_here: "Vous avez bloqué quelqu’un à cette table : %{names}"
         title: "Rejoindre une partie"
         game_code: "Code de la partie"
         game_code_placeholder: "Code à 6 caractères"

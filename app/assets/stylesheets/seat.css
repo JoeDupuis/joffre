@@ -400,3 +400,23 @@
     font-size: 14px;
   }
 }
+
+.seat > .token {
+  position: relative;
+
+  & > .about {
+    position: absolute;
+    inset: -4px;
+    z-index: 1;
+    border-radius: inherit;
+
+    &:focus-visible {
+      outline: 3px solid var(--hi);
+    }
+  }
+
+  & .dev-clickable-name {
+    position: relative;
+    z-index: 2;
+  }
+}

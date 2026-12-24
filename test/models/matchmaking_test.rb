@@ -292,8 +292,7 @@ class MatchmakingTest < ActiveSupport::TestCase
     game = bot_game
     game.give_up_seat!(@ana)
 
-    assert_predicate game.reload, :ended?
-    assert_not_includes @ana.listed_games, game
+    assert_not Game.exists?(game.id)
   end
 
   test "friends' games never take strangers" do
@@ -320,6 +319,22 @@ class MatchmakingTest < ActiveSupport::TestCase
     @quick.seat!(@bo)
 
     assert_raises(ArgumentError) { game.reload.vote_to_end!(@bo) }
+  end
+
+  test "people kept apart by a block never share a table" do
+    table = @quick.seat!(@ana)
+    @bo.silence!(@ana, blocked: true)
+
+    assert_equal 0, @quick.waiting_for(@bo)
+    other = @quick.seat!(@bo)
+    assert_not_equal table, other
+    @quick.tidy!
+    assert_predicate other.reload, :pending?
+
+    table.reload.propose_bots!(@ana)
+    table.players.find_by(user: @ana).seen!
+    assert_not @quick.bot_seat_for?(@bo)
+    assert @quick.bot_seat_for?(@cy)
   end
 
   test "strangers talk with ready-made phrases only" do
