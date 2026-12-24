@@ -4,6 +4,7 @@ class User < ApplicationRecord
   has_secure_password validations: false
   has_many :sessions, dependent: :destroy
   has_many :passkeys, dependent: :destroy
+  has_one :photo, dependent: :destroy
   has_one :sign_in_link, dependent: :destroy
   has_many :push_subscriptions, dependent: :destroy
   has_many :players, dependent: :destroy
@@ -32,6 +33,8 @@ class User < ApplicationRecord
 
   before_create :generate_user_code
   after_update :cancel_sign_in_links, if: -> { saved_change_to_password_digest? || saved_change_to_email_address? }
+
+  after_commit :look_up_gravatar, on: %i[ create update ], if: :saved_change_to_email_address?
 
   scope :bots, -> { where(bot: true) }
   scope :humans, -> { where(bot: false) }
@@ -96,6 +99,10 @@ class User < ApplicationRecord
   end
 
   private
+
+  def look_up_gravatar
+    GravatarJob.perform_later(self) if Gravatar.enabled? && !bot?
+  end
 
   def cancel_sign_in_links
     SignInLink.cancel_for(self)

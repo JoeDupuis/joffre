@@ -4,7 +4,7 @@
 <div class="container -narrow -hero">
   <h1><%= @user.persisted? ? t("sign_ins.show.title", name: @user.name) : t("sign_ins.show.welcome") %></h1>
 
-  <%= form_with url: sign_in_path, data: { controller: "passkey-support" } do |form| %>
+  <%= form_with url: sign_in_path, multipart: true, data: { controller: "passkey-support" } do |form| %>
     <%= form_errors(@user) %>
     <% if @user.persisted? %>
       <p class="note -first"><%= t("sign_ins.show.intro") %></p>
@@ -13,6 +13,7 @@
         <%= form.label :name, t("sign_ins.show.name") %>
         <%= form.text_field :name, value: @user.name, required: true, autofocus: true, maxlength: User::NAME_LIMIT, autocomplete: "name" %>
       </div>
+      <%= render "photos/picker", user: @user, optional: true %>
     <% end %>
     <p class="note" data-passkey-support-target="missing" hidden><%= t("sign_ins.show.other_browser") %></p>
     <%= form.hidden_field :token, value: params[:token] %>

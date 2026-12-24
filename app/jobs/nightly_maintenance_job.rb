@@ -5,5 +5,6 @@ class NightlyMaintenanceJob < ApplicationJob
     DatabaseBackup.create!
     ErrorReport.prune
     SignInLink.expired.delete_all
+    Photo.users_to_look_up.find_each { |user| GravatarJob.perform_later(user) } if Gravatar.enabled?
   end
 end

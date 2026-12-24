@@ -2,12 +2,11 @@
 <% bid = table.bid_for(player) if table.bidding? %>
 <div class="seat -<%= seat.position %> <%= table.teammate?(player) ? "-us" : "-them" %> <%= "-active" if table.active_player == player %>" data-player="<%= player.id %>">
   <div class="token">
-    <span class="avatar" aria-hidden="true">
-      <%= table.names.initials(player.user) %>
+    <%= avatar(player.user, table.names) do %>
       <% if table.dealer?(player) %>
         <span class="dealer" title="<%= t("games.table.dealer") %>"><%= t("games.table.dealer_mark") %></span>
       <% end %>
-    </span>
+    <% end %>
     <span class="meta">
       <span class="name <%= name_tightness(seat_name(player, table)) %>" dir="auto" title="<%= player.user.name %>"><%= dev_clickable_player_name(player, game: table.game, label: seat_name(player, table)) %></span>
       <span class="role"><%= table.teammate?(player) ? t("games.table.your_team") : t("games.table.opponent") %></span>

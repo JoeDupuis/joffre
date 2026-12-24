@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_070000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_080000) do
   create_table "bids", force: :cascade do |t|
     t.integer "amount"
     t.datetime "created_at", null: false
@@ -133,6 +133,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_070000) do
     t.index ["user_id"], name: "index_passkeys_on_user_id"
   end
 
+  create_table "photos", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "source", null: false
+    t.binary "image"
+    t.datetime "checked_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_photos_on_user_id", unique: true
+  end
+
   create_table "players", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.boolean "dealer", default: false, null: false
@@ -232,8 +242,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_070000) do
     t.boolean "admin", default: false, null: false
     t.boolean "bot", default: false, null: false
     t.string "passkey_handle"
+    t.string "photo_key"
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.index ["passkey_handle"], name: "index_users_on_passkey_handle", unique: true
+    t.index ["photo_key"], name: "index_users_on_photo_key", unique: true
     t.index ["user_code"], name: "index_users_on_user_code", unique: true
   end
 
@@ -253,6 +265,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_070000) do
   add_foreign_key "moves", "games"
   add_foreign_key "moves", "players"
   add_foreign_key "passkeys", "users"
+  add_foreign_key "photos", "users"
   add_foreign_key "players", "games"
   add_foreign_key "players", "users"
   add_foreign_key "push_subscriptions", "sessions", on_delete: :cascade

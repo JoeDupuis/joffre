@@ -12,6 +12,7 @@ class SignInsController < ApplicationController
     return render :show, status: :unprocessable_entity unless @user.persisted? || @user.valid?
     return refuse_link unless redeem
 
+    flash[:alert] = t("photos.create.failure") if params[:photo].present? && !Photo.take(@user, params[:photo])
     terminate_session if authenticated?
     session[:return_to_after_authenticating] = link.return_to if link.return_to
     start_new_session_for @user

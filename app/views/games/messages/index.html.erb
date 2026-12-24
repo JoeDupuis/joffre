@@ -8,7 +8,7 @@
         <time datetime="<%= message.created_at.iso8601 %>"></time>
       </span>
       <% unless yours %>
-        <span class="avatar" aria-hidden="true"><%= @talk.names.initials(message.user) %></span>
+        <%= avatar(message.user, @talk.names) %>
       <% end %>
       <span class="text" dir="auto"><%= message.phrase ? t("games.messages.phrases.#{message.phrase}") : message.body %></span>
     <% end %>

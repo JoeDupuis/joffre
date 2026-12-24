@@ -21,6 +21,7 @@ module Joffre
     config.i18n.fallbacks = [ :en ]
 
     config.x.table_pace = 1
+    config.x.gravatar = false
     config.x.release = ENV["KAMAL_VERSION"]
 
     # Configuration for the application, engines, and railties goes here.

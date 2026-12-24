@@ -66,6 +66,9 @@ jobs:
           ruby-version: .ruby-version
           bundler-cache: true
 
+      - name: Install the image library
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends libvips42t64
+
       - name: Run tests
         env:
           RAILS_ENV: test
@@ -88,6 +91,9 @@ jobs:
         with:
           ruby-version: .ruby-version
           bundler-cache: true
+
+      - name: Install the image library
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends libvips42t64
 
       - name: Prepare the database
         env:
