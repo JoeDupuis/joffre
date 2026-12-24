@@ -25,6 +25,7 @@
     <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_include_tag "problems", defer: true, data: { url: glitches_path, release: Rails.configuration.x.release } %>
+    <%= javascript_include_tag "traces", defer: true, data: { url: traces_path, release: Rails.configuration.x.release } if Tracing.on? && Current.user %>
     <%= javascript_importmap_tags %>
   </head>
 

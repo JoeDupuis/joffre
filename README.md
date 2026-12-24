@@ -76,3 +76,37 @@ bin/kamal app exec --reuse "bin/rails admin:grant EMAIL=someone@example.com"
 Each error keeps who hit it, the game, the page, the device and the last few steps. Browsers send theirs from `app/javascript/problems.js`, which also catches things that fail quietly, such as a move that never arrives. Text that players type is never sent, except what they write under "Something wrong?". New errors reach admins by push alert and email; when many come at once, the rest arrive as one grouped alert each hour.
 
 An admin can make a read-only key on the errors screen. With it, `GET /error_reports.json` and `GET /error_reports/:id.json` answer to `Authorization: Bearer <key>`.
+
+## Traces
+
+In production every request, background job, live connection and browser timing leaves one line of JSON, so a slow tap can be followed from the phone to the database. Lines go to `storage/traces`, one file per 5 minutes. `ShipTracesJob` compresses finished files and moves them to the private R2 bucket `joffre-traces`, under `raw/<day>/`, where the bucket deletes them after 30 days. The app's bucket key comes from `TRACES_R2_ACCOUNT_ID`, `TRACES_R2_ACCESS_KEY_ID` and `TRACES_R2_SECRET_ACCESS_KEY`. Without them, files stay on the server for 30 days, or until they pass 500 MB.
+
+What may be recorded is a fixed list, `Tracing::Trace::FIELDS`; anything else is dropped. Players and games are ids. Chat, typed text, emails, tokens, sign-in codes, invite codes and values inside queries are never kept. The table's "still here" pings, the minute by minute bot check, health checks and the trace uploads themselves are skipped. Only signed-in browsers can send timings. If tracing fails, the page carries on.
+
+The app only writes to the bucket and never serves traces. To query them, install [DuckDB](https://duckdb.org) and use a separate read-only key for that bucket:
+
+```sh
+export JOFFRE_TRACES_ACCOUNT_ID=... JOFFRE_TRACES_KEY_ID=... JOFFRE_TRACES_SECRET=...
+DAYS=7 duckdb -init docs/traces.sql
+```
+
+This loads the last days into three tables. Times are in milliseconds, and the newest lines arrive within about 10 minutes.
+
+- `traces`: one row per thing that happened. `kind` is `request`, `job`, `cable` or `browser`
+- `spans`: what happened inside each one (`sql`, `view`, `partial`, `http`, `enqueue`), with `at` counted from its start
+- `trips`: each browser request next to its server request, with the tap before it and the time lost on the network
+
+```sql
+-- slowest moves by device
+SELECT device, count(*), quantile_cont(phone_ms, 0.5), quantile_cont(phone_ms, 0.95)
+FROM trips WHERE name = 'Games::PlaysController#create' GROUP BY device;
+
+-- everything one player did around a time
+SELECT * EXCLUDE spans FROM traces
+WHERE "user" = 12 AND time BETWEEN '2026-12-24 20:40-08' AND '2026-12-24 20:45-08' ORDER BY time;
+
+-- the timeline inside one request
+SELECT * FROM spans WHERE id = '<id>' ORDER BY "at";
+```
+
+To record in development, start the app with `TRACES=1`.

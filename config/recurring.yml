@@ -5,6 +5,9 @@ production:
   nudge_bots:
     class: NudgeBotsJob
     schedule: every minute
+  ship_traces:
+    class: ShipTracesJob
+    schedule: every 5 minutes
   error_digest:
     class: ErrorDigestJob
     schedule: every hour at minute 40

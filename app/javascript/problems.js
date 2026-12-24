@@ -30,7 +30,7 @@
   let downChecks = 0
   let toldDown = false
 
-  window.problems = { report, caught, details }
+  window.problems = { report, caught, details, describe, pathOf }
 
   function report(name, { message = "", error, stack = error?.stack, requestId, steadily = false } = {}) {
     if (leaving || (!error && !navigator.onLine) || (steadily && !steady())) return
