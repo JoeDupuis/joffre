@@ -72,7 +72,7 @@ class AccountDeletionTest < ActiveSupport::TestCase
     SignInLink.send_to(@user.email_address)
     games(:one).invitations.create!(user: users(:stranger_two), inviter: @user, team: 1)
     games(:two).invitations.create!(user: @user, inviter: other, team: 1)
-    report = ErrorReport.record_feedback("Broken", user: @user)
+    report = ErrorReport.record_message(:feedback, "Broken", user: @user)
 
     delete_account
 
