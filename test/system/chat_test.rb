@@ -127,7 +127,7 @@ class ChatTest < ApplicationSystemTestCase
     fill_in "email_address", with: player.user.email_address
     fill_in "password", with: "password"
     click_on "Sign in"
-    assert_no_current_path new_session_path
+    assert_no_current_path password_session_path
     visit game_path(@game)
     assert_selector "#game-stream[connected]", visible: :all
   end

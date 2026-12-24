@@ -95,6 +95,50 @@ class SignInRequestsControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
   end
 
+  test "typing the code signs in where the email was asked for" do
+    perform_enqueued_jobs { ask_for_link(@user.email_address) }
+    link = emailed_link
+
+    patch sign_in_request_path, params: { code: " #{emailed_code.insert(3, " ")} " }
+    assert_match %r{/sign-in\?token=}, response.location
+    follow_redirect!
+    assert_select "h1", /User One/
+    post sign_in_path, params: { token: css_select("input[name=token]").first["value"] }
+    assert_equal 1, @user.sessions.count
+
+    get link
+    assert_redirected_to root_path
+  end
+
+  test "a code can only be guessed a few times" do
+    perform_enqueued_jobs { ask_for_link(@user.email_address) }
+    wrong = emailed_code == "000000" ? "111111" : "000000"
+
+    SignInLink::CODE_ATTEMPTS.times do
+      patch sign_in_request_path, params: { code: wrong }
+      assert_redirected_to sign_in_request_path
+    end
+    patch sign_in_request_path, params: { code: emailed_code }
+    assert_redirected_to sign_in_request_path
+    get emailed_link
+    assert_response :success
+  end
+
+  test "a code only works where the email was asked for" do
+    perform_enqueued_jobs { ask_for_link(@user.email_address) }
+    reset!
+
+    patch sign_in_request_path, params: { code: emailed_code }
+    assert_redirected_to new_session_path
+  end
+
+  test "the bot check comes before the limit on each address" do
+    callbacks = SignInRequestsController._process_action_callbacks.map(&:filter)
+    limits = callbacks.each_index.select { |index| callbacks[index].is_a?(Proc) }
+
+    assert_operator callbacks.index(:require_human), :<, limits.last
+  end
+
   test "the bot check guards the emails" do
     with_turnstile do |tokens|
       get new_session_path, headers: { "Accept-Language" => "fr-CA" }
@@ -142,6 +186,10 @@ class SignInRequestsControllerTest < ActionDispatch::IntegrationTest
 
   def ask_for_link(email_address, params = {})
     post sign_in_request_path, params: { email_address:, **params }
+  end
+
+  def emailed_code
+    ActionMailer::Base.deliveries.last.text_part.decoded[/\b\d{6}\b/]
   end
 
   def emailed_link

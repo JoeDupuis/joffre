@@ -4,7 +4,8 @@ Rails.application.routes.draw do
   resource :session do
     get :password
   end
-  resource :sign_in_request, only: %i[show create]
+  resource :sign_in_request, only: %i[show create update]
+  resource :email_change, path: "email-change", only: %i[show create]
   resource :passkey_session, only: :create do
     post :options
   end

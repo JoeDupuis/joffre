@@ -11,7 +11,21 @@ class SignUpTest < ApplicationSystemTestCase
     visit emailed_link
     fill_in "name", with: "Newcomer"
     click_on "Start playing"
-    assert_text "newcomer@joffre.test"
+    assert_selector ".home-nav"
+    assert User.exists?(name: "Newcomer")
+  end
+
+  test "the code in the email works too" do
+    open_sign_in(bot_check: false)
+    ask_for_link
+    assert_text "Check your email"
+
+    fill_in "code", with: ActionMailer::Base.deliveries.last.text_part.decoded[/\b\d{6}\b/]
+    click_on "Continue"
+    fill_in "name", with: "Newcomer"
+    click_on "Start playing"
+    assert_text "Welcome to Joffre"
+    assert User.exists?(name: "Newcomer")
   end
 
   test "the bot check appears again after a mistake" do

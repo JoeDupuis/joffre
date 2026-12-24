@@ -139,3 +139,10 @@
     font-size: 1.1875rem;
   }
 }
+
+form input[type="text"].sign-in-code {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-align: center;
+}

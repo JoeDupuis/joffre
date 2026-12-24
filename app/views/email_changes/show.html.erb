@@ -1,0 +1,9 @@
+<div class="container -narrow">
+  <h1><%= t(".title") %></h1>
+
+  <%= form_with url: email_change_path do |form| %>
+    <p class="note -first"><%= t(".intro_html", name: tag.strong(@change.user.name), email: tag.strong(@change.email_address)) %></p>
+    <%= form.hidden_field :token, value: params[:token] %>
+    <%= form.submit t(".submit") %>
+  <% end %>
+</div>

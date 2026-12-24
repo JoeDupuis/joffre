@@ -199,6 +199,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_070000) do
     t.datetime "updated_at", null: false
     t.string "email_address"
     t.string "return_to"
+    t.string "code_digest"
+    t.integer "code_attempts", default: 0, null: false
     t.index ["email_address"], name: "index_sign_in_links_on_email_address"
     t.index ["token_digest"], name: "index_sign_in_links_on_token_digest", unique: true
     t.index ["user_id"], name: "index_sign_in_links_on_user_id"

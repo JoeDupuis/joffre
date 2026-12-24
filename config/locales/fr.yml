@@ -24,6 +24,7 @@ fr:
       current_password_help: "Requis seulement pour changer le courriel ou le mot de passe."
       submit: "Enregistrer"
     update:
+      confirm_email: "Nous avons envoyé un courriel à %{email}. Votre adresse changera quand vous ouvrirez son lien."
       success: "Votre compte est à jour."
   passkeys:
     browser:
@@ -252,15 +253,36 @@ fr:
       human_check: "Nous n’avons pas pu confirmer que vous n’êtes pas un robot. Veuillez réessayer."
     show:
       title: "Vérifiez vos courriels"
-      sent_html: "Nous avons envoyé un lien de connexion à %{email}. Ouvrez-le sur cet appareil pour commencer à jouer."
-      hint: "Le lien fonctionne pendant %{minutes} minutes. Si vous ne le voyez pas, regardez dans les courriels indésirables."
+      sent_html: "Nous avons envoyé un courriel à %{email}. Touchez le bouton qu’il contient, ou entrez son code ici."
+      code: "Code reçu par courriel"
+      submit: "Continuer"
+      hint: "Ils fonctionnent pendant %{minutes} minutes. Si vous ne voyez pas le courriel, regardez dans les indésirables."
       back: "Changer d’adresse ou réessayer"
+    update:
+      failure: "Ce code ne fonctionne pas. Vérifiez-le ou demandez un nouveau courriel."
   sign_in_mailer:
     link:
       subject: "Votre lien de connexion à Joffre"
       intro: "Bonjour ! Touchez le bouton pour vous connecter à Joffre."
       submit: "Se connecter à Joffre"
-      expires: "Le lien fonctionne une seule fois, pendant %{minutes} minutes."
+      code: "Ou entrez ce code dans Joffre :"
+      expires: "Le lien et le code fonctionnent une seule fois, pendant %{minutes} minutes."
+      ignore: "Si vous n’avez rien demandé, ignorez ce courriel."
+  email_changes:
+    invalid: "Ce lien a expiré ou a déjà servi."
+    show:
+      title: "Confirmez votre nouvelle adresse"
+      intro_html: "Utiliser %{email} pour le compte Joffre de %{name} ?"
+      submit: "Oui, utiliser cette adresse"
+    create:
+      success: "Votre adresse courriel a été changée."
+      failure: "Cette adresse ne peut pas être utilisée. Elle appartient peut-être à un autre compte."
+  email_change_mailer:
+    confirmation:
+      subject: "Confirmez votre nouvelle adresse pour Joffre"
+      intro: "Touchez le bouton pour utiliser cette adresse avec le compte Joffre de %{name}."
+      submit: "Confirmer cette adresse"
+      expires: "Le lien fonctionne pendant %{minutes} minutes."
       ignore: "Si vous n’avez rien demandé, ignorez ce courriel."
   passwords:
     invalid_token: "Le lien de réinitialisation est invalide ou a expiré."

@@ -53,6 +53,7 @@ en:
       current_password_help: "Only needed to change your email or password."
       submit: "Save"
     update:
+      confirm_email: "We sent an email to %{email}. Your address changes once you open its link."
       success: "Your account was updated."
   passkeys:
     browser:
@@ -256,15 +257,36 @@ en:
       human_check: "We couldn't confirm that you're not a robot. Please try again."
     show:
       title: "Check your email"
-      sent_html: "We sent a sign-in link to %{email}. Open it on this device to start playing."
-      hint: "The link works for %{minutes} minutes. If you don't see it, look in your junk mail."
+      sent_html: "We sent an email to %{email}. Tap the button in it, or type its code here."
+      code: "Code from the email"
+      submit: "Continue"
+      hint: "They work for %{minutes} minutes. If you don't see the email, look in your junk mail."
       back: "Use another address or try again"
+    update:
+      failure: "That code doesn't work. Check it, or ask for a new email."
   sign_in_mailer:
     link:
       subject: "Your Joffre sign-in link"
       intro: "Hello! Tap the button to sign in to Joffre."
       submit: "Sign in to Joffre"
-      expires: "The link works once, for %{minutes} minutes."
+      code: "Or type this code in Joffre:"
+      expires: "The link and code work once, for %{minutes} minutes."
+      ignore: "If you didn't ask for it, you can ignore this email."
+  email_changes:
+    invalid: "That link has expired or was already used."
+    show:
+      title: "Confirm your new address"
+      intro_html: "Use %{email} for %{name}'s Joffre account?"
+      submit: "Yes, use this address"
+    create:
+      success: "Your email address was changed."
+      failure: "That address can't be used. It may belong to another account."
+  email_change_mailer:
+    confirmation:
+      subject: "Confirm your new address for Joffre"
+      intro: "Tap the button to use this address for %{name}'s Joffre account."
+      submit: "Confirm this address"
+      expires: "The link works for %{minutes} minutes."
       ignore: "If you didn't ask for it, you can ignore this email."
   passwords:
     invalid_token: "Password reset link is invalid or has expired."

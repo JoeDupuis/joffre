@@ -1,6 +1,8 @@
 class SignInLink < ApplicationRecord
   LIFETIME = 7.days
   EMAIL_LIFETIME = 30.minutes
+  CODE_LENGTH = 6
+  CODE_ATTEMPTS = 5
 
   belongs_to :user, optional: true
 
@@ -24,8 +26,10 @@ class SignInLink < ApplicationRecord
 
     def send_to(email_address, return_to: nil)
       token = SecureRandom.base58(24)
-      link = create(email_address: email_address.to_s, return_to:, token_digest: digest(token), expires_at: EMAIL_LIFETIME.from_now)
-      SignInMailer.link(link.email_address, token).deliver_later if link.persisted?
+      code = SecureRandom.random_number(10**CODE_LENGTH).to_s.rjust(CODE_LENGTH, "0")
+      token_digest = digest(token)
+      link = create(email_address: email_address.to_s, return_to:, token_digest:, code_digest: code_digest(token_digest, code), expires_at: EMAIL_LIFETIME.from_now)
+      SignInMailer.link(link.email_address, token, code).deliver_later if link.persisted?
       link
     end
 
@@ -37,10 +41,12 @@ class SignInLink < ApplicationRecord
       where(user:).or(where(email_address: user.email_address)).delete_all
     end
 
-    private
-
     def digest(token)
       Digest::SHA256.hexdigest(token.to_s)
+    end
+
+    def code_digest(salt, code)
+      OpenSSL::HMAC.hexdigest("SHA256", Rails.application.secret_key_base, "#{salt}:#{code}")
     end
   end
 
@@ -50,6 +56,14 @@ class SignInLink < ApplicationRecord
 
   def account
     emailed? ? User.humans.find_by(email_address:) : user
+  end
+
+  def exchange_code(code)
+    tries = self.class.usable.where(id:, token_digest:, code_attempts: ...CODE_ATTEMPTS).where.not(code_digest: nil)
+    return unless tries.update_all("code_attempts = code_attempts + 1") == 1
+    return unless ActiveSupport::SecurityUtils.secure_compare(code_digest, self.class.code_digest(token_digest, code.to_s.gsub(/\D/, "")))
+
+    SecureRandom.base58(24).tap { |token| update!(token_digest: self.class.digest(token), code_digest: nil) }
   end
 
   def redeem
