@@ -51,6 +51,7 @@ export default class HeroCard {
     })
 
     this.bust.append(...LAYERS.map((name) => this.pictures[name]))
+    if (this.portrait.hairInFront) this.pictures.body.after(this.pictures.hair)
     this.lean.append(this.bust)
     drawing.append(this.pictures.backdrop, this.lean, this.pictures.front, this.pictures.badge)
     this.sheen.append(this.glare)
