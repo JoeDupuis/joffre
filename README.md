@@ -67,13 +67,13 @@ To restore one, stop the app, copy the chosen file over `storage/production.sqli
 
 ## Error reports
 
-Errors in production are saved and listed at `/error_reports` for admins, who also get a push alert for new ones. Make someone an admin with:
+Errors in production are saved and listed at `/error_reports` for admins. Make someone an admin with:
 
 ```sh
 bin/kamal app exec --reuse "bin/rails admin:grant EMAIL=someone@example.com"
 ```
 
-Each error keeps who hit it, the game, the page, the device and the last few steps. Browsers send theirs from `app/javascript/problems.js`, which also catches things that fail quietly, such as a move that never arrives. Text that players type is never sent, except what they write under "Something wrong?". New errors reach admins by push alert and email; when many come at once, the rest arrive as one grouped alert each hour.
+Each error keeps who hit it, the game, the page, the device and the last few steps. Browsers send theirs from `app/javascript/problems.js`, which also catches things that fail quietly, such as a move that never arrives. Text that players type is never sent, except what they write under "Something wrong?". Admins get a push alert only for a serious error, one that hit 3 players or happened 10 times within an hour (at most once a day for the same error), or an email if they have no device with alerts on. A "Something wrong?" message always reaches them by push alert and email. Everything else waits for the daily check of the error files below.
 
 An admin can make a read-only key on the errors screen. With it, `GET /error_reports.json` and `GET /error_reports/:id.json` answer to `Authorization: Bearer <key>`.
 

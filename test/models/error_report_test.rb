@@ -3,8 +3,8 @@ require "test_helper"
 class ErrorReportTest < ActiveSupport::TestCase
   include ActionMailer::TestHelper
 
-  test "groups repeats of the same error and alerts once" do
-    assert_enqueued_jobs(1, only: ErrorNotificationJob) do
+  test "groups repeats of the same error without an alert" do
+    assert_no_enqueued_jobs(only: ErrorNotificationJob) do
       assert_difference("ErrorReport.count", 1) { 3.times { ErrorReport.record(failure) } }
     end
 
@@ -14,12 +14,41 @@ class ErrorReportTest < ActiveSupport::TestCase
     assert_equal "boom", report.message
   end
 
-  test "alerts again when an error comes back later" do
-    ErrorReport.record(failure)
+  test "alerts once a day when an error hits several players within an hour" do
+    players = [ users(:one), users(:two), users(:no_friends) ]
+    assert_no_enqueued_jobs(only: ErrorNotificationJob) { players.first(2).each { |user| ErrorReport.record(failure, user:) } }
+    assert_enqueued_jobs(1, only: ErrorNotificationJob) { players.each { |user| ErrorReport.record(failure, user:) } }
 
     travel 2.days do
-      assert_enqueued_with(job: ErrorNotificationJob) { ErrorReport.record(failure) }
+      assert_no_enqueued_jobs(only: ErrorNotificationJob) { ErrorReport.record(failure, user: users(:one)) }
+      assert_enqueued_jobs(1, only: ErrorNotificationJob) { players.each { |user| ErrorReport.record(failure, user:) } }
     end
+  end
+
+  test "alerts when an error keeps repeating within an hour, but not for visitors" do
+    assert_no_enqueued_jobs(only: ErrorNotificationJob) { 9.times { ErrorReport.record(failure) } }
+    assert_enqueued_jobs(1, only: ErrorNotificationJob) { ErrorReport.record(failure) }
+    assert_no_enqueued_jobs(only: ErrorNotificationJob) { 12.times { ErrorReport.record_from_browser(name: "Bot") } }
+  end
+
+  test "every message from a player is an alert" do
+    assert_enqueued_jobs(4, only: ErrorNotificationJob) { 4.times { ErrorReport.record_feedback("Help", user: users(:one)) } }
+  end
+
+  test "emails an error only to an admin without push, and always emails a message" do
+    users(:one).update!(admin: true)
+    report = ErrorReport.record(failure)
+    feedback = ErrorReport.record_feedback("Help", user: users(:two))
+
+    with_vapid_keys do
+      capture_web_pushes do
+        assert_no_enqueued_emails { report.notify_admins }
+        assert_enqueued_emails(1) { feedback.notify_admins }
+      end
+    end
+
+    users(:one).push_subscriptions.destroy_all
+    assert_enqueued_emails(1) { report.notify_admins }
   end
 
   test "ignores errors that are normal responses" do
@@ -67,14 +96,10 @@ class ErrorReportTest < ActiveSupport::TestCase
     assert_not_empty pushes
   end
 
-  test "a flood becomes one grouped alert, and visitors never use up the alerts for players" do
-    users(:one).update!(admin: true)
-    names = ("a".."m").map { |letter| "Error#{letter}" }
-    assert_enqueued_jobs(3, only: ErrorNotificationJob) { names.each { |name| ErrorReport.record_from_browser(name:) } }
-    assert_enqueued_jobs(10, only: ErrorNotificationJob) { names.each { |name| ErrorReport.record_from_browser(name:, user: users(:two)) } }
-
-    assert_enqueued_emails(1) { 2.times { ErrorDigestJob.perform_now } }
-    assert_nil ErrorReport.find_by(alerted_at: nil)
+  test "a flood of serious errors stops at three alerts an hour" do
+    assert_enqueued_jobs(3, only: ErrorNotificationJob) do
+      ("a".."e").each { |letter| 10.times { ErrorReport.record_from_browser(name: "Error#{letter}", user: users(:two)) } }
+    end
   end
 
   test "keeps only the newest events" do
