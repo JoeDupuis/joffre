@@ -92,10 +92,10 @@ class SignInsControllerTest < ActionDispatch::IntegrationTest
     @user.update!(locale: "fr")
 
     get sign_in_path(token: @token)
-    assert_select "h1", "Bonjour, User One !"
+    assert_select "h1", "Bonjour, User One!"
     post sign_in_path, params: { token: @token }
     get new_passkey_path
-    assert_select "h1", "Activer le déverrouillage biométrique ?"
+    assert_select "h1", "Activer le déverrouillage biométrique?"
     get edit_account_path
     assert_select ".passkey-panel .title", "Connexion sans mot de passe"
   end

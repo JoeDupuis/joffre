@@ -783,7 +783,7 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     get game_url(game)
 
     assert_select "html[lang=fr]"
-    assert_select ".topbar .contract .bid.-pending", text: "Annonces…"
+    assert_select ".topbar .contract .bid.-pending", text: "Mises…"
     assert_select ".score-pill .team.-us .label", text: /Nous/
     assert_select ".overlay.-menu button.segment.-on", text: "FR"
     assert_select ".overlay.-menu .rules .section-title", text: "Comment jouer au Joffre"

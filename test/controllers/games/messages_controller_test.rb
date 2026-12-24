@@ -42,7 +42,7 @@ module Games
 
       get game_messages_url(@game), headers: { "Accept-Language" => "fr" }
 
-      assert_select "li.message .text", "Merci !"
+      assert_select "li.message .text", "Merci!"
     end
 
     test "marks your side but not your own messages as such" do
