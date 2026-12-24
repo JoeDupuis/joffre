@@ -12,6 +12,7 @@ class SignInLink < ApplicationRecord
   validates :user, presence: true, unless: :emailed?
 
   scope :usable, -> { where(expires_at: Time.current..) }
+  scope :waiting_for_code, -> { usable.where.not(code_digest: nil) }
   scope :expired, -> { where(expires_at: ...Time.current) }
 
   class << self
@@ -24,12 +25,15 @@ class SignInLink < ApplicationRecord
       end
     end
 
-    def send_to(email_address, return_to: nil)
+    def send_to(email_address, return_to: nil, opens_in_app: false)
       token = SecureRandom.base58(24)
       code = code_for(token)
       token_digest = digest(token)
       link = create(email_address: email_address.to_s, return_to:, token_digest:, code_digest: code_digest(token_digest, code), expires_at: EMAIL_LIFETIME.from_now)
-      SignInMailer.link(link.email_address, token, code).deliver_later if link.persisted?
+      return link unless link.persisted?
+
+      email = opens_in_app ? SignInMailer.link(link.email_address, token) : SignInMailer.code(link.email_address, code)
+      email.deliver_later
       link
     end
 
