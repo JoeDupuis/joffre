@@ -1,20 +1,37 @@
 <% content_for :level, "0" %>
 <% content_for :hero, render("application/hero") %>
-<div class="container -narrow -hero">
+<% remembered = cookies[:passkey_device].present? %>
+<%= tag.div class: "container -narrow -hero", data: {
+      controller: "passkey",
+      passkey_options_url_value: options_passkey_session_path,
+      passkey_url_value: passkey_session_path,
+      passkey_suggest_value: true,
+      passkey_canceled_value: t("passkey_sessions.button.failed"),
+      passkey_failed_value: t("passkey_sessions.button.failed"),
+      passkey_unavailable_value: t("passkeys.browser.unavailable"),
+      passkey_optional_value: !remembered
+    } do %>
   <h1><%= t("sessions.new.title") %></h1>
 
-  <% if cookies[:passkey_device].present? %>
-    <%= render "passkey_sessions/button", primary: true %>
+  <% if remembered %>
+    <button type="button" class="button -large" data-passkey-target="button" data-action="passkey#signIn"><%= t("passkey_sessions.button.submit") %></button>
+  <% end %>
+
+  <p class="passkey-problem" role="alert" data-passkey-target="problem" hidden></p>
+
+  <% if remembered %>
     <%= tag.details class: "email-instead", open: flash.now[:alert].present? do %>
       <summary class="text-button"><%= t("sessions.new.use_email") %></summary>
       <%= render "sign_in_requests/form", autofocus: false %>
     <% end %>
   <% else %>
     <%= render "sign_in_requests/form", autofocus: true %>
-    <%= render "passkey_sessions/button", primary: false %>
   <% end %>
 
   <div class="link-list -small">
+    <% unless remembered %>
+      <button type="button" class="text-button" data-passkey-target="button" data-action="passkey#signIn" hidden><%= t("passkey_sessions.button.already_on") %></button>
+    <% end %>
     <%= link_to t("sessions.new.use_password"), password_session_path %>
   </div>
-</div>
+<% end %>
