@@ -5,6 +5,10 @@ module GamesHelper
     table.names.label(player.user)
   end
 
+  def chat_data(game)
+    { controller: "chat", chat_url_value: game_messages_path(game), chat_reading_url_value: game_message_reading_path(game) }
+  end
+
   def replacement_options(game, player, friends)
     options = friends.map { |user| [ user.name, user.id ] }
     options << [ t("games.stuck.bot"), "bot" ] if game.bot_can_replace?(player)

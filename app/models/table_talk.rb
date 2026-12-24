@@ -1,0 +1,44 @@
+class TableTalk
+  attr_reader :game, :you
+
+  def initialize(game, you)
+    @game = game
+    @you = you
+  end
+
+  def open?
+    game.users.humans.where.not(id: you.user_id).exists? || game.messages.exists?
+  end
+
+  def messages_after(id)
+    game.messages.where("messages.id > ?", id).includes(:user).order(id: :desc).limit(Message::SHOWN).reverse
+  end
+
+  def yours?(message)
+    message.user_id == you.user_id
+  end
+
+  def teammate?(message)
+    player = players[message.user_id]
+    you.team.present? && player&.team == you.team
+  end
+
+  def position(message)
+    player = players[message.user_id]
+    seats.position_of(player) if player && !game.pending?
+  end
+
+  def names
+    @names ||= PlayerNames.new(players.values.map(&:user) + User.where(id: game.messages.select(:user_id)) - [ you.user ])
+  end
+
+  private
+
+  def players
+    @players ||= game.players.includes(:user).index_by(&:user_id)
+  end
+
+  def seats
+    @seats ||= GameTable.new(game, you)
+  end
+end

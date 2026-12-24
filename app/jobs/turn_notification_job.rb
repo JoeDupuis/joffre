@@ -25,11 +25,16 @@ class TurnNotificationJob < ApplicationJob
     I18n.with_locale(player.user.notification_locale) do
       {
         title: I18n.t("notifications.turn.title", game: game.name),
-        body: I18n.t("notifications.turn.#{turn_kind(game)}"),
+        body: [ I18n.t("notifications.turn.#{turn_kind(game)}"), unread_line(player) ].compact.join(" "),
         path: Rails.application.routes.url_helpers.game_path(game),
         tag: "game-#{game.id}"
       }
     end
+  end
+
+  def unread_line(player)
+    count = player.game.messages.unread_by(player.user).count
+    I18n.t("notifications.turn.messages", count:) if count.positive?
   end
 
   def turn_kind(game)

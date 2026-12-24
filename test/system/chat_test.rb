@@ -1,0 +1,134 @@
+require "application_system_test_case"
+
+class ChatTest < ApplicationSystemTestCase
+  setup do
+    @game = games(:playing_game)
+    @you, *@others = @game.ordered_players
+    @partner = @others.second
+    [ @you, @partner ].each { |player| player.user.update!(password: "password") }
+  end
+
+  test "a message shows over its author's seat, counts as new and opens the chat" do
+    on(:partner) { open_game(@partner) }
+    on(:you) { open_game(@you) }
+
+    on(:partner) do
+      find(".chat-button").click
+      fill_in "Write to the table…", with: "Supper first!"
+      find(".chat .send").click
+      assert_selector ".message.-you", text: "Supper first!"
+      assert_field "Write to the table…", with: ""
+    end
+
+    on(:you) do
+      assert_selector ".chat-bubble[data-position=partner]", text: "Supper first!"
+      assert_selector ".chat-button .count-badge", text: "1"
+      find(".chat-bubble").click
+      assert_selector ".message.-us", text: "Supper first!"
+      assert_no_selector ".chat-bubble"
+      assert_no_selector ".chat-button .count-badge"
+      click_on "Nice one!"
+      assert_selector ".message.-you", text: "Nice one!"
+    end
+
+    on(:partner) { assert_selector ".message.-us", text: "Nice one!" }
+  end
+
+  test "reading on one screen clears the count on the other" do
+    @game.messages.create!(user: @partner.user, body: "Hello")
+    on(:phone) { open_game(@you) }
+    on(:you) do
+      open_game(@you)
+      assert_selector ".chat-button .count-badge", text: "1"
+    end
+
+    on(:phone) { find(".chat-button").click }
+
+    on(:you) { assert_no_selector ".chat-button .count-badge" }
+  end
+
+  test "on a phone the chat covers the table and closes with a tap outside" do
+    on(:you) do
+      open_game(@you)
+      page.driver.browser.manage.window.resize_to(500, 900)
+      find(".chat-button").click
+      assert_selector ".stage[inert]", visible: :all
+      assert_selector ".chat"
+      find(".chat-shade").click(x: 0, y: -350)
+      assert_no_selector ".chat"
+      assert_no_selector ".stage[inert]", visible: :all
+    end
+  end
+
+  test "a message that can't be sent stays in the box" do
+    on(:you) do
+      open_game(@you)
+      find(".chat-button").click
+      execute_script "window.fetch = () => Promise.reject(new TypeError('offline'))"
+      fill_in "Write to the table…", with: "Lost"
+      find(".chat .send").click
+      assert_selector ".chat .problem", text: "wasn't sent"
+      assert_field "Write to the table…", with: "Lost"
+    end
+  end
+
+  test "players talk in the waiting room" do
+    @game.update_columns(status: Game.statuses[:pending])
+    on(:partner) { open_game(@partner) }
+    on(:you) do
+      open_game(@you)
+      click_on "Table talk"
+      click_on "One minute"
+      assert_selector ".message.-you", text: "One minute"
+    end
+
+    on(:partner) do
+      assert_selector ".chat-opener .count-badge", text: "1"
+      click_on "Table talk"
+      assert_selector ".message", text: "One minute"
+      assert_no_selector ".chat-opener .count-badge"
+    end
+  end
+
+  test "changing language keeps the conversation" do
+    @game.messages.create!(user: @partner.user, body: "Hello")
+    on(:you) do
+      open_game(@you)
+      assert_selector ".chat-button .count-badge", text: "1"
+      find(".topbar .icon-button").click
+      within("#table-menu") { click_on "FR" }
+      assert_selector "#chat-title", text: "La table", visible: :all
+      assert_selector ".chat-button .count-badge", text: "1"
+      assert_selector ".chat", count: 1, visible: :all
+      assert_selector ".message", text: "Hello", visible: :all
+    end
+  end
+
+  test "the chat button appears when a person joins a table of bots" do
+    others = User.where(id: @others.map(&:user_id))
+    others.update_all(bot: true)
+    on(:you) do
+      open_game(@you)
+      assert_no_selector ".chat-button"
+      others.update_all(bot: false)
+      @game.messages.create!(user: @partner.user, body: "Hello")
+      assert_selector ".chat-button .count-badge", text: "1"
+    end
+  end
+
+  private
+
+  def on(name, &)
+    using_session(name, &)
+  end
+
+  def open_game(player)
+    visit new_session_path
+    fill_in "email_address", with: player.user.email_address
+    fill_in "password", with: "password"
+    click_on "Sign in"
+    assert_no_current_path new_session_path
+    visit game_path(@game)
+    assert_selector "#game-stream[connected]", visible: :all
+  end
+end

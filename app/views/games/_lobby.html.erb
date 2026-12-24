@@ -3,6 +3,14 @@
 
   <%= render "team_picker", game: @game %>
 
+  <% if Current.player %>
+    <%= tag.button type: "button", class: "button -secondary chat-opener", hidden: !TableTalk.new(@game, Current.player).open?, data: { chat_target: "opener", action: "chat#open" } do %>
+      <%= render "games/messages/icon" %>
+      <%= t("games.messages.title") %>
+      <span class="count-badge" data-chat-target="count" hidden></span>
+    <% end %>
+  <% end %>
+
   <% if @game.owner == Current.user && @game.players.count == 4 %>
     <%= button_to t(".start"), game_path(@game), method: :patch, params: { game: { status: :bidding } }, class: "button -large", disabled: !@game.teams_balanced? %>
     <% unless @game.teams_balanced? %>

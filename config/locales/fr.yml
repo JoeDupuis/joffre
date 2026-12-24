@@ -122,6 +122,9 @@ fr:
       bid: "C’est à vous d’annoncer."
       play: "C’est à vous de jouer une carte."
       new_hand: "Nouvelle donne. Vous annoncez en premier."
+      messages:
+        one: "1 nouveau message."
+        other: "%{count} nouveaux messages."
   sounds:
     label: "Sons"
     "on": "Oui"

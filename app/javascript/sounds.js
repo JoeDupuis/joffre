@@ -21,6 +21,7 @@ const SOUNDS = {
   button: { files: ["button"], volume: 0.45, vary: 0.03, buzz: 8 },
   bid: { files: ["bid"], volume: 0.5, vary: 0.03, buzz: 14 },
   pass: { files: ["knock"], volume: 0.5, vary: 0.03, buzz: 10 },
+  message: { files: ["knock"], volume: 0.3, speed: 1.5, vary: 0.02, beats: [0, 0.13] },
   win: { files: ["win"], volume: 0.5 }
 }
 

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_030000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_040000) do
   create_table "bids", force: :cascade do |t|
     t.integer "amount"
     t.datetime "created_at", null: false
@@ -94,6 +94,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_030000) do
     t.index ["user_id"], name: "index_invitations_on_user_id"
   end
 
+  create_table "messages", force: :cascade do |t|
+    t.integer "game_id", null: false
+    t.integer "user_id", null: false
+    t.string "body"
+    t.string "phrase"
+    t.integer "hand_number"
+    t.string "token"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["game_id", "id"], name: "index_messages_on_game_id_and_id"
+    t.index ["game_id", "user_id", "token"], name: "index_messages_on_game_id_and_user_id_and_token", unique: true
+    t.index ["user_id"], name: "index_messages_on_user_id"
+  end
+
   create_table "moves", force: :cascade do |t|
     t.integer "game_id", null: false
     t.integer "player_id"
@@ -120,6 +134,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_030000) do
     t.datetime "last_seen_at"
     t.boolean "hidden", default: false, null: false
     t.integer "cleared_move", default: 0, null: false
+    t.integer "read_message", default: 0, null: false
     t.index ["game_id", "user_id"], name: "index_players_on_game_id_and_user_id", unique: true
     t.index ["game_id"], name: "index_players_on_game_id"
     t.index ["user_id"], name: "index_players_on_user_id"
@@ -203,6 +218,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_030000) do
   add_foreign_key "invitations", "games"
   add_foreign_key "invitations", "users"
   add_foreign_key "invitations", "users", column: "inviter_id"
+  add_foreign_key "messages", "games"
+  add_foreign_key "messages", "users"
   add_foreign_key "moves", "games"
   add_foreign_key "moves", "players"
   add_foreign_key "players", "games"

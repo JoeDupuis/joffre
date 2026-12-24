@@ -14,6 +14,8 @@ Rails.application.routes.draw do
       resources :plays, only: [ :create ]
       resources :moves, only: [ :index ]
       resource :sighting, only: [ :create ]
+      resources :messages, only: [ :index, :create ]
+      resource :message_reading, only: [ :create ]
       resource :end_vote, only: [ :create, :destroy ]
       resource :rematch, only: [ :create ]
       resource :hiding, only: [ :create ]

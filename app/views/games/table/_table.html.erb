@@ -1,5 +1,7 @@
-<div class="table-app" data-controller="table live-table presence" data-presence-game-value="<%= table.game.id %>"
+<div class="table-app" data-controller="table live-table presence chat" data-presence-game-value="<%= table.game.id %>"
      data-action="keydown.esc@window->table#closeMenu round-result:dismissed->live-table#resultRead"
+     data-chat-url-value="<%= game_messages_path(table.game) %>"
+     data-chat-reading-url-value="<%= game_message_reading_path(table.game) %>"
      data-live-table-moves-url-value="<%= game_moves_path(table.game) %>"
      data-live-table-sighting-url-value="<%= game_sighting_path(table.game) %>"
      data-live-table-pace-value="<%= Rails.configuration.x.table_pace %>"
@@ -10,12 +12,16 @@
      data-live-table-hold-value="<%= table.move&.hold.to_i %>"
      data-live-table-behind-value="<%= table.past? %>"
      data-live-table-faces-value="<%= card_face_urls.to_json %>">
-  <div class="stage">
+  <div class="stage" data-chat-target="behind">
     <%= render "games/table/topbar", table: %>
     <%= render "games/table/felt", table: %>
 
     <div class="handbar">
       <%= render "games/table/panel", table: %>
+      <%= tag.button type: "button", class: "chat-button", hidden: !TableTalk.new(table.game, table.you).open?, aria: { label: t("games.messages.title") }, data: { chat_target: "opener", action: "chat#open" } do %>
+        <%= render "games/messages/icon" %>
+        <span class="count-badge" data-chat-target="count" hidden></span>
+      <% end %>
       <div class="replay-bar" data-live-table-target="bar" hidden>
         <span class="caption" data-live-table-target="caption"><%= t("games.replay.away") %></span>
         <button type="button" class="skip" data-action="live-table#skip"><%= t("games.replay.skip") %></button>
@@ -25,6 +31,7 @@
     <%= render "games/table/results", table: %>
     <%= render "games/table/menu", table: table unless table.game.over? %>
   </div>
+  <%= render "games/messages/panel", game: table.game %>
   <p class="table-announcer" aria-live="polite" data-live-table-target="announcer"></p>
   <template data-live-table-target="offline"><%= flash_message("alert", t("games.replay.offline")) %></template>
 </div>

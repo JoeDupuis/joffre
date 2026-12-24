@@ -260,7 +260,7 @@ export default class extends Controller {
     if (!this.current) return
 
     this.settle()
-    if (release && release !== this.releaseValue && !this.menuOpen) window.location.reload()
+    if (release && release !== this.releaseValue && !this.menuOpen && !this.chatting) window.location.reload()
   }
 
   replacePart(id, replacement, past) {
@@ -603,6 +603,10 @@ export default class extends Controller {
   letSleep() {
     this.wakeLock?.release()
     this.wakeLock = null
+  }
+
+  get chatting() {
+    return this.element.querySelector(".stage").inert || Boolean(this.element.querySelector(".chat .field")?.value.trim())
   }
 
   get menuOpen() {

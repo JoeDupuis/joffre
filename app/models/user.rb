@@ -6,6 +6,7 @@ class User < ApplicationRecord
   has_many :push_subscriptions, dependent: :destroy
   has_many :players, dependent: :destroy
   has_many :games, through: :players
+  has_many :messages, dependent: :destroy
   has_many :invitations, dependent: :destroy
   has_many :sent_invitations, class_name: "Invitation", foreign_key: :inviter_id, dependent: :destroy
   has_many :friendships, dependent: :destroy

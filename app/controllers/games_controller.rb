@@ -10,6 +10,7 @@ class GamesController < ApplicationController
     games = Current.user.listed_games.to_a
     @your_turn_games = games.select { |game| game.turn_player&.user_id == Current.user.id }
     @games = @your_turn_games + (games - @your_turn_games)
+    @unread = Message.unread_by(Current.user).group(:game_id).count
     @invitations = Current.user.invitations_to_answer
   end
 
