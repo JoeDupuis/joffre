@@ -1,0 +1,12 @@
+<% content_for :level, "2" %>
+<% content_for :title, t(".title") %>
+<div class="container -narrow">
+  <h1><%= t(".title") %></h1>
+  <p><%= t(".intro") %></p>
+
+  <% @features.each do |feature| %>
+    <%= render "features/feature", feature: %>
+  <% end %>
+
+  <%= link_to t("settings.show.back_here"), settings_path, class: "button -secondary" %>
+</div>

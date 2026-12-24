@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_150001) do
   create_table "bids", force: :cascade do |t|
     t.integer "amount"
     t.datetime "created_at", null: false
@@ -71,6 +71,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_140000) do
     t.integer "kind", default: 0, null: false
     t.datetime "alerted_at"
     t.index ["fingerprint"], name: "index_error_reports_on_fingerprint", unique: true
+  end
+
+  create_table "feature_memberships", force: :cascade do |t|
+    t.integer "feature_id", null: false
+    t.integer "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["feature_id", "user_id"], name: "index_feature_memberships_on_feature_id_and_user_id", unique: true
+    t.index ["user_id"], name: "index_feature_memberships_on_user_id"
+  end
+
+  create_table "features", force: :cascade do |t|
+    t.string "name", null: false
+    t.boolean "everyone", default: false, null: false
+    t.date "ends_on"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_features_on_name", unique: true
   end
 
   create_table "friendships", force: :cascade do |t|
@@ -319,6 +337,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_140000) do
   add_foreign_key "error_events", "error_reports", on_delete: :cascade
   add_foreign_key "error_events", "games", on_delete: :nullify
   add_foreign_key "error_events", "users", on_delete: :nullify
+  add_foreign_key "feature_memberships", "features", on_delete: :cascade
+  add_foreign_key "feature_memberships", "users", on_delete: :cascade
   add_foreign_key "friendships", "users"
   add_foreign_key "friendships", "users", column: "friend_id"
   add_foreign_key "games", "games", column: "rematch_id", on_delete: :nullify

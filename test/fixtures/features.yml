@@ -1,0 +1,7 @@
+glasses_cards:
+  name: glasses_cards
+  everyone: true
+
+christmas_hats:
+  name: christmas_hats
+  everyone: false

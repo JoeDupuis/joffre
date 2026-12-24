@@ -1,0 +1,48 @@
+<%# locals: (feature:) -%>
+<section class="settings-panel" id="<%= dom_id(feature) %>">
+  <h2 class="title"><%= t("features.names.#{feature.name}") %></h2>
+  <p class="hint"><%= t("features.hints.#{feature.name}") %></p>
+  <% if feature.over? %>
+    <p class="hint"><strong><%= t("features.index.over", date: l(feature.ends_on, format: :long)) %></strong></p>
+  <% end %>
+
+  <div class="language-row">
+    <span class="label"><%= t("features.index.everyone") %></span>
+    <div class="segmented" role="group" aria-label="<%= t("features.index.everyone") %>">
+      <% [ true, false ].each do |everyone| %>
+        <% on = (feature.everyone? && !feature.over?) == everyone %>
+        <%= button_to t(everyone ? "features.index.on" : "features.index.off"), feature_path(feature.name), method: :patch, params: { everyone: }, class: class_names("segment", "-on": on), form_class: "form", aria: { pressed: on } %>
+      <% end %>
+    </div>
+  </div>
+
+  <% if feature.users.any? %>
+    <p class="hint"><%= t(feature.everyone? ? "features.index.also_chosen" : "features.index.chosen") %></p>
+    <ul class="silenced-list">
+      <% feature.users.order(:name).each do |user| %>
+        <li class="person">
+          <span class="name" dir="auto"><%= user.name %></span>
+          <%= button_to t("features.index.remove"), feature_member_path(feature.name, user), method: :delete, class: "text-button", aria: { label: t("features.index.remove_person", name: user.name) } %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <%= form_with url: feature_members_path(feature.name), class: "feature-form" do |form| %>
+    <%= form.label :people, t("features.index.add"), for: dom_id(feature, :people) %>
+    <div class="row">
+      <%= form.text_field :people, id: dom_id(feature, :people), required: true, autocomplete: "off", autocapitalize: "none", aria: { describedby: dom_id(feature, :people_hint) } %>
+      <%= form.submit t("features.index.add_submit"), class: "button -secondary" %>
+    </div>
+    <small class="help" id="<%= dom_id(feature, :people_hint) %>"><%= t("features.index.add_hint") %></small>
+  <% end %>
+
+  <%= form_with url: feature_path(feature.name), method: :patch, class: "feature-form" do |form| %>
+    <%= form.label :ends_on, t("features.index.ends_on"), for: dom_id(feature, :ends_on) %>
+    <div class="row">
+      <%= form.date_field :ends_on, id: dom_id(feature, :ends_on), value: feature.ends_on, aria: { describedby: dom_id(feature, :ends_hint) } %>
+      <%= form.submit t("features.index.save"), class: "button -secondary" %>
+    </div>
+    <small class="help" id="<%= dom_id(feature, :ends_hint) %>"><%= t("features.index.ends_hint") %></small>
+  <% end %>
+</section>
