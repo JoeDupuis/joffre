@@ -17,6 +17,7 @@
     <h3 class="section-title"><%= t("settings.show.title") %></h3>
     <%= render "locales/switcher" %>
     <%= render "sounds/switch" %>
+    <%= render "word_filters/switch" %>
     <%= render "push_subscriptions/toggle" %>
     <%= link_to settings_path, class: "photo-row" do %>
       <%= avatar(Current.user) %>
@@ -24,6 +25,18 @@
     <% end %>
 
     <%= link_to t("problems.new.title"), new_problem_path(game_id: table.game.id), class: "overlay-button -ghost" %>
+
+    <% people = table.seats.map(&:player).reject { |player| player.user.bot? } %>
+    <% if people.any? %>
+      <h3 class="section-title"><%= t("people.show.at_the_table") %></h3>
+      <p class="hint"><%= t("people.show.at_the_table_hint") %></p>
+      <% people.each do |player| %>
+        <%= link_to person_path(player.user, game_id: table.game.id), class: "photo-row" do %>
+          <%= avatar(player.user, table.names) %>
+          <span dir="auto"><%= player.user.name %></span>
+        <% end %>
+      <% end %>
+    <% end %>
 
     <%= render "games/table/stuck", table: %>
 

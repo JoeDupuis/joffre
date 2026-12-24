@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_130200) do
   create_table "bids", force: :cascade do |t|
     t.integer "amount"
     t.datetime "created_at", null: false
@@ -168,6 +168,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_100000) do
     t.index ["user_id"], name: "index_photos_on_user_id", unique: true
   end
 
+  create_table "player_reports", force: :cascade do |t|
+    t.integer "reporter_id"
+    t.integer "reported_id"
+    t.integer "game_id"
+    t.string "reporter_name", null: false
+    t.string "reported_name", null: false
+    t.integer "reason", null: false
+    t.text "details"
+    t.json "messages", default: [], null: false
+    t.datetime "handled_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["game_id"], name: "index_player_reports_on_game_id"
+    t.index ["reported_id"], name: "index_player_reports_on_reported_id"
+    t.index ["reporter_id"], name: "index_player_reports_on_reporter_id"
+  end
+
   create_table "players", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.boolean "dealer", default: false, null: false
@@ -242,6 +259,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_100000) do
     t.index ["user_id"], name: "index_sign_in_links_on_user_id"
   end
 
+  create_table "silences", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "other_id", null: false
+    t.boolean "blocked", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["other_id"], name: "index_silences_on_other_id"
+    t.index ["user_id", "other_id"], name: "index_silences_on_user_id_and_other_id", unique: true
+  end
+
   create_table "tricks", force: :cascade do |t|
     t.boolean "completed", default: false, null: false
     t.datetime "created_at", null: false
@@ -270,6 +297,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_100000) do
     t.string "passkey_handle"
     t.string "photo_key"
     t.string "error_key_digest"
+    t.boolean "hide_bad_words", default: true, null: false
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.index ["error_key_digest"], name: "index_users_on_error_key_digest", unique: true
     t.index ["passkey_handle"], name: "index_users_on_passkey_handle", unique: true
@@ -297,6 +325,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_100000) do
   add_foreign_key "moves", "players"
   add_foreign_key "passkeys", "users"
   add_foreign_key "photos", "users"
+  add_foreign_key "player_reports", "games", on_delete: :nullify
+  add_foreign_key "player_reports", "users", column: "reported_id", on_delete: :nullify
+  add_foreign_key "player_reports", "users", column: "reporter_id", on_delete: :nullify
   add_foreign_key "players", "games"
   add_foreign_key "players", "users"
   add_foreign_key "push_subscriptions", "sessions", on_delete: :cascade
@@ -305,6 +336,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_100000) do
   add_foreign_key "round_scores", "players", column: "bidder_id"
   add_foreign_key "sessions", "users"
   add_foreign_key "sign_in_links", "users"
+  add_foreign_key "silences", "users", column: "other_id", on_delete: :cascade
+  add_foreign_key "silences", "users", on_delete: :cascade
   add_foreign_key "tricks", "games"
   add_foreign_key "tricks", "players", column: "winner_id"
 end

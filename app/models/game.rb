@@ -46,6 +46,16 @@ class Game < ApplicationRecord
     find_by(game_code: code.gsub(/\s/, "").upcase) if code.present?
   end
 
+  scope :without_blocks_for, ->(user) {
+    blocked = Silence.blocked
+    where.not(id: Player.where(user_id: blocked.where(user:).select(:other_id)).or(Player.where(user_id: blocked.where(other: user).select(:user_id))).select(:game_id))
+  }
+
+  def kept_apart_from?(user)
+    seated = players.loaded? ? players.map(&:user_id) : players.select(:user_id)
+    Silence.blocked.between(user, seated).exists?
+  end
+
   def reload(...)
     forget_seats
     super
@@ -113,26 +123,28 @@ class Game < ApplicationRecord
       return rejoin_rematch!(user) if rematch
 
       update!(rematch: Game.create!(slice(*RULES).merge(name: name.first(NAME_LIMIT))))
-      ordered_players(dealer).each_with_index do |player, index|
-        seat = rematch.players.create!(user: player.user, team: player.team, dealer: index.zero?, owner: player.user == user)
+      staying_together(ordered_players(dealer), user).each do |player|
+        seat = rematch.players.create!(user: player.user, team: player.team, dealer: player.dealer?, owner: player.user == user)
         GameInviteNotificationJob.perform_later(seat) unless seat.owner? || seat.user.bot?
       end
       rematch
     end
   end
 
-  def replacement_candidates
+  def replacement_candidates(leaving = nil)
     owner_user = owner
     return [] unless owner_user
 
-    owner_user.all_friends - users
+    friends = owner_user.all_friends - users
+    apart = Silence.blocked.between(users.to_a - [ leaving&.user ], friends).pluck(:user_id, :other_id).flatten
+    friends.reject { |friend| apart.include?(friend.id) }
   end
 
   def replace_player!(player, user)
     with_lock do
       raise ArgumentError, "Game is not in progress" unless in_progress?
       raise ArgumentError, "Player is not in this game" unless player.game_id == id
-      raise ArgumentError, "Not a friend of the owner" unless user&.bot? || replacement_candidates.include?(user)
+      raise ArgumentError, "Not a friend of the owner" unless user&.bot? || replacement_candidates(player).include?(user)
 
       hand_over_ownership!(player) if user.bot? && player.owner?
       change_seat!(player, user)
@@ -171,6 +183,7 @@ class Game < ApplicationRecord
       raise ArgumentError, "Not a player in this game" unless players.exists?(user: by)
       raise ArgumentError, "Not a friend of the inviter" unless by.all_friends.include?(friend)
       raise ArgumentError, "Already in this game" if players.exists?(user: friend)
+      raise ArgumentError, "Blocked by someone at the table" if kept_apart_from?(friend)
 
       invitation = invitations.find_or_initialize_by(user: friend)
       raise ArgumentError, "Already invited" if invitation.persisted? && invitation.pending?
@@ -487,8 +500,18 @@ class Game < ApplicationRecord
     highest_bid&.amount == MAXIMUM_BID && !dealer_can_match?
   end
 
+  def staying_together(seats, host)
+    kept = seats.sort_by { |player| player.user == host ? 0 : 1 }.each_with_object([]) do |player, seated|
+      seated << player unless Silence.blocked.between(player.user, seated.map(&:user_id)).exists?
+    end
+    seats & kept
+  end
+
   def rejoin_rematch!(user)
-    rematch.players.create!(user:) unless rematch.players.exists?(user:)
+    return rematch if rematch.players.exists?(user:)
+    raise ArgumentError, "Blocked by or blocking someone at the table" if rematch.kept_apart_from?(user)
+
+    rematch.players.create!(user:)
     rematch
   end
 

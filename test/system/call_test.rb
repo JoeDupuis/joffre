@@ -61,6 +61,33 @@ class CallTest < ApplicationSystemTestCase
     end
   end
 
+  test "a muted player is silent in the call, there and on other pages" do
+    [ @you, @left ].each do |player|
+      on(player) do
+        open_game(player)
+        execute_script VOICE if player == @left
+        join_call
+      end
+    end
+
+    on(@you) do
+      assert_hears 1
+      find(".chat .close").click
+      assert_equal [ false ], silent_voices
+      find(".seat.-left .about").click(x: 12, y: 20)
+      click_on "Mute"
+      assert_text "is muted"
+      assert_hears 1
+      assert_equal [ true ], silent_voices
+      click_on "Unmute"
+      assert_text "is no longer muted"
+      assert_equal [ false ], silent_voices
+
+      @you.user.silence!(@left.user)
+      Timeout.timeout(5) { sleep 0.1 until silent_voices == [ true ] }
+    end
+  end
+
   test "a call goes on when the game starts" do
     @game.update_columns(status: Game.statuses[:pending])
     [ @you, @left ].each do |player|
@@ -496,6 +523,10 @@ class CallTest < ApplicationSystemTestCase
   end
 
   private
+
+  def silent_voices
+    evaluate_async_script "import('call').then(({ state }) => arguments[0](state().people.map(({ silenced }) => silenced)))"
+  end
 
   def go_to_games
     visit_softly games_path
