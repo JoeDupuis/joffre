@@ -252,6 +252,8 @@ en:
       title: "Welcome to Joffre"
       waiting_on_you: "Waiting on you"
       friend_code: "Your friend code:"
+      copy: "Copy"
+      copied: "Copied!"
       my_games: "My Games"
       new_game: "New Game"
       join_game: "Join Game"
