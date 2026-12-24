@@ -1,0 +1,47 @@
+<% content_for :level, "4" %>
+<div class="friends-page">
+  <h1><%= t(".title", game: @game.name) %></h1>
+
+  <div class="section">
+    <h2><%= t(".friends") %></h2>
+    <% if @friends.any? %>
+      <% unless @seating.free.positive? %>
+        <p class="note"><%= t(".no_seat") %></p>
+      <% end %>
+      <ul class="people-list">
+        <% @friends.each do |friend| %>
+          <% invitation = @invitations[friend.id] %>
+          <li class="person">
+            <span class="name" dir="auto"><%= friend.name %></span>
+            <% if @seating.players.any? { |player| player.user_id == friend.id } %>
+              <span class="status-badge"><%= t(".seated") %></span>
+            <% elsif invitation&.pending? %>
+              <span class="status-badge"><%= t("games.team_picker.invited") %></span>
+            <% else %>
+              <% if invitation %>
+                <span class="status-badge"><%= t(".declined") %></span>
+              <% end %>
+              <% if @seating.free.positive? %>
+                <%= button_to t(invitation ? ".ask_again" : ".invite"), game_invitations_path(@game), params: { invitation: { user_id: friend.id, team: @team }.compact }, class: "link-button", aria: { label: t(".invite_person", name: friend.name) } %>
+              <% end %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p><%= t(".no_friends") %></p>
+    <% end %>
+  </div>
+
+  <%= render "friendships/played_with", people: @played_with, hint: t(".played_with_hint") %>
+
+  <div class="section">
+    <h2><%= t(".anyone") %></h2>
+    <section class="game-invite"><%= render "games/share", game: @game %></section>
+  </div>
+
+  <div class="action-buttons">
+    <%= link_to t(".back"), @game, class: "button -secondary" %>
+    <%= link_to t(".add_friend"), new_friendship_path, class: "button -secondary" %>
+  </div>
+</div>

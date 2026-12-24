@@ -12,7 +12,12 @@
       font-size: 1.25rem;
     }
 
-    & > p {
+    & > .note {
+      margin: 0 0 var(--space-12);
+      color: var(--fg-dim);
+    }
+
+    & > p:not(.note) {
       margin: 0;
       padding: var(--space-md);
       border: 2px dashed var(--line);

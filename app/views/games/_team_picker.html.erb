@@ -1,46 +1,68 @@
-<% names = PlayerNames.new(game.players.includes(:user).map(&:user)) %>
+<% seating = game.seating %>
+<% names = PlayerNames.new(seating.players.map(&:user) + Seating::TEAMS.flat_map { |team| seating.invitations_in(team).map(&:user) }) %>
+<% hosting = game.owner == Current.user %>
 <div class="team-display">
-  <h2 class="title"><%= t(".title", count: game.players.count) %></h2>
+  <h2 class="title"><%= t(".title", count: seating.players.size) %></h2>
   <div class="container">
-    <div class="team <%= team_side_class(1) %>">
-      <h3 class="heading"><%= t(".team", number: 1) %></h3>
-      <ul class="players">
-        <% game.players.team_one.includes(:user).each do |player| %>
-          <li class="player">
-            <span class="avatar" aria-hidden="true"><%= names.initials(player.user) %></span>
-            <span class="name" dir="auto" title="<%= player.user.name %>"><%= player.user.name %></span>
-            <% if player.owner? %>
-              <span class="status-badge"><%= t(".owner") %></span>
-            <% end %>
-            <% if game.owner == Current.user %>
-              <%= button_to t(".move_to_team_two"), games_player_path(player), method: :patch, params: { player: { team: 2 } }, class: "link-button -small" %>
-            <% end %>
-            <% if game.owner == Current.user && player.user != Current.user %>
-              <%= button_to t(".kick"), games_player_path(player), method: :delete, class: "link-button -small -danger" %>
-            <% end %>
-          </li>
-        <% end %>
-      </ul>
-    </div>
-    <div class="team <%= team_side_class(2) %>">
-      <h3 class="heading"><%= t(".team", number: 2) %></h3>
-      <ul class="players">
-        <% game.players.team_two.includes(:user).each do |player| %>
-          <li class="player">
-            <span class="avatar" aria-hidden="true"><%= names.initials(player.user) %></span>
-            <span class="name" dir="auto" title="<%= player.user.name %>"><%= player.user.name %></span>
-            <% if player.owner? %>
-              <span class="status-badge"><%= t(".owner") %></span>
-            <% end %>
-            <% if game.owner == Current.user %>
-              <%= button_to t(".move_to_team_one"), games_player_path(player), method: :patch, params: { player: { team: 1 } }, class: "link-button -small" %>
-            <% end %>
-            <% if game.owner == Current.user && player.user != Current.user %>
-              <%= button_to t(".kick"), games_player_path(player), method: :delete, class: "link-button -small -danger" %>
-            <% end %>
-          </li>
-        <% end %>
-      </ul>
-    </div>
+    <% Seating::TEAMS.each do |team| %>
+      <div class="team <%= team_side_class(team) %>">
+        <h3 class="heading"><%= t(".team", number: team) %></h3>
+        <ul class="players">
+          <% seating.players_in(team).each do |player| %>
+            <li class="player">
+              <span class="avatar" aria-hidden="true"><%= names.initials(player.user) %></span>
+              <span class="name" dir="auto" title="<%= player.user.name %>"><%= player.user.name %></span>
+              <% if player.owner? %>
+                <span class="status-badge"><%= t(".owner") %></span>
+              <% end %>
+              <% if hosting %>
+                <% other_team = Seating::TEAMS.without(team).first %>
+                <%= button_to t(other_team == 1 ? ".move_to_team_one" : ".move_to_team_two"), games_player_path(player), method: :patch, params: { player: { team: other_team } }, class: "link-button -small" %>
+                <% if player.user != Current.user %>
+                  <%= button_to t(".kick"), games_player_path(player), method: :delete, class: "link-button -small -danger" %>
+                <% end %>
+              <% end %>
+            </li>
+          <% end %>
+
+          <% seating.invitations_in(team).each do |invitation| %>
+            <li class="player -invited">
+              <span class="avatar" aria-hidden="true"><%= names.initials(invitation.user) %></span>
+              <span class="name" dir="auto" title="<%= invitation.user.name %>"><%= invitation.user.name %></span>
+              <span class="status-badge"><%= t(".invited") %></span>
+              <% if invitation.managed_by?(Current.user) %>
+                <%= button_to t(".cancel_invitation"), game_invitation_path(game, invitation), method: :delete, class: "link-button -small -danger" %>
+              <% end %>
+            </li>
+          <% end %>
+
+          <% seating.free_in(team).times do %>
+            <li class="vacancy">
+              <%= link_to new_game_invitation_path(game, team:), class: "invite" do %>
+                <span class="plus" aria-hidden="true">+</span>
+                <span><%= t(".invite_friend") %></span>
+              <% end %>
+              <% if hosting %>
+                <%= button_to t(".add_bot"), game_bots_path(game), params: { team: }, class: "text-button" %>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
   </div>
+
+  <% others = seating.unseated + game.invitations.declined.includes(:user, :inviter).order(:updated_at) %>
+  <% if others.any? && !seating.full? %>
+    <ul class="replies">
+      <% others.each do |invitation| %>
+        <li class="reply">
+          <span><%= t(invitation.declined? ? ".declined" : ".no_seat_left", name: invitation.user.name) %></span>
+          <% if invitation.managed_by?(Current.user) %>
+            <%= button_to t(".clear"), game_invitation_path(game, invitation), method: :delete, class: "text-button" %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
 </div>

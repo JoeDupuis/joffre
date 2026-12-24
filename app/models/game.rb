@@ -1,4 +1,6 @@
 class Game < ApplicationRecord
+  self.ignored_columns += %w[ password_digest ]
+
   enum :status, { pending: 0, bidding: 1, playing: 2, done: 3, ended: 4 }
   SEATS = 4
   MINIMUM_BIDS = [ 5, 6, 7 ].freeze
@@ -6,10 +8,9 @@ class Game < ApplicationRecord
   INSULT = 5
   RULES = %w[ minimum_bid max_score all_players_pass_strategy insult_penalty dealer_can_match bidder_wins_double_finish ].freeze
   NAME_LIMIT = 60
+  CODE_CHARACTERS = [ *"A".."Z", *"2".."9" ].without("I", "L", "O").freeze
   enum :all_players_pass_strategy, { move_dealer: 0, dealer_must_bid: 1 }
-  has_secure_password validations: false
   broadcasts_refreshes
-  validates :password, confirmation: true, if: -> { password.present? }
 
   validate :startable, if: :starting?
   after_update :setup_bidding_phase!, if: :just_started_bidding?
@@ -17,6 +18,7 @@ class Game < ApplicationRecord
   belongs_to :rematch, class_name: "Game", optional: true
   has_one :original, class_name: "Game", foreign_key: :rematch_id, dependent: :nullify
   has_many :moves, dependent: :delete_all
+  has_many :invitations, dependent: :destroy
   has_many :players, dependent: :destroy
   has_many :users, through: :players
   has_many :cards, dependent: :destroy
@@ -37,6 +39,14 @@ class Game < ApplicationRecord
   def self.with_usual_rules(user)
     usual = user.owned_games.where.missing(:original).order(:id).last
     new(usual ? usual.slice(*RULES) : {})
+  end
+
+  def self.with_code(code)
+    find_by(game_code: code.gsub(/\s/, "").upcase) if code.present?
+  end
+
+  def seating
+    Seating.new(self)
   end
 
   def owner
@@ -96,9 +106,9 @@ class Game < ApplicationRecord
       raise ArgumentError, "Not a player in this game" unless players.exists?(user:)
       return rejoin_rematch!(user) if rematch
 
-      update!(rematch: Game.create!(slice(*RULES, "password_digest").merge(name: name.first(NAME_LIMIT))))
+      update!(rematch: Game.create!(slice(*RULES).merge(name: name.first(NAME_LIMIT))))
       ordered_players(dealer).each_with_index do |player, index|
-        seat = rematch.players.create!(user: player.user, team: player.team, dealer: index.zero?, owner: player.user == user, invited: true)
+        seat = rematch.players.create!(user: player.user, team: player.team, dealer: index.zero?, owner: player.user == user)
         GameInviteNotificationJob.perform_later(seat) unless seat.owner? || seat.user.bot?
       end
       rematch
@@ -129,28 +139,41 @@ class Game < ApplicationRecord
     !player.user.bot? && (!player.owner? || other_humans(player).any?)
   end
 
-  def seat_bots!(count)
+  def seat_bots!(count, team: nil)
     with_lock do
       raise ArgumentError, "Game has started" unless pending?
-      raise ArgumentError, "Game is full" if players.count >= SEATS
+      raise ArgumentError, "No free seat" unless seating.free_team(team)
 
-      [ count, SEATS - players.count ].min.times { players.create!(user: Bot.free_for(self), invited: true) }
+      seats = [ count, seating.free ].min
+      seats.times { players.create!(user: Bot.free_for(self), team: seating.free_team(team)) }
     end
   end
 
-  def invite_friend!(user)
+  def invite!(friend, by:, team: nil)
     with_lock do
-      raise ArgumentError, "Not a friend of the owner" unless replacement_candidates.include?(user)
+      raise ArgumentError, "Game has started" unless pending?
+      raise ArgumentError, "Not a player in this game" unless players.exists?(user: by)
+      raise ArgumentError, "Not a friend of the inviter" unless by.all_friends.include?(friend)
+      raise ArgumentError, "Already in this game" if players.exists?(user: friend)
 
-      players.create!(user:, invited: true).tap do |player|
-        GameInviteNotificationJob.perform_later(player)
-      end
+      invitation = invitations.find_or_initialize_by(user: friend)
+      raise ArgumentError, "Already invited" if invitation.persisted? && invitation.pending?
+
+      team = seating.free_team(team)
+      raise ArgumentError, "No free seat" unless team
+
+      invitation.update!(inviter: by, team:, status: :pending)
+      InvitationNotificationJob.perform_later(invitation)
+      invitation
     end
   end
 
-  def authenticate_for_join(password)
-    return true unless password_digest.present?
-    authenticate(password)
+  def accept_invitation!(user)
+    with_lock do
+      raise ArgumentError, "Not invited" unless invitations.pending.exists?(user:)
+
+      players.create!(user:)
+    end
   end
 
   def deal_cards!
@@ -446,7 +469,7 @@ class Game < ApplicationRecord
   end
 
   def rejoin_rematch!(user)
-    rematch.players.create!(user:, invited: true) unless rematch.players.exists?(user:)
+    rematch.players.create!(user:) unless rematch.players.exists?(user:)
     rematch
   end
 
@@ -459,6 +482,7 @@ class Game < ApplicationRecord
   end
 
   def setup_bidding_phase!
+    invitations.destroy_all
     assign_player_orders!
     deal_cards!
     Move.record!(self, :deal)
@@ -497,7 +521,7 @@ class Game < ApplicationRecord
 
   def generate_game_code
     self.game_code = loop do
-      code = SecureRandom.alphanumeric(6).upcase
+      code = SecureRandom.alphanumeric(6, chars: CODE_CHARACTERS)
       break code unless Game.exists?(game_code: code)
     end
   end

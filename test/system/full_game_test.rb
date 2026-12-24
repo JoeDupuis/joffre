@@ -179,20 +179,18 @@ class FullGameTest < ApplicationSystemTestCase
     assert_text "Welcome to Joffre"
   end
 
-  def set_up_game(max_score:, password: "secret", all_pass: nil)
+  def set_up_game(max_score:, all_pass: nil)
     code = nil
 
     as(:alice) do
       sign_in(:alice)
       click_on "New Game"
       fill_in "Name", with: "Friday night"
-      fill_in "Password (optional)", with: password
-      fill_in "Confirm Password", with: password
       fill_in "Target score", with: max_score
       select all_pass, from: "If all players pass" if all_pass
       click_on "Create Game"
       assert_selector "h1", text: "Friday night"
-      code = find(".value.-code").text
+      code = find(".share-game .code").text
     end
 
     SEATS.drop(1).each do |seat|
@@ -200,7 +198,6 @@ class FullGameTest < ApplicationSystemTestCase
         sign_in(seat)
         click_on "Join Game"
         fill_in "Game Code", with: code.downcase
-        fill_in "Password (if required)", with: password
         click_on "Join Game"
         assert_selector "h1", text: "Friday night"
       end

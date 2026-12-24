@@ -1,0 +1,14 @@
+.count-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  margin-left: 6px;
+  padding: 0 6px;
+  color: var(--cream);
+  background: var(--sash);
+  border-radius: 12px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1;
+}

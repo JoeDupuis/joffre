@@ -9,6 +9,8 @@ class Friendship < ApplicationRecord
   scope :accepted, -> { where(pending: false) }
   scope :involving, ->(user) { where(user:).or(where(friend: user)) }
 
+  after_create_commit -> { broadcast_refresh_later_to(friend, :games) }, if: :pending?
+
   def other(user)
     user_id == user.id ? friend_id : user_id
   end
@@ -16,7 +18,10 @@ class Friendship < ApplicationRecord
   def remove!
     return destroy! if pending?
 
-    transaction { Friendship.where(user: [ user, friend ], friend: [ user, friend ]).destroy_all }
+    transaction do
+      Friendship.where(user: [ user, friend ], friend: [ user, friend ]).destroy_all
+      Invitation.between(user, friend).destroy_all
+    end
   end
 
   def accept!

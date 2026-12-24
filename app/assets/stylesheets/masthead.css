@@ -35,7 +35,18 @@
     gap: var(--space-xs);
   }
 
+  & .link > .count-badge {
+    position: absolute;
+    top: -2px;
+    right: -4px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    font-size: 0.8125rem;
+  }
+
   & .link {
+    position: relative;
     display: inline-flex;
     align-items: center;
     min-height: 44px;

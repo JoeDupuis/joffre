@@ -11,6 +11,7 @@
 .error-display,
 .error-messages,
 .team-display .player,
+.people-list,
 .container.-narrow > form,
 .overlay {
   --fg: var(--ink);

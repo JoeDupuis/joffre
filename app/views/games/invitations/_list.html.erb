@@ -1,0 +1,16 @@
+<% if invitations.any? %>
+  <section class="invitations-section -waiting" id="game-invitations">
+    <h2 class="title"><%= t("games.invitations.title") %></h2>
+    <ul class="list">
+      <% invitations.each do |invitation| %>
+        <li class="item">
+          <div class="invitation-card">
+            <div class="content"><%= t("games.invitations.invited_by_html", name: tag.strong(invitation.inviter.name)) %></div>
+            <div class="content"><%= t("games.invitations.at_table", game: invitation.game.name, names: other_player_names(invitation.game)) %></div>
+            <div class="actions"><%= render "games/invitations/actions", invitation: %></div>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>

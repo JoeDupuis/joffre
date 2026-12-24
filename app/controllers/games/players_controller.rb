@@ -6,16 +6,17 @@ module Games
     before_action :ensure_game_not_started, only: [ :update ]
 
     def new
-      @game = Game.find_by(game_code: params[:game_code].upcase) if params[:game_code].present?
+      @game = Game.with_code(params[:game_code])
       return redirect_to @game if @game&.users&.include?(Current.user)
 
       flash.now[:alert] = failure_message if params[:game_code].present? && @game.nil?
       @player = Player.new(game: @game)
+      @invitation = Current.user.invitations.answerable.find_by(game: @game) if @game
     end
 
     def create
-      @game = Game.find_by(game_code: player_params[:game_code]&.upcase)
-      @player = Player.new(game: @game, user: Current.user, password: player_params[:password])
+      @game = Game.with_code(player_params[:game_code])
+      @player = Player.new(game: @game, user: Current.user)
 
       if @game ? @game.with_lock { @player.save } : @player.save
         redirect_to @game, notice: success_message(@player)
@@ -65,7 +66,7 @@ module Games
     end
 
     def player_params
-      params.require(:player).permit(:game_code, :password)
+      params.require(:player).permit(:game_code)
     end
 
     def update_player_params

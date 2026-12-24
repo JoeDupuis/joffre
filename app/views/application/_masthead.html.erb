@@ -2,8 +2,12 @@
   <%= link_to "Joffre", root_path, class: "wordmark" %>
   <% if Current.user %>
     <nav class="links">
-      <%= link_to t("games.index.title"), games_path, class: "link", aria: { current: ("page" if current_page?(games_path)) } %>
-      <%= link_to t("friendships.index.title"), friendships_path, class: "link", aria: { current: ("page" if current_page?(friendships_path)) } %>
+      <%= link_to games_path, class: "link", aria: { current: ("page" if current_page?(games_path)) } do %>
+        <%= t("games.index.title") %> <%= count_badge(Current.user.invitations.answerable.count) %>
+      <% end %>
+      <%= link_to friendships_path, class: "link", aria: { current: ("page" if current_page?(friendships_path)) } do %>
+        <%= t("friendships.index.title") %> <%= count_badge(Current.user.received_friend_requests.count) %>
+      <% end %>
     </nav>
   <% end %>
 </header>

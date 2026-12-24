@@ -11,16 +11,6 @@
     </div>
 
     <div class="form-field">
-      <%= form.label :password, t(".password") %>
-      <%= game_password_field form, :password, placeholder: t(".password_placeholder") %>
-    </div>
-
-    <div class="form-field">
-      <%= form.label :password_confirmation, t(".password_confirmation") %>
-      <%= game_password_field form, :password_confirmation %>
-    </div>
-
-    <div class="form-field">
       <%= form.label :minimum_bid, t(".starting_bid") %>
       <%= form.select :minimum_bid, Game::MINIMUM_BIDS %>
     </div>

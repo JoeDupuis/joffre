@@ -18,7 +18,7 @@ Rails.application.routes.draw do
       resource :rematch, only: [ :create ]
       resource :hiding, only: [ :create ]
       resources :replacements, only: [ :create ]
-      resources :invitations, only: [ :create ]
+      resources :invitations, only: [ :new, :create, :update, :destroy ]
       resources :bots, only: [ :create ]
     end
   end

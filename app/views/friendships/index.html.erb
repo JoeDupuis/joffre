@@ -49,6 +49,8 @@
     <% end %>
   </div>
 
+  <%= render "friendships/played_with", people: @played_with, hint: t(".played_with_hint") %>
+
   <div class="section">
     <h2><%= t(".sent") %></h2>
     <% if @sent_requests.any? %>

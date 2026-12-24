@@ -56,10 +56,6 @@ form {
     cursor: pointer;
   }
 
-  & input.-masked {
-    -webkit-text-security: disc;
-  }
-
   & select option {
     background: #fff;
     color: var(--ink);

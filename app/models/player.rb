@@ -10,17 +10,16 @@ class Player < ApplicationRecord
 
   PRESENCE_WINDOW = 20.seconds
 
-  attr_accessor :password, :invited
-
   validates :user_id, uniqueness: { scope: :game_id, message: :already_joined }
   validates :game, presence: { message: :invalid_code }
   validates :team, inclusion: { in: [ 1, 2 ], allow_nil: true }
   validates :dealer, uniqueness: { scope: :game_id, if: :dealer?, message: :dealer_taken }
   validate :game_not_full, on: :create
-  validate :correct_password, on: :create, unless: -> { owner? || invited }
   validate :game_not_started, on: :create
 
   before_create :assign_team
+  after_create :use_up_invitation
+  after_destroy :withdraw_sent_invitations
   after_commit :refresh_game_lists, if: -> { destroyed? || saved_change_to_user_id? }
 
   scope :owner, -> { where(owner: true) }
@@ -54,26 +53,28 @@ class Player < ApplicationRecord
   private
 
   def refresh_game_lists
-    User.where(id: [ user_id, user_id_previously_was ].compact.uniq).each { |member| broadcast_refresh_later_to(member, :games) }
+    invitees = Invitation.pending.where(game_id:).pluck(:user_id)
+    User.where(id: [ user_id, user_id_previously_was, *invitees ].compact.uniq).each { |member| broadcast_refresh_later_to(member, :games) }
+  end
+
+  def use_up_invitation
+    game.invitations.where(user:).destroy_all
+  end
+
+  def withdraw_sent_invitations
+    Invitation.where(game_id:, inviter_id: user_id).destroy_all
   end
 
   def assign_team
     return if game.nil? || team
 
-    self.team = game.players.team_one.count < 2 ? 1 : 2
+    self.team = game.seating.team_for(user)
   end
 
   def game_not_full
     return unless game
 
     errors.add(:game, :full) if game.players.count >= 4
-  end
-
-  def correct_password
-    return unless game
-    return if game.authenticate_for_join(password)
-
-    errors.add(:password, :invalid)
   end
 
   def game_not_started

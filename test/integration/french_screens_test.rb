@@ -46,8 +46,11 @@ class FrenchScreensTest < ActionDispatch::IntegrationTest
     get new_friendship_path
     assert_select "h1", "Envoyer une demande d’ami"
 
+    get new_game_invitation_path(games(:one))
+    assert_select "h1", "Inviter à Game One"
+
     get game_path(games(:one))
-    assert_select ".game-settings .label", "Code de la partie"
+    assert_select ".share-game .code-row span", "Code de la partie"
     assert_select ".team-display .title", "Équipes (#{games(:one).players.count}/4 joueurs)"
   end
 
@@ -56,7 +59,7 @@ class FrenchScreensTest < ActionDispatch::IntegrationTest
     user.update!(locale: "fr")
     sign_in_as(user)
 
-    post games_players_path, params: { player: { game_code: "ZZZZZZ", password: "" } }
+    post games_players_path, params: { player: { game_code: "ZZZZZZ" } }
 
     assert_response :unprocessable_entity
     assert_select ".error-display li", "Partie introuvable : vérifiez le code"

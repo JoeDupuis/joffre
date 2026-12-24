@@ -117,6 +117,9 @@ en:
     invite:
       title: "%{game}: you're in"
       body: "%{owner} added you to the game."
+    invitation:
+      title: "%{inviter} invited you to play"
+      body: "Join or decline: %{game}"
     turn:
       title: "%{game}: your turn"
       bid: "Time to make your bid."
@@ -194,7 +197,12 @@ en:
       body_html: "You can reset your password within the next 15 minutes on %{link}."
       body: "You can reset your password within the next 15 minutes on this password reset page:"
   friendships:
+    played_with:
+      title: "People you've played with recently"
+      add: "Add friend"
+      add_person: "Add %{name} as a friend"
     index:
+      played_with_hint: "Add them as a friend to invite them again."
       remove: "Remove friend"
       remove_confirm: "Remove %{name} from your friends?"
       title: "Friends"
@@ -224,6 +232,8 @@ en:
       share_code: "Share this code:"
       your_email_html: "Your email: %{email}"
     create:
+      now_friends: "You are now friends with %{name}"
+      not_played_with: "That person can't be added. You may already be friends, or have a request waiting."
       rate_limited: "Too many invitations sent. Please wait before sending more."
       blank: "Please enter an email address or friend code"
       not_found: "User not found with that email or friend code"

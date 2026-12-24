@@ -1,0 +1,45 @@
+.people-list {
+  margin: 0;
+  padding: 0 var(--space-md);
+  list-style: none;
+  border-radius: 14px;
+  box-shadow: 0 4px 0 rgba(4, 41, 44, 0.35);
+
+  & > .person {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs) var(--space-sm);
+    min-height: 64px;
+    margin: 0;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--line);
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    & > .name {
+      flex: 1 1 8rem;
+      min-width: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1.2;
+      overflow-wrap: anywhere;
+    }
+
+    & > .status-badge {
+      margin: 0;
+    }
+
+    & > form {
+      margin: 0;
+    }
+
+    & .link-button {
+      min-height: 44px;
+      padding: 8px 18px;
+      font-size: 1rem;
+    }
+  }
+}

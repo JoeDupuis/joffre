@@ -18,6 +18,10 @@ module ApplicationHelper
     )
   end
 
+  def count_badge(count)
+    tag.span(count, class: "count-badge") if count.positive?
+  end
+
   def current_git_branch
     return nil unless Rails.env.development?
 

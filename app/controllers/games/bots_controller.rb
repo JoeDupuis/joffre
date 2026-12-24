@@ -5,7 +5,7 @@ module Games
     before_action :require_owner
 
     def create
-      @game.seat_bots!(params[:fill] ? Game::SEATS : 1)
+      @game.seat_bots!(params[:fill] ? Game::SEATS : 1, team: params[:team].to_i)
       redirect_to @game, notice: success_message
     rescue ArgumentError, ActiveRecord::RecordInvalid
       redirect_to @game, alert: failure_message
