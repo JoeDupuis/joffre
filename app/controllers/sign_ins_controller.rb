@@ -2,6 +2,7 @@ class SignInsController < ApplicationController
   allow_unauthenticated_access
   rate_limit to: 20, within: 3.minutes, with: -> { redirect_to new_session_path, alert: t("rate_limited") }
   before_action :require_link
+  before_action :check_where_it_was_asked
 
   def show
     @user = link.account || new_account
@@ -40,6 +41,11 @@ class SignInsController < ApplicationController
 
   def require_link
     refuse_link unless link
+  end
+
+  def check_where_it_was_asked
+    @asked_here = session[:sign_in_link_id] == link.id
+    @code = link.code_from(params[:token]) unless @asked_here
   end
 
   def refuse_link

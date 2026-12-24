@@ -308,6 +308,11 @@ fr:
       intro: "Touchez le bouton pour commencer à jouer sur cet appareil."
       other_browser: "Pour vous connecter facilement plus tard, ouvrez ce lien dans Safari ou Chrome avant de toucher le bouton."
       submit: "Se connecter"
+      here: "Se connecter ici"
+      asked_elsewhere: "Vous avez demandé ce courriel dans une autre application ou un autre navigateur. Vous pouvez vous connecter ici, ou terminer là où vous avez commencé."
+      finish: "Pour terminer là où vous avez commencé, retournez-y et entrez ce code :"
+      copy: "Copier le code"
+      copied: "Copié"
       welcome: "Bienvenue au Joffre!"
       name: "Quel nom les autres joueurs verront-ils?"
       start: "Commencer à jouer"
@@ -517,6 +522,8 @@ fr:
       failure: "Essayez une autre adresse courriel ou un autre mot de passe."
     destroy:
       success: "Vous êtes déconnecté."
+  real_browser:
+    open: "Ouvrir dans votre navigateur"
   sign_in_requests:
     expired: "Ce code a déjà servi ou a expiré. Demandez un nouveau courriel."
     human_check:

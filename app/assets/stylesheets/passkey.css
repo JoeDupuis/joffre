@@ -46,6 +46,16 @@
     margin-top: var(--space-sm);
   }
 
+  & > .big-code {
+    display: block;
+    margin: 0 0 var(--space-md);
+    font-size: 2.5rem;
+    letter-spacing: 0.15em;
+    line-height: 1.2;
+    text-align: center;
+    user-select: all;
+  }
+
   & > .list {
     margin: 0 0 var(--space-md);
     padding: 0;
@@ -124,6 +134,10 @@
     margin: 0 0 var(--space-md);
     font-size: 1.1875rem;
   }
+}
+
+.container.-narrow > form + .passkey-panel {
+  margin-top: var(--space-lg);
 }
 
 .container.-narrow > form > .note + .form-field {
