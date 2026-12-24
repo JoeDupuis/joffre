@@ -227,6 +227,8 @@ fr:
     picker:
       add: "Ajouter une photo"
       change: "Changer la photo"
+      take: "Prendre une photo"
+      choose: "Choisir une photo"
       optional: "Facultatif. Les autres joueurs la voient à côté de votre nom."
       title: "Placez votre visage dans le cercle"
       zoom: "Zoom"

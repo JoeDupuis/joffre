@@ -1,5 +1,5 @@
 <%# locals: (user:, submit: false, optional: false) -%>
-<div class="photo-picker" data-controller="photo" data-photo-submit-value="<%= submit %>" data-photo-change-label-value="<%= t("photos.picker.change") %>" data-photo-unreadable-value="<%= t("photos.picker.unreadable") %>" data-photo-unsent-value="<%= t("photos.picker.unsent") %>" data-action="turbo:submit-end@document->photo#submitted">
+<div class="photo-picker" data-controller="photo" data-photo-submit-value="<%= submit %>" data-photo-unreadable-value="<%= t("photos.picker.unreadable") %>" data-photo-unsent-value="<%= t("photos.picker.unsent") %>" data-action="turbo:submit-end@document->photo#submitted">
   <span class="avatar" aria-hidden="true">
     <% if user.persisted? %>
       <%= PlayerNames.new([ user ]).initials(user) %>
@@ -9,9 +9,14 @@
     <%= tag.img src: (player_photo_path(user.photo_key) if user.photo_key), alt: "", class: "photo", hidden: !user.photo_key, data: { photo_target: "preview" } %>
   </span>
   <div class="choice">
+    <label class="button -camera <%= "-secondary" if optional %>">
+      <input type="file" accept="image/*" capture="user" class="file" data-action="photo#open">
+      <svg class="camera" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h4l1.6-2.5h5.8l1.6 2.5h4v12h-17z" /><circle cx="12" cy="13" r="3.6" /></svg>
+      <span><%= t("photos.picker.take") %></span>
+    </label>
     <label class="button -secondary">
-      <input type="file" accept="image/*" class="file" data-photo-target="chooser" data-action="photo#open">
-      <span data-photo-target="label"><%= t(user.photo_key ? "photos.picker.change" : "photos.picker.add") %></span>
+      <input type="file" accept="image/*" class="file" data-action="photo#open">
+      <span><%= t("photos.picker.choose") %></span>
     </label>
     <% if optional %>
       <small class="help"><%= t("photos.picker.optional") %></small>

@@ -3,12 +3,12 @@ import { Controller } from "@hotwired/stimulus"
 const OUTPUT = 512
 
 export default class extends Controller {
-  static targets = ["chooser", "field", "preview", "label", "problem", "dialog", "stage", "picture", "zoom"]
-  static values = { submit: Boolean, changeLabel: String, unreadable: String, unsent: String }
+  static targets = ["field", "preview", "problem", "dialog", "stage", "picture", "zoom"]
+  static values = { submit: Boolean, unreadable: String, unsent: String }
 
   initialize() {
     this.pointers = new Map()
-    this.saved = { src: this.previewTarget.getAttribute("src"), label: this.labelTarget.textContent }
+    this.savedSrc = this.previewTarget.getAttribute("src")
   }
 
   disconnect() {
@@ -17,9 +17,9 @@ export default class extends Controller {
     URL.revokeObjectURL(this.previewUrl)
   }
 
-  async open() {
-    const file = this.chooserTarget.files[0]
-    this.chooserTarget.value = ""
+  async open({ target }) {
+    const file = target.files[0]
+    target.value = ""
     if (!file) return
 
     this.problemTarget.hidden = true
@@ -160,10 +160,9 @@ export default class extends Controller {
   submitted({ target, detail: { success } }) {
     if (success || !this.submitValue || target !== this.fieldTarget.form) return
 
-    this.previewTarget.hidden = !this.saved.src
-    if (this.saved.src) this.previewTarget.src = this.saved.src
+    this.previewTarget.hidden = !this.savedSrc
+    if (this.savedSrc) this.previewTarget.src = this.savedSrc
     else this.previewTarget.removeAttribute("src")
-    this.labelTarget.textContent = this.saved.label
     this.complain(this.unsentValue)
   }
 
@@ -177,7 +176,6 @@ export default class extends Controller {
     this.previewUrl = URL.createObjectURL(blob)
     this.previewTarget.src = this.previewUrl
     this.previewTarget.hidden = false
-    this.labelTarget.textContent = this.changeLabelValue
   }
 
   cancel() {

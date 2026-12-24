@@ -68,12 +68,31 @@
   }
 
   & > .choice {
-    flex: 1 1 150px;
+    flex: 1 1 170px;
     min-width: 0;
+    display: grid;
+    gap: 10px;
 
     & > .button {
       position: relative;
       margin: 0;
+      padding-inline: 12px;
+
+      &.-camera {
+        @media not (any-pointer: coarse) {
+          display: none;
+        }
+      }
+
+      & > .camera {
+        flex: none;
+        width: 26px;
+        height: 26px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linejoin: round;
+      }
 
       &:has(:focus-visible) {
         outline: 3px solid var(--focus);
@@ -92,8 +111,6 @@
     }
 
     & > .help {
-      display: block;
-      margin-top: var(--space-sm);
       font-size: 0.9375rem;
       line-height: 1.4;
       color: var(--fg-dim);
