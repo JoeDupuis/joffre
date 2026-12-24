@@ -15,16 +15,10 @@ class BrowserTrace
   ERROR = /\A[A-Z][\w ]{0,59}\z/
   LEVEL = /\A(?:debug|log|info|warn|error)\z/
   PLACE = /\A[\w.-]{1,60}\.js:\d{1,7}:\d{1,7}\z/
-  QUOTED = /(?<!\w)(?:".*(?:"|\z)|'(?:[^']|(?<=\w)'(?=\w))*(?:'|\z)|`[^`]*(?:`|\z)|“[^”]*(?:”|\z)|‘[^’]*(?:’|\z)|«[^»]*(?:»|\z))/
-  CODE_QUOTED = /\A.(?:[\w$]+(?:[.#][\w$]+)+|[a-z]+(?:[A-Z][a-z]*)+).\z/
-  CODE = /(?<![A-Za-z0-9])(?:\d[\d ]{2,}\d|[A-Z0-9]{6}|[A-Z0-9]{8}|(?=[A-Za-z]*\d)(?:[A-Za-z0-9]{6}|[A-Za-z0-9]{8}))(?![A-Za-z0-9])/
-  ADDRESS = /\S+@\S*/
   BOT = /bot\b|crawl|spider|preview|lighthouse/i
   MOST_ROWS = 100
   MOST_VISITOR_ROWS = 25
   LARGEST = 1.day.in_milliseconds
-  PATH_PART = %r{(?<=/)[^/\s]+}
-  PLAIN_PART = /\A(?:[a-z_-]{1,30}(?:\.(?:js|css|svg|png|mp3|woff2))?|\d{1,18})[:,.;)]?\z/
 
   class << self
     def record(sent, user:, user_agent:)
@@ -40,11 +34,11 @@ class BrowserTrace
     end
 
     def clean(text)
-      Redactor.clean(text).gsub(PATH_PART) { |part| part.match?(PLAIN_PART) ? part : "[hidden]" }.truncate(200)
+      Redactor.clean_path(text).truncate(200)
     end
 
     def clean_words(text)
-      clean(text.first(1000).gsub(QUOTED) { |quoted| quoted.match?(CODE_QUOTED) ? quoted : "[hidden]" }.gsub(ADDRESS, "[email]").gsub(CODE, "[hidden]").squish)
+      Redactor.clean_words(text.first(1000)).truncate(200)
     end
   end
 

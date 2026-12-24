@@ -7,6 +7,10 @@ Rails.application.configure do
   config.x.traces.secret_access_key = ENV["TRACES_R2_SECRET_ACCESS_KEY"]
 
   config.middleware.insert_after ActionDispatch::RequestId, Tracing::Requests
+
+  config.after_initialize do
+    Rails.logger.broadcasts.each { |logger| logger.extend(Tracing::ServerLog) } if config.x.traces.on
+  end
 end
 
 Tracing::Spans.subscribe

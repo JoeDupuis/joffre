@@ -1,8 +1,7 @@
 class TraceFile
-  NAME = /\A\d{4}-\d\d-\d\dT\d{4}(?:-visitors)?\.jsonl\z/
+  NAME = /\A\d{4}-\d\d-\d\dT\d{4}(?:-(?<part>visitors|logs|errors))?\.jsonl\z/
   KEPT = 30.days
-  MOST_KEPT = 500.megabytes
-  MOST_KEPT_OF_VISITORS = 100.megabytes
+  MOST_KEPT = { nil => 500.megabytes, "visitors" => 100.megabytes, "logs" => 200.megabytes, "errors" => 100.megabytes }.freeze
   SENT_AT_ONCE = 100
   STILL_WRITING = 1.minute
 
@@ -21,8 +20,8 @@ class TraceFile
     end
 
     def prune
-      visitors, others = all.partition(&:visitors?)
-      { visitors => MOST_KEPT_OF_VISITORS, others => MOST_KEPT }.each do |files, room|
+      all.group_by(&:part).each do |part, files|
+        room = MOST_KEPT.fetch(part)
         files.reverse_each do |file|
           room -= file.size
           file.delete if file.expired? || room.negative?
@@ -39,8 +38,8 @@ class TraceFile
     path.basename.to_s
   end
 
-  def visitors?
-    name.end_with?("-visitors.jsonl")
+  def part
+    name[NAME, "part"]
   end
 
   def size

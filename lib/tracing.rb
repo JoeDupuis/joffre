@@ -1,5 +1,6 @@
 require "tracing/trace"
 require "tracing/log"
+require "tracing/server_log"
 require "tracing/requests"
 require "tracing/jobs"
 require "tracing/outside_calls"
@@ -46,6 +47,10 @@ module Tracing
 
     def note(kind, name, **fields)
       safely { Log.write(Trace.new(kind:, name:, **fields).row) } if on?
+    end
+
+    def keep(part)
+      safely { Log.append(yield, part:) } if on?
     end
 
     def safely

@@ -89,7 +89,37 @@ class ErrorReportTest < ActiveSupport::TestCase
     assert_nil report.latest_event.user
   end
 
+  test "every error is copied for the bucket, and again once the browser adds its steps" do
+    with_traces do
+      user = users(:one)
+      ErrorReport.record(failure, source: "GamesController#show", user:, page: "GET /games/12", request_id: "abc")
+      ErrorReport.record_from_browser(name: "Request answered 500", request_id: "abc", user:, screen: "400x800", steps: [ [ 3, "tap button.slot in form /games/12/plays" ], [ 1, "POST /games/12/plays 500 in 1234 ms" ] ])
+
+      first, second = copies
+      assert_equal [ "server", "RuntimeError", "boom", "GamesController#show", user.id, "GET /games/12", "abc" ], first.values_at("kind", "name", "message", "source", "user", "page", "id")
+      assert_match(/error_report_test\.rb:\d+/, first["backtrace"].first)
+      assert_equal first["event"], second["event"]
+      assert_equal [ [ 3, "tap button.slot in form /games/12/plays" ], [ 1, "POST /games/12/plays 500 in 1234 ms" ] ], second["steps"].map(&:values)
+    end
+  end
+
+  test "copies for the bucket leave out typed text, names, emails and codes" do
+    with_traces do
+      ErrorReport.record_feedback("Bob keeps cheating", user: users(:one), page: "/games/12")
+      ErrorReport.record_from_browser(name: "SyntaxError", message: %(Unexpected "Bob said hi" from bob@example.com code 482913), stack: "SyntaxError: Unexpected \"Bob said hi\"\n    at read (https://joffre.test/assets/controllers/chat_controller-0a1b2c3d.js:12:34)", page: "/join/ABCD1234")
+
+      feedback, error = copies
+      assert_equal [ "feedback", "[hidden]", users(:one).id ], feedback.values_at("kind", "message", "user")
+      assert_equal [ "SyntaxError: Unexpected [hidden]", "at read (controllers/chat_controller.js:12:34)" ], error["backtrace"]
+      assert_no_match(/Bob|bob@|482913|ABCD1234|#{users(:one).name}/, copies.to_json)
+    end
+  end
+
   private
+
+  def copies
+    Tracing.directory.glob("*-errors.jsonl").sort.flat_map { |path| path.readlines.map { |line| JSON.parse(line) } }
+  end
 
   def failure
     raise "boom"

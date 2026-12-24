@@ -72,13 +72,17 @@ class ErrorReport < ApplicationRecord
         new_report.last_occurred_at = Time.current
       end
       message = Redactor.clean(message).truncate(MESSAGE_LIMIT) unless kind == :feedback
-      report.events.create!(message:, backtrace:, steps: ErrorEvent.steps_from(steps), **context)
+      event = report.events.create!(message:, backtrace:, steps: ErrorEvent.steps_from(steps), **context)
       report.occurred!(message:, backtrace:, source:)
+      event.copy_to_bucket
       report
     end
 
     def add_steps(request_id, user: nil, steps: [], screen: nil, **)
-      ErrorEvent.find_by(request_id:, user:)&.update!(steps: ErrorEvent.steps_from(steps), screen:)
+      event = ErrorEvent.find_by(request_id:, user:)
+      event&.update!(steps: ErrorEvent.steps_from(steps), screen:)
+      event&.copy_to_bucket
+      event
     end
 
     def readable_stack(stack)

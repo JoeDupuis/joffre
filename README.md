@@ -83,17 +83,26 @@ In production every request, background job, live connection and browser event l
 
 What may be recorded is a fixed list, `Tracing::Trace::FIELDS`; anything else is dropped. Players and games are ids. Chat, typed text, emails, tokens, sign-in codes, invite codes and values inside queries are never kept. The table's "still here" pings, the minute by minute bot check, health checks and the trace uploads themselves are skipped. Console and error text is shortened and cleaned: emails, addresses, codes and quoted words are hidden, and objects are named by their type. A message shown on screen is saved as its translation key. A visit without a player is kept in the browser, and sent only once something fails, a form is sent, a passkey is tried or the person signs in; known bots are left out. Those rows have tighter limits and their own files (`-visitors`), so they can't crowd out players. A random `visit` number, kept until the tab closes, ties together what one tab did before and after sign-in. If tracing fails, the page carries on.
 
-The app only writes to the bucket and never serves traces. To query them, install [DuckDB](https://duckdb.org) and use a separate read-only key for that bucket:
+Two more kinds of files go to the same bucket the same way, with the same 30 days, so a problem can be looked into without opening a connection to the server:
+
+- `HHMM-errors.jsonl.gz`: every error report from the server and from browsers, with its message, backtrace, page, device, last steps, and the player and game as ids. The words of a "Something wrong?" message are left out; an admin reads those in the app. When the browser adds its steps to a server error, the same `event` is written a second time
+- `HHMM-logs.jsonl.gz`: a copy of what Rails logs. Submitted values, quoted text, emails, codes, tokens, network addresses and unusual parts of page addresses become `[hidden]`; record ids stay. `id` is the request or job id, the same as in the traces
+
+The container's own output is unchanged and still goes to journald, unshortened. What Rails doesn't log itself (Thruster, Puma's start-up, a container that can't boot, the photo sidecar) is only there, and so are the last minutes if the app dies and doesn't come back.
+
+The app only writes to the bucket and never serves what is in it. To query them, install [DuckDB](https://duckdb.org) and use a separate read-only key for that bucket:
 
 ```sh
 export JOFFRE_TRACES_ACCOUNT_ID=... JOFFRE_TRACES_KEY_ID=... JOFFRE_TRACES_SECRET=...
 DAYS=7 duckdb -init docs/traces.sql
 ```
 
-This loads the last days into three tables. Times are in milliseconds, and the newest lines arrive within about 10 minutes.
+This loads the last days into these tables. Times are in milliseconds, and the newest lines arrive within about 10 minutes.
 
 - `traces`: one row per thing that happened. `kind` is `request`, `job`, `cable` or `browser`
 - `spans`: what happened inside each one (`sql`, `view`, `partial`, `http`, `enqueue`), with `at` counted from its start
+- `errors`: one row per time an error happened
+- `logs`: one row per message in the server log
 - `trips`: each browser request next to its server request, with the tap before it and the time lost on the network
 
 ```sql
@@ -111,6 +120,9 @@ SELECT time, name, error, detail, message, tap, path, ms FROM traces WHERE visit
 -- quiet endings and errors in browsers
 SELECT name, error, detail, message, device, count(*) FROM traces
 WHERE kind = 'browser' AND (error IS NOT NULL OR message IS NOT NULL OR level IN ('warn', 'error')) GROUP BY ALL ORDER BY count(*) DESC;
+
+-- the server log of one request
+SELECT time, level, text FROM logs WHERE id = '<id>' ORDER BY time;
 
 -- the timeline inside one request
 SELECT * FROM spans WHERE id = '<id>' ORDER BY "at";
