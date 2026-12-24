@@ -3,6 +3,7 @@ import WebKit
 
 final class MainViewController: UIViewController {
     private let site = URL(string: Bundle.main.object(forInfoDictionaryKey: "JoffreSite") as! String)!
+    private let otherSite = URL(string: Bundle.main.object(forInfoDictionaryKey: "JoffreOtherSite") as! String)!
 
     private lazy var page = makePage()
     private let topStrip = UIView()
@@ -118,7 +119,7 @@ final class MainViewController: UIViewController {
     }
 
     private func ours(_ url: URL?) -> Bool {
-        url?.scheme == site.scheme && url?.host() == site.host() && url?.port == site.port
+        [site, otherSite].contains { url?.scheme == $0.scheme && url?.host() == $0.host() && url?.port == $0.port }
     }
 
     private func openOutside(_ url: URL) {
