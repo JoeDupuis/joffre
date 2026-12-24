@@ -185,7 +185,7 @@ fr:
       title: "%{game} : à vous de jouer"
       bid: "C’est à vous de miser."
       play: "C’est à vous de jouer une carte."
-      new_hand: "Nouvelle donne. Vous misez en premier."
+      new_hand: "Nouvelle main. Vous misez en premier."
       messages:
         one: "1 nouveau message."
         other: "%{count} nouveaux messages."

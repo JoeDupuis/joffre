@@ -37,7 +37,7 @@ fr:
         name: "Le brasseur peut égaler"
         description: "Le brasseur peut remporter la mise en égalant la plus haute."
       bidder_wins_double_finish:
-        name: "Le preneur gagne en cas de double arrivée"
+        name: "Le preneur gagne si les deux équipes finissent ensemble"
         description: "Si les deux équipes atteignent le score dans la même main, celle qui a pris la mise gagne."
     hidings:
       create:
@@ -247,7 +247,7 @@ fr:
       made: "✓"
       set: "✗"
     rules:
-      maximum_ends_bidding: "Une mise de %{max} clôt aussitôt les enchères."
+      maximum_ends_bidding: "Une mise de %{max} met fin aux mises tout de suite."
       dealer_can_match: "Le brasseur peut remporter la mise en égalant la plus haute."
       insult_penalty: "Si le 0 brun remporte une levée contenant le 0 rouge, l’équipe qui a joué le 0 rouge perd 5 points."
       bidder_wins_double_finish: "Si les deux équipes atteignent le score dans la même main, celle qui a pris la mise gagne."
@@ -262,7 +262,7 @@ fr:
         dealer_must_bid: "Si tout le monde passe, le brasseur doit miser."
       play: "Jouer les cartes"
       play_body: "La couleur de la toute première carte jouée devient l’atout pour la main entière. Fournissez la couleur demandée si vous le pouvez ; le plus haut atout remporte la levée, sinon la plus haute carte de la couleur demandée."
-      scoring: "Le décompte"
+      scoring: "Les points"
       scoring_items:
         - "Chaque levée gagnée = 1 point."
         - "Le 0 rouge vaut +5 à qui remporte sa levée."
