@@ -7,7 +7,8 @@ class ProblemsController < ApplicationController
 
   def create
     details = parsed_details
-    ErrorReport.record_feedback(
+    ErrorReport.record_message(
+      params[:kind] == "idea" ? :idea : :feedback,
       params[:message].to_s.strip.first(ErrorReport::MESSAGE_LIMIT),
       user: Current.user,
       game: @game,
@@ -27,9 +28,15 @@ class ProblemsController < ApplicationController
   end
 
   def place
-    @game ? game_path(@game) : settings_path
+    return game_path(@game) if @game
+
+    from_home? ? root_path : settings_path
   end
-  helper_method :place
+
+  def from_home?
+    params[:from] == "home"
+  end
+  helper_method :place, :from_home?
 
   def parsed_details
     details = JSON.parse(params[:details].to_s.first(GlitchesController::SIZE_LIMIT))
