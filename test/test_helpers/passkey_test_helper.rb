@@ -15,7 +15,7 @@ module PasskeyTestHelper
 
   def sign_in_with_passkey(client, user, user_verified: true, user_handle: user.reload.passkey_handle)
     post options_passkey_session_path, as: :json
-    credential = client.get(challenge: response.parsed_body["challenge"], user_verified:, user_handle: WebAuthn.configuration.encoder.decode(user_handle))
+    credential = client.get(challenge: response.parsed_body["challenge"], rp_id: URI(ORIGIN).host, user_verified:, user_handle: WebAuthn.configuration.encoder.decode(user_handle))
     post passkey_session_path, params: { credential: }, as: :json
     credential
   end

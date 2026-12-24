@@ -67,7 +67,8 @@ class ProblemsTest < ApplicationSystemTestCase
 
   test "a player says what went wrong from the table" do
     find(".topbar [data-action='table#openMenu']").click
-    click_on "Something wrong?"
+    click_on "Feedback"
+    choose "Something’s broken"
     fill_in "message", with: "The cards jumped"
     click_on "Send"
 
