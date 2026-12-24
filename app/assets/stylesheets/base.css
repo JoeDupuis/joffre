@@ -86,6 +86,10 @@ a {
     display: flex;
     width: 100%;
   }
+
+  & > .button[hidden] {
+    display: none;
+  }
 }
 
 .dashboard {

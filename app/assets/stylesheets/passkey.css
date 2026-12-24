@@ -84,28 +84,22 @@
   }
 }
 
-.passkey-sign-in {
-  margin: 0 0 var(--space-md);
+.passkey-problem {
+  margin: var(--space-md) 0;
+  font-size: 1.125rem;
+  font-weight: 600;
   text-align: center;
-
-  & > .button {
-    width: 100%;
-  }
-
-  & > .button[hidden] {
-    display: none;
-  }
-
-  & > .problem {
-    margin: var(--space-md) 0 0;
-    font-size: 1.125rem;
-    font-weight: 600;
-  }
 }
 
 .email-instead {
   & > .text-button {
+    display: flex;
+    margin: var(--space-sm) 0 0;
     list-style: none;
+  }
+
+  &[open] > .text-button {
+    display: none;
   }
 
   & > .text-button::-webkit-details-marker {

@@ -78,7 +78,7 @@ class PasskeysControllerTest < ActionDispatch::IntegrationTest
     delete session_path
 
     get new_session_path
-    assert_select ".passkey-sign-in.-primary", 0
+    assert_select ".button.-large", 0
   end
 
   test "the account page lists passkeys by device" do

@@ -1,22 +1,22 @@
 import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
-import { canUsePasskeys, onPhone } from "passkey_browser"
+import { canUsePasskeys } from "passkey_browser"
 
 const TOO_FAST_TO_BE_A_PERSON = 700
 const LONGEST_WAIT = 500
 
 export default class extends Controller {
-  static targets = ["button", "problem"]
+  static targets = ["button", "problem", "email"]
   static values = { optionsUrl: String, url: String, canceled: String, failed: String, suggest: Boolean, already: String, unavailable: String, optional: Boolean }
 
   async connect() {
     const usable = await canUsePasskeys()
     if (!this.element.isConnected) return
+    this.buttonTarget.hidden = !usable
     if (usable) return this.suggest()
 
     window.problems?.happened?.("passkey unavailable")
-    this.buttonTarget.hidden = true
-    if (onPhone || !this.optionalValue) this.explain(this.unavailableValue)
+    if (!this.optionalValue) this.explain(this.unavailableValue)
   }
 
   disconnect() {
@@ -51,7 +51,6 @@ export default class extends Controller {
     this.suggestion?.abort()
     await Promise.race([ this.suggesting, new Promise((resolve) => setTimeout(resolve, LONGEST_WAIT)) ])
     await this.run((options) => this.ask(options))
-    if (this.element.isConnected && !this.buttonTarget.disabled) this.suggest()
   }
 
   async ask(options, request = {}) {
@@ -128,6 +127,12 @@ export default class extends Controller {
   explain(message) {
     this.problemTarget.textContent = message
     this.problemTarget.hidden = false
+    if (this.hasEmailTarget) this.goToEmail()
+  }
+
+  goToEmail() {
+    this.emailTarget.closest("details")?.setAttribute("open", "")
+    this.emailTarget.focus()
   }
 
   async post(url, body = {}, signal = undefined) {

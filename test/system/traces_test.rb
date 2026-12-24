@@ -60,8 +60,8 @@ class TracesTest < ApplicationSystemTestCase
         window.dispatchEvent(new ErrorEvent("error", { error: new TypeError("nothing here"), message: "nothing here" }))
         document.dispatchEvent(new Event("visibilitychange"))
       JS
-      click_on "Biometric unlock"
-      assert_text "sign in with your email first"
+      click_on "Already turned on biometric unlock?"
+      assert_text "Use your email this time"
       page.execute_script("traces.flush()")
       wait_for_rows("message")
 
@@ -69,7 +69,7 @@ class TracesTest < ApplicationSystemTestCase
       ended = rows.find { |row| row["name"] == "passkey not used" }
       assert_equal [ "NotAllowedError", "Not allowed by the user", "/session/new" ], ended.values_at("error", "detail", "path")
       assert_operator ended["ms"], :>=, 700
-      assert_equal "passkey_sessions.button.canceled", rows.find { |row| row["name"] == "message" }["message"]
+      assert_equal "passkey_sessions.button.failed", rows.find { |row| row["name"] == "message" }["message"]
       assert_match(/\Acareful Object body/, rows.find { |row| row["name"] == "console" && row["level"] == "warn" }["detail"])
       assert(rows.any? { |row| row.values_at("name", "error", "detail") == [ "error", "TypeError", "nothing here" ] })
       assert(rows.any? { |row| row["name"] == "tap" && row["tap"].include?("passkey#signIn") })

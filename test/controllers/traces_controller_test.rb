@@ -118,11 +118,11 @@ class TracesControllerTest < ActionDispatch::IntegrationTest
 
   test "a message shown to the player is kept as its name, never its words" do
     with_traces do
-      [ I18n.t("passkey_sessions.button.canceled"), I18n.t("games.call.refused", locale: :fr), "Alice was invited.", "Password is too short (minimum is 8 characters)", "Hello from Alice" ].each do |detail|
+      [ I18n.t("passkey_sessions.button.failed"), I18n.t("games.call.refused", locale: :fr), "Alice was invited.", "Password is too short (minimum is 8 characters)", "Hello from Alice" ].each do |detail|
         send_rows({ name: "message", detail: })
       end
 
-      assert_equal [ "passkey_sessions.button.canceled", "games.call.refused", "games.invitations.create.success", "errors.messages.too_short.other", nil ], traces("browser").map { |row| row["message"] }
+      assert_equal [ "passkey_sessions.button.failed", "games.call.refused", "games.invitations.create.success", "errors.messages.too_short.other", nil ], traces("browser").map { |row| row["message"] }
       assert_not_includes traces("browser").to_json, "Alice"
       assert_empty traces("browser").filter_map { |row| row["detail"] }
     end
