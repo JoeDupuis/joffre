@@ -62,7 +62,7 @@ body:has(> .table-app) {
 .stage {
   --stage-w: 100cqw;
   --stage-h: 100cqh;
-  --pad: clamp(10px, var(--stage-w) * 0.024, 22px);
+  --pad: max(clamp(10px, var(--stage-w) * 0.024, 22px), var(--side));
   --inner: calc(var(--stage-w) - var(--pad) * 2);
   --topbar-h: 60px;
   --strip-h: 36px;
@@ -105,6 +105,7 @@ body:has(> .table-app) {
 
 .felt {
   position: relative;
+  padding-inline: var(--side);
   flex: 1 1 auto;
   min-height: 0;
   overflow: clip;

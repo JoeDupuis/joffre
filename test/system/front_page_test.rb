@@ -20,6 +20,23 @@ class FrontPageTest < ApplicationSystemTestCase
     assert_cards_raining
   end
 
+  test "the Christmas hats come off like the others" do
+    features(:christmas_hats).update!(everyone: true)
+
+    %w[red-0-glasses-christmas red-0-christmas].each do |portrait|
+      features(:glasses_cards).update!(everyone: portrait.include?("glasses"))
+      open_front_page
+      assert_selector ".slot[data-portrait=#{portrait}] .mover .hat", visible: :all
+
+      tap_card("red")
+      assert_selector ".slot[data-suit=red] .hair.-shown", visible: :all
+      assert_no_selector ".slot[data-suit=red] .hair.-shown", visible: :all
+
+      find("input[type=password]").click
+      assert_eventually { hats_down == 4 }
+    end
+  end
+
   test "the sign spills the deck" do
     open_front_page
 

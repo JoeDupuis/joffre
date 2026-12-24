@@ -1,4 +1,5 @@
 module Bot
+  VERSION = 1
   NAMES = [ "Gérard Bot", "Thérèse Bot", "Réjean Bot", "Lucette Bot" ].freeze
 
   def self.free_for(game)

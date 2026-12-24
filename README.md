@@ -71,6 +71,10 @@ bin/kamal app exec --reuse "bin/rails backup"
 
 To restore one, stop the app, copy the chosen file over `storage/production.sqlite3`, delete `production.sqlite3-wal` and `production.sqlite3-shm` next to it, and start the app again.
 
+## Recorded hands
+
+Every hand is kept in `played_hands`, with its deal, dealer, rules, scores before the hand, contract and points, and every bid and card in `played_moves`. They are there to tune the bots and, later, to match players with bots of their level. Seats go from 0 to 3 in playing order, so seats 0 and 2 are partners, and `scores` and `points` list their team first. A card is a number from 0 to 31: its colour (blue, green, brown, red) times 8, plus its rank. A bid without a value is a pass. `actor` tells a person from a bot or a bot standing in for someone who is away; leave stand-ins out when looking at how a person plays. Deleting an account leaves the hands but removes the player from them.
+
 ## Error reports
 
 Errors in production are saved and listed at `/error_reports` for admins. Make someone an admin with:

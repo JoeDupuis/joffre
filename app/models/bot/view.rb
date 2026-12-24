@@ -5,19 +5,18 @@ class Bot::View
 
   def self.of(game, player)
     seats = game.ordered_players
-    code = ->(card) { (Card.suites[card.suite] * Deal::RANKS) + card.rank }
     cards = ->(trick) { trick.cards.order(:trick_sequence).to_a }
     high = game.highest_bid
     tricks = game.tricks.where(completed: true).order(:sequence).map(&cards)
 
     new(
       seat: seats.index(player),
-      hand: player.cards.in_hand.sum { |card| 1 << code.(card) },
+      hand: player.cards.in_hand.sum { |card| 1 << card.code },
       bid: high&.amount,
       declarer: high && seats.index(high.player),
       bids_made: game.bids.count,
-      tricks: tricks.map { |trick| [ seats.index(trick.first.player), trick.map(&code) ] },
-      trick: game.playing? ? cards.(game.current_trick).map(&code) : [],
+      tricks: tricks.map { |trick| [ seats.index(trick.first.player), trick.map(&:code) ] },
+      trick: game.playing? ? cards.(game.current_trick).map(&:code) : [],
       leader: (seats.index(game.play_order.first) if game.playing?),
       scores: seats.first(2).map { |seat| game.team_total_score(seat.team) },
       minimum: game.minimum_bid,

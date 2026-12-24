@@ -21,7 +21,7 @@
   --focus: var(--on-table);
 
   position: absolute;
-  right: 64px;
+  right: calc(64px + var(--side));
   bottom: calc(100% + 20px);
   z-index: 7;
   height: 48px;
@@ -166,7 +166,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: env(safe-area-inset-top) max(10px, (100vw - 1200px) / 2) 0;
+  padding: env(safe-area-inset-top) max(10px, (100vw - 1200px) / 2, var(--side)) 0;
   font-family: var(--font-ui);
   line-height: 1.2;
   color: var(--cream);

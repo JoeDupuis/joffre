@@ -757,17 +757,40 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".hand .playing-card.-red > .face[src*='cards/red-0-glasses-fr']"
   end
 
-  test "goes back to the first portraits when no others are chosen" do
-    portraits = Rails.configuration.x.portraits
-    Rails.configuration.x.portraits = {}
+  test "the zero cards follow the switches, with a drawing for each" do
+    [
+      [ false, false, "brown-0", "red-0" ],
+      [ false, true, "brown-0", "red-0-christmas" ],
+      [ true, false, "brown-0-glasses", "red-0-glasses" ],
+      [ true, true, "brown-0-glasses", "red-0-glasses-christmas" ]
+    ].each do |glasses, hats, brown, red|
+      features(:glasses_cards).update!(everyone: glasses)
+      features(:christmas_hats).update!(everyone: hats)
 
-    %w[brown red].product(I18n.available_locales).each do |suite, locale|
-      face = I18n.with_locale(locale) { ApplicationController.helpers.card_face(Card.new(suite:, rank: 0)) }
-      assert_equal "cards/#{suite}-0-#{locale}.svg", face
-      assert Rails.application.assets.load_path.find(face), "missing #{face}"
+      { "brown" => brown, "red" => red }.to_a.product(I18n.available_locales).each do |(suite, portrait), locale|
+        face = I18n.with_locale(locale) { ApplicationController.helpers.card_face(Card.new(suite:, rank: 0)) }
+        assert_equal "cards/#{portrait}-#{locale}.svg", face
+        assert Rails.application.assets.load_path.find(face), "missing #{face}"
+      end
     end
-  ensure
-    Rails.configuration.x.portraits = portraits
+  end
+
+  test "a chosen player sees the drawings the others at the table do not" do
+    game = games(:playing_game)
+    features(:glasses_cards).update!(everyone: false)
+    features(:christmas_hats).update!(everyone: true)
+    features(:glasses_cards).add([ users(:stranger_one) ])
+
+    sign_in_as(users(:stranger_one))
+    get game_url(game)
+    assert_select ".hand .playing-card.-red > .face[src*='cards/red-0-glasses-christmas-en']"
+    assert_includes css_select("[data-live-table-faces-value]").first["data-live-table-faces-value"], "red-0-glasses-christmas-en"
+
+    sign_in_as(game.players.where.not(user: users(:stranger_one)).first.user)
+    get game_url(game)
+    faces = css_select("[data-live-table-faces-value]").first["data-live-table-faces-value"]
+    assert_includes faces, "red-0-christmas-en"
+    assert_not_includes faces, "glasses"
   end
 
   test "has a face for every card in both languages" do

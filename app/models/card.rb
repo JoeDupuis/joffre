@@ -35,6 +35,10 @@ class Card < ApplicationRecord
     brown? && rank.zero?
   end
 
+  def code
+    (self.class.suites[suite] * 8) + rank
+  end
+
   def playable?
     player.playable_cards.include?(self)
   end

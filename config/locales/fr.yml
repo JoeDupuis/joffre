@@ -91,6 +91,40 @@ fr:
     alert:
       by: "Signalé par %{name}"
       open: "Voir les signalements"
+  features:
+    names:
+      glasses_cards: "Les zéros avec des lunettes"
+      christmas_hats: "La tuque de Noël sur le zéro rouge"
+    hints:
+      glasses_cards: "Le zéro brun et le zéro rouge portent des lunettes. Sans cela, les joueurs voient les dessins d’origine."
+      christmas_hats: "S’ajoute au zéro rouge que voit le joueur."
+    index:
+      title: "Interrupteurs"
+      intro: "Le changement paraît à la prochaine page ouverte. « Tout le monde » comprend aussi les visiteurs qui ne sont pas connectés."
+      everyone: "Pour tout le monde"
+      "on": "Oui"
+      "off": "Non"
+      chosen: "Seulement pour ces joueurs"
+      also_chosen: "Ces joueurs le gardent quand c’est désactivé pour tout le monde"
+      remove: "Retirer"
+      remove_person: "Retirer %{name}"
+      add: "Ajouter des joueurs"
+      add_hint: "Courriel, code d’ami ou numéro de joueur. Séparez-les par des virgules."
+      add_submit: "Ajouter"
+      ends_on: "Dernier jour"
+      ends_hint: "Se désactive tout seul après ce jour. Laissez vide pour ne pas mettre de fin."
+      save: "Enregistrer"
+      over: "C’est terminé depuis le %{date}, donc désactivé pour tous les joueurs."
+    update:
+      success: "L’interrupteur est changé."
+    members:
+      create:
+        success:
+          one: "Un joueur ajouté."
+          other: "%{count} joueurs ajoutés."
+        failure: "Aucun joueur trouvé pour : %{missing}"
+      destroy:
+        success: "Joueur retiré."
   word_filters:
     label: "Cacher les gros mots"
     hint: "Les remplace par des étoiles dans les messages, pour vous seulement."
