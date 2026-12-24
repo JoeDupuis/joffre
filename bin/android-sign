@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+
+apk=$1 aab=$2 out=$3
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+
+vault=${OP_SECRETS#op://}
+op item get "Joffre Android signing" --vault "${vault%%/*}" --format json --reveal > "$work/item.json"
+STORE_PASSWORD=$(openssl rand -hex 24)
+export STORE_PASSWORD
+
+for name in app upload; do
+  for part in key cert; do
+    jq -er --arg label "$name-$part" '.fields[] | select(.label == $label) | .value' "$work/item.json" | base64 -d > "$work/$name-$part.pem"
+  done
+  openssl pkcs12 -export -name "$name" -inkey "$work/$name-key.pem" -in "$work/$name-cert.pem" -out "$work/$name.p12" -passout env:STORE_PASSWORD
+done
+
+mkdir -p "$out"
+tools=$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
+"$tools/apksigner" sign --ks "$work/app.p12" --ks-type PKCS12 --ks-key-alias app --ks-pass env:STORE_PASSWORD --v4-signing-enabled false --out "$out/joffre.apk" "$apk"
+"$tools/apksigner" verify --print-certs "$out/joffre.apk"
+jarsigner -keystore "$work/upload.p12" -storetype PKCS12 -storepass:env STORE_PASSWORD -signedjar "$out/joffre.aab" "$aab" upload > /dev/null
+jarsigner -verify "$out/joffre.aab" > /dev/null

@@ -1,0 +1,68 @@
+#!/usr/bin/env ruby
+require "json"
+require "open3"
+require "openssl"
+
+TITLE = "Joffre Android signing"
+
+def op(*args, input: nil)
+  account = ENV["OP_ACCOUNT"].to_s
+  args += [ "--account", account ] unless account.empty?
+  out, status = Open3.capture2("op", *args, "--format", "json", stdin_data: input.to_s)
+  abort "1Password said no. Nothing was changed." unless status.success?
+  JSON.parse(out)
+end
+
+def choose(question, names)
+  puts question
+  names.each.with_index(1) { |name, number| puts "  #{number}. #{name}" }
+  print "Number: "
+  number = STDIN.gets.to_i
+  abort "Nothing was changed." unless number.between?(1, names.size)
+  number - 1
+end
+
+def pair(name)
+  key = OpenSSL::PKey::RSA.new(4096)
+  cert = OpenSSL::X509::Certificate.new
+  cert.version = 2
+  cert.serial = OpenSSL::BN.rand(64)
+  cert.subject = cert.issuer = OpenSSL::X509::Name.parse("/CN=#{name}")
+  cert.public_key = key.public_key
+  cert.not_before = Time.now - 86_400
+  cert.not_after = Time.now + 50 * 365 * 86_400
+  cert.sign(key, OpenSSL::Digest.new("SHA256"))
+  [ key, cert ]
+end
+
+abort "The 1Password command line tool (op) is missing." unless system("which op > /dev/null 2>&1")
+
+if ENV["OP_ACCOUNT"].to_s.empty?
+  accounts = op("account", "list")
+  index = accounts.size > 1 ? choose("Which 1Password account holds Joffre's deploy secrets?", accounts.map { |a| "#{a["email"]} (#{a["url"]})" }) : 0
+  abort "No 1Password account is set up for op." if accounts.empty?
+  ENV["OP_ACCOUNT"] = accounts[index]["account_uuid"]
+end
+
+items = op("item", "list")
+abort "\"#{TITLE}\" is already in 1Password. Nothing was changed." if items.any? { |item| item["title"] == TITLE }
+
+vault = ENV["OP_SECRETS"].to_s.sub(%r{\Aop://}, "").split("/").first
+unless vault
+  vaults = items.select { |item| item["title"] =~ /joffre/i }.map { |item| item["vault"]["name"] }.uniq
+  vaults = op("vault", "list").map { |v| v["name"] } if vaults.empty?
+  vault = vaults[vaults.size > 1 ? choose("Which vault holds Joffre's deploy secrets?", vaults) : 0]
+end
+
+puts "Making the keys..."
+app_key, app_cert = pair("Joffre")
+upload_key, upload_cert = pair("Joffre upload")
+fields = { "app-key" => app_key, "app-cert" => app_cert, "upload-key" => upload_key, "upload-cert" => upload_cert }.map do |label, value|
+  { id: label, label: label, type: "CONCEALED", value: [ value.to_pem ].pack("m0") }
+end
+
+op("item", "create", "--vault", vault, "-", input: JSON.generate(title: TITLE, category: "SECURE_NOTE", fields: fields))
+
+puts "Saved as \"#{TITLE}\" in the vault \"#{vault}\"."
+puts "Fingerprint, safe to share:"
+puts OpenSSL::Digest::SHA256.hexdigest(app_cert.to_der).upcase.scan(/../).join(":")
