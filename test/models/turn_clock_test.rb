@@ -70,6 +70,25 @@ class TurnClockTest < ActiveSupport::TestCase
     assert_equal 1, @game.cards.played.where(player: @first).count
   end
 
+  test "a player whose card a bot played is alerted when they lead next" do
+    @game.place_bid!(player: @first, amount: 12)
+    @game.cards.destroy_all
+    leaders = [ @first, @second, @third ].each_with_index.map { |player, rank| @game.cards.create!(player:, suite: :red, rank:) }
+    winner = @game.cards.create!(player: @dealer, suite: :red, rank: 7)
+    @game.cards.create!(player: @dealer, suite: :blue, rank: 7)
+    leaders.each { |card| @game.play_card!(card) }
+    travel 6.minutes
+
+    assert_enqueued_with(job: TurnNotificationJob, args: [ @dealer ]) { @game.play_card!(winner, by_bot: true) }
+    assert_equal @dealer, @game.reload.turn_player
+  end
+
+  test "a reminder still knows its turn after waiting in the queue" do
+    stored = ActiveJob::Arguments.deserialize(ActiveJob::Arguments.serialize([ @game.turn_ends_at ])).first
+
+    assert_equal Game.find(@game.id).turn_ends_at, stored
+  end
+
   test "a player who answers in time is not counted as late" do
     @first.update!(missed_turns: 1)
     @game.reload.place_bid!(player: @first, amount: nil)
@@ -134,7 +153,7 @@ class TurnClockTest < ActiveSupport::TestCase
   test "a slow game reminds the player before time runs out" do
     freeze_time do
       @game.update!(turn_limit: :slow)
-      assert_enqueued_with(job: TurnNoticeJob, args: [ @first, :reminder, @game.turn_key ], at: 21.hours.from_now) { @game.start_turn! }
+      assert_enqueued_with(job: TurnNoticeJob, args: [ @first, :reminder, 1.day.from_now ], at: 21.hours.from_now) { @game.start_turn! }
     end
   end
 

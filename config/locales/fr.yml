@@ -215,6 +215,9 @@ fr:
     away:
       title: "%{game} : un bot joue pour vous"
       body: "Ouvrez la partie et touchez « Je suis là » pour reprendre votre place."
+    waiting:
+      title: "%{game} : la partie vous attend"
+      body: "Tout le monde est absent. Ouvrez la partie et touchez « Je suis là » pour continuer."
     error:
       title: "Un problème est survenu dans Joffre"
       feedback: "%{name} signale un problème"

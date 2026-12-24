@@ -23,7 +23,7 @@ export default class extends Controller {
 
   set({ detail: { deadline } }) {
     this.leftValue = deadline === null ? -1 : Math.max(0, deadline - Date.now())
-    this.tick()
+    this.run(deadline)
   }
 
   run(deadline) {

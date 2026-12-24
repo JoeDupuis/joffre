@@ -127,6 +127,7 @@ fr:
     table:
       time_left: "Temps restant"
       ten_seconds: "Il reste 10 secondes"
+      waits_for_you: "La partie vous attend"
       bot_plays_for_you: "Un bot joue pour vous"
       bot_plays_for: "Un bot joue pour %{name}"
       bot_played_for_you: "Un bot a joué pour vous"

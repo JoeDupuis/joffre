@@ -4,11 +4,13 @@ class TurnNoticeJob < ApplicationJob
   queue_as :default
   discard_on ActiveJob::DeserializationError
 
-  def perform(player, notice, turn = nil)
+  def perform(player, notice, turn_ends_at = nil)
     game = player.game
     return unless PushSubscription.enabled? && game.in_progress?
     return if player.watching?
-    return unless notice.to_sym == :away ? player.away? : game.turn_player == player && game.turn_key == turn && !player.away?
+    return unless notice.to_sym == :away ? player.away? : game.turn_player == player && game.turn_ends_at == turn_ends_at
+
+    notice = :waiting if game.everyone_away?
 
     I18n.with_locale(player.user.notification_locale) do
       player.user.push(

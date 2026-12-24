@@ -219,6 +219,9 @@ en:
     away:
       title: "%{game}: a bot is playing for you"
       body: "Open the game and tap “I'm back” to take over again."
+    waiting:
+      title: "%{game}: the game is waiting for you"
+      body: "Everyone is away. Open the game and tap “I'm back” to go on."
     error:
       title: "Something broke in Joffre"
       feedback: "%{name} says something is wrong"
