@@ -31,6 +31,20 @@ class FeaturesControllerTest < ActionDispatch::IntegrationTest
     assert_not features(:christmas_hats).reload.everyone?
   end
 
+  test "the presents look dresses every page and leaves with its switch" do
+    get password_session_url
+    assert_select "body[data-look='']"
+
+    patch feature_url("christmas_presents"), params: { everyone: "true" }
+    get root_url
+    assert_select "body[data-look='presents']"
+    assert_select "meta[name='theme-color'][content='#fff1d2']"
+
+    reset!
+    get password_session_url
+    assert_select "body[data-look='presents']"
+  end
+
   test "the last day can be set and cleared, and the page says when it is over" do
     patch feature_url("christmas_hats"), params: { ends_on: "2020-01-06" }
     assert_equal Date.new(2020, 1, 6), features(:christmas_hats).reload.ends_on

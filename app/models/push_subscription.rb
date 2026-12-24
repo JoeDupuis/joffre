@@ -23,7 +23,7 @@ class PushSubscription < ApplicationRecord
 
   def deliver(title:, body:, path:, tag:)
     WebPush.payload_send(
-      message: { title:, options: { body:, tag:, renotify: true, icon: "/icon.png", data: { path: } } }.to_json,
+      message: { title:, options: { body:, tag:, renotify: true, icon: "/hat.png", data: { path: } } }.to_json,
       endpoint:,
       p256dh: p256dh_key,
       auth: auth_key,

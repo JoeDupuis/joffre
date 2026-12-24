@@ -13,7 +13,7 @@ module People
       return render :new, status: :unprocessable_entity unless @report.save
 
       Current.user.silence!(@person, blocked: true) if params[:block] == "1"
-      redirect_to back_to_person, notice: success_message
+      redirect_to back_to_person, notice: t(".success", name: @person.name)
     end
 
     private

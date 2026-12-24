@@ -136,6 +136,18 @@ class PasskeysTest < ApplicationSystemTestCase
     end
   end
 
+  test "a browser inside an Android app offers to open the real one" do
+    visit new_session_path
+    assert_no_link "Open in your browser"
+
+    with_user_agent("Mozilla/5.0 (Linux; Android 16; Pixel 9; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/158.0.0.0 Mobile Safari/537.36") do
+      visit new_session_path
+      assert_link "Open in your browser"
+      visit sign_in_path(token: SignInLink.issue(@user))
+      assert_link "Open in your browser"
+    end
+  end
+
   test "a device that already has a passkey says so" do
     with_authenticator do
       visit sign_in_path(token: SignInLink.issue(@user))
@@ -184,13 +196,16 @@ class PasskeysTest < ApplicationSystemTestCase
     assert_text "Welcome to Joffre"
   end
 
-  def as_iphone(inside = "")
-    agent = evaluate_script("navigator.userAgent")
-    iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148#{inside}"
-    page.driver.browser.execute_cdp("Network.setUserAgentOverride", userAgent: iphone)
+  def as_iphone(inside = "", &)
+    with_user_agent("Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148#{inside}", &)
+  end
+
+  def with_user_agent(agent)
+    own = evaluate_script("navigator.userAgent")
+    page.driver.browser.execute_cdp("Network.setUserAgentOverride", userAgent: agent)
     yield
   ensure
-    page.driver.browser.execute_cdp("Network.setUserAgentOverride", userAgent: agent)
+    page.driver.browser.execute_cdp("Network.setUserAgentOverride", userAgent: own)
   end
 
   def assert_eventually(seconds = 5)

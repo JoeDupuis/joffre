@@ -3,6 +3,14 @@ require "test_helper"
 class PublicSeatsControllerTest < ActionDispatch::IntegrationTest
   setup { sign_in_as(users(:one)) }
 
+  test "the ways in stay connected to the news of the tables while they refresh" do
+    sign_in_as(users(:stranger_one))
+    get new_public_seat_url
+
+    assert_select "meta[name='turbo-refresh-method'][content='morph']"
+    assert_select "turbo-cable-stream-source[data-controller='live-refresh']"
+  end
+
   test "home only has a button that leads to the two ways in" do
     get root_path
     assert_select ".way-in", count: 0

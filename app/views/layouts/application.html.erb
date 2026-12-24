@@ -12,11 +12,11 @@
     <%= yield :head %>
 
     <%= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
-    <meta name="theme-color" content="#f4cd62">
+    <%= tag.meta name: "theme-color", content: presents? ? "#fff1d2" : "#f4cd62" %>
 
-    <link rel="icon" href="/icon.png" type="image/png">
-    <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/icon.png">
+    <%= tag.link rel: "icon", href: "/#{tab_icon}.png", type: "image/png" %>
+    <%= tag.link rel: "icon", href: "/#{tab_icon}.svg", type: "image/svg+xml" %>
+    <link rel="apple-touch-icon" href="/hat.png">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,7 +29,7 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body class="<%= "-immersive" if content_for?(:immersive) %>" data-level="<%= content_for(:level) || 1 %>" data-player="<%= Current.user&.id %>">
+  <body class="<%= "-immersive" if content_for?(:immersive) %>" data-level="<%= content_for(:level) || 1 %>" data-player="<%= Current.user&.id %>" data-look="<%= "presents" if presents? %>">
     <!--email_off-->
     <%= render "games/calls/bar" if Current.user %>
     <%= render "application/masthead" unless content_for?(:immersive) || content_for?(:hero) %>

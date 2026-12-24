@@ -6,7 +6,7 @@ class SignInRequestsControllerTest < ActionDispatch::IntegrationTest
   setup { @user = users(:one) }
 
   test "emails a link that signs in to an account" do
-    perform_enqueued_jobs { ask_for_link(" ONE@example.com ") }
+    perform_enqueued_jobs { ask_from_app(" ONE@example.com ") }
     assert_redirected_to sign_in_request_path
     follow_redirect!
     assert_select "strong", "one@example.com"
@@ -36,7 +36,7 @@ class SignInRequestsControllerTest < ActionDispatch::IntegrationTest
 
   test "a new address becomes an account once the link is used and a name given" do
     assert_no_difference -> { User.count } do
-      perform_enqueued_jobs { ask_for_link("new@example.com") }
+      perform_enqueued_jobs { ask_from_app("new@example.com") }
       get emailed_link
       assert_select "input[name=name]"
       post sign_in_path, params: { token: emailed_token, name: " " }
@@ -59,9 +59,9 @@ class SignInRequestsControllerTest < ActionDispatch::IntegrationTest
   test "using one link cancels the others sent to that address, and only those" do
     given = SignInLink.issue(@user)
     first = second = nil
-    perform_enqueued_jobs { ask_for_link(@user.email_address) }
+    perform_enqueued_jobs { ask_from_app(@user.email_address) }
     first = emailed_token
-    perform_enqueued_jobs { ask_for_link(@user.email_address) }
+    perform_enqueued_jobs { ask_from_app(@user.email_address) }
     second = emailed_token
 
     post sign_in_path, params: { token: first }
@@ -71,7 +71,7 @@ class SignInRequestsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "an emailed link runs out sooner than one given by hand" do
-    perform_enqueued_jobs { ask_for_link(@user.email_address) }
+    perform_enqueued_jobs { ask_from_app(@user.email_address) }
 
     travel SignInLink::EMAIL_LIFETIME + 1.minute
     get emailed_link
@@ -79,7 +79,7 @@ class SignInRequestsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a link to an address someone moved away from no longer opens their account" do
-    perform_enqueued_jobs { ask_for_link(@user.email_address) }
+    perform_enqueued_jobs { ask_from_app(@user.email_address) }
     @user.update!(email_address: "moved@example.com")
 
     post sign_in_path, params: { token: emailed_token, name: "Someone else" }
@@ -95,23 +95,133 @@ class SignInRequestsControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
   end
 
-  test "typing the code signs in where the email was asked for" do
+  test "asking on the web emails only a code, which signs in where it was asked for" do
     perform_enqueued_jobs { ask_for_link(@user.email_address) }
-    link = emailed_link
+    email = ActionMailer::Base.deliveries.last
+    assert_equal "Your Joffre sign-in code", email.subject
+    [ email.text_part, email.html_part ].each { |part| assert_no_match(/token=/, part.decoded) }
+    follow_redirect!
+    assert_select ".note", /Type the code from it here/
 
     patch sign_in_request_path, params: { code: " #{emailed_code.insert(3, " ")} " }
     assert_match %r{/sign-in\?token=}, response.location
     follow_redirect!
-    assert_select "h1", /User One/
+    assert_select "form[data-passkey-support-submit-value=true]"
     post sign_in_path, params: { token: css_select("input[name=token]").first["value"] }
     assert_equal 1, @user.sessions.count
+  end
 
-    get link
+  test "asking in the app emails only a link" do
+    perform_enqueued_jobs { ask_from_app(@user.email_address) }
+    email = ActionMailer::Base.deliveries.last
+    assert_equal "Your Joffre sign-in link", email.subject
+    assert_match "token=", email.html_part.decoded
+    [ email.text_part, email.html_part ].each { |part| assert_not_includes part.decoded, emailed_code }
+    follow_redirect!
+    assert_select ".note", /Tap the button in it/
+    assert_select ".note", /If the button opens somewhere else/
+  end
+
+  test "a link opened where it was asked for signs in by itself" do
+    perform_enqueued_jobs { ask_from_app(@user.email_address) }
+    get emailed_link
+    assert_select "form[data-passkey-support-submit-value=true]"
+    assert_select ".big-code", 0
+  end
+
+  test "a link opened elsewhere offers to sign in there, or shows the code to type where it was asked for" do
+    perform_enqueued_jobs { ask_from_app(@user.email_address) }
+    link, code = emailed_link, emailed_code
+
+    open_session do |elsewhere|
+      elsewhere.get link
+      assert_equal "Sign in here", elsewhere.css_select("input[type=submit]").first["value"]
+      assert_equal code, elsewhere.css_select(".big-code").text
+      assert_empty elsewhere.css_select("form[data-passkey-support-submit-value=true]")
+    end
+
+    patch sign_in_request_path, params: { code: }
+    follow_redirect!
+    assert_select ".big-code", 0
+    post sign_in_path, params: { token: css_select("input[name=token]").first["value"] }
+    assert_equal 1, @user.sessions.count
+  end
+
+  test "a new address opened where it was asked for still waits for a name" do
+    perform_enqueued_jobs { ask_from_app("new@example.com") }
+    get emailed_link
+    assert_select "form[data-passkey-support-submit-value=true]", 0
+  end
+
+  test "a code that can no longer be typed isn't shown" do
+    perform_enqueued_jobs { ask_from_app(@user.email_address) }
+    SignInLink.last.update!(code_attempts: SignInLink::CODE_ATTEMPTS)
+    reset!
+    get emailed_link
+    assert_select ".big-code", 0
+
+    get sign_in_path(token: SignInLink.issue(@user))
+    assert_response :success
+    assert_select ".big-code", 0
+  end
+
+  test "opening the real browser keeps the page someone came for" do
+    get join_game_path("ABC123")
+    follow_redirect!
+    assert_select "a[hidden][data-controller=real-browser][href^='intent://www.example.com/join/ABC123#Intent;scheme=http;']"
+  end
+
+  test "a used code says so" do
+    perform_enqueued_jobs { ask_for_link(@user.email_address) }
+    patch sign_in_request_path, params: { code: emailed_code }
+
+    patch sign_in_request_path, params: { code: emailed_code }
+    assert_redirected_to new_session_path
+    assert_equal "That code was already used or has expired. Ask for a new email.", flash[:alert]
+  end
+
+  test "a code says so once its link was used, even when signed in" do
+    perform_enqueued_jobs { ask_from_app(@user.email_address) }
+    post sign_in_path, params: { token: emailed_token }
+
+    patch sign_in_request_path, params: { code: emailed_code }
     assert_redirected_to root_path
+    follow_redirect!
+    assert_select ".flash-alert", /already used or has expired/
+  end
+
+  test "an expired code says so, on the page and when typed" do
+    2.times do |typed|
+      perform_enqueued_jobs { ask_for_link(@user.email_address) }
+      travel SignInLink::EMAIL_LIFETIME + 1.minute
+      typed.zero? ? get(sign_in_request_path) : patch(sign_in_request_path, params: { code: emailed_code })
+      assert_redirected_to new_session_path
+      follow_redirect!
+      assert_select ".flash-alert", /already used or has expired/
+    end
+  end
+
+  test "the code page without a request goes to sign in quietly" do
+    get sign_in_request_path
+    assert_redirected_to new_session_path
+    assert_nil flash[:alert]
+  end
+
+  test "a used or expired link says so" do
+    perform_enqueued_jobs { ask_from_app(@user.email_address) }
+    post sign_in_path, params: { token: emailed_token }
+    get emailed_link
+    follow_redirect!
+    assert_select ".flash-alert", /already used or has expired/
+
+    delete session_path
+    get emailed_link
+    follow_redirect!
+    assert_select ".flash-alert", /already used or has expired/
   end
 
   test "a code can only be guessed a few times" do
-    perform_enqueued_jobs { ask_for_link(@user.email_address) }
+    perform_enqueued_jobs { ask_from_app(@user.email_address) }
     wrong = emailed_code == "000000" ? "111111" : "000000"
 
     SignInLink::CODE_ATTEMPTS.times do
@@ -155,7 +265,7 @@ class SignInRequestsControllerTest < ActionDispatch::IntegrationTest
 
   test "the link goes back to the page that asked for a sign in, even in another browser" do
     get join_game_path("ABC123")
-    perform_enqueued_jobs { ask_for_link("new@example.com") }
+    perform_enqueued_jobs { ask_from_app("new@example.com") }
 
     reset!
     post sign_in_path, params: { token: emailed_token, name: "Newcomer", offer_passkey: "1" }
@@ -166,11 +276,11 @@ class SignInRequestsControllerTest < ActionDispatch::IntegrationTest
 
   test "the email follows the account's language, or the visitor's" do
     @user.update!(locale: "fr")
-    perform_enqueued_jobs { ask_for_link(@user.email_address) }
+    perform_enqueued_jobs { ask_from_app(@user.email_address) }
     assert_equal "Votre lien de connexion à Joffre", ActionMailer::Base.deliveries.last.subject
 
     patch locale_path, params: { locale: "fr" }
-    perform_enqueued_jobs { ask_for_link("new@example.com") }
+    perform_enqueued_jobs { ask_from_app("new@example.com") }
     assert_match "Touchez le bouton", ActionMailer::Base.deliveries.last.text_part.decoded
 
     post sign_in_path, params: { token: emailed_token, name: "Nouveau" }
@@ -188,8 +298,12 @@ class SignInRequestsControllerTest < ActionDispatch::IntegrationTest
     post sign_in_request_path, params: { email_address:, **params }
   end
 
+  def ask_from_app(email_address)
+    ask_for_link(email_address, opens_in_app: "1")
+  end
+
   def emailed_code
-    ActionMailer::Base.deliveries.last.text_part.decoded[/\b\d{6}\b/]
+    ActionMailer::Base.deliveries.last.text_part.decoded[/\b\d{6}\b/] || SignInLink.code_for(emailed_token)
   end
 
   def emailed_link

@@ -69,7 +69,7 @@ en:
         submit: "Send the report"
         back: "Cancel"
       create:
-        success: "Thank you. We got your report and we'll look into it."
+        success: "Thank you. Your report about %{name} is sent and we'll look into it."
   player_reports:
     reasons:
       messages: "Hurtful or threatening messages"
@@ -124,9 +124,11 @@ en:
     names:
       glasses_cards: "Zero cards with glasses"
       christmas_hats: "Christmas hat on the red zero"
+      christmas_presents: "Christmas presents look"
     hints:
       glasses_cards: "The brown and red zeros wear glasses. Without this, players see the original drawings."
-      christmas_hats: "Goes on whichever red zero the player sees."
+      christmas_hats: "Goes on whichever red zero the player sees, and changes the icon in the browser tab."
+      christmas_presents: "Red and green colours, wrapped cards on the front page, and a bow on each trick."
     index:
       title: "Switches"
       intro: "Changes show the next time a page opens. “Everyone” includes visitors who are signed out."
@@ -335,6 +337,11 @@ en:
       intro: "Tap the button to start playing on this device."
       other_browser: "For easier sign-ins later, open this link in Safari or Chrome before you tap the button."
       submit: "Sign in"
+      here: "Sign in here"
+      asked_elsewhere: "You asked for this email in another app or browser. You can sign in here, or finish where you started."
+      finish: "To finish where you started, go back there and type this code:"
+      copy: "Copy the code"
+      copied: "Copied"
       welcome: "Welcome to Joffre!"
       name: "What name should other players see?"
       start: "Start playing"
@@ -519,24 +526,29 @@ en:
       failure: "Try another email address or password."
     destroy:
       success: "You have been logged out successfully."
+  real_browser:
+    open: "Open in your browser"
   sign_in_requests:
+    expired: "That code was already used or has expired. Ask for a new email."
     human_check:
       waiting: "Checking that you're not a robot…"
       failed: "The robot check didn't load. Check your connection or ad blocker, then try again."
     form:
       email: "Your email address"
-      submit: "Email me a sign-in link"
-      new_here: "New to Joffre? The link creates your account. No password needed."
+      submit: "Continue with email"
+      new_here: "New to Joffre? This creates your account. No password needed."
       agree_html: "By continuing, you accept the %{terms} and the %{privacy}."
     create:
       failure: "Check that email address and try again."
       human_check: "We couldn't confirm that you're not a robot. Please try again."
     show:
       title: "Check your email"
-      sent_html: "We sent an email to %{email}. Tap the button in it, or type its code here."
-      code: "Code from the email"
+      sent_html: "We sent an email to %{email}. Type the code from it here."
+      link_sent_html: "We sent an email to %{email}. Tap the button in it to sign in."
+      opened_elsewhere: "If the button opens somewhere else, it shows a code. Type it here."
+      code: "Your code"
       submit: "Continue"
-      hint: "They work for %{minutes} minutes. If you don't see the email, look in your junk mail."
+      hint: "It works for %{minutes} minutes. If you don't see the email, look in your junk mail."
       back: "Use another address or try again"
     update:
       failure: "That code doesn't work. Check it, or ask for a new email."
@@ -545,9 +557,13 @@ en:
       subject: "Your Joffre sign-in link"
       intro: "Hello! Tap the button to sign in to Joffre."
       submit: "Sign in to Joffre"
-      code: "Or type this code in Joffre:"
-      expires: "The link and code work once, for %{minutes} minutes."
+      expires: "The button works once, for %{minutes} minutes."
       ignore: "If you didn't ask for it, you can ignore this email."
+    code:
+      subject: "Your Joffre sign-in code"
+      intro: "Hello! Type this code in Joffre to sign in:"
+      expires: "The code works once, for %{minutes} minutes."
+      ignore: "If you didn't ask for it, you can ignore this email. Never give this code to anyone."
   email_changes:
     invalid: "That link has expired or was already used."
     show:

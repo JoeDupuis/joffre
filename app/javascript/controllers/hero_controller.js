@@ -1,5 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 import { play } from "sounds"
+import { presentsOn } from "gifts/drawing"
+import { wrap } from "gifts/wrapping"
 import HeroCard from "hero/card"
 import { random, wait } from "hero/motion"
 import { layersFor } from "hero/portraits"
@@ -46,7 +48,10 @@ export default class extends Controller {
     if (!built) return
 
     this.element.classList.add("-alive")
-    if (first && !this.calm) this.deal()
+    if (first && !this.calm) {
+      if (presentsOn()) this.cards.forEach(wrap)
+      this.deal()
+    }
     this.start()
     this.blinkers()
     this.cards.forEach((card) => card.pullHat(this.hiding))

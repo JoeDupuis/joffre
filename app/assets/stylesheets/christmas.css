@@ -1,0 +1,123 @@
+:root:has(> body[data-look~="presents"]) {
+  --wall: #fff1d2;
+  --wall-edge: #c9a45c;
+  --table: #1f5b41;
+  --table-deep: #103a28;
+  --hi: #f2c14b;
+  --table-accent: #f2c14b;
+  --us-fg: #f2c14b;
+  --weave: url("sprigs-cream.svg") 0 0 / 46px, var(--sash);
+  --edge: linear-gradient(180deg, #7d141e 0, #c42a37 12%, #d8404c 24%, #fbe3b4 25%, #fbe3b4 31%, #c42a37 32%, #b4232f 68%, #fbe3b4 69%, #fbe3b4 75%, #c42a37 76%, #7d141e 100%);
+}
+
+body[data-look~="presents"] {
+  & .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 calc(var(--card-w) * 0.62);
+    z-index: -1;
+    pointer-events: none;
+    background: url("sprigs.svg") 50% 0 / 128px;
+    mask: radial-gradient(60% 46% at 50% 56%, rgba(0, 0, 0, 0.16) 55%, #000 100%);
+  }
+
+  & .hero .settings-link,
+  & .hero .segmented {
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    box-shadow: 0 3px 0 var(--ink);
+  }
+
+  & .hero > .wordmark {
+    text-shadow: 0 0 3px var(--wall), 0 0 6px var(--wall), 0 0 10px var(--wall), 0 0 16px var(--wall);
+  }
+
+  & .bid-button {
+    border: 2px solid var(--ink);
+  }
+
+  & .bid-panel > .bid-foot {
+    align-self: center;
+    padding: 3px 14px 4px;
+    color: var(--cream);
+    background: var(--ink);
+    border-radius: 999px;
+  }
+
+  & .hand::before {
+    background: var(--edge) top / 100% 12px no-repeat, url("sprigs.svg") 50% 20px / 104px, var(--wall);
+  }
+}
+
+.gift-wrap {
+  position: absolute;
+  inset: -2.5%;
+  z-index: 3;
+  cursor: pointer;
+
+  & > .half {
+    position: absolute;
+    inset: 0;
+    filter: drop-shadow(-2px 4px 5px rgba(4, 41, 44, 0.35));
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 7px;
+      background: linear-gradient(115deg, rgba(255, 255, 255, 0.16), transparent 32%, rgba(0, 0, 0, 0.12)), url("sprigs-cream.svg") 50% 50% / 58px, var(--gift-paper);
+    }
+
+    &.-left::before {
+      clip-path: polygon(0 0, 52% 0, 47% 9%, 54% 18%, 48% 28%, 53% 39%, 46% 50%, 53% 61%, 47% 72%, 54% 83%, 48% 92%, 51% 100%, 0 100%);
+    }
+
+    &.-right::before {
+      clip-path: polygon(52% 0, 100% 0, 100% 100%, 51% 100%, 48% 92%, 54% 83%, 47% 72%, 53% 61%, 46% 50%, 53% 39%, 48% 28%, 54% 18%, 47% 9%);
+    }
+  }
+}
+
+.gift-ribbon {
+  position: absolute;
+  background: linear-gradient(var(--gift-turn, 90deg), rgba(0, 0, 0, 0.22), transparent 18% 82%, rgba(0, 0, 0, 0.22)), var(--gift-ribbon);
+
+  &.-down {
+    inset: 0 43%;
+  }
+
+  &.-across {
+    --gift-turn: 180deg;
+
+    inset: 39.5% 0 51.1%;
+  }
+}
+
+.gift-bow {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 84%;
+  translate: -50% -58%;
+  overflow: visible;
+  filter: drop-shadow(0 3px 3px rgba(4, 41, 44, 0.4));
+
+  & .loop {
+    fill: var(--gift-ribbon);
+  }
+
+  & .fold {
+    fill: var(--gift-fold);
+  }
+}
+
+.collected-cards > .gift-parcel {
+  --gift-ribbon: var(--sash);
+  --gift-fold: #8d1620;
+
+  position: absolute;
+
+  & > .playing-card {
+    position: absolute;
+  }
+}

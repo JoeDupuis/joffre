@@ -8,24 +8,18 @@ class SignUpTest < ApplicationSystemTestCase
     ask_for_link
     assert_text "Check your email"
 
-    visit emailed_link
+    type_emailed_code
     fill_in "name", with: "Newcomer"
     click_on "Start playing"
     assert_selector ".home-nav"
     assert User.exists?(name: "Newcomer")
   end
 
-  test "the code in the email works too" do
-    open_sign_in(bot_check: false)
-    ask_for_link
-    assert_text "Check your email"
-
-    fill_in "code", with: ActionMailer::Base.deliveries.last.text_part.decoded[/\b\d{6}\b/]
-    click_on "Continue"
-    fill_in "name", with: "Newcomer"
-    click_on "Start playing"
+  test "typing the code is the last step with an account" do
+    ask_for_user_one
+    type_emailed_code
     assert_text "Welcome to Joffre"
-    assert User.exists?(name: "Newcomer")
+    assert_equal 1, users(:one).sessions.count
   end
 
   test "the bot check appears again after a mistake" do
@@ -75,7 +69,7 @@ class SignUpTest < ApplicationSystemTestCase
       assert_equal "fr", rendered.last["language"]
 
       answer "bonjour"
-      ask_for_link(button: "M’envoyer un lien de connexion")
+      ask_for_link(button: "Continuer par courriel")
       assert_text "Vérifiez vos courriels"
       assert_equal [ "bonjour" ], tokens
     end
@@ -93,7 +87,57 @@ class SignUpTest < ApplicationSystemTestCase
     page.current_window.resize_to(1400, 1400)
   end
 
+  test "in the Android app, the emailed link signs in with one tap" do
+    in_android_app do
+      ask_for_user_one
+      visit emailed_link
+      assert_text "Welcome to Joffre"
+      assert_equal 1, users(:one).sessions.count
+    end
+  end
+
+  test "an app's link opened somewhere else shows the code to type in the app" do
+    in_android_app do
+      ask_for_user_one
+      assert_text "If the button opens somewhere else"
+
+      code = using_session("computer") do
+        visit emailed_link
+        assert_button "Sign in here"
+        assert_button "Copy the code"
+        find(".big-code").text
+      end
+
+      fill_in "code", with: code
+      click_on "Continue"
+      assert_text "Welcome to Joffre"
+    end
+  end
+
   private
+
+  def in_android_app
+    browser = page.driver.browser
+    own = evaluate_script("navigator.userAgent")
+    browser.execute_cdp("Network.setUserAgentOverride", userAgent: "Mozilla/5.0 (Linux; Android 16; Pixel 9; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/158.0.0.0 Mobile Safari/537.36")
+    script = browser.execute_cdp("Page.addScriptToEvaluateOnNewDocument", source: "window.joffreApp = { postMessage() {} }")
+    yield
+  ensure
+    browser.execute_cdp("Page.removeScriptToEvaluateOnNewDocument", identifier: script["identifier"]) if script
+    browser.execute_cdp("Network.setUserAgentOverride", userAgent: own)
+  end
+
+  def ask_for_user_one
+    visit new_session_path
+    fill_in "email_address", with: users(:one).email_address
+    click_button "Continue with email"
+    assert_text "Check your email"
+  end
+
+  def type_emailed_code
+    fill_in "code", with: ActionMailer::Base.deliveries.last.text_part.decoded[/\b\d{6}\b/]
+    click_on "Continue"
+  end
 
   def open_sign_in(visit_first: true, bot_check: true)
     visit password_session_path if visit_first
@@ -113,7 +157,7 @@ class SignUpTest < ApplicationSystemTestCase
       }
     JS
     click_on "Sign in without a password"
-    assert_button "Email me a sign-in link"
+    assert_button "Continue with email"
     wait_for_renders 1 if bot_check
   end
 
@@ -135,7 +179,7 @@ class SignUpTest < ApplicationSystemTestCase
     page.execute_script("window.turnstileField.value = arguments[0]; window.turnstileOptions.callback(arguments[0])", token)
   end
 
-  def ask_for_link(button: "Email me a sign-in link")
+  def ask_for_link(button: "Continue with email")
     fill_in "email_address", with: "newcomer@joffre.test"
     click_button button
   end
