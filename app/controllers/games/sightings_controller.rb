@@ -5,8 +5,7 @@ module Games
     before_action :require_authentication
 
     def create
-      number = [ params[:move].to_i, @game.moves.maximum(:number).to_i ].min
-      @game.players.where(user: Current.user, seen_move: ...number).update_all(seen_move: number)
+      Current.player&.saw!(move: params[:move].to_i, cleared: params[:cleared].to_i)
       head :no_content
     end
   end

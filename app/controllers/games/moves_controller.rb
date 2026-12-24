@@ -10,12 +10,19 @@ module Games
 
       rendered = render_steady_table(@game.id) do
         replay = Replay.new(@game, Current.player)
-        past = params[:again] ? replay.tables_since_your_move : replay.tables_after(params[:after].to_i)
-        @tables = [ *past, replay.current_table ]
+        @tables = [ *past_tables(replay), replay.current_table ]
 
         render_to_string :index, layout: false
       end
       head :not_found unless rendered
+    end
+
+    private
+
+    def past_tables(replay)
+      return replay.tables_after(params[:after].to_i) unless params[:again]
+
+      params[:after] ? replay.all_tables_after(params[:after].to_i) : replay.tables_since_your_move
     end
   end
 end

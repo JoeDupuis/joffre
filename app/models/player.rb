@@ -39,6 +39,15 @@ class Player < ApplicationRecord
     update_columns(last_seen_at: Time.current)
   end
 
+  def saw!(move:, cleared: 0)
+    latest = game.moves.maximum(:number).to_i
+    changed = { seen_move: move, cleared_move: cleared }.sum do |column, number|
+      number = [ number, latest ].min
+      self.class.where(id:, column => ...number).update_all(column => number)
+    end
+    tell_your_screens if changed.positive?
+  end
+
   def active?
     game.active_player == self
   end
@@ -51,6 +60,11 @@ class Player < ApplicationRecord
   end
 
   private
+
+  def tell_your_screens
+    reload
+    Turbo::StreamsChannel.broadcast_action_to(self, :sightings, action: :seen, attributes: { move: seen_move, cleared: cleared_move })
+  end
 
   def refresh_game_lists
     invitees = Invitation.pending.where(game_id:).pluck(:user_id)

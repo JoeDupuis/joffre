@@ -115,6 +115,46 @@ module Games
       assert_equal 3, you.reload.seen_move
     end
 
+    test "leaves out what another screen already showed" do
+      play(6)
+      players(:playing_game_player_one).update_columns(seen_move: 5)
+
+      get game_moves_url(@game, after: 1)
+
+      assert_equal [ [ "5", "true" ], [ "6", "false" ] ], templates.map { |template| [ template["data-move"], template["data-seen"] ] }
+    end
+
+    test "watching again is not cut short by what was already seen" do
+      play(4)
+      players(:playing_game_player_one).update_columns(seen_move: 4)
+
+      get game_moves_url(@game, after: 2, again: 1)
+
+      assert_equal [ [ "3", "false" ], [ "4", "false" ] ], templates.map { |template| [ template["data-move"], template["data-seen"] ] }
+    end
+
+    test "a sighting tells your other screens once" do
+      play(3)
+      you = players(:playing_game_player_one)
+
+      assert_turbo_stream_broadcasts([ you, :sightings ], count: 1) do
+        2.times { post game_sighting_url(@game), params: { move: 3, cleared: 3 } }
+      end
+      assert_equal [ 3, 3 ], [ you.reload.seen_move, you.cleared_move ]
+      stream = capture_turbo_stream_broadcasts([ you, :sightings ]).last
+      assert_equal [ "seen", "3", "3" ], [ stream["action"], stream["move"], stream["cleared"] ]
+    end
+
+    test "a hand result closed on another screen stays closed" do
+      play(32)
+      get game_moves_url(@game, after: 32)
+      assert_equal "false", css_select("#round-result").last["data-round-result-read-value"]
+
+      post game_sighting_url(@game), params: { move: 33, cleared: 33 }
+      get game_moves_url(@game, after: 33)
+      assert_equal "true", css_select("#round-result").last["data-round-result-read-value"]
+    end
+
     test "plays answer without a page when asked for JSON" do
       card = players(:playing_game_player_one).playable_cards.first
 
