@@ -372,7 +372,7 @@ export default class extends Controller {
   slideToScore(trick) {
     const stage = this.element.querySelector(".stage")
     const score = stage.querySelector(`.score-pill .team.-${trick.dataset.takenBy}`)
-    if (!score || document.hidden || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    if (!score || document.hidden || this.calm) return
 
     const middle = (element) => this.middleOf(element.getBoundingClientRect())
     const cards = Array.from(trick.querySelectorAll(":scope > .slot .playing-card"))
@@ -410,7 +410,11 @@ export default class extends Controller {
   }
 
   get collectTime() {
-    return presentsOn() ? PARCEL_TIME : COLLECT_TIME
+    return presentsOn() && !this.calm ? PARCEL_TIME : COLLECT_TIME
+  }
+
+  get calm() {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches
   }
 
   middleOf(box) {
@@ -546,7 +550,7 @@ export default class extends Controller {
   }
 
   flyCard(card, start, speed) {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    if (this.calm) return
 
     card.getAnimations().forEach((animation) => animation.finish())
     const { x, y } = this.middleOf(card.getBoundingClientRect())
