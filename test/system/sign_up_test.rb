@@ -93,6 +93,35 @@ class SignUpTest < ApplicationSystemTestCase
     page.current_window.resize_to(1400, 1400)
   end
 
+  test "a link opened in the same browser signs in with one tap" do
+    visit new_session_path
+    fill_in "email_address", with: users(:one).email_address
+    click_button "Email me a sign-in link"
+    assert_text "Check your email"
+    visit emailed_link
+    assert_text "Welcome to Joffre"
+    assert_equal 1, users(:one).sessions.count
+  end
+
+  test "a link opened in another browser can be finished where it started" do
+    visit new_session_path
+    fill_in "email_address", with: users(:one).email_address
+    click_button "Email me a sign-in link"
+    assert_text "Check your email"
+
+    code = using_session("mail app") do
+      visit emailed_link
+      assert_button "Sign in here"
+      assert_button "Copy the code"
+      find(".big-code").text
+    end
+
+    fill_in "code", with: code
+    click_on "Continue"
+    click_button "Sign in", exact: true
+    assert_text "Welcome to Joffre"
+  end
+
   private
 
   def open_sign_in(visit_first: true, bot_check: true)

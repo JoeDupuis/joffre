@@ -28,6 +28,8 @@
     <%= render "sign_in_requests/form", autofocus: true %>
   <% end %>
 
+  <%= render "application/real_browser", url: session[:return_to_after_authenticating] || new_session_url %>
+
   <div class="link-list -small">
     <% unless remembered %>
       <button type="button" class="text-button" data-passkey-target="button" data-action="passkey#signIn" hidden><%= t("passkey_sessions.button.already_on") %></button>

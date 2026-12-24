@@ -335,6 +335,11 @@ en:
       intro: "Tap the button to start playing on this device."
       other_browser: "For easier sign-ins later, open this link in Safari or Chrome before you tap the button."
       submit: "Sign in"
+      here: "Sign in here"
+      asked_elsewhere: "You asked for this email in another app or browser. You can sign in here, or finish where you started."
+      finish: "To finish where you started, go back there and type this code:"
+      copy: "Copy the code"
+      copied: "Copied"
       welcome: "Welcome to Joffre!"
       name: "What name should other players see?"
       start: "Start playing"
@@ -518,6 +523,8 @@ en:
       failure: "Try another email address or password."
     destroy:
       success: "You have been logged out successfully."
+  real_browser:
+    open: "Open in your browser"
   sign_in_requests:
     expired: "That code was already used or has expired. Ask for a new email."
     human_check:

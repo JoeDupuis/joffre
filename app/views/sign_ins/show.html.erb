@@ -1,23 +1,38 @@
 <% content_for :level, "0" %>
 <% content_for :hero, render("application/hero") %>
-<% content_for :head do %><meta name="robots" content="noindex"><% end %>
+<% content_for :head do %><meta name="robots" content="noindex"><meta name="turbo-cache-control" content="no-cache"><% end %>
 <div class="container -narrow -hero">
   <h1><%= @user.persisted? ? t("sign_ins.show.title", name: @user.name) : t("sign_ins.show.welcome") %></h1>
 
-  <%= form_with url: sign_in_path, multipart: true, data: { controller: "passkey-support" } do |form| %>
+  <%= form_with url: sign_in_path, multipart: true, data: { controller: "passkey-support", passkey_support_submit_value: @asked_here && @user.persisted?, turbo_action: "replace" } do |form| %>
     <%= form_errors(@user) %>
-    <% if @user.persisted? %>
+    <% if @code %>
+      <p class="note -first"><%= t("sign_ins.show.asked_elsewhere") %></p>
+    <% elsif @user.persisted? %>
       <p class="note -first"><%= t("sign_ins.show.intro") %></p>
-    <% else %>
+    <% end %>
+    <% unless @user.persisted? %>
       <div class="form-field">
         <%= form.label :name, t("sign_ins.show.name") %>
         <%= form.text_field :name, value: @user.name, required: true, autofocus: true, maxlength: User::NAME_LIMIT, autocomplete: "name" %>
       </div>
       <%= render "photos/picker", user: @user, optional: true %>
     <% end %>
-    <p class="note" data-passkey-support-target="missing" hidden><%= t("sign_ins.show.other_browser") %></p>
+    <% unless @code %>
+      <p class="note" data-passkey-support-target="missing" hidden><%= t("sign_ins.show.other_browser") %></p>
+    <% end %>
     <%= form.hidden_field :token, value: params[:token] %>
     <%= form.hidden_field :offer_passkey, value: "", data: { passkey_support_target: "offer" } %>
-    <%= form.submit @user.persisted? ? t("sign_ins.show.submit") : t("sign_ins.show.start") %>
+    <%= form.submit @code ? t("sign_ins.show.here") : @user.persisted? ? t("sign_ins.show.submit") : t("sign_ins.show.start") %>
   <% end %>
+
+  <% if @code %>
+    <div class="passkey-panel" data-controller="copy" data-copy-label-value="<%= t("sign_ins.show.copy") %>" data-copy-copied-label-value="<%= t("sign_ins.show.copied") %>">
+      <p class="intro"><%= t("sign_ins.show.finish") %></p>
+      <strong class="big-code" data-copy-target="text"><%= @code %></strong>
+      <button type="button" class="button -secondary" data-action="copy#copy"><span aria-live="polite" data-copy-target="status"><%= t("sign_ins.show.copy") %></span></button>
+    </div>
+  <% end %>
+
+  <%= render "application/real_browser", url: sign_in_url(token: params[:token]) %>
 </div>
