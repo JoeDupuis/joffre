@@ -18,10 +18,12 @@ class PasskeysTest < ApplicationSystemTestCase
       click_on "Set it up on this device"
       assert_text "All set. Next time, sign in without a password."
 
+      click_on "Settings"
       click_on "Sign out"
       assert_no_field "email_address"
       click_on "Sign in without a password"
       assert_text "Welcome to Joffre"
+      click_on "Settings"
       assert_text "one@example.com"
     end
   end
@@ -31,6 +33,7 @@ class PasskeysTest < ApplicationSystemTestCase
     fill_in "email_address", with: @user.email_address
     fill_in "password", with: "password"
     click_on "Sign in", exact: true
+    click_on "Settings"
     click_on "Edit account"
     click_on "Sign in on another device"
     fill_in "current_password", with: "password"

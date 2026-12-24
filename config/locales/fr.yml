@@ -10,7 +10,6 @@ fr:
       backtrace: "Détails"
       remove: "Retirer"
       empty: "Aucune erreur. Tout va bien."
-      back: "Retour à l’accueil"
     destroy:
       success: "Rapport retiré."
   accounts:
@@ -23,7 +22,6 @@ fr:
       current_password: "Mot de passe actuel"
       current_password_help: "Requis seulement pour changer le courriel ou le mot de passe."
       submit: "Enregistrer"
-      back: "Retour à l’accueil"
     update:
       success: "Votre compte est à jour."
   passkeys:
@@ -203,17 +201,23 @@ fr:
   rate_limited: "Réessayez plus tard."
   dashboard:
     index:
-      error_reports: "Erreurs"
-      edit_account: "Modifier le compte"
       title: "Bienvenue au Joffre"
       waiting_on_you: "On vous attend"
-      signed_in_as: "Vous êtes connecté en tant que %{email}"
       friend_code: "Votre code ami :"
       my_games: "Mes parties"
       new_game: "Nouvelle partie"
       join_game: "Rejoindre une partie"
       friends: "Amis"
+  settings:
+    show:
+      title: "Réglages"
+      account: "Compte"
+      signed_in_as: "Vous êtes connecté en tant que %{email}"
+      edit_account: "Modifier le compte"
+      error_reports: "Erreurs"
       sign_out: "Se déconnecter"
+      back: "Retour à l’accueil"
+      back_here: "Retour aux réglages"
   sessions:
     new:
       title: "Connexion"

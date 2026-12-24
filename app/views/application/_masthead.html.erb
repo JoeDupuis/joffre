@@ -8,6 +8,7 @@
       <%= link_to friendships_path, class: "link", aria: { current: ("page" if current_page?(friendships_path)) } do %>
         <%= t("friendships.index.title") %> <%= count_badge(Current.user.received_friend_requests.count) %>
       <% end %>
+      <%= render "settings/link" %>
     </nav>
   <% else %>
     <%= render "locales/buttons" %>

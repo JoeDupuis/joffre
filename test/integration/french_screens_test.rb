@@ -34,7 +34,11 @@ class FrenchScreensTest < ActionDispatch::IntegrationTest
 
     get root_path
     assert_select "h1", "Bienvenue au Joffre"
-    assert_select ".hero .segment.-on", "FR"
+    assert_select ".hero .settings-link", "Réglages"
+
+    get settings_path
+    assert_select "h1", "Réglages"
+    assert_select ".settings-panel .segment.-on", "FR"
 
     get games_path
     assert_select "h1", "Mes parties"

@@ -1,0 +1,4 @@
+<%= link_to settings_path, class: "settings-link", title: t("settings.show.title"), aria: { label: t("settings.show.title"), current: ("page" if current_page?(settings_path)) } do %>
+  <%= render "settings/icon" %>
+  <span class="label"><%= t("settings.show.title") %></span>
+<% end %>

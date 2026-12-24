@@ -14,6 +14,7 @@ Rails.application.routes.draw do
   resource :locale, only: :update
   resources :error_reports, only: [ :index, :destroy ]
   resource :account, only: [ :edit, :update ]
+  resource :settings, only: :show
   resource :push_subscription, only: %i[create destroy]
   resources :passwords, param: :token
   resources :games, only: [ :index, :new, :create, :show, :update, :destroy ] do

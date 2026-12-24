@@ -1,0 +1,81 @@
+.settings-icon {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.settings-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 9px;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--wall-fg);
+  text-decoration: none;
+  border-radius: 10px;
+
+  &:hover {
+    background: color-mix(in srgb, currentColor 9%, transparent);
+  }
+
+  &[aria-current="page"] > .label {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 6px;
+    text-decoration-color: var(--wall-accent);
+  }
+
+  &[aria-current="page"] > .settings-icon {
+    color: var(--wall-accent);
+  }
+}
+
+.masthead .settings-link > .label {
+  @media (max-width: 559px) {
+    display: none;
+  }
+}
+
+.settings-panel {
+  display: grid;
+  gap: var(--space-md);
+  margin: 0 0 var(--space-lg);
+  padding: var(--space-20);
+  border-radius: 14px;
+  box-shadow: 0 4px 0 rgba(4, 41, 44, 0.35);
+
+  & > .title {
+    margin: 0;
+    font-size: 1.25rem;
+  }
+
+  & > .hint {
+    margin: 0;
+    color: var(--fg-dim);
+    overflow-wrap: anywhere;
+  }
+
+  & > form {
+    margin: 0;
+    text-align: center;
+  }
+
+  & > .language-row > .label {
+    font-weight: 600;
+  }
+
+  & > .push-toggle {
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: none;
+  }
+}
