@@ -6,6 +6,8 @@ class User < ApplicationRecord
   has_many :push_subscriptions, dependent: :destroy
   has_many :players, dependent: :destroy
   has_many :games, through: :players
+  has_many :invitations, dependent: :destroy
+  has_many :sent_invitations, class_name: "Invitation", foreign_key: :inviter_id, dependent: :destroy
   has_many :friendships, dependent: :destroy
   has_many :friends, -> { where(friendships: { pending: false }) }, through: :friendships
   has_many :inverse_friendships, class_name: "Friendship", foreign_key: "friend_id", dependent: :destroy
@@ -52,7 +54,21 @@ class User < ApplicationRecord
     (friends + inverse_friends).uniq
   end
 
+  def invitations_to_answer
+    invitations.answerable.includes(:inviter, game: { players: :user }).order(:updated_at)
+  end
+
+  def played_with
+    User.humans.joins(players: :game)
+      .where(games: { id: games.where.not(status: :pending).select(:id) })
+      .where.not(id: [ id, *Friendship.involving(self).map { |friendship| friendship.other(self) } ])
+      .group(:id).order(Arel.sql("MAX(games.updated_at) DESC"))
+  end
+
   def invite(invitee)
+    request = received_friend_requests.find_by(user: invitee)
+    return request.tap(&:accept!) if request
+
     friendship = friendships.build(friend: invitee, pending: true)
     friendship.save
     friendship

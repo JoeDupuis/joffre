@@ -1,0 +1,15 @@
+<% people = people.to_a %>
+<% if people.any? %>
+  <div class="section" id="played-with">
+    <h2><%= t("friendships.played_with.title") %></h2>
+    <p class="note"><%= hint %></p>
+    <ul class="people-list">
+      <% people.each do |person| %>
+        <li class="person">
+          <span class="name" dir="auto"><%= person.name %></span>
+          <%= button_to t("friendships.played_with.add"), friendships_path, params: { friendship: { friend_id: person.id } }, class: "link-button", aria: { label: t("friendships.played_with.add_person", name: person.name) } %>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>

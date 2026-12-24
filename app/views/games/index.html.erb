@@ -2,6 +2,8 @@
 <div class="container">
   <h1><%= t(".title") %></h1>
 
+  <%= render "games/invitations/list", invitations: @invitations %>
+
   <% if @games.any? %>
     <div class="games-list">
       <% @games.each do |game| %>
@@ -22,15 +24,8 @@
             <strong><%= t(".code") %></strong> <span class="code"><%= game.game_code %></span>
             <span class="count"><%= t(".settings", bid: game.minimum_bid, score: game.max_score) %></span>
           </p>
-          <% if owner || game.password_digest.present? %>
-            <p class="info">
-              <% if owner %>
-                <span class="status-badge"><%= t(".owner") %></span>
-              <% end %>
-              <% if game.password_digest.present? %>
-                <span class="status-badge"><%= t(".password_protected") %></span>
-              <% end %>
-            </p>
+          <% if owner %>
+            <p class="info"><span class="status-badge"><%= t(".owner") %></span></p>
           <% end %>
           <% if game.over? %>
             <%= button_to t(".hide"), game_hiding_path(game), class: "text-button" %>

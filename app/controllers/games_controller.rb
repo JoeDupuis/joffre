@@ -10,6 +10,7 @@ class GamesController < ApplicationController
     games = Current.user.listed_games.to_a
     @your_turn_games = games.select { |game| game.turn_player&.user_id == Current.user.id }
     @games = @your_turn_games + (games - @your_turn_games)
+    @invitations = Current.user.invitations_to_answer
   end
 
   def new
@@ -29,7 +30,7 @@ class GamesController < ApplicationController
 
   def show
     Current.game = @game = Current.user.games.find_by(id: params[:id])
-    return redirect_to games_path, alert: failure_message unless @game
+    return redirect_outsider unless @game
 
     return if @game.pending? || render_steady_table(@game.id) { render_to_string :show }
 
@@ -57,12 +58,19 @@ class GamesController < ApplicationController
 
   private
 
+  def redirect_outsider
+    invitation = Current.user.invitations.answerable.find_by(game_id: params[:id])
+    return redirect_to join_game_path(invitation.game.game_code) if invitation
+
+    redirect_to games_path, alert: failure_message
+  end
+
   def set_game
     Current.game = @game = Game.find(params[:id])
   end
 
   def game_params
-    params.require(:game).permit(:name, :password, :password_confirmation, *Game::RULES)
+    params.require(:game).permit(:name, *Game::RULES)
   end
 
   def update_game_params

@@ -111,10 +111,46 @@ class FriendshipsControllerTest < ActionDispatch::IntegrationTest
     assert friendship.pending
   end
 
+  test "people from past games who are not friends can be added" do
+    get friendships_url
+    assert_select "#played-with .name", text: "No Friends User"
+    assert_select "#played-with .name", text: "User Two", count: 0
 
+    post friendships_url, params: { friendship: { friend_id: users(:no_friends).id } }
 
+    assert_redirected_to friendships_url
+    assert_equal "Friend request sent to No Friends User", flash[:notice]
+    get friendships_url
+    assert_select "#played-with .name", text: "No Friends User", count: 0
+  end
 
+  test "bots and people from games that never started are not suggested" do
+    Player.where(user: users(:no_friends)).where.not(game: games(:one)).destroy_all
+    games(:one).players.create!(user: users(:no_friends))
+    games(:bidding_game).players.find_by!(user: users(:stranger_one)).update!(user: Bot.free_for(games(:bidding_game)))
 
+    names = @user.played_with.map(&:name)
+
+    assert_equal [ "Stranger One" ], names
+  end
+
+  test "someone never played with cannot be added by id" do
+    assert_no_difference("Friendship.count") do
+      post friendships_url, params: { friendship: { friend_id: users(:stranger_two).id } }
+    end
+
+    assert_not_nil flash[:alert]
+  end
+
+  test "asking someone who already asked you makes you friends" do
+    Friendship.create!(user: users(:no_friends), friend: @user, pending: true)
+
+    post friendships_url, params: { friendship: { friend_identifier: "NOFRIEND" } }
+
+    assert_equal "You are now friends with No Friends User", flash[:notice]
+    assert_includes @user.reload.all_friends, users(:no_friends)
+    assert_not Friendship.pending.exists?(user: users(:no_friends))
+  end
 
   test "should redirect to login when not authenticated for index" do
     sign_out

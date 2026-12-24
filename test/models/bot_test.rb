@@ -146,7 +146,7 @@ class BotTest < ActiveSupport::TestCase
   end
 
   test "one missing person cannot keep a game with bots going" do
-    @game.players.create!(user: users(:two), invited: true)
+    @game.players.create!(user: users(:two))
     @game.seat_bots!(2)
     @game.update!(status: :bidding)
 
@@ -156,8 +156,8 @@ class BotTest < ActiveSupport::TestCase
   end
 
   test "the game goes to the most recently active person when the owner leaves" do
-    @game.players.create!(user: users(:two), invited: true)
-    @game.players.create!(user: users(:stranger_one), invited: true)
+    @game.players.create!(user: users(:two))
+    @game.players.create!(user: users(:stranger_one))
     @game.seat_bots!(1)
     @game.update!(status: :bidding)
     users(:two).update!(last_active_at: 10.days.ago)

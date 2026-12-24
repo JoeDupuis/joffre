@@ -41,16 +41,6 @@ module Games
       assert_response :success
       assert_select "h1", text: "Join #{@game.name}"
       assert_select "input[type=hidden][name='player[game_code]'][value=ABC123]"
-      assert_select "input[name='player[password]']", count: 0
-    end
-
-    test "a join link asks for the password of a protected game" do
-      @game.update!(password: "secret")
-      sign_in_as(@other_user)
-
-      get join_game_url("ABC123")
-
-      assert_select "input[name='player[password]']"
     end
 
     test "a join link takes players already seated straight to the game" do
@@ -136,39 +126,19 @@ module Games
       assert_select "div", text: /has already started/
     end
 
-    test "should join password protected game with correct password" do
+    test "ignores stray spaces in a pasted code" do
       sign_in_as(@other_user)
-      @game.update!(password: "secret")
 
-      assert_difference("@game.players.count") do
-        post games_players_url, params: { player: { game_code: "ABC123", password: "secret" } }
-      end
+      post games_players_url, params: { player: { game_code: " abc 123 " } }
 
       assert_redirected_to game_path(@game)
     end
 
-    test "should not join password protected game with wrong password" do
-      sign_in_as(@other_user)
-      @game.update!(password: "secret")
+    test "a new person signs up from a join link and lands back on it" do
+      get join_game_url("ABC123")
+      post registration_url, params: { user: { name: "Newcomer", email_address: "new@example.com", password: "longenough", password_confirmation: "longenough" } }
 
-      assert_no_difference("Player.count") do
-        post games_players_url, params: { player: { game_code: "ABC123", password: "wrong" } }
-      end
-
-      assert_response :unprocessable_entity
-      assert_select "div", text: /is invalid/
-    end
-
-    test "should not join password protected game without password" do
-      sign_in_as(@other_user)
-      @game.update!(password: "secret")
-
-      assert_no_difference("Player.count") do
-        post games_players_url, params: { player: { game_code: "ABC123" } }
-      end
-
-      assert_response :unprocessable_entity
-      assert_select "div", text: /is invalid/
+      assert_redirected_to join_game_url("ABC123")
     end
 
     test "should handle case insensitive game codes" do

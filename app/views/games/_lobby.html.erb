@@ -18,10 +18,6 @@
 
   <dl class="game-settings">
     <div class="item">
-      <dt class="label"><%= t(".game_code") %></dt>
-      <dd class="value -code"><%= @game.game_code %></dd>
-    </div>
-    <div class="item">
       <dt class="label"><%= t(".starting_bid") %></dt>
       <dd class="value"><%= @game.minimum_bid %></dd>
     </div>
@@ -38,12 +34,6 @@
       <div class="item">
         <dt class="label"><%= t("games.new.house_rules") %></dt>
         <dd class="value"><%= house_rules.map { |rule| t("games.house_rules.#{rule}.name") }.join(", ") %></dd>
-      </div>
-    <% end %>
-    <% if @game.password_digest.present? %>
-      <div class="item">
-        <dt class="label"><%= t(".access") %></dt>
-        <dd class="value"><%= t(".password_protected") %></dd>
       </div>
     <% end %>
   </dl>

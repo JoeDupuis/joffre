@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_010100) do
   create_table "bids", force: :cascade do |t|
     t.integer "amount"
     t.datetime "created_at", null: false
@@ -80,6 +80,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_200000) do
     t.integer "rematch_id"
     t.index ["game_code"], name: "index_games_on_game_code", unique: true
     t.index ["rematch_id"], name: "index_games_on_rematch_id"
+  end
+
+  create_table "invitations", force: :cascade do |t|
+    t.integer "game_id", null: false
+    t.integer "user_id", null: false
+    t.integer "inviter_id", null: false
+    t.integer "team", null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["game_id", "user_id"], name: "index_invitations_on_game_id_and_user_id", unique: true
+    t.index ["inviter_id"], name: "index_invitations_on_inviter_id"
+    t.index ["user_id"], name: "index_invitations_on_user_id"
   end
 
   create_table "moves", force: :cascade do |t|
@@ -187,6 +200,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_200000) do
   add_foreign_key "friendships", "users"
   add_foreign_key "friendships", "users", column: "friend_id"
   add_foreign_key "games", "games", column: "rematch_id", on_delete: :nullify
+  add_foreign_key "invitations", "games"
+  add_foreign_key "invitations", "users"
+  add_foreign_key "invitations", "users", column: "inviter_id"
   add_foreign_key "moves", "games"
   add_foreign_key "moves", "players"
   add_foreign_key "players", "games"

@@ -33,7 +33,7 @@ module Games
 
       assert_no_difference("@game.players.count") { post game_bots_url(@game) }
 
-      assert_equal "No bot could be added.", flash[:alert]
+      assert_equal "No bot could be added. Every seat is taken or has an invite.", flash[:alert]
     end
 
     test "a started game takes no bots" do

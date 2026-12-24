@@ -4,7 +4,7 @@ module Games
   class RematchesControllerTest < ActionDispatch::IntegrationTest
     setup do
       @game = games(:playing_game)
-      @game.update!(status: :done, minimum_bid: 5, max_score: 52, insult_penalty: true, password: "secret")
+      @game.update!(status: :done, minimum_bid: 5, max_score: 52, insult_penalty: true)
       players(:playing_game_player_one).update!(dealer: false)
       players(:playing_game_player_two).update!(dealer: true)
     end
@@ -17,7 +17,7 @@ module Games
       rematch = @game.reload.rematch
       assert_redirected_to rematch
       assert_predicate rematch, :pending?
-      assert_equal @game.slice(*Game::RULES, :name, :password_digest), rematch.slice(*Game::RULES, :name, :password_digest)
+      assert_equal @game.slice(*Game::RULES, :name), rematch.slice(*Game::RULES, :name)
       assert_equal @game.players.map { |player| [ player.user_id, player.team ] }.sort, rematch.players.map { |player| [ player.user_id, player.team ] }.sort
       assert_equal users(:two), rematch.owner
       assert_equal users(:two), rematch.dealer.user

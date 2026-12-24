@@ -2,38 +2,35 @@
 <div class="container -narrow">
   <% if @game %>
     <h1><%= t(".join_named", name: @game.name) %></h1>
-    <% if @game.owner %>
+    <% if @invitation %>
+      <p class="join-hint"><%= t("games.invitations.invited_by_html", name: tag.strong(@invitation.inviter.name)) %></p>
+    <% elsif @game.owner %>
       <p class="join-hint"><%= t(".hosted_by", owner: @game.owner.name) %></p>
     <% end %>
   <% else %>
     <h1><%= t(".title") %></h1>
   <% end %>
 
-  <% if @player.errors.none? && @game && (!@game.pending? || @game.players.count >= 4) %>
+  <% if @invitation %>
+    <div class="invitation-answer"><%= render "games/invitations/actions", invitation: @invitation %></div>
+  <% elsif @player.errors.none? && @game && (!@game.pending? || @game.players.count >= 4) %>
     <p class="join-hint"><%= t(@game.pending? ? ".full" : ".started") %></p>
   <% else %>
-  <%= form_with model: [:games, @player] do |form| %>
-    <%= form_errors(@player) %>
-    <% if @game %>
-      <%= form.hidden_field :game_code, value: @game.game_code %>
-    <% else %>
-      <div class="field form-field">
-        <%= form.label :game_code, t(".game_code") %>
-        <%= form.text_field :game_code, required: true, placeholder: t(".game_code_placeholder"), value: params.dig(:player, :game_code) || params[:game_code] %>
+    <%= form_with model: [:games, @player] do |form| %>
+      <%= form_errors(@player) %>
+      <% if @game %>
+        <%= form.hidden_field :game_code, value: @game.game_code %>
+      <% else %>
+        <div class="field form-field">
+          <%= form.label :game_code, t(".game_code") %>
+          <%= form.text_field :game_code, required: true, autocomplete: "off", autocapitalize: "characters", spellcheck: false, placeholder: t(".game_code_placeholder"), value: params.dig(:player, :game_code) || params[:game_code] %>
+        </div>
+      <% end %>
+
+      <div class="actions">
+        <%= form.submit t(".submit"), class: "btn-primary" %>
       </div>
     <% end %>
-
-    <% if @game.nil? || @game.password_digest.present? %>
-      <div class="field form-field">
-        <%= form.label :password, @game ? t(".password") : t(".password_if_required") %>
-        <%= game_password_field form, :password %>
-      </div>
-    <% end %>
-
-    <div class="actions">
-      <%= form.submit t(".submit"), class: "btn-primary" %>
-    </div>
-  <% end %>
   <% end %>
 
   <%= render "games/rules_panel", game: @game if @game %>
