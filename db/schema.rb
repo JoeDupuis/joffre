@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_130200) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_150000) do
   create_table "bids", force: :cascade do |t|
     t.integer "amount"
     t.datetime "created_at", null: false
@@ -169,6 +169,36 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_130200) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_photos_on_user_id", unique: true
+  end
+
+  create_table "played_hands", force: :cascade do |t|
+    t.integer "game_id"
+    t.integer "number", null: false
+    t.integer "status", default: 0, null: false
+    t.integer "dealer", null: false
+    t.json "rules", null: false
+    t.json "scores", null: false
+    t.json "deal", null: false
+    t.integer "declarer"
+    t.integer "contract"
+    t.json "points"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["game_id"], name: "index_played_hands_on_game_id"
+  end
+
+  create_table "played_moves", force: :cascade do |t|
+    t.integer "played_hand_id", null: false
+    t.integer "user_id"
+    t.integer "number", null: false
+    t.integer "seat", null: false
+    t.integer "kind", null: false
+    t.integer "value"
+    t.integer "actor", null: false
+    t.integer "bot_version"
+    t.datetime "created_at", null: false
+    t.index ["played_hand_id", "number"], name: "index_played_moves_on_played_hand_id_and_number", unique: true
+    t.index ["user_id"], name: "index_played_moves_on_user_id"
   end
 
   create_table "player_reports", force: :cascade do |t|
@@ -330,6 +360,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_130200) do
   add_foreign_key "moves", "players"
   add_foreign_key "passkeys", "users"
   add_foreign_key "photos", "users"
+  add_foreign_key "played_hands", "games", on_delete: :nullify
+  add_foreign_key "played_moves", "played_hands", on_delete: :cascade
+  add_foreign_key "played_moves", "users", on_delete: :nullify
   add_foreign_key "player_reports", "games", on_delete: :nullify
   add_foreign_key "player_reports", "users", column: "reported_id", on_delete: :nullify
   add_foreign_key "player_reports", "users", column: "reporter_id", on_delete: :nullify
