@@ -1,0 +1,90 @@
+name: Android app
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - "android/**"
+      - bin/android-sign
+      - .github/workflows/android.yml
+
+concurrency:
+  group: android
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: 8.14.3
+
+      - name: Build the app, unsigned
+        working-directory: android
+        env:
+          JOFFRE_BUILD: ${{ github.run_number }}
+        run: gradle --no-daemon assembleRelease bundleRelease
+
+      - name: Hand the files to the signing job
+        uses: actions/upload-artifact@v7
+        with:
+          name: unsigned
+          path: |
+            android/app/build/outputs/apk/release/app-release-unsigned.apk
+            android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 1
+
+  sign:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Get the unsigned files
+        uses: actions/download-artifact@v8
+        with:
+          name: unsigned
+          path: tmp/unsigned
+
+      - name: Install 1Password CLI
+        uses: 1password/install-cli-action@v4
+
+      - name: Sign with the keys from 1Password
+        env:
+          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+          OP_SECRETS: ${{ secrets.OP_SECRETS }}
+        run: bin/android-sign tmp/unsigned/apk/release/app-release-unsigned.apk tmp/unsigned/bundle/release/app-release.aab tmp/signed
+
+      - name: Keep the test build
+        uses: actions/upload-artifact@v7
+        with:
+          name: joffre-android-${{ github.run_number }}
+          path: tmp/signed
+          if-no-files-found: error
+          retention-days: 90
