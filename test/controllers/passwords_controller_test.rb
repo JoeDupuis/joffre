@@ -50,7 +50,7 @@ class PasswordsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a reset removes passkeys" do
-    @user.passkeys.create!(external_id: "stolen", public_key: "key")
+    @user.passkeys.create!(external_id: "stolen", public_key: "key", host: "www.example.com")
     put password_path(@user.password_reset_token), params: { password: "password one", password_confirmation: "password one" }
 
     assert_empty @user.passkeys.reload

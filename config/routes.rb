@@ -13,6 +13,7 @@ Rails.application.routes.draw do
     post :options, on: :collection
   end
   resource :sign_in_link, only: %i[new create show]
+  resource :arrival, only: :show
   resource :sign_in, path: "sign-in", only: %i[show create]
   get "registration/new", to: redirect("/session/new")
   resource :locale, only: :update

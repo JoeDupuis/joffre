@@ -11,7 +11,7 @@ class SessionsController < ApplicationController
   def create
     if user = User.authenticate_by(params.permit(:email_address, :password))
       start_new_session_for user
-      redirect_to after_sign_in_url(offer_passkey: user.passkeys.none?)
+      redirect_to after_sign_in_url(offer_passkey: user.passkeys.at(request.host).none?)
     else
       redirect_to password_session_path, alert: failure_message
     end

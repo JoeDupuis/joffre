@@ -62,8 +62,8 @@ class PasskeysControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "removes only your own passkeys" do
-    mine = @user.passkeys.create!(external_id: "mine", public_key: "key")
-    other = users(:two).passkeys.create!(external_id: "other", public_key: "key")
+    mine = @user.passkeys.create!(external_id: "mine", public_key: "key", host: "www.example.com")
+    other = users(:two).passkeys.create!(external_id: "other", public_key: "key", host: "www.example.com")
 
     delete passkey_path(mine)
     assert_redirected_to edit_account_path
@@ -82,7 +82,7 @@ class PasskeysControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the account page lists passkeys by device" do
-    @user.passkeys.create!(external_id: "mine", public_key: "key", user_agent: "Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X)")
+    @user.passkeys.create!(external_id: "mine", public_key: "key", host: "www.example.com", user_agent: "Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X)")
 
     get edit_account_path
     assert_select ".passkey strong", "iPhone"

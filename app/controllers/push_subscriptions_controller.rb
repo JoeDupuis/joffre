@@ -10,6 +10,7 @@ class PushSubscriptionsController < ApplicationController
     )
 
     if subscription.save
+      Current.session.push_subscriptions.where.not(id: subscription.id).destroy_all
       head :created
     else
       head :unprocessable_entity

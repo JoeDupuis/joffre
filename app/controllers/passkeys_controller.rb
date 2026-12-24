@@ -28,7 +28,7 @@ class PasskeysController < ApplicationController
 
   def destroy
     Current.user.passkeys.find(params[:id]).destroy!
-    forget_passkey_device if Current.user.passkeys.none?
+    forget_passkey_device if Current.user.passkeys.at(request.host).none?
     redirect_to edit_account_path, notice: success_message
   end
 

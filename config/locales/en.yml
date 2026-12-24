@@ -384,6 +384,9 @@ en:
       unsupported: "To get turn alerts on a phone, add Joffre to your Home Screen and open it from there."
   your_turn: "Your turn"
   rate_limited: "Try again later."
+  arrivals:
+    show:
+      success: "Joffre has moved to joffre.ca. You’re still signed in."
   dashboard:
     index:
       title: "Welcome to Joffre"

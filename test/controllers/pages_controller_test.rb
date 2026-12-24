@@ -34,7 +34,9 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href='#{terms_path}']"
   end
 
-  test "contact is the feedback form until there is a public address" do
+  test "contact is the feedback form when there is no public address" do
+    address = Rails.configuration.x.contact_email
+    Rails.configuration.x.contact_email = nil
     get privacy_path
     assert_select ".policy a[href='#{new_problem_path}']"
 
@@ -45,6 +47,6 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
       assert_select ".policy a[href='#{new_problem_path}']", 0
     end
   ensure
-    Rails.configuration.x.contact_email = nil
+    Rails.configuration.x.contact_email = address
   end
 end

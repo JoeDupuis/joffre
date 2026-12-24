@@ -380,6 +380,9 @@ fr:
       unsupported: "Pour recevoir les alertes sur un téléphone, ajoutez Joffre à l’écran d’accueil et ouvrez-le de là."
   your_turn: "À vous"
   rate_limited: "Réessayez plus tard."
+  arrivals:
+    show:
+      success: "Joffre a déménagé à joffre.ca. Vous êtes toujours connecté."
   dashboard:
     index:
       title: "Bienvenue au Joffre"
