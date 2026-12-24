@@ -29,6 +29,20 @@ fr:
         still_there: "Encore là?"
         one_minute: "Une minute"
         good_game: "Belle partie!"
+    turn_limits:
+      title: "Temps par tour"
+      help: "Quand le temps est écoulé, un bot joue ce tour. Le joueur reste dans la partie."
+      none: "Sans limite"
+      minutes:
+        one: "1 minute"
+        other: "%{count} minutes"
+      days:
+        one: "1 jour"
+        other: "%{count} jours"
+      rule: "Chaque tour a une limite de %{time}. Quand le temps est écoulé, un bot joue ce tour. Après deux tours manqués de suite, le bot continue jusqu’au retour du joueur. Si tout le monde est absent, la partie attend."
+    returns:
+      create:
+        failure: "Vous n’êtes plus dans cette partie."
     house_rules:
       insult_penalty:
         name: "L’insulte"
@@ -111,6 +125,12 @@ fr:
         full: "Cette partie a déjà 4 joueurs."
         failure: "Aucune partie ne correspond à ce lien. Vérifiez le code avec la personne qui l’a envoyé."
     table:
+      time_left: "Temps restant"
+      ten_seconds: "Il reste 10 secondes"
+      bot_plays_for_you: "Un bot joue pour vous"
+      bot_plays_for: "Un bot joue pour %{name}"
+      bot_played_for_you: "Un bot a joué pour vous"
+      back: "Je suis là"
       cannot_outbid: "Seul le brasseur peut égaler une mise de %{max}"
       insult_us: "Insulte! Votre équipe perd 5"
       insult_them: "Insulte! Ils perdent 5"
@@ -164,6 +184,12 @@ fr:
         red: "Rouge"
         blue: "Bleu"
     replay:
+      bid_bot: "Un bot mise %{amount} pour %{name}"
+      bid_bot_you: "Un bot mise %{amount} pour vous"
+      pass_bot: "Un bot passe pour %{name}"
+      pass_bot_you: "Un bot passe pour vous"
+      card_bot: "Un bot joue %{card} pour %{name}."
+      card_bot_you: "Un bot joue %{card} pour vous."
       away: "Pendant votre absence"
       skip: "Sauter"
       again: "Revoir les derniers coups"

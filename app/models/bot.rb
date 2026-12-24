@@ -7,21 +7,24 @@ module Bot
   end
 
   def self.take_turn(game)
+    return unless game.bot_turn?
+
     player = game.turn_player
-    return unless player&.user&.bot?
 
     turn = game.turn_key
     brain = Brain.new(View.of(game, player))
     choice = game.bidding? ? brain.bid : brain.card
 
     game = Game.find(game.id)
-    return unless game.turn_key == turn && game.turn_player&.user&.bot?
+    return unless game.turn_key == turn && game.bot_turn?
 
     if game.bidding?
-      bid = game.place_bid!(player: game.turn_player, amount: choice)
+      bid = game.place_bid!(player: game.turn_player, amount: choice, by_bot: true)
       raise ActiveRecord::RecordInvalid, bid unless bid.persisted?
     else
-      game.play_card!(game.cards.find_by!(suite: choice >> 3, rank: choice & 7))
+      game.play_card!(game.cards.find_by!(suite: choice >> 3, rank: choice & 7), by_bot: true)
     end
+  rescue Game::TooLate
+    nil
   end
 end

@@ -1,0 +1,96 @@
+module Game::TurnClock
+  extend ActiveSupport::Concern
+
+  TURN_TIMES = { "quick" => 5.minutes, "slow" => 1.day }.freeze
+  RESTART_GRACE = 1.minute
+  REMINDER = 3.hours
+
+  class TooLate < ArgumentError; end
+
+  included do
+    enum :turn_limit, { unlimited: 0, quick: 1, slow: 2 }, validate: true
+  end
+
+  def turn_time
+    TURN_TIMES[turn_limit]
+  end
+
+  def bot_turn?
+    player = turn_player
+    return false if player.nil? || everyone_away?
+
+    player.user.bot? || player.away? || turn_ends_at&.past? || false
+  end
+
+  def everyone_away?
+    return false unless turn_time
+
+    humans = players.joins(:user).merge(User.humans).to_a
+    humans.any? && humans.all?(&:away?)
+  end
+
+  def start_turn!(except: nil)
+    player = turn_player
+    timed = turn_time && player && !player.user.bot? && !player.away?
+    update_columns(turn_ends_at: (turn_time.after([ Move.on_screen_at(self), Time.current ].max) if timed))
+
+    if bot_turn?
+      BotTurnJob.perform_later(self)
+    elsif player && !player.away?
+      TurnNotificationJob.perform_later(player) unless player == except
+      set_alarms(player) if timed
+    end
+  end
+
+  def welcome_back!(user)
+    with_lock do
+      player = seat_for!(user)
+      return unless player.away?
+
+      waiting = everyone_away?
+      player.update_columns(missed_turns: 0)
+      forget_seats
+      start_turn!(except: player) if in_progress? && (waiting || turn_player == player)
+    end
+    announce_move
+  end
+
+  def nudge!
+    extended = with_lock { allow_for_restart! }
+    announce_move if extended
+    BotTurnJob.perform_later(self) if bot_turn?
+  end
+
+  private
+
+  def allow_for_restart!
+    ready = Rails.configuration.x.booted_at + RESTART_GRACE
+    return false unless in_progress? && turn_ends_at && turn_ends_at < ready
+
+    update_columns(turn_ends_at: ready)
+    TurnTimeoutJob.set(wait_until: ready).perform_later(self)
+    true
+  end
+
+  def set_alarms(player)
+    TurnTimeoutJob.set(wait_until: turn_ends_at).perform_later(self)
+    TurnNoticeJob.set(wait_until: REMINDER.before(turn_ends_at)).perform_later(player, :reminder, turn_key) if slow?
+  end
+
+  def check_bot_may_play!(player)
+    raise TooLate, "This turn is not the bot's to play" unless turn_player == player && bot_turn?
+  end
+
+  def count_turn!(player, by_bot:)
+    return if player.user.bot?
+
+    seat = players.find(player.id)
+    seat.update_columns(missed_turns: by_bot ? seat.missed_turns + 1 : 0)
+    forget_seats
+    TurnNoticeJob.perform_later(seat, :away) if seat.missed_turns == Player::AWAY_AFTER
+  end
+
+  def forget_seats
+    @ordered_players = nil
+  end
+end

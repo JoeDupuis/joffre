@@ -1,5 +1,5 @@
 <% @tables.each do |table| %>
-  <%= tag.template data: { move: table.move&.number.to_i, hold: table.move&.hold.to_i, sound: move_sound(table.move), caption: move_caption(table), past: table.past?, seen: table.seen? && !params[:again], cleared: table.you.cleared_move, release: Rails.configuration.x.release } do %>
+  <%= tag.template data: { move: table.move&.number.to_i, hold: table.move&.hold.to_i, sound: move_sound(table.move), caption: move_caption(table), past: table.past?, left: table.turn_left, urgent: table.urgent?, seen: table.seen? && !params[:again], cleared: table.you.cleared_move, release: Rails.configuration.x.release } do %>
     <%= render "games/table/topbar", table: %>
     <%= render "games/table/felt", table: %>
     <%= render "games/table/panel", table: %>

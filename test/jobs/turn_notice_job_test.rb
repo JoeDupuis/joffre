@@ -1,0 +1,48 @@
+require "test_helper"
+
+class TurnNoticeJobTest < ActiveJob::TestCase
+  setup do
+    @game = games(:bidding_game)
+    @game.update!(turn_limit: :slow)
+    @game.start_turn!
+    @player = @game.turn_player
+    PushSubscription.create!(user: @player.user, endpoint: "https://fcm.googleapis.com/fcm/send/late", p256dh_key: "key", auth_key: "auth")
+  end
+
+  test "reminds the player whose turn is about to end" do
+    assert_equal "3 hours left. After that, a bot plays this turn for you.", body_of(:reminder, @game.turn_key)
+  end
+
+  test "stays silent once the turn was played" do
+    turn = @game.turn_key
+    @game.place_bid!(player: @player, amount: nil)
+
+    assert_nil body_of(:reminder, turn)
+  end
+
+  test "stays silent while the player has the table open" do
+    @player.seen!
+
+    assert_nil body_of(:reminder, @game.turn_key)
+  end
+
+  test "tells an away player that a bot took over" do
+    assert_nil body_of(:away)
+    @player.update!(missed_turns: 2)
+
+    assert_match "I'm back", body_of(:away)
+  end
+
+  test "the turn alert says how long the player has" do
+    pushes = with_vapid_keys { capture_web_pushes { TurnNotificationJob.perform_now(@player) } }
+
+    assert_equal "Time to make your bid. You have 1 day.", JSON.parse(pushes.first[:message]).dig("options", "body")
+  end
+
+  private
+
+  def body_of(*args)
+    pushes = with_vapid_keys { capture_web_pushes { TurnNoticeJob.perform_now(@player, *args) } }
+    JSON.parse(pushes.first[:message]).dig("options", "body") if pushes.any?
+  end
+end

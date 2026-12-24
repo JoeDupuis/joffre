@@ -4,7 +4,9 @@ class Game < ApplicationRecord
   MINIMUM_BIDS = [ 5, 6, 7 ].freeze
   MAXIMUM_BID = 12
   INSULT = 5
-  RULES = %w[ minimum_bid max_score all_players_pass_strategy insult_penalty dealer_can_match bidder_wins_double_finish ].freeze
+  include TurnClock
+
+  RULES = %w[ turn_limit minimum_bid max_score all_players_pass_strategy insult_penalty dealer_can_match bidder_wins_double_finish ].freeze
   NAME_LIMIT = 60
   CODE_CHARACTERS = [ *"A".."Z", *"2".."9" ].without("I", "L", "O").freeze
   enum :all_players_pass_strategy, { move_dealer: 0, dealer_must_bid: 1 }
@@ -42,6 +44,11 @@ class Game < ApplicationRecord
 
   def self.with_code(code)
     find_by(game_code: code.gsub(/\s/, "").upcase) if code.present?
+  end
+
+  def reload(...)
+    forget_seats
+    super
   end
 
   def seating
@@ -127,10 +134,12 @@ class Game < ApplicationRecord
       raise ArgumentError, "Player is not in this game" unless player.game_id == id
       raise ArgumentError, "Not a friend of the owner" unless user&.bot? || replacement_candidates.include?(user)
 
+      waiting = everyone_away?
       hand_over_ownership!(player) if user.bot? && player.owner?
       players.update_all(voted_to_end: false) if user.bot?
-      player.update!(user:, voted_to_end: false, last_seen_at: nil, cleared_move: 0, seen_move: moves.maximum(:number) || 0, read_message: messages.maximum(:id) || 0)
-      prompt(player) if turn_player == player
+      player.update!(user:, missed_turns: 0, voted_to_end: false, last_seen_at: nil, cleared_move: 0, seen_move: moves.maximum(:number) || 0, read_message: messages.maximum(:id) || 0)
+      forget_seats
+      start_turn! if waiting || turn_player == player
     end
   end
 
@@ -233,17 +242,14 @@ class Game < ApplicationRecord
     end
   end
 
-  def notify_turn_player(except: nil)
-    player = turn_player
-    prompt(player) if player && (player != except || player.user.bot?)
-  end
-
-  def place_bid!(player:, amount:)
+  def place_bid!(player:, amount:, by_bot: false)
     bid = with_lock do
+      check_bot_may_play!(player) if by_bot
       bid = bids.build(player: player, amount: amount)
 
       if bid.save
-        Move.record!(self, :bid, player:)
+        count_turn!(player, by_bot:)
+        Move.record!(self, :bid, player:, by_bot:)
         if all_players_passed?
           handle_all_players_passed!
           Move.record!(self, :redeal)
@@ -251,7 +257,7 @@ class Game < ApplicationRecord
           update!(status: :playing)
           Move.record!(self, :contract)
         end
-        notify_turn_player(except: (player unless playing?))
+        start_turn!(except: (player unless playing?))
       end
 
       bid
@@ -311,9 +317,10 @@ class Game < ApplicationRecord
     order[cards_played]
   end
 
-  def play_card!(card)
+  def play_card!(card, by_bot: false)
     with_lock do
       card.reload
+      check_bot_may_play!(card.player) if by_bot
       raise ArgumentError, I18n.t("games.plays.not_your_turn") unless active_player == card.player
       raise ArgumentError, I18n.t("games.plays.not_in_hand") unless card.trick_id.nil?
 
@@ -325,10 +332,11 @@ class Game < ApplicationRecord
       end
 
       trick.add_card(card)
-      Move.record!(self, :card, player: card.player)
+      count_turn!(card.player, by_bot:)
+      Move.record!(self, :card, player: card.player, by_bot:)
 
       check_round_complete!
-      notify_turn_player(except: (card.player if playing?))
+      start_turn!(except: (card.player if playing?))
     end
 
     announce_move
@@ -427,10 +435,6 @@ class Game < ApplicationRecord
 
   private
 
-  def prompt(player)
-    player.user.bot? ? BotTurnJob.perform_later(self) : TurnNotificationJob.perform_later(player)
-  end
-
   def other_humans(player)
     players.where.not(id: player.id).joins(:user).merge(User.humans)
   end
@@ -485,7 +489,7 @@ class Game < ApplicationRecord
     assign_player_orders!
     deal_cards!
     Move.record!(self, :deal)
-    notify_turn_player
+    start_turn!
   end
 
   def assign_player_orders!

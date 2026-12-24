@@ -4,8 +4,8 @@ class NudgeBotsJob < ApplicationJob
   queue_as :default
 
   def perform
-    Game.where(status: [ :bidding, :playing ]).joins(:users).merge(User.bots).distinct.find_each do |game|
-      BotTurnJob.perform_later(game) if game.turn_player&.user&.bot?
-    end
+    games = Game.where(status: [ :bidding, :playing ])
+    with_bots = Player.joins(:user).merge(User.bots).select(:game_id)
+    games.where(id: with_bots).or(games.where.not(turn_limit: :unlimited)).find_each(&:nudge!)
   end
 end

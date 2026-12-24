@@ -178,7 +178,9 @@ export default class extends Controller {
 
       this.retryDelay = null
       const tables = Array.from(page.content.children).filter((element) => element instanceof HTMLTemplateElement)
+      tables.forEach((table) => { table.deadline = "left" in table.dataset ? Date.now() + Number(table.dataset.left) : null })
       this.queue = "after" in params ? tables.filter((table) => Number(table.dataset.move) >= this.shown) : tables
+      if (this.returning && !this.replaying && tables.at(-1)?.dataset.urgent === "true") this.skip()
       this.advance()
     } catch (error) {
       window.problems?.caught(error)
@@ -240,6 +242,7 @@ export default class extends Controller {
 
     PARTS.forEach((id) => this.replacePart(id, template.content.getElementById(id), past === "true"))
     document.dispatchEvent(new CustomEvent("turbo:morph"))
+    this.dispatch("clock", { detail: { deadline: template.deadline } })
 
     if (isNew) {
       if (sound && !this.tappedAt && !jumped) play(sound)

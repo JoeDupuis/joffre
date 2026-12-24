@@ -1,8 +1,13 @@
 <% your_turn = table.your_turn? %>
 <div class="play-panel" data-controller="hand" data-hand-refusal-value="<%= t("games.table.must_follow", suit: suit_name(table.led_suit)) if table.led_suit %>">
   <div class="you-strip <%= "-active" if your_turn %>">
-    <% if your_turn %>
+    <% if table.you.away? %>
+      <%= render "games/table/away", table: %>
+    <% elsif your_turn %>
       <span class="turn-flag" data-hand-target="flag" data-turn="<%= t("games.table.your_turn_play") %>"><%= t("games.table.your_turn_play") %></span>
+      <%= render "games/table/clock" if table.turn_left %>
+    <% elsif table.bot_played_for_you? %>
+      <span class="hint"><%= t("games.table.bot_played_for_you") %></span>
     <% elsif table.active_player && table.active_player != table.you %>
       <span class="hint"><%= t("games.table.waiting_play", name: seat_name(table.active_player, table)) %></span>
     <% end %>
