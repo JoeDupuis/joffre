@@ -1,6 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
 import { play } from "sounds"
+import { state } from "call"
 
 const PARTS = ["table-topbar", "table-felt", "table-panel", "table-results", "table-menu"]
 const AWAY_AFTER = 5000
@@ -606,7 +607,7 @@ export default class extends Controller {
   }
 
   get chatting() {
-    return this.element.classList.contains("-in-call") || this.element.querySelector(".stage").inert || Boolean(this.element.querySelector(".chat .field")?.value.trim())
+    return state().inCall || this.element.querySelector(".stage").inert || Boolean(this.element.querySelector(".chat .field")?.value.trim())
   }
 
   get menuOpen() {

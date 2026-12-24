@@ -3,7 +3,7 @@ import { join, leave, state, stopWatching, supported, toggleMute, watch } from "
 
 export default class extends Controller {
   static targets = ["box", "status", "join", "leave", "problem", "mute"]
-  static values = { game: Number, url: String, user: Number, muted: String, open: String }
+  static values = { game: Number, url: String, user: Number, name: String, page: String, muted: String, open: String }
 
   connect() {
     this.listeners = new AbortController()
@@ -11,13 +11,16 @@ export default class extends Controller {
     document.addEventListener("call:change", () => this.show(), { signal })
     document.addEventListener("turbo:morph", () => this.show(), { signal })
     document.addEventListener("turbo:render", () => this.show(), { signal })
-    if (supported) watch(this.gameValue, this.urlValue, this.userValue)
+    if (supported) {
+      this.table = { game: this.gameValue, url: this.urlValue, user: this.userValue, name: this.nameValue, page: this.pageValue }
+      this.room = watch(this.table)
+    }
     this.show()
   }
 
   disconnect() {
     this.listeners.abort()
-    if (supported) stopWatching(this.gameValue)
+    if (supported) stopWatching(this.table)
   }
 
   boxTargetConnected() {
@@ -39,16 +42,20 @@ export default class extends Controller {
   show() {
     if (!this.hasBoxTarget) return
 
-    const { inCall, joining, muted, problem, people } = state()
+    const { inCall, joining, muted, problem, people } = state(this.room || null)
     this.element.classList.toggle("-in-call", inCall)
     this.element.classList.toggle("-call-on", !inCall && people.length > 0)
-    this.boxTarget.hidden = !supported
-    this.joinTarget.hidden = inCall
-    this.joinTarget.disabled = joining
-    this.leaveTarget.hidden = !inCall
-    this.write(this.statusTarget, this.status(inCall, people))
-    this.write(this.problemTarget, problem ? this.problemTarget.dataset[problem] : "")
-    this.problemTarget.hidden = !problem
+    this.boxTargets.forEach((box) => box.hidden = !supported)
+    this.joinTargets.forEach((button) => {
+      button.hidden = inCall
+      button.disabled = joining
+    })
+    this.leaveTargets.forEach((button) => button.hidden = !inCall)
+    this.statusTargets.forEach((status) => this.write(status, this.status(status, inCall, people)))
+    this.problemTargets.forEach((element) => {
+      this.write(element, problem ? element.dataset[problem] : "")
+      element.hidden = !problem
+    })
 
     this.muteTargets.forEach((button) => {
       button.hidden = !inCall
@@ -59,8 +66,8 @@ export default class extends Controller {
     this.showSeats(people)
   }
 
-  status(inCall, people) {
-    const { nobody, alone, names } = this.statusTarget.dataset
+  status(element, inCall, people) {
+    const { nobody, alone, names } = element.dataset
     if (people.length === 0) return inCall ? alone : nobody
 
     const list = new Intl.ListFormat(document.documentElement.lang).format(new Set(people.map(({ name }) => name)))

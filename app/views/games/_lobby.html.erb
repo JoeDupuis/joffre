@@ -4,6 +4,7 @@
   <%= render "team_picker", game: @game %>
 
   <% if Current.player %>
+    <%= render "games/calls/box" %>
     <%= tag.button type: "button", class: "button -secondary chat-opener", hidden: !TableTalk.new(@game, Current.player).open?, data: { chat_target: "opener", action: "chat#open" } do %>
       <%= render "games/messages/icon" %>
       <%= t("games.messages.title") %>

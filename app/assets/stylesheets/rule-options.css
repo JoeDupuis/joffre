@@ -5,6 +5,10 @@
   padding: 0;
   border: none;
 
+  &[hidden] {
+    display: none;
+  }
+
   & > .legend {
     margin-bottom: 8px;
     font-weight: 600;
