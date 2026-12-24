@@ -55,11 +55,11 @@ class TwoScreensTest < ApplicationSystemTestCase
     on(:phone) do
       open_table
       click_on "Skip"
-      assert_shown 12, wait: 4
+      assert_shown 12, wait: 1
     end
 
     on(:computer) do
-      assert_shown 12, wait: 4
+      assert_shown 12, wait: 1
       assert_no_selector ".replay-bar"
     end
   end
