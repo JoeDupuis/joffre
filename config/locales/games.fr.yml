@@ -37,7 +37,9 @@ fr:
       slow:
         name: "Partie à votre rythme"
         title: "Jouer à mon rythme"
-      ways_in: "Trouver du monde"
+      ways_in: "Trouver une partie"
+      anyone: "Jouez avec d’autres joueurs de Joffre, même sans les connaître."
+      back: "Retour à l’accueil"
       rules: "Les règles habituelles : la première équipe à %{score} gagne, les mises commencent à %{bid}."
       turn: "%{time} par tour."
       nobody: "Personne n’attend en ce moment. Vous pouvez commencer avec des bots."
