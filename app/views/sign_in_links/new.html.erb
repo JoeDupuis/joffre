@@ -5,10 +5,12 @@
   <p><%= t(".warning") %></p>
 
   <%= form_with url: sign_in_link_path do |form| %>
-    <div class="form-field">
-      <%= form.label :current_password, t(".current_password") %>
-      <%= form.password_field :current_password, required: true, autocomplete: "current-password", maxlength: 72 %>
-    </div>
+    <% if Current.user.password_digest? %>
+      <div class="form-field">
+        <%= form.label :current_password, t(".current_password") %>
+        <%= form.password_field :current_password, required: true, autocomplete: "current-password", maxlength: 72 %>
+      </div>
+    <% end %>
     <%= form.submit t(".submit") %>
   <% end %>
 

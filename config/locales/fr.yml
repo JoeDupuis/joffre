@@ -18,11 +18,13 @@ fr:
       email: "Courriel"
       new_password: "Nouveau mot de passe"
       new_password_placeholder: "Inchangé si vide"
+      no_password_placeholder: "Facultatif"
       confirm_password: "Confirmer le nouveau mot de passe"
       current_password: "Mot de passe actuel"
       current_password_help: "Requis seulement pour changer le courriel ou le mot de passe."
       submit: "Enregistrer"
     update:
+      confirm_email: "Nous avons envoyé un courriel à %{email}. Votre adresse changera quand vous ouvrirez son lien."
       success: "Votre compte est à jour."
   passkeys:
     browser:
@@ -31,12 +33,12 @@ fr:
       failed: "Un problème est survenu. Réessayez dans un instant."
       already: "Cet appareil a déjà une clé d’accès pour Joffre. Tout est prêt."
     new:
-      title: "Connexion facile la prochaine fois"
+      title: "Activer la connexion par visage ou empreinte ?"
       intro: "Aucun mot de passe à retenir. Votre téléphone ou votre ordinateur vous connecte avec votre visage, votre empreinte ou le verrouillage de l’écran."
-      submit: "Activer sur cet appareil"
-      later: "Pas maintenant"
+      submit: "Oui, activer"
+      later: "Non"
     create:
-      success: "C’est prêt. La prochaine fois, connectez-vous sans mot de passe."
+      success: "C’est prêt. La prochaine fois, utilisez votre visage ou votre empreinte."
       failure: "Impossible d’enregistrer la clé d’accès. Réessayez."
     destroy:
       success: "Clé d’accès retirée."
@@ -52,11 +54,11 @@ fr:
       link: "Se connecter sur un autre appareil"
   passkey_sessions:
     button:
-      submit: "Se connecter sans mot de passe"
-      hint: "Avec votre visage, votre empreinte ou le verrouillage de l’écran."
-      canceled: "Ça n’a pas fonctionné. Réessayez, ou utilisez votre courriel et votre mot de passe."
+      submit: "Utiliser visage ou empreinte"
+      hint: "Ou le verrouillage de l’écran, si vous l’avez activé."
+      canceled: "Ça n’a pas fonctionné. Réessayez, ou utilisez plutôt votre courriel."
     create:
-      failure: "Cette clé d’accès ne fonctionne pas ici. Utilisez votre courriel et votre mot de passe."
+      failure: "Cette clé d’accès ne fonctionne pas ici. Utilisez plutôt votre courriel."
   sign_in_links:
     new:
       title: "Se connecter sur un autre appareil"
@@ -67,6 +69,7 @@ fr:
       back: "Retour au compte"
     create:
       failure: "Ce n’est pas le mot de passe actuel."
+      sign_in_again: "Par sécurité, déconnectez-vous et reconnectez-vous, puis demandez le lien aussitôt."
     show:
       title: "Le lien est prêt"
       intro: "Envoyez ce lien, ou balayez le code avec l’appareil photo de l’autre téléphone. Il ouvre le compte de %{name}."
@@ -81,10 +84,13 @@ fr:
   sign_ins:
     invalid: "Ce lien de connexion a déjà servi ou a expiré. Demandez-en un nouveau."
     show:
-      title: "Bonjour, %{name} !"
+      title: "Bonjour, %{name} !"
       intro: "Touchez le bouton pour commencer à jouer sur cet appareil."
       other_browser: "Pour vous connecter facilement plus tard, ouvrez ce lien dans Safari ou Chrome avant de toucher le bouton."
       submit: "Se connecter"
+      welcome: "Bienvenue au Joffre !"
+      name: "Quel nom les autres joueurs verront-ils ?"
+      start: "Commencer à jouer"
   hello: "Bonjour tout le monde"
   activerecord:
     models:
@@ -123,7 +129,7 @@ fr:
           attributes:
             base:
               current_password: "Le mot de passe actuel est requis pour changer le courriel ou le mot de passe"
-              human_check: "Nous n’avons pas pu confirmer que vous n’êtes pas un robot. Entrez votre mot de passe et réessayez."
+              sign_in_again: "Par sécurité, déconnectez-vous et reconnectez-vous, puis faites ce changement aussitôt"
         player:
           attributes:
             user_id:
@@ -221,28 +227,63 @@ fr:
   sessions:
     new:
       title: "Connexion"
+      use_email: "Utiliser plutôt votre courriel"
+      use_password: "Se connecter avec un mot de passe"
+    password:
+      title: "Connexion avec un mot de passe"
       email_placeholder: "Votre adresse courriel"
       password_placeholder: "Votre mot de passe"
       submit: "Se connecter"
-      use_password: "Utiliser le courriel et le mot de passe"
       forgot_password: "Mot de passe oublié ?"
-      sign_up: "Pas encore de compte ? Inscrivez-vous"
+      use_email: "Se connecter sans mot de passe"
     create:
       failure: "Essayez une autre adresse courriel ou un autre mot de passe."
     destroy:
       success: "Vous êtes déconnecté."
-  registrations:
-    new:
-      title: "Inscription"
-      name_placeholder: "Votre nom"
-      email_placeholder: "Votre adresse courriel"
-      password_placeholder: "Choisissez un mot de passe (%{count} caractères ou plus)"
-      password_confirmation_placeholder: "Confirmez votre mot de passe"
-      submit: "S’inscrire"
-      sign_in: "Déjà un compte ? Connectez-vous"
+  sign_in_requests:
     human_check:
       waiting: "Vérification que vous n’êtes pas un robot…"
       failed: "La vérification anti-robot n’a pas pu se charger. Vérifiez votre connexion ou votre bloqueur de publicités, puis réessayez."
+    form:
+      email: "Votre adresse courriel"
+      submit: "M’envoyer un lien de connexion"
+      new_here: "Nouveau sur Joffre ? Le lien crée votre compte. Aucun mot de passe requis."
+    create:
+      failure: "Vérifiez l’adresse courriel et réessayez."
+      human_check: "Nous n’avons pas pu confirmer que vous n’êtes pas un robot. Veuillez réessayer."
+    show:
+      title: "Vérifiez vos courriels"
+      sent_html: "Nous avons envoyé un courriel à %{email}. Touchez le bouton qu’il contient, ou entrez son code ici."
+      code: "Code reçu par courriel"
+      submit: "Continuer"
+      hint: "Ils fonctionnent pendant %{minutes} minutes. Si vous ne voyez pas le courriel, regardez dans les indésirables."
+      back: "Changer d’adresse ou réessayer"
+    update:
+      failure: "Ce code ne fonctionne pas. Vérifiez-le ou demandez un nouveau courriel."
+  sign_in_mailer:
+    link:
+      subject: "Votre lien de connexion à Joffre"
+      intro: "Bonjour ! Touchez le bouton pour vous connecter à Joffre."
+      submit: "Se connecter à Joffre"
+      code: "Ou entrez ce code dans Joffre :"
+      expires: "Le lien et le code fonctionnent une seule fois, pendant %{minutes} minutes."
+      ignore: "Si vous n’avez rien demandé, ignorez ce courriel."
+  email_changes:
+    invalid: "Ce lien a expiré ou a déjà servi."
+    show:
+      title: "Confirmez votre nouvelle adresse"
+      intro_html: "Utiliser %{email} pour le compte Joffre de %{name} ?"
+      submit: "Oui, utiliser cette adresse"
+    create:
+      success: "Votre adresse courriel a été changée."
+      failure: "Cette adresse ne peut pas être utilisée. Elle appartient peut-être à un autre compte."
+  email_change_mailer:
+    confirmation:
+      subject: "Confirmez votre nouvelle adresse pour Joffre"
+      intro: "Touchez le bouton pour utiliser cette adresse avec le compte Joffre de %{name}."
+      submit: "Confirmer cette adresse"
+      expires: "Le lien fonctionne pendant %{minutes} minutes."
+      ignore: "Si vous n’avez rien demandé, ignorez ce courriel."
   passwords:
     invalid_token: "Le lien de réinitialisation est invalide ou a expiré."
     new:

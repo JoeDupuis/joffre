@@ -8,14 +8,15 @@ class AccountsController < ApplicationController
 
   def update
     @user.assign_attributes(account_params)
-    confirmed = !sensitive_change? || User.find(@user.id).authenticate(params[:user][:current_password].to_s)
+    confirmed = !sensitive_change? || identity_confirmed?(params[:user][:current_password])
 
     if @user.valid? && confirmed
+      hold_email_change
       @user.save!
       @user.sessions.where.not(id: Current.session.id).destroy_all if @user.saved_change_to_password_digest?
-      redirect_to edit_account_path, notice: success_message
+      redirect_to edit_account_path, notice: @new_email_address ? t("accounts.update.confirm_email", email: @new_email_address) : success_message
     else
-      @user.errors.add(:base, :current_password) unless confirmed
+      @user.errors.add(:base, Current.user.password_digest? ? :current_password : :sign_in_again) unless confirmed
       render :edit, status: :unprocessable_entity
     end
   end
@@ -24,6 +25,14 @@ class AccountsController < ApplicationController
 
   def set_user
     @user = User.find(Current.user.id)
+  end
+
+  def hold_email_change
+    return unless @user.email_address_changed?
+
+    @new_email_address = @user.email_address
+    @user.restore_attributes([ "email_address" ])
+    EmailChange.request(@user, @new_email_address)
   end
 
   def sensitive_change?

@@ -327,10 +327,11 @@ class CallTest < ApplicationSystemTestCase
       @you.user.sessions.destroy_all
       start_game_with_call "Family night"
       assert_current_path new_session_path
+      visit_softly password_session_path
       fill_in "email_address", with: @you.user.email_address
       fill_in "password", with: "password"
       click_on "Sign in"
-      assert_no_current_path new_session_path
+      assert_no_current_path password_session_path
       visit_softly game_path(@game)
       assert_selector ".table-app"
       sleep 0.5
@@ -498,7 +499,7 @@ class CallTest < ApplicationSystemTestCase
       form.requestSubmit()
     JS
     assert_current_path new_session_path
-    assert_field "password"
+    assert_field "email_address"
   end
 
   def in_call?
@@ -553,11 +554,11 @@ class CallTest < ApplicationSystemTestCase
   end
 
   def open_game(player, game = @game)
-    visit new_session_path
+    visit password_session_path
     fill_in "email_address", with: player.user.email_address
     fill_in "password", with: "password"
     click_on "Sign in"
-    assert_no_current_path new_session_path
+    assert_no_current_path password_session_path
     visit game_path(game)
     assert_selector "#game-stream[connected]", visible: :all
   end

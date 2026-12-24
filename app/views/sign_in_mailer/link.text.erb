@@ -1,0 +1,7 @@
+<%= t(".intro") %>
+
+<%= sign_in_url(token: @token) %>
+
+<%= t(".code") %> <%= @code %>
+
+<%= t(".expires", minutes: SignInLink::EMAIL_LIFETIME.in_minutes.to_i) %> <%= t(".ignore") %>

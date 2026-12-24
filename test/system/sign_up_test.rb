@@ -1,59 +1,82 @@
 require "application_system_test_case"
 
 class SignUpTest < ApplicationSystemTestCase
-  test "the bot check appears when moving over from sign in, and again after a mistake" do
-    with_turnstile do |tokens|
-      open_sign_up
+  include ActionMailer::TestHelper
+
+  test "an email address is all it takes to get an account" do
+    open_sign_in(bot_check: false)
+    ask_for_link
+    assert_text "Check your email"
+
+    visit emailed_link
+    fill_in "name", with: "Newcomer"
+    click_on "Start playing"
+    assert_selector ".home-nav"
+    assert User.exists?(name: "Newcomer")
+  end
+
+  test "the code in the email works too" do
+    open_sign_in(bot_check: false)
+    ask_for_link
+    assert_text "Check your email"
+
+    fill_in "code", with: ActionMailer::Base.deliveries.last.text_part.decoded[/\b\d{6}\b/]
+    click_on "Continue"
+    fill_in "name", with: "Newcomer"
+    click_on "Start playing"
+    assert_text "Welcome to Joffre"
+    assert User.exists?(name: "Newcomer")
+  end
+
+  test "the bot check appears again after a mistake" do
+    with_turnstile({ success: false }) do |tokens|
+      open_sign_in
       assert_equal({ "sitekey" => "test-site-key", "language" => "en", "size" => "flexible" }, rendered.last.slice("sitekey", "language", "size"))
       answer "first"
-      sign_up(confirmation: "different")
-      assert_text "Password confirmation doesn't match"
-
+      ask_for_link
+      assert_text "We couldn't confirm that you're not a robot"
       wait_for_renders 2
-      answer "second"
-      sign_up
-      assert_text "Welcome to Joffre"
-      assert_equal [ "second" ], tokens
+      assert_equal [ "first" ], tokens
     end
   end
 
-  test "signing up early waits for the bot check" do
+  test "asking early waits for the bot check" do
     with_turnstile do |tokens|
-      open_sign_up
-      sign_up
+      open_sign_in
+      ask_for_link
       assert_text "Checking that you're not a robot"
       assert_empty tokens
 
       answer "late"
-      assert_text "Welcome to Joffre"
+      assert_text "Check your email"
       assert_equal [ "late" ], tokens
     end
   end
 
   test "a broken bot check explains itself and can be tried again" do
     with_turnstile do
-      open_sign_up
+      open_sign_in
       page.execute_script("window.turnstileOptions['error-callback']('300010')")
       assert_text "The robot check didn't load"
 
-      sign_up
+      ask_for_link
       wait_for_renders 2
       answer "retry"
-      assert_text "Welcome to Joffre"
+      assert_text "Check your email"
     end
   end
 
   test "the bot check changes language with the page" do
     with_turnstile do |tokens|
-      open_sign_up
+      open_sign_in
       click_button "FR"
-      assert_selector "h1", text: "Inscription"
+      assert_selector "h1", text: "Connexion"
       wait_for_renders 2
       assert_equal "fr", rendered.last["language"]
 
       answer "bonjour"
-      sign_up(button: "S’inscrire")
-      assert_text "Bienvenue au Joffre"
+      ask_for_link(button: "M’envoyer un lien de connexion")
+      assert_text "Vérifiez vos courriels"
       assert_equal [ "bonjour" ], tokens
     end
   end
@@ -61,17 +84,17 @@ class SignUpTest < ApplicationSystemTestCase
   test "the bot check fits a small phone" do
     with_turnstile do
       page.current_window.resize_to(500, 700)
-      visit new_session_path
+      visit password_session_path
       page.execute_script("document.documentElement.style.width = '320px'")
-      open_sign_up(visit_first: false)
+      open_sign_in(visit_first: false)
       assert_equal "compact", rendered.last["size"]
     end
   end
 
   private
 
-  def open_sign_up(visit_first: true)
-    visit new_session_path if visit_first
+  def open_sign_in(visit_first: true, bot_check: true)
+    visit password_session_path if visit_first
     page.execute_script(<<~JS)
       window.rendered = []
       window.turnstile = {
@@ -87,9 +110,13 @@ class SignUpTest < ApplicationSystemTestCase
         remove() {}
       }
     JS
-    click_on "Sign up"
-    assert_selector "h1", text: "Sign up"
-    wait_for_renders 1
+    click_on "Sign in without a password"
+    assert_button "Email me a sign-in link"
+    wait_for_renders 1 if bot_check
+  end
+
+  def emailed_link
+    URI(ActionMailer::Base.deliveries.last.text_part.decoded[%r{https?://\S+token=\w+}]).request_uri
   end
 
   def rendered
@@ -106,11 +133,8 @@ class SignUpTest < ApplicationSystemTestCase
     page.execute_script("window.turnstileField.value = arguments[0]; window.turnstileOptions.callback(arguments[0])", token)
   end
 
-  def sign_up(confirmation: "password123", button: "Sign up")
-    fill_in "user[name]", with: "Newcomer"
-    fill_in "user[email_address]", with: "newcomer@joffre.test"
-    fill_in "user[password]", with: "password123"
-    fill_in "user[password_confirmation]", with: confirmation
+  def ask_for_link(button: "Email me a sign-in link")
+    fill_in "email_address", with: "newcomer@joffre.test"
     click_button button
   end
 end

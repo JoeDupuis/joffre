@@ -24,6 +24,21 @@ class SignInsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_sign_in_link_path
   end
 
+  test "someone without a password makes a link soon after signing in" do
+    @user.update_columns(password_digest: nil)
+    sign_in_as(@user)
+
+    get new_sign_in_link_path
+    assert_select "input[type=password]", 0
+    post sign_in_link_path
+    assert_redirected_to sign_in_link_path
+
+    travel 1.hour
+    post sign_in_link_path
+    assert_redirected_to new_sign_in_link_path
+    assert_match "sign in again", flash[:alert]
+  end
+
   test "opening the link does not use it up" do
     2.times { get sign_in_path(token: @token) }
 
@@ -33,8 +48,8 @@ class SignInsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the button signs in once and offers a passkey" do
-    post sign_in_path, params: { token: @token }
-    assert_redirected_to new_passkey_path
+    post sign_in_path, params: { token: @token, offer_passkey: "1" }
+    assert_redirected_to new_passkey_path(offer: 1)
     follow_redirect!
     assert_response :success
 
@@ -77,10 +92,10 @@ class SignInsControllerTest < ActionDispatch::IntegrationTest
     @user.update!(locale: "fr")
 
     get sign_in_path(token: @token)
-    assert_select "h1", "Bonjour, User One !"
+    assert_select "h1", "Bonjour, User One !"
     post sign_in_path, params: { token: @token }
-    follow_redirect!
-    assert_select "h1", "Connexion facile la prochaine fois"
+    get new_passkey_path
+    assert_select "h1", "Activer la connexion par visage ou empreinte ?"
     get edit_account_path
     assert_select ".passkey-panel .title", "Connexion sans mot de passe"
   end

@@ -1,0 +1,49 @@
+class SignInRequestsController < ApplicationController
+  allow_unauthenticated_access
+  rate_limit to: 10, within: 3.minutes, only: :create, with: -> { redirect_to new_session_path, alert: t("rate_limited") }
+  before_action :require_human, only: :create
+  rate_limit to: 5, within: 15.minutes, only: :create, name: "address", by: -> { params[:email_address].to_s.strip.downcase }, with: -> { redirect_to new_session_path, alert: t("rate_limited") }
+  before_action :set_link, only: %i[ show update ]
+
+  def show
+  end
+
+  def create
+    link = SignInLink.send_to(params[:email_address], return_to: requested_page)
+    return refuse(failure_message) unless link.persisted?
+
+    session[:sign_in_link_id] = link.id
+    redirect_to sign_in_request_path
+  end
+
+  def update
+    if token = @link.exchange_code(params[:code])
+      session.delete(:sign_in_link_id)
+      redirect_to sign_in_path(token:)
+    else
+      redirect_to sign_in_request_path, alert: failure_message
+    end
+  end
+
+  private
+
+  def require_human
+    refuse(t("sign_in_requests.create.human_check")) unless HumanCheck.passed?(params[HumanCheck::FIELD])
+  end
+
+  def set_link
+    @link = SignInLink.usable.find_by(id: session[:sign_in_link_id]) if session[:sign_in_link_id]
+    redirect_to new_session_path unless @link
+  end
+
+  def refuse(message)
+    flash.now[:alert] = message
+    render "sessions/new", status: :unprocessable_entity
+  end
+
+  def requested_page
+    return unless page = session[:return_to_after_authenticating]
+
+    URI(page).request_uri
+  end
+end

@@ -38,6 +38,18 @@ module Authentication
       session.delete(:return_to_after_authenticating) || root_url
     end
 
+    def after_sign_in_url(offer_passkey:)
+      destination = after_authentication_url
+      return destination unless offer_passkey && params[:offer_passkey] == "1"
+
+      session[:after_passkey_offer] = destination
+      new_passkey_path(offer: 1)
+    end
+
+    def identity_confirmed?(password)
+      Current.user.password_digest? ? Current.user.authenticate(password.to_s) : Current.session.fresh?
+    end
+
     def start_new_session_for(user)
       user.update(locale: cookies[:picked_locale]) if cookies[:picked_locale]
       cookies.delete(:picked_locale)

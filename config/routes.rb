@@ -1,7 +1,11 @@
 Rails.application.routes.draw do
   root "dashboard#index"
 
-  resource :session
+  resource :session do
+    get :password
+  end
+  resource :sign_in_request, only: %i[show create update]
+  resource :email_change, path: "email-change", only: %i[show create]
   resource :passkey_session, only: :create do
     post :options
   end
@@ -10,7 +14,7 @@ Rails.application.routes.draw do
   end
   resource :sign_in_link, only: %i[new create show]
   resource :sign_in, path: "sign-in", only: %i[show create]
-  resource :registration, only: %i[new create]
+  get "registration/new", to: redirect("/session/new")
   resource :locale, only: :update
   resources :error_reports, only: [ :index, :destroy ]
   resource :account, only: [ :edit, :update ]

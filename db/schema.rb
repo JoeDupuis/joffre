@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_060100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_070000) do
   create_table "bids", force: :cascade do |t|
     t.integer "amount"
     t.datetime "created_at", null: false
@@ -192,13 +192,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_060100) do
   end
 
   create_table "sign_in_links", force: :cascade do |t|
-    t.integer "user_id", null: false
+    t.integer "user_id"
     t.string "token_digest", null: false
     t.datetime "expires_at", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "email_address"
+    t.string "return_to"
+    t.string "code_digest"
+    t.integer "code_attempts", default: 0, null: false
+    t.index ["email_address"], name: "index_sign_in_links_on_email_address"
     t.index ["token_digest"], name: "index_sign_in_links_on_token_digest", unique: true
-    t.index ["user_id"], name: "index_sign_in_links_on_user_id", unique: true
+    t.index ["user_id"], name: "index_sign_in_links_on_user_id"
   end
 
   create_table "tricks", force: :cascade do |t|
@@ -220,7 +225,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_060100) do
     t.string "email_address", null: false
     t.string "locale"
     t.string "name", null: false
-    t.string "password_digest", null: false
+    t.string "password_digest"
     t.datetime "updated_at", null: false
     t.string "user_code"
     t.datetime "last_active_at"

@@ -1,0 +1,202 @@
+require "test_helper"
+
+class SignInRequestsControllerTest < ActionDispatch::IntegrationTest
+  include ActionMailer::TestHelper
+
+  setup { @user = users(:one) }
+
+  test "emails a link that signs in to an account" do
+    perform_enqueued_jobs { ask_for_link(" ONE@example.com ") }
+    assert_redirected_to sign_in_request_path
+    follow_redirect!
+    assert_select "strong", "one@example.com"
+
+    get emailed_link
+    assert_select "h1", /User One/
+    assert_no_difference -> { User.count } do
+      post sign_in_path, params: { token: emailed_token }
+    end
+    assert_redirected_to root_path
+    assert_equal 1, @user.sessions.count
+
+    delete session_path
+    get emailed_link
+    assert_redirected_to new_session_path
+  end
+
+  test "the page says the same whether or not there is an account" do
+    pages = [ @user.email_address, "nobody@example.com" ].map do |address|
+      ask_for_link(address)
+      follow_redirect!
+      css_select("main").to_s.gsub(address, "").gsub(/value="[^"]*"/, "")
+    end
+
+    assert_equal pages.first, pages.last
+  end
+
+  test "a new address becomes an account once the link is used and a name given" do
+    assert_no_difference -> { User.count } do
+      perform_enqueued_jobs { ask_for_link("new@example.com") }
+      get emailed_link
+      assert_select "input[name=name]"
+      post sign_in_path, params: { token: emailed_token, name: " " }
+      assert_response :unprocessable_entity
+      assert_select ".error-display li"
+    end
+
+    assert_difference -> { User.count }, 1 do
+      post sign_in_path, params: { token: emailed_token, name: "Newcomer" }
+    end
+    newcomer = User.find_by!(email_address: "new@example.com")
+    assert_equal "Newcomer", newcomer.name
+    assert_not newcomer.password_digest?
+
+    delete session_path
+    post session_path, params: { email_address: "new@example.com", password: "" }
+    assert_redirected_to password_session_path
+  end
+
+  test "using one link cancels the others sent to that address, and only those" do
+    given = SignInLink.issue(@user)
+    first = second = nil
+    perform_enqueued_jobs { ask_for_link(@user.email_address) }
+    first = emailed_token
+    perform_enqueued_jobs { ask_for_link(@user.email_address) }
+    second = emailed_token
+
+    post sign_in_path, params: { token: first }
+
+    assert_nil SignInLink.find_usable(second)
+    assert SignInLink.find_usable(given)
+  end
+
+  test "an emailed link runs out sooner than one given by hand" do
+    perform_enqueued_jobs { ask_for_link(@user.email_address) }
+
+    travel SignInLink::EMAIL_LIFETIME + 1.minute
+    get emailed_link
+    assert_redirected_to new_session_path
+  end
+
+  test "a link to an address someone moved away from no longer opens their account" do
+    perform_enqueued_jobs { ask_for_link(@user.email_address) }
+    @user.update!(email_address: "moved@example.com")
+
+    post sign_in_path, params: { token: emailed_token, name: "Someone else" }
+    assert_empty @user.sessions
+  end
+
+  test "refuses something that is not an address" do
+    [ "", "nope", "a@example.com\nbcc: b@example.com" ].each do |address|
+      assert_no_enqueued_emails { ask_for_link(address) }
+      assert_response :unprocessable_entity
+    end
+    post sign_in_request_path, params: { email_address: { a: "b" } }
+    assert_response :unprocessable_entity
+  end
+
+  test "typing the code signs in where the email was asked for" do
+    perform_enqueued_jobs { ask_for_link(@user.email_address) }
+    link = emailed_link
+
+    patch sign_in_request_path, params: { code: " #{emailed_code.insert(3, " ")} " }
+    assert_match %r{/sign-in\?token=}, response.location
+    follow_redirect!
+    assert_select "h1", /User One/
+    post sign_in_path, params: { token: css_select("input[name=token]").first["value"] }
+    assert_equal 1, @user.sessions.count
+
+    get link
+    assert_redirected_to root_path
+  end
+
+  test "a code can only be guessed a few times" do
+    perform_enqueued_jobs { ask_for_link(@user.email_address) }
+    wrong = emailed_code == "000000" ? "111111" : "000000"
+
+    SignInLink::CODE_ATTEMPTS.times do
+      patch sign_in_request_path, params: { code: wrong }
+      assert_redirected_to sign_in_request_path
+    end
+    patch sign_in_request_path, params: { code: emailed_code }
+    assert_redirected_to sign_in_request_path
+    get emailed_link
+    assert_response :success
+  end
+
+  test "a code only works where the email was asked for" do
+    perform_enqueued_jobs { ask_for_link(@user.email_address) }
+    reset!
+
+    patch sign_in_request_path, params: { code: emailed_code }
+    assert_redirected_to new_session_path
+  end
+
+  test "the bot check comes before the limit on each address" do
+    callbacks = SignInRequestsController._process_action_callbacks.map(&:filter)
+    limits = callbacks.each_index.select { |index| callbacks[index].is_a?(Proc) }
+
+    assert_operator callbacks.index(:require_human), :<, limits.last
+  end
+
+  test "the bot check guards the emails" do
+    with_turnstile do |tokens|
+      get new_session_path, headers: { "Accept-Language" => "fr-CA" }
+      assert_select "[data-controller=turnstile][data-turnstile-language-value=fr][data-turnstile-site-key-value=test-site-key]"
+
+      assert_no_enqueued_emails { ask_for_link("new@example.com") }
+      assert_response :unprocessable_entity
+      assert_select ".flash-alert", /not a robot/
+
+      assert_enqueued_emails(1) { ask_for_link("new@example.com", "cf-turnstile-response" => "token") }
+      assert_equal [ "token" ], tokens
+    end
+  end
+
+  test "the link goes back to the page that asked for a sign in, even in another browser" do
+    get join_game_path("ABC123")
+    perform_enqueued_jobs { ask_for_link("new@example.com") }
+
+    reset!
+    post sign_in_path, params: { token: emailed_token, name: "Newcomer", offer_passkey: "1" }
+    assert_redirected_to new_passkey_path(offer: 1)
+    follow_redirect!
+    assert_select "a.button[href='#{join_game_path("ABC123")}']"
+  end
+
+  test "the email follows the account's language, or the visitor's" do
+    @user.update!(locale: "fr")
+    perform_enqueued_jobs { ask_for_link(@user.email_address) }
+    assert_equal "Votre lien de connexion à Joffre", ActionMailer::Base.deliveries.last.subject
+
+    patch locale_path, params: { locale: "fr" }
+    perform_enqueued_jobs { ask_for_link("new@example.com") }
+    assert_match "Touchez le bouton", ActionMailer::Base.deliveries.last.text_part.decoded
+
+    post sign_in_path, params: { token: emailed_token, name: "Nouveau" }
+    assert_equal "fr", User.find_by!(email_address: "new@example.com").locale
+  end
+
+  test "the old sign up address leads to sign in" do
+    get "/registration/new"
+    assert_redirected_to "/session/new"
+  end
+
+  private
+
+  def ask_for_link(email_address, params = {})
+    post sign_in_request_path, params: { email_address:, **params }
+  end
+
+  def emailed_code
+    ActionMailer::Base.deliveries.last.text_part.decoded[/\b\d{6}\b/]
+  end
+
+  def emailed_link
+    ActionMailer::Base.deliveries.last.text_part.decoded[%r{https?://\S+/sign-in\?token=\w+}].then { |link| URI(link).request_uri }
+  end
+
+  def emailed_token
+    emailed_link.split("token=").last
+  end
+end

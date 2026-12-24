@@ -20,6 +20,10 @@
     line-height: 1.45;
   }
 
+  & > .hint:last-child {
+    margin-bottom: 0;
+  }
+
   & > .problem {
     margin: var(--space-md) 0;
     font-weight: 600;
@@ -107,7 +111,7 @@
   }
 }
 
-.password-instead {
+.email-instead {
   & > .text-button {
     list-style: none;
   }
@@ -122,4 +126,23 @@
     border-radius: 14px;
     box-shadow: 0 4px 0 rgba(4, 41, 44, 0.35);
   }
+}
+
+.container.-narrow > form > .note,
+.email-instead > form > .note {
+  margin: var(--space-md) 0 0;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+
+  &.-first {
+    margin: 0 0 var(--space-md);
+    font-size: 1.1875rem;
+  }
+}
+
+form input[type="text"].sign-in-code {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-align: center;
 }

@@ -176,7 +176,7 @@ class FullGameTest < ApplicationSystemTestCase
   end
 
   def sign_in(seat)
-    visit new_session_path
+    visit password_session_path
     fill_in "email_address", with: @users[seat].email_address
     fill_in "password", with: "password"
     click_on "Sign in"

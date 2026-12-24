@@ -1,0 +1,5 @@
+<%= t(".intro", name: @user.name) %>
+
+<%= email_change_url(token: @token) %>
+
+<%= t(".expires", minutes: EmailChange::LIFETIME.in_minutes.to_i) %> <%= t(".ignore") %>

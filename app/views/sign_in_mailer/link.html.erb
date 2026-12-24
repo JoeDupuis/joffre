@@ -1,0 +1,8 @@
+<div style="max-width: 460px; font-family: Futura, 'Century Gothic', sans-serif; font-size: 18px; line-height: 1.5; color: #17282b;">
+  <p><%= t(".intro") %></p>
+  <p>
+    <%= link_to t(".submit"), sign_in_url(token: @token), style: "display: inline-block; padding: 14px 28px; border-radius: 12px; background: #b4232f; color: #fff6df; font-size: 20px; font-weight: bold; text-decoration: none;" %>
+  </p>
+  <p><%= t(".code") %><br><strong style="font-size: 30px; letter-spacing: 4px;"><%= @code %></strong></p>
+  <p style="font-size: 16px;"><%= t(".expires", minutes: SignInLink::EMAIL_LIFETIME.in_minutes.to_i) %> <%= t(".ignore") %></p>
+</div>

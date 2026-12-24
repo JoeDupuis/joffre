@@ -136,7 +136,7 @@ module Games
 
     test "a new person signs up from a join link and lands back on it" do
       get join_game_url("ABC123")
-      post registration_url, params: { user: { name: "Newcomer", email_address: "new@example.com", password: "longenough", password_confirmation: "longenough" } }
+      post sign_in_url, params: { token: emailed_sign_in_token("new@example.com"), name: "Newcomer" }
 
       assert_redirected_to join_game_url("ABC123")
     end

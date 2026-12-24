@@ -14,14 +14,14 @@ class PasskeysTest < ApplicationSystemTestCase
   test "a link gets someone started, then a passkey signs them in" do
     with_authenticator do
       visit sign_in_path(token: SignInLink.issue(@user))
-      click_on "Sign in"
-      click_on "Set it up on this device"
-      assert_text "All set. Next time, sign in without a password."
+      click_button "Sign in", exact: true
+      click_on "Yes, turn it on"
+      assert_text "All set. Next time, use your face or fingerprint."
 
       click_on "Settings"
       click_on "Sign out"
       assert_no_field "email_address"
-      click_on "Sign in without a password"
+      click_on "Use face or fingerprint"
       assert_text "Welcome to Joffre"
       click_on "Settings"
       assert_text "one@example.com"
@@ -29,7 +29,7 @@ class PasskeysTest < ApplicationSystemTestCase
   end
 
   test "making a link from the account page" do
-    visit new_session_path
+    visit password_session_path
     fill_in "email_address", with: @user.email_address
     fill_in "password", with: "password"
     click_on "Sign in", exact: true
@@ -46,8 +46,8 @@ class PasskeysTest < ApplicationSystemTestCase
   test "a refused passkey explains itself and leaves the password" do
     with_authenticator(verified: false) do
       visit new_session_path
-      click_on "Sign in without a password"
-      assert_text "Try again, or use your email and password."
+      click_on "Use face or fingerprint"
+      assert_text "Try again, or use your email instead."
       assert_field "email_address"
     end
   end
@@ -55,11 +55,11 @@ class PasskeysTest < ApplicationSystemTestCase
   test "a device that already has a passkey says so" do
     with_authenticator do
       visit sign_in_path(token: SignInLink.issue(@user))
-      click_on "Sign in"
-      click_on "Set it up on this device"
+      click_button "Sign in", exact: true
+      click_on "Yes, turn it on"
       assert_text "All set."
       visit new_passkey_path
-      click_on "Set it up on this device"
+      click_on "Yes, turn it on"
       assert_text "This device already has a passkey"
     end
   end
@@ -67,10 +67,10 @@ class PasskeysTest < ApplicationSystemTestCase
   test "setting up a passkey after being signed out leads back to sign in" do
     with_authenticator do
       visit sign_in_path(token: SignInLink.issue(@user))
-      click_on "Sign in"
-      assert_text "Sign in easily next time"
+      click_button "Sign in", exact: true
+      assert_text "Turn on face or fingerprint sign-in?"
       @user.sessions.destroy_all
-      click_on "Set it up on this device"
+      click_on "Yes, turn it on"
       assert_field "email_address"
     end
   end

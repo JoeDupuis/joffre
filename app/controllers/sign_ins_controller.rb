@@ -4,22 +4,32 @@ class SignInsController < ApplicationController
   before_action :require_link
 
   def show
-    @user = link.user
+    @user = link.account || new_account
   end
 
   def create
-    return refuse_link unless link.redeem
+    @user = link.account || new_account(name: params[:name])
+    return render :show, status: :unprocessable_entity unless @user.persisted? || @user.valid?
+    return refuse_link unless redeem
 
-    user = link.user
     terminate_session if authenticated?
-    start_new_session_for user
-    redirect_to new_passkey_path
+    session[:return_to_after_authenticating] = link.return_to if link.return_to
+    start_new_session_for @user
+    redirect_to after_sign_in_url(offer_passkey: true)
   end
 
   private
 
   def link
     @sign_in_link ||= SignInLink.find_usable(params[:token])
+  end
+
+  def redeem
+    SignInLink.transaction { link.redeem && (@user.persisted? || @user.save!) }
+  end
+
+  def new_account(name: nil)
+    User.new(name:, email_address: link.email_address, locale: device_locale)
   end
 
   def require_link
@@ -32,6 +42,6 @@ class SignInsController < ApplicationController
 
   def requested_locale
     picked = cookies[:picked_locale]
-    [ picked, link&.user&.locale ].find { |locale| I18n.locale_available?(locale) } || super
+    [ picked, link&.account&.locale ].find { |locale| I18n.locale_available?(locale) } || super
   end
 end
