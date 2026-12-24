@@ -1,6 +1,6 @@
 <%# locals: (autofocus:) -%>
 <%= form_with url: sign_in_request_path do |form| %>
-  <%= form.email_field :email_address, required: true, autofocus:, autocomplete: "username", aria: { label: t("sign_in_requests.form.email") }, placeholder: t("sign_in_requests.form.email"), value: params[:email_address] %>
+  <%= form.email_field :email_address, required: true, autofocus:, autocomplete: "username webauthn", aria: { label: t("sign_in_requests.form.email") }, placeholder: t("sign_in_requests.form.email"), value: params[:email_address] %>
   <%= render "sign_in_requests/human_check" if HumanCheck.enabled? %>
   <%= form.submit t("sign_in_requests.form.submit") %>
   <p class="note"><%= t("sign_in_requests.form.new_here") %></p>

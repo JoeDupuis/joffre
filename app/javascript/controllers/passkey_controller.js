@@ -3,23 +3,48 @@ import { Turbo } from "@hotwired/turbo-rails"
 
 export default class extends Controller {
   static targets = ["button", "problem"]
-  static values = { optionsUrl: String, url: String, canceled: String, failed: String, already: String, unavailable: String }
+  static values = { optionsUrl: String, url: String, canceled: String, failed: String, suggest: Boolean, already: String, unavailable: String }
 
   connect() {
-    if (window.PublicKeyCredential && navigator.credentials) return
+    if (window.PublicKeyCredential && navigator.credentials) return this.suggest()
 
     this.buttonTarget.hidden = true
     if (this.unavailableValue) this.explain(this.unavailableValue)
   }
 
-  signIn() {
-    return this.run(async (options) => {
-      const credential = await navigator.credentials.get({ publicKey: { ...options, challenge: decode(options.challenge) } })
-      return {
-        ...describe(credential),
-        response: encodeAll(credential.response, ["clientDataJSON", "authenticatorData", "signature", "userHandle"])
-      }
-    })
+  disconnect() {
+    this.suggestion?.abort()
+  }
+
+  async suggest() {
+    if (!this.suggestValue || document.documentElement.hasAttribute("data-turbo-preview")) return
+
+    this.suggestion?.abort()
+    const { signal } = this.suggestion = new AbortController()
+
+    try {
+      if (!await PublicKeyCredential.isConditionalMediationAvailable?.() || signal.aborted) return
+      const options = await this.post(this.optionsUrlValue, {}, signal)
+      const credential = await this.ask(options, { mediation: "conditional", signal })
+      const { location } = await this.post(this.urlValue, { credential })
+      this.leave(location)
+    } catch (error) {
+      if (!signal.aborted && error instanceof Refusal && error.message) this.explain(error.message)
+    }
+  }
+
+  async signIn() {
+    this.suggestion?.abort()
+    await this.run((options) => this.ask(options))
+    if (this.element.isConnected && !this.buttonTarget.disabled) this.suggest()
+  }
+
+  async ask(options, request = {}) {
+    const credential = await navigator.credentials.get({ ...request, publicKey: { ...options, challenge: decode(options.challenge) } })
+    return {
+      ...describe(credential),
+      response: encodeAll(credential.response, ["clientDataJSON", "authenticatorData", "signature", "userHandle"])
+    }
   }
 
   create() {
@@ -74,9 +99,10 @@ export default class extends Controller {
     this.problemTarget.hidden = false
   }
 
-  async post(url, body = {}) {
+  async post(url, body = {}, signal = undefined) {
     const response = await fetch(url, {
       method: "POST",
+      signal,
       headers: {
         "Accept": "application/json",
         "Content-Type": "application/json",

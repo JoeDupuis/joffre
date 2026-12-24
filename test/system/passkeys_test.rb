@@ -18,6 +18,7 @@ class PasskeysTest < ApplicationSystemTestCase
       click_on "Yes, turn it on"
       assert_text "Biometric unlock is on."
 
+      execute_script "PublicKeyCredential.isConditionalMediationAvailable = async () => false"
       click_on "Settings"
       click_on "Sign out"
       assert_no_field "email_address"
@@ -25,6 +26,20 @@ class PasskeysTest < ApplicationSystemTestCase
       assert_text "Welcome to Joffre"
       click_on "Settings"
       assert_text "one@example.com"
+    end
+  end
+
+  test "the sign in page offers a passkey by itself, on a device it hasn't seen" do
+    with_authenticator do
+      visit sign_in_path(token: SignInLink.issue(@user))
+      click_button "Sign in", exact: true
+      click_on "Yes, turn it on"
+      assert_text "Biometric unlock is on."
+
+      page.driver.browser.execute_cdp("Network.clearBrowserCookies")
+      visit new_session_path
+      assert_text "Welcome to Joffre"
+      assert_equal 2, @user.sessions.count
     end
   end
 
