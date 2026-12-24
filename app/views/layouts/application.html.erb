@@ -14,9 +14,9 @@
     <%= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
     <%= tag.meta name: "theme-color", content: presents? ? "#fff1d2" : "#f4cd62" %>
 
-    <link rel="icon" href="/icon.png" type="image/png">
-    <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/icon.png">
+    <%= tag.link rel: "icon", href: "/#{tab_icon}.png", type: "image/png" %>
+    <%= tag.link rel: "icon", href: "/#{tab_icon}.svg", type: "image/svg+xml" %>
+    <link rel="apple-touch-icon" href="/hat.png">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

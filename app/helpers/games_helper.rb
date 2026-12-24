@@ -44,7 +44,7 @@ module GamesHelper
 
   def card_portrait(suite)
     glasses = suite.in?(%w[brown red]) && Feature.on?(:glasses_cards, Current.user)
-    hat = suite == "red" && Feature.on?(:christmas_hats, Current.user)
+    hat = suite == "red" && christmas_hats?
     [ suite, 0, *("glasses" if glasses), *("christmas" if hat) ].join("-")
   end
 
