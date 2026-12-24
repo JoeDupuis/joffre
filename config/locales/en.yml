@@ -55,6 +55,67 @@ en:
       back: "Back to Dashboard"
     update:
       success: "Your account was updated."
+  passkeys:
+    browser:
+      unavailable: "This browser can't use passkeys. Try opening Joffre in Safari or Chrome."
+      canceled: "That didn't go through. You can try again. The device needs a screen lock, such as a code or a fingerprint."
+      failed: "Something went wrong. Try again in a moment."
+      already: "This device already has a passkey for Joffre. You're all set."
+    new:
+      title: "Sign in easily next time"
+      intro: "No password to remember. Your phone or computer signs you in with your face, your fingerprint or your screen lock."
+      submit: "Set it up on this device"
+      later: "Not now"
+    create:
+      success: "All set. Next time, sign in without a password."
+      failure: "The passkey could not be saved. Try again."
+    destroy:
+      success: "Passkey removed."
+    list:
+      title: "Signing in without a password"
+      hint: "A passkey signs you in with your face, fingerprint or screen lock."
+      other_device: "Other device"
+      used: "Last used %{date}"
+      added: "Added %{date}"
+      remove: "Remove"
+      remove_confirm: "Remove this passkey? You won't be able to sign in with it anymore."
+      add: "Add a passkey on this device"
+      link: "Sign in on another device"
+  passkey_sessions:
+    button:
+      submit: "Sign in without a password"
+      hint: "With your face, fingerprint or screen lock."
+      canceled: "That didn't go through. Try again, or use your email and password."
+    create:
+      failure: "That passkey doesn't work here. Use your email and password."
+  sign_in_links:
+    new:
+      title: "Sign in on another device"
+      intro: "Get a link that signs in to %{name}'s account without the password. It's handy to help someone get started on their own phone."
+      warning: "The link works once, for 7 days. Anyone who has it can open the account, so send it only to the right person."
+      current_password: "Current password for this account"
+      submit: "Get the link"
+      back: "Back to your account"
+    create:
+      failure: "That's not the current password."
+    show:
+      title: "The link is ready"
+      intro: "Send this link, or scan the code with the other phone's camera. It signs in to %{name}'s account."
+      warning: "It works once, for 7 days. A new link replaces this one."
+      qr_label: "Code to scan with the other phone"
+      link_label: "Sign-in link"
+      share: "Send"
+      copy: "Copy"
+      copied: "Copied"
+      share_text: "Tap to sign in to Joffre as %{name}"
+      back: "Back to your account"
+  sign_ins:
+    invalid: "This sign-in link was already used or has expired. Ask for a new one."
+    show:
+      title: "Hello, %{name}!"
+      intro: "Tap the button to start playing on this device."
+      other_browser: "For easier sign-ins later, open this link in Safari or Chrome before you tap the button."
+      submit: "Sign in"
   hello: "Hello world"
   activerecord:
     attributes:
@@ -163,6 +224,7 @@ en:
       email_placeholder: "Enter your email address"
       password_placeholder: "Enter your password"
       submit: "Sign in"
+      use_password: "Use email and password instead"
       forgot_password: "Forgot password?"
       sign_up: "Don't have an account? Sign up"
     create:

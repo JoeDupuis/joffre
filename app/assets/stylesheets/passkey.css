@@ -1,0 +1,125 @@
+.passkey-panel {
+  margin: 0 0 var(--space-lg);
+  padding: var(--space-20);
+  border-radius: 14px;
+  box-shadow: 0 4px 0 rgba(4, 41, 44, 0.35);
+
+  & > .title {
+    margin: 0 0 var(--space-sm);
+    font-size: 1.25rem;
+  }
+
+  & > .intro {
+    font-size: 1.1875rem;
+    line-height: 1.45;
+  }
+
+  & .hint {
+    color: var(--fg-dim);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+
+  & > .problem {
+    margin: var(--space-md) 0;
+    font-weight: 600;
+  }
+
+  & form {
+    margin: 0;
+  }
+
+  & > .button {
+    width: 100%;
+  }
+
+  & > .button[hidden] {
+    display: none;
+  }
+
+  & > .text-button {
+    width: 100%;
+    margin-top: var(--space-sm);
+  }
+
+  & > .list {
+    margin: 0 0 var(--space-md);
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+
+  & > .list > .passkey {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    margin: 0;
+    padding: var(--space-sm) 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  & > .list > .passkey > .device > .hint {
+    display: block;
+  }
+
+  & > .qr {
+    max-width: 260px;
+    margin: 0 auto var(--space-md);
+  }
+
+  & > .qr > svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+  }
+
+  & > .row + .hint {
+    margin: var(--space-md) 0 0;
+  }
+}
+
+.passkey-sign-in {
+  margin: 0 0 var(--space-md);
+  text-align: center;
+
+  & > .button {
+    width: 100%;
+  }
+
+  & > .button[hidden] {
+    display: none;
+  }
+
+  & > .hint {
+    margin: var(--space-sm) 0 0;
+  }
+
+  & > .problem {
+    margin: var(--space-md) 0 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  &.-primary > .hint {
+    font-size: 1.1875rem;
+  }
+}
+
+.password-instead {
+  & > .text-button {
+    list-style: none;
+  }
+
+  & > .text-button::-webkit-details-marker {
+    display: none;
+  }
+
+  & > form {
+    margin: var(--space-sm) 0 0;
+    padding: var(--space-20);
+    border-radius: 14px;
+    box-shadow: 0 4px 0 rgba(4, 41, 44, 0.35);
+  }
+}

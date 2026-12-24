@@ -1,0 +1,24 @@
+<% content_for :level, "2" %>
+<% content_for :head do %><meta name="turbo-cache-control" content="no-cache"><% end %>
+<div class="container -narrow">
+  <h1><%= t(".title") %></h1>
+
+  <%= tag.div class: "passkey-panel share-game", data: {
+        controller: "share",
+        share_url_value: @link,
+        share_title_value: "Joffre",
+        share_text_value: t(".share_text", name: Current.user.name),
+        share_copy_label_value: t(".copy"),
+        share_copied_label_value: t(".copied")
+      } do %>
+    <p class="intro"><%= t(".intro", name: Current.user.name) %></p>
+    <div class="qr" role="img" aria-label="<%= t(".qr_label") %>"><%= sign_in_qr(@link) %></div>
+    <div class="row">
+      <input class="link" type="text" value="<%= @link %>" readonly aria-label="<%= t(".link_label") %>" data-share-target="link" data-action="focus->share#select">
+      <button type="button" class="button" data-share-target="button" data-action="share#share"><%= t(".share") %></button>
+    </div>
+    <p class="hint"><%= t(".warning") %></p>
+  <% end %>
+
+  <%= link_to t(".back"), edit_account_path, class: "button -secondary" %>
+</div>

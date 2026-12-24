@@ -1,0 +1,12 @@
+<% content_for :level, "0" %>
+<% content_for :hero, render("application/hero") %>
+<% content_for :head do %><meta name="robots" content="noindex"><% end %>
+<div class="container -narrow -hero">
+  <h1><%= t(".title", name: @user.name) %></h1>
+
+  <div class="passkey-panel">
+    <p class="intro"><%= t(".intro") %></p>
+    <p class="problem" data-controller="passkey-support" hidden><%= t(".other_browser") %></p>
+    <%= button_to t(".submit"), sign_in_path, params: { token: params[:token] }, class: "button -large" %>
+  </div>
+</div>

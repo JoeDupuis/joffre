@@ -2,6 +2,14 @@ Rails.application.routes.draw do
   root "dashboard#index"
 
   resource :session
+  resource :passkey_session, only: :create do
+    post :options
+  end
+  resources :passkeys, only: %i[new create destroy] do
+    post :options, on: :collection
+  end
+  resource :sign_in_link, only: %i[new create show]
+  resource :sign_in, path: "sign-in", only: %i[show create]
   resource :registration, only: %i[new create]
   resource :locale, only: :update
   resources :error_reports, only: [ :index, :destroy ]

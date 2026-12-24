@@ -20,6 +20,7 @@ class PasswordsController < ApplicationController
   def update
     if @user.update(params.permit(:password, :password_confirmation))
       @user.sessions.destroy_all
+      @user.passkeys.destroy_all
       redirect_to new_session_path, notice: success_message
     else
       redirect_to edit_password_path(params[:token]), alert: failure_message

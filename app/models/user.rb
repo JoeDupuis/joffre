@@ -3,6 +3,8 @@ class User < ApplicationRecord
   GONE_AFTER = 7.days
   has_secure_password
   has_many :sessions, dependent: :destroy
+  has_many :passkeys, dependent: :destroy
+  has_one :sign_in_link, dependent: :destroy
   has_many :push_subscriptions, dependent: :destroy
   has_many :players, dependent: :destroy
   has_many :games, through: :players
@@ -28,6 +30,7 @@ class User < ApplicationRecord
   validates :locale, inclusion: { in: I18n.available_locales.map(&:to_s) }, allow_nil: true
 
   before_create :generate_user_code
+  after_update :cancel_sign_in_link, if: :saved_change_to_password_digest?
 
   scope :bots, -> { where(bot: true) }
   scope :humans, -> { where(bot: false) }
@@ -37,6 +40,10 @@ class User < ApplicationRecord
 
   def active!
     update_columns(last_active_at: Time.current) if last_active_at.nil? || last_active_at < 1.hour.ago
+  end
+
+  def passkey_handle!
+    passkey_handle || with_lock { passkey_handle || WebAuthn.generate_user_handle.tap { |handle| update_columns(passkey_handle: handle) } }
   end
 
   def gone?
@@ -88,6 +95,10 @@ class User < ApplicationRecord
   end
 
   private
+
+  def cancel_sign_in_link
+    SignInLink.where(user: self).delete_all
+  end
 
   def generate_user_code
     self.user_code = loop do
