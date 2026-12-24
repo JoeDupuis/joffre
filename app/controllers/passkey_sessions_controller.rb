@@ -2,7 +2,8 @@ class PasskeySessionsController < ApplicationController
   include PasskeyCeremony
 
   allow_unauthenticated_access
-  rate_limit to: 20, within: 3.minutes, with: -> { render json: { error: t("rate_limited") }, status: :too_many_requests }
+  rate_limit to: 20, within: 3.minutes, only: :create, with: -> { render json: { error: t("rate_limited") }, status: :too_many_requests }
+  rate_limit to: 60, within: 3.minutes, only: :options, name: "options", with: -> { render json: {}, status: :too_many_requests }
 
   def options
     begin_ceremony Passkey.request_options(relying_party:)
