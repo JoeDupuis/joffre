@@ -41,3 +41,7 @@ StreamActions.refresh = function() {
 document.addEventListener("turbo:before-fetch-request", (event) => {
   if (event.detail.url?.href === document.baseURI) event.detail.fetchRequest = null
 }, { capture: true })
+
+document.addEventListener("turbo:before-morph-attribute", (event) => {
+  if (event.target.localName === "turbo-cable-stream-source" && event.detail.attributeName === "connected") event.preventDefault()
+})

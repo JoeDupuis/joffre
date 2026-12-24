@@ -1,0 +1,40 @@
+class ProblemsController < ApplicationController
+  before_action :set_game
+  rate_limit to: 5, within: 10.minutes, by: -> { Current.user.id }, only: :create, with: -> { redirect_to place, alert: t("rate_limited") }
+
+  def new
+  end
+
+  def create
+    details = parsed_details
+    ErrorReport.record_feedback(
+      params[:message].to_s.strip.first(ErrorReport::MESSAGE_LIMIT),
+      user: Current.user,
+      game: @game,
+      page: place,
+      user_agent: request.user_agent,
+      screen: details["screen"].to_s,
+      release: details["release"].to_s,
+      steps: details["steps"]
+    )
+    redirect_to place, notice: success_message
+  end
+
+  private
+
+  def set_game
+    @game = Current.user.games.find_by(id: params[:game_id])
+  end
+
+  def place
+    @game ? game_path(@game) : settings_path
+  end
+  helper_method :place
+
+  def parsed_details
+    details = JSON.parse(params[:details].to_s.first(GlitchesController::SIZE_LIMIT))
+    details.is_a?(Hash) ? details : {}
+  rescue JSON::ParserError
+    {}
+  end
+end

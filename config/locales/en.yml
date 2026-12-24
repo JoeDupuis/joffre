@@ -28,15 +28,48 @@
 #       enabled: "ON"
 
 en:
+  problems:
+    new:
+      title: "Something wrong?"
+      message: "Tell us what happened."
+      sent_along: "We'll also get the page you were on, your device and your last few taps."
+      submit: "Send"
+      back_to_game: "Back to the game"
+    create:
+      success: "Thank you! We got it."
+  error_mailer:
+    alert:
+      open: "See the details"
+  error_keys:
+    destroy:
+      success: "The key no longer works."
   error_reports:
+    feedback: "A player wrote"
+    no_words: "Sent without a message."
+    player: "Player: %{name}"
+    signed_out: "Player: not signed in"
+    game: "Game: %{name} (%{id})"
+    page: "Page: %{page}"
+    device: "Device: %{device}"
+    release: "Version: %{release}"
+    show:
+      steps: "What they did just before"
+      ago: "-%{seconds} s"
+      back: "Back to the errors"
     index:
+      key_title: "Key for Claude"
+      key_hint: "A key lets Claude read this list. It can't change anything."
+      key_on: "Claude can read this list with your key."
+      key_once: "Copy it now. It won't be shown again."
+      key_create: "Make a key"
+      key_replace: "Make a new key"
+      key_remove: "Turn off the key"
       title: "Error reports"
       latest_backup: "Last backup: %{time} (%{size})."
       no_backup: "No backup yet. One is made every night."
       occurrences:
         one: "Happened once"
         other: "Happened %{count} times"
-      backtrace: "Details"
       remove: "Remove"
       empty: "No errors. All good."
     destroy:
@@ -179,6 +212,11 @@ en:
   notifications:
     error:
       title: "Something broke in Joffre"
+      feedback: "%{name} says something is wrong"
+      more:
+        one: "1 more problem in Joffre"
+        other: "%{count} more problems in Joffre"
+      more_body: "Many came in at once, so these are grouped."
     invite:
       title: "%{game}: you're in"
       body: "%{owner} added you to the game."

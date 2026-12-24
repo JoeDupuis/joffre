@@ -1,0 +1,56 @@
+class ErrorEvent < ApplicationRecord
+  KEPT = 50
+  MOST_STEPS = 30
+  GAME_PAGE = %r{/games/(\d+)}
+
+  belongs_to :error_report
+  belongs_to :user, optional: true
+  belongs_to :game, optional: true
+
+  scope :recent, -> { order(id: :desc) }
+
+  normalizes :page, with: ->(page) { Redactor.clean(page).truncate(200) }
+  normalizes :user_agent, with: ->(agent) { Redactor.utf8(agent).truncate(300) }
+  normalizes :screen, :release, :request_id, with: ->(text) { Redactor.utf8(text).truncate(100) }
+
+  after_create :drop_oldest
+
+  def self.context_of(request, user)
+    { user:, game: game_on(request.path, user), page: "#{request.request_method} #{request.path}", user_agent: request.user_agent, request_id: request.request_id, release: Rails.configuration.x.release }
+  end
+
+  def self.game_on(page, user)
+    user&.games&.find_by(id: page.to_s[GAME_PAGE, 1])
+  end
+
+  def self.steps_from(steps)
+    Array(steps).last(MOST_STEPS).filter_map do |step|
+      ago, text = step
+      [ seconds(ago), Redactor.clean(text).truncate(200) ] if text.is_a?(String)
+    end
+  end
+
+  def self.seconds(value)
+    value.to_s.to_i.clamp(0, 1.week.to_i)
+  end
+
+  def device
+    return if user_agent.blank?
+
+    [ Passkey.device_name(user_agent), browser ].compact.join(", ").presence || user_agent
+  end
+
+  private
+
+  BROWSERS = { "Samsung Internet" => %r{SamsungBrowser/(\d+)}, "Edge" => %r{Edg\w*/(\d+)}, "Firefox" => %r{(?:Firefox|FxiOS)/(\d+)}, "Chrome" => %r{(?:Chrome|CriOS)/(\d+)}, "Safari" => %r{Version/([\d.]+).*Safari} }.freeze
+
+  def browser
+    BROWSERS.each { |name, pattern| return "#{name} #{$1}" if user_agent =~ pattern }
+    nil
+  end
+
+  def drop_oldest
+    newest = error_report.events.recent.limit(KEPT).pluck(:id)
+    error_report.events.where(id: ...newest.last).delete_all if newest.size == KEPT
+  end
+end

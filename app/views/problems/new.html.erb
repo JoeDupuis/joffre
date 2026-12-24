@@ -1,0 +1,14 @@
+<% content_for :level, "2" %>
+<div class="container -narrow">
+  <h1><%= t(".title") %></h1>
+
+  <%= form_with url: problem_path, data: { problem_details: true } do |form| %>
+    <%= form.hidden_field :game_id, value: @game.id if @game %>
+    <%= form.label :message, t(".message") %>
+    <%= form.text_area :message, rows: 5, maxlength: ErrorReport::MESSAGE_LIMIT %>
+    <p class="note"><%= t(".sent_along") %></p>
+    <%= form.submit t(".submit") %>
+  <% end %>
+
+  <%= link_to t(@game ? ".back_to_game" : "settings.show.back_here"), place, class: "button -secondary" %>
+</div>

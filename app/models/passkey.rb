@@ -7,6 +7,10 @@ class Passkey < ApplicationRecord
   validates :public_key, presence: true
 
   class << self
+    def device_name(user_agent)
+      DEVICES.find { |_, pattern| pattern.match?(user_agent.to_s) }&.first
+    end
+
     def creation_options(user, relying_party:)
       relying_party.options_for_registration(
         user: { id: user.passkey_handle!, name: user.email_address, display_name: user.name },
@@ -38,6 +42,6 @@ class Passkey < ApplicationRecord
   end
 
   def device
-    DEVICES.find { |_, pattern| pattern.match?(user_agent.to_s) }&.first
+    self.class.device_name(user_agent)
   end
 end

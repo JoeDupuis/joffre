@@ -1,13 +1,46 @@
 fr:
+  problems:
+    new:
+      title: "Un problème?"
+      message: "Dites-nous ce qui s’est passé."
+      sent_along: "Nous recevrons aussi la page où vous étiez, votre appareil et vos derniers gestes."
+      submit: "Envoyer"
+      back_to_game: "Retour à la partie"
+    create:
+      success: "Merci! C’est bien reçu."
+  error_mailer:
+    alert:
+      open: "Voir les détails"
+  error_keys:
+    destroy:
+      success: "La clé ne fonctionne plus."
   error_reports:
+    feedback: "Message d’un joueur"
+    no_words: "Envoyé sans message."
+    player: "Joueur : %{name}"
+    signed_out: "Joueur : non connecté"
+    game: "Partie : %{name} (%{id})"
+    page: "Page : %{page}"
+    device: "Appareil : %{device}"
+    release: "Version : %{release}"
+    show:
+      steps: "Ce qui s’est passé juste avant"
+      ago: "-%{seconds} s"
+      back: "Retour aux erreurs"
     index:
+      key_title: "Clé pour Claude"
+      key_hint: "Une clé permet à Claude de lire cette liste, sans rien changer."
+      key_on: "Claude peut lire cette liste avec votre clé."
+      key_once: "Copiez-la maintenant. Elle ne sera plus affichée."
+      key_create: "Créer une clé"
+      key_replace: "Créer une nouvelle clé"
+      key_remove: "Désactiver la clé"
       title: "Rapports d’erreurs"
       latest_backup: "Dernière sauvegarde : %{time} (%{size})."
       no_backup: "Aucune sauvegarde pour l’instant. Il s’en fait une chaque nuit."
       occurrences:
         one: "Arrivé une fois"
         other: "Arrivé %{count} fois"
-      backtrace: "Détails"
       remove: "Retirer"
       empty: "Aucune erreur. Tout va bien."
     destroy:
@@ -175,6 +208,11 @@ fr:
   notifications:
     error:
       title: "Un problème est survenu dans Joffre"
+      feedback: "%{name} signale un problème"
+      more:
+        one: "1 autre problème dans Joffre"
+        other: "%{count} autres problèmes dans Joffre"
+      more_body: "Il y en a eu beaucoup d’un coup, alors ils sont regroupés."
     invite:
       title: "%{game} : vous êtes dans la partie"
       body: "%{owner} vous a ajouté à la partie."

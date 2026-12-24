@@ -16,7 +16,10 @@ Rails.application.routes.draw do
   resource :sign_in, path: "sign-in", only: %i[show create]
   get "registration/new", to: redirect("/session/new")
   resource :locale, only: :update
-  resources :error_reports, only: [ :index, :destroy ]
+  resources :error_reports, only: %i[index show destroy]
+  resource :error_key, only: %i[create destroy]
+  resources :glitches, only: :create
+  resource :problem, only: %i[new create]
   resource :account, only: [ :edit, :update ]
   resource :settings, only: :show
   resource :photo, only: %i[create destroy]

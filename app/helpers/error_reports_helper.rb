@@ -1,0 +1,22 @@
+module ErrorReportsHelper
+  def error_title(report)
+    report.feedback? ? t("error_reports.feedback") : report.error_class
+  end
+
+  def error_message(report)
+    report.message.presence || (t("error_reports.no_words") if report.feedback?)
+  end
+
+  def error_facts(report, event)
+    return [ report.source ].compact_blank unless event
+
+    [
+      event.user ? t("error_reports.player", name: event.user.name) : t("error_reports.signed_out"),
+      (t("error_reports.game", name: event.game.name, id: event.game.id) if event.game),
+      (t("error_reports.page", page: event.page) if event.page.present?),
+      (t("error_reports.device", device: [ event.device, event.screen.presence ].compact.join(", ")) if event.device),
+      (t("error_reports.release", release: event.release.first(8)) if event.release.present?),
+      report.source.presence
+    ].compact
+  end
+end

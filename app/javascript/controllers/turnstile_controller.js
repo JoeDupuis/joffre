@@ -71,13 +71,13 @@ export default class extends Controller {
         "response-field-name": this.fieldValue,
         callback: (token) => this.passed(token),
         "expired-callback": () => { this.token = null },
-        "error-callback": () => {
-          this.fail()
+        "error-callback": (code) => {
+          this.fail(code)
           return true
         }
       })
-    } catch {
-      if (attempt === this.attempt) this.fail()
+    } catch (error) {
+      if (attempt === this.attempt) this.fail(error)
     }
   }
 
@@ -91,7 +91,8 @@ export default class extends Controller {
     this.form.requestSubmit(this.submitter)
   }
 
-  fail() {
+  fail(reason) {
+    window.problems?.report("Human check failed", { message: String(reason) })
     this.token = null
     this.broken = true
     this.held = false

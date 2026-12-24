@@ -1,4 +1,5 @@
 <% content_for :level, "2" %>
+<% content_for :head do %><meta name="turbo-cache-control" content="no-cache"><% end %>
 <div class="container">
   <h1><%= t(".title") %></h1>
 
@@ -14,15 +15,14 @@
     <div class="games-list">
       <% @error_reports.each do |report| %>
         <div class="game-item">
-          <h3 class="title"><%= report.error_class %></h3>
-          <p class="info"><%= report.message %></p>
+          <h3 class="title"><%= link_to error_title(report), error_report_path(report) %></h3>
+          <p class="info"><%= error_message(report) %></p>
           <p class="info">
             <%= t(".occurrences", count: report.occurrences) %> · <%= l(report.last_occurred_at, format: :long) %><%= " · #{report.source}" if report.source.present? %>
           </p>
-          <details class="backtrace">
-            <summary><%= t(".backtrace") %></summary>
-            <pre><%= report.backtrace %></pre>
-          </details>
+          <% if (players = report.players.map(&:name)).any? %>
+            <p class="info"><%= players.to_sentence %></p>
+          <% end %>
           <%= button_to t(".remove"), error_report_path(report), method: :delete, class: "text-button" %>
         </div>
       <% end %>
@@ -30,6 +30,20 @@
   <% else %>
     <p><%= t(".empty") %></p>
   <% end %>
+
+  <section class="settings-panel error-key">
+    <h2 class="title"><%= t(".key_title") %></h2>
+    <% if flash[:error_key] %>
+      <p class="hint"><%= t(".key_once") %></p>
+      <pre class="key"><%= flash[:error_key] %></pre>
+    <% else %>
+      <p class="hint"><%= t(Current.user.error_key_digest ? ".key_on" : ".key_hint") %></p>
+      <%= button_to t(Current.user.error_key_digest ? ".key_replace" : ".key_create"), error_key_path, class: "button -secondary" %>
+    <% end %>
+    <% if Current.user.error_key_digest %>
+      <%= button_to t(".key_remove"), error_key_path, method: :delete, class: "text-button" %>
+    <% end %>
+  </section>
 
   <%= link_to t("settings.show.back_here"), settings_path, class: "button -secondary" %>
 </div>

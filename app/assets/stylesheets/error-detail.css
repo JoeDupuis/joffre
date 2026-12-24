@@ -1,0 +1,40 @@
+.error-detail {
+  min-width: 0;
+
+  & .stack {
+    max-height: 420px;
+    margin: 0;
+    overflow: auto;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  & .steps {
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.9375rem;
+    overflow-wrap: anywhere;
+  }
+
+  & .ago {
+    display: inline-block;
+    min-width: 4em;
+    color: var(--fg-dim);
+  }
+}
+
+.error-key {
+  margin-top: var(--space-lg);
+
+  & > .key {
+    margin: 0;
+    padding: 12px;
+    background: #fff;
+    border-radius: 8px;
+    font-size: 15px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    user-select: all;
+  }
+}

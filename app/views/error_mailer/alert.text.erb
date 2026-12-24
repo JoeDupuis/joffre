@@ -1,0 +1,11 @@
+<% if @error_report.feedback? -%>
+<%= @error_report.message.presence || t("error_reports.no_words") %>
+<% else -%>
+<%= @error_report.error_class %>: <%= @error_report.message %>
+<% end -%>
+
+<% error_facts(@error_report, @event).each do |fact| -%>
+<%= fact %>
+<% end -%>
+
+<%= error_report_url(@error_report) %>

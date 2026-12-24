@@ -6,6 +6,11 @@ class ApplicationController < ActionController::Base
 
   around_action :switch_locale
 
+  rescue_from ActionController::InvalidAuthenticityToken do |error|
+    Rails.error.report(error, handled: false)
+    raise error
+  end
+
   private
 
   def switch_locale(&action)
