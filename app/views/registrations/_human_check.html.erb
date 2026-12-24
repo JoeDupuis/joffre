@@ -1,0 +1,9 @@
+<div class="human-check"
+     data-controller="turnstile"
+     data-turnstile-site-key-value="<%= HumanCheck.site_key %>"
+     data-turnstile-field-value="<%= HumanCheck::FIELD %>"
+     data-turnstile-language-value="<%= I18n.locale %>">
+  <div data-turnstile-target="widget"></div>
+  <p class="message" data-turnstile-target="waiting" role="status" hidden><%= t(".waiting") %></p>
+  <p class="message" data-turnstile-target="failed" role="alert" hidden><%= t(".failed") %></p>
+</div>

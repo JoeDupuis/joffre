@@ -64,6 +64,7 @@ fr:
           attributes:
             base:
               current_password: "Le mot de passe actuel est requis pour changer le courriel ou le mot de passe"
+              human_check: "Nous n’avons pas pu confirmer que vous n’êtes pas un robot. Entrez votre mot de passe et réessayez."
         player:
           attributes:
             user_id:
@@ -170,6 +171,9 @@ fr:
       password_confirmation_placeholder: "Confirmez votre mot de passe"
       submit: "S’inscrire"
       sign_in: "Déjà un compte ? Connectez-vous"
+    human_check:
+      waiting: "Vérification que vous n’êtes pas un robot…"
+      failed: "La vérification anti-robot n’a pas pu se charger. Vérifiez votre connexion ou votre bloqueur de publicités, puis réessayez."
   passwords:
     invalid_token: "Le lien de réinitialisation est invalide ou a expiré."
     new:
