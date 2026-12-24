@@ -13,6 +13,9 @@ class PhotosController < ApplicationController
     else
       redirect_to settings_path, alert: failure_message
     end
+  rescue Photo::Squarer::Unavailable => error
+    Rails.error.report(error, handled: true)
+    redirect_to settings_path, alert: t(".unavailable")
   end
 
   def destroy

@@ -7,7 +7,10 @@ image: joedupuis/joffre
 # Deploy to these servers.
 servers:
   web:
-    - joffre
+    hosts:
+      - joffre
+    options:
+      group-add: 10001
   # job:
   #   hosts:
   #     - 192.168.0.1
@@ -52,6 +55,9 @@ env:
     # When you start using multiple servers, you should split out job processing to a dedicated machine.
     SOLID_QUEUE_IN_PUMA: true
 
+    HOTCELL_ROOT: /run/hotcell
+    HOTCELL_GROUP: 10001
+
     # Set number of processes dedicated to Solid Queue (default: 1)
     # JOB_CONCURRENCY: 3
 
@@ -78,6 +84,7 @@ aliases:
 # Recommended to change this to a mounted volume path that is backed up off server.
 volumes:
   - "joffre_storage:/rails/storage"
+  - "joffre_photo_cell:/run/hotcell/photos"
 
 
 # Bridge fingerprinted assets, like JS and CSS, between versions to avoid
@@ -102,6 +109,24 @@ builder:
 # Use a different ssh user than root
 # ssh:
 #   user: app
+
+accessories:
+  photos:
+    image: joedupuis/joffre:photos
+    host: joffre
+    network: none
+    volumes:
+      - "joffre_photo_cell:/run/hotcell/cell"
+    options:
+      cpus: 1
+      memory: 1280m
+      memory-swap: 1280m
+      read-only: true
+      cap-drop: ALL
+      security-opt: no-new-privileges:true
+      user: 10001:10001
+      pids-limit: 128
+      tmpfs: /tmp:rw,nosuid,nodev,noexec,size=64m
 
 # Use accessory services (secrets come from .kamal/secrets).
 # accessories:

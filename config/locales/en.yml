@@ -221,6 +221,7 @@ en:
     create:
       success: "Your photo is saved."
       failure: "We couldn't use that photo. Please try another one."
+      unavailable: "We can't save photos right now. Please try again later."
     destroy:
       success: "Your photo is removed."
     settings:

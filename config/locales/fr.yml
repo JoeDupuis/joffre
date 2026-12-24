@@ -217,6 +217,7 @@ fr:
     create:
       success: "Votre photo est enregistrée."
       failure: "Impossible d’utiliser cette photo. Essayez-en une autre."
+      unavailable: "Impossible d’enregistrer une photo pour le moment. Réessayez plus tard."
     destroy:
       success: "Votre photo est retirée."
     settings:

@@ -5,10 +5,9 @@ class PhotosTest < ApplicationSystemTestCase
     @user = users(:one)
     @user.update!(password: "password")
     @file = Tempfile.new([ "me", ".png" ], binmode: true)
-    require "vips"
-    halves = Vips::Image.new_from_buffer(picture(width: 400, height: 400, color: [ 220, 0, 0 ]), "")
-      .join(Vips::Image.new_from_buffer(picture(width: 400, height: 400, color: [ 0, 0, 220 ]), ""), :horizontal)
-    @file.write(halves.write_to_buffer(".png"))
+    halves = ChunkyPNG::Image.new(800, 400, ChunkyPNG::Color.rgb(220, 0, 0))
+    halves.rect(400, 0, 799, 399, ChunkyPNG::Color.rgb(0, 0, 220), ChunkyPNG::Color.rgb(0, 0, 220))
+    @file.write(halves.to_blob)
     @file.flush
   end
 
@@ -26,7 +25,7 @@ class PhotosTest < ApplicationSystemTestCase
 
     assert_text "Your photo is saved."
     assert_selector ".photo-picker img.photo"
-    red, _, blue = Vips::Image.new_from_buffer(@user.reload.photo.image, "").getpoint(128, 128)
+    red, _, blue = middle_of_saved_photo
     assert_operator red, :>, 180
     assert_operator blue, :<, 60
 
@@ -88,6 +87,18 @@ class PhotosTest < ApplicationSystemTestCase
     fill_in "password", with: "password"
     click_on "Sign in"
     assert_no_current_path password_session_path
+  end
+
+  def middle_of_saved_photo
+    page.evaluate_async_script(<<~JS)
+      const done = arguments[0]
+      const image = document.querySelector(".photo-picker img.photo")
+      image.decode().then(() => {
+        const context = Object.assign(document.createElement("canvas"), { width: 100, height: 100 }).getContext("2d")
+        context.drawImage(image, 0, 0, 100, 100)
+        done(Array.from(context.getImageData(50, 50, 1, 1).data))
+      })
+    JS
   end
 
   def choose_photo

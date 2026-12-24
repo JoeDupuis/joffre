@@ -5,22 +5,11 @@ class PhotoTest < ActiveSupport::TestCase
 
   setup { @user = users(:one) }
 
-  test "keeps a small square jpeg" do
+  test "keeps the picture" do
     assert Photo.take(@user, picture_upload)
-
-    image = Vips::Image.new_from_buffer(@user.photo.image, "")
-    assert_equal [ 256, 256, "jpegload_buffer" ], [ image.width, image.height, image.get("vips-loader") ]
     assert @user.photo.own?
+    assert @user.photo.image
     assert @user.reload.photo_key
-  end
-
-  test "drops the location and other details hidden in the file" do
-    require "vips"
-    tagged = Vips::Image.new_from_buffer(picture, "").mutate { |image| image.set_type!(GObject::GSTR_TYPE, "exif-ifd0-Make", "SecretCamera") }.jpegsave_buffer
-    assert_includes tagged, "SecretCamera"
-
-    assert Photo.take(@user, picture_upload(tagged))
-    assert_not_includes @user.photo.image, "SecretCamera"
   end
 
   test "refuses anything that is not a reasonable picture" do
@@ -28,7 +17,6 @@ class PhotoTest < ActiveSupport::TestCase
     assert_not Photo.take(@user, nil)
     assert_not Photo.take(@user, picture_upload("<svg></svg>"))
     assert_not Photo.take(@user, picture_upload("0" * (Photo::UPLOAD_LIMIT + 1)))
-    assert_not Photo.take(@user, picture_upload(picture(width: 3_000, height: 3_000)))
     assert_nil @user.reload.photo
   end
 
@@ -118,6 +106,26 @@ class PhotoTest < ActiveSupport::TestCase
       assert_enqueued_with(job: GravatarJob) { GravatarJob.perform_now(@user) }
     end
     assert_nil @user.reload.photo
+  end
+
+  test "a gravatar is looked up again when it could not be squared" do
+    with_gravatar(picture) do
+      with_broken_cell do
+        assert_enqueued_with(job: GravatarJob) { GravatarJob.perform_now(@user) }
+      end
+    end
+    assert_nil @user.reload.photo
+  end
+
+  test "a broken cell keeps the photo already there" do
+    Photo.take(@user, picture_upload)
+    assert_no_changes(-> { @user.reload.photo_key }) do
+      [ HotCell::TransientFailure.new("down"), HotCell::CellNotConfigured.new("off"), Errno::EPERM.new ].each do |failure|
+        with_broken_cell(failure) do
+          assert_raises(Photo::Squarer::Unavailable) { Photo.take(@user, picture_upload(picture(color: [ 0, 0, 200 ]))) }
+        end
+      end
+    end
   end
 
   test "the photo goes away with the account" do

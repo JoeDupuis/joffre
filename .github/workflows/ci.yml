@@ -66,13 +66,29 @@ jobs:
           ruby-version: .ruby-version
           bundler-cache: true
 
-      - name: Install the image library
-        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends libvips42t64
-
       - name: Run tests
         env:
           RAILS_ENV: test
         run: bin/rails db:test:prepare test
+
+  photo_cell:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: .ruby-version
+          bundler-cache: true
+
+      - name: Build the photo cell
+        run: docker build -t joedupuis/joffre:photos hotcell
+
+      - name: Test the photo cell with its production settings
+        run: hotcell/test/run
 
   system_test:
     name: system_test (${{ matrix.shard }}/6)
@@ -91,9 +107,6 @@ jobs:
         with:
           ruby-version: .ruby-version
           bundler-cache: true
-
-      - name: Install the image library
-        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends libvips42t64
 
       - name: Prepare the database
         env:

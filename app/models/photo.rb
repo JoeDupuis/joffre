@@ -1,7 +1,6 @@
 class Photo < ApplicationRecord
   SIZE = 256
   UPLOAD_LIMIT = 5.megabytes
-  PIXEL_LIMIT = 4_000_000
   CHECK_AGAIN_AFTER = 1.month
 
   belongs_to :user
@@ -12,7 +11,7 @@ class Photo < ApplicationRecord
     def take(user, upload)
       return false unless upload.respond_to?(:read) && upload.size <= UPLOAD_LIMIT
 
-      image = square(upload.read)
+      image = Squarer.square(upload.read)
       return false unless image
 
       user.with_lock { save_for(user, source: :own, image:) }
@@ -28,7 +27,7 @@ class Photo < ApplicationRecord
 
       email_address = user.email_address
       found = Gravatar.fetch(email_address)
-      image = square(found) if found
+      image = Squarer.square(found) if found
 
       user.with_lock do
         save_for(user, source: :gravatar, image:) if user.email_address == email_address && look_up?(user)
@@ -48,19 +47,6 @@ class Photo < ApplicationRecord
 
     def users_to_look_up
       User.humans.left_joins(:photo).merge(where(id: nil).or(gravatar.where(checked_at: [ nil, ...CHECK_AGAIN_AFTER.ago ])))
-    end
-
-    def square(bytes)
-      require "vips"
-      Vips.block_untrusted(true)
-      header = Vips::Image.new_from_buffer(bytes, "")
-      return if header.width * header.height > PIXEL_LIMIT
-
-      image = Vips::Image.thumbnail_buffer(bytes, SIZE, height: SIZE, crop: :centre, export_profile: "srgb")
-      image = image.flatten(background: 255) if image.has_alpha?
-      image.jpegsave_buffer(Q: 85, strip: true)
-    rescue Vips::Error
-      nil
     end
 
     private

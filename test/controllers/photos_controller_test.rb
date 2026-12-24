@@ -32,6 +32,20 @@ class PhotosControllerTest < ActionDispatch::IntegrationTest
     assert_match "couldn't use", flash[:alert]
   end
 
+  test "says to try later when photos cannot be handled" do
+    with_broken_cell { post photo_path, params: { photo: picture_upload } }
+    assert_redirected_to settings_path
+    assert_match "try again later", flash[:alert]
+  end
+
+  test "someone can sign up while photos cannot be handled" do
+    with_broken_cell { sign_up photo: picture_upload }
+
+    assert_redirected_to root_url
+    assert_match "try again later", flash[:alert]
+    assert_equal 1, User.find_by(name: "Fresh").sessions.count
+  end
+
   test "only signed in people see photos" do
     Photo.take(@user, picture_upload)
     delete session_path
