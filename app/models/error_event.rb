@@ -50,7 +50,35 @@ class ErrorEvent < ApplicationRecord
   end
   private_class_method :browser_from
 
+  def copy_to_bucket
+    Tracing.keep("errors") { row_for_bucket }
+  end
+
   private
+
+  def row_for_bucket
+    report = error_report
+    {
+      time: created_at.utc.iso8601(3),
+      release: release.presence,
+      report: report.id,
+      event: id,
+      kind: report.kind,
+      name: report.server? ? report.error_class : Redactor.clean_report(report.error_class),
+      message: report.feedback? ? "[hidden]" : Redactor.clean_report(message),
+      source: report.source,
+      occurrences: report.occurrences,
+      user: user_id,
+      game: game_id,
+      page: Redactor.clean_path(page),
+      device:,
+      user_agent:,
+      screen:,
+      id: request_id,
+      backtrace: Redactor.clean_report(backtrace).lines(chomp: true),
+      steps: steps.to_a.map { |ago, text| { ago:, text: Redactor.clean_report(text) } }
+    }.compact_blank
+  end
 
   def drop_oldest
     newest = error_report.events.recent.limit(KEPT).pluck(:id)

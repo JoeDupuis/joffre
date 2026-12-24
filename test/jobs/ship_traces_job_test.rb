@@ -59,8 +59,8 @@ class ShipTracesJobTest < ActiveJob::TestCase
   test "visitors' files never push out the others" do
     with_traces(**KEYS) do
       write(20.minutes.ago, "server")
-      write(10.minutes.ago, "older visitor", visitor: true)
-      write(5.minutes.ago, "visitor", visitor: true)
+      write(10.minutes.ago, "older visitor", part: "visitors")
+      write(5.minutes.ago, "visitor", part: "visitors")
       files = TraceFile.all.each { |file| file.define_singleton_method(:size) { 60.megabytes } }
       replacing(TraceFile, :all, -> { files }) { TraceFile.prune }
       assert_equal %w[ server visitor ], TraceFile.all.map { |file| file.path.read }
