@@ -13,7 +13,7 @@ fr:
       block_hint: "Vous ne verrez plus ses messages et ne l’entendrez plus, vous ne serez plus amis, et nous ne vous placerons plus ensemble dans de nouvelles parties. Une partie déjà commencée continue. Cette personne n’en est pas avisée."
       block_confirm: "Bloquer %{name}?"
       unblock: "Débloquer"
-      report: "Dénoncer"
+      report: "Dénoncer ce joueur"
       report_hint: "Parlez-nous d’insultes, de menaces, d’un nom ou d’une photo choquante, ou de tricherie."
       back_to_game: "Retour à la partie"
       back_to_friends: "Retour aux amis"
@@ -35,12 +35,12 @@ fr:
         title: "Dénoncer %{name}"
         reason: "De quoi s’agit-il?"
         details: "Que s’est-il passé? (facultatif)"
-        sent_along: "Les messages de votre partie ensemble sont envoyés avec la plainte, pour que nous puissions voir ce qui s’est dit. Nous gardons les plaintes 90 jours. Cette personne n’en est pas avisée."
+        sent_along: "Les messages de votre partie ensemble sont envoyés avec votre plainte contre ce joueur, pour que nous puissions voir ce qui s’est dit. Nous la gardons 90 jours. Cette personne n’en est pas avisée."
         block_too: "Bloquer aussi %{name}"
         submit: "Envoyer la plainte"
         back: "Annuler"
       create:
-        success: "Merci. Nous avons bien reçu votre plainte et nous allons l’examiner."
+        success: "Merci. Votre plainte contre %{name} est envoyée et nous allons l’examiner."
   player_reports:
     reasons:
       messages: "Messages blessants ou menaçants"
@@ -49,8 +49,8 @@ fr:
       unfair_play: "Tricherie ou partie gâchée"
       something_else: "Autre chose"
     index:
-      title: "Plaintes"
-      empty: "Aucune plainte."
+      title: "Plaintes contre des joueurs"
+      empty: "Aucune plainte contre un joueur."
       by: "Plainte de %{name}, %{time}"
       game: "Partie : %{name}"
       email: "Courriel : %{email}"
@@ -90,7 +90,7 @@ fr:
   player_report_mailer:
     alert:
       by: "Plainte de %{name}"
-      open: "Voir les plaintes"
+      open: "Voir les plaintes contre des joueurs"
   features:
     names:
       glasses_cards: "Les zéros avec des lunettes"
@@ -191,7 +191,7 @@ fr:
         one: "Un bot prend votre place dans votre partie en cours, pour que les autres puissent continuer. Dans les parties terminées, le nom d’un bot remplace le vôtre."
         other: "Un bot prend votre place dans vos %{count} parties en cours, pour que les autres puissent continuer. Dans les parties terminées, le nom d’un bot remplace le vôtre."
       any_games: "Un bot prend votre place dans vos parties en cours, pour que les autres puissent continuer. Dans les parties terminées, le nom d’un bot remplace le vôtre."
-      leftovers_html: "Les copies de sauvegarde disparaissent en 14 jours au plus, et les données techniques en 30 jours au plus. Les plaintes sont gardées 90 jours. Pour en savoir plus : %{privacy}."
+      leftovers_html: "Les copies de sauvegarde disparaissent en 14 jours au plus, et les données techniques en 30 jours au plus. Les plaintes contre des joueurs sont gardées 90 jours. Pour en savoir plus : %{privacy}."
       forever: "C’est définitif."
     new:
       title: "Supprimer votre compte Joffre"

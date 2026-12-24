@@ -68,6 +68,7 @@ class PeopleControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_redirected_to person_path(@other, game_id: @game.id)
+    assert_includes flash[:notice], @other.name
     report = PlayerReport.sole
     assert_equal [ @you, @other, @game ], [ report.reporter, report.reported, report.game ]
     assert_equal [ "You idiot" ], report.messages.pluck("text")
