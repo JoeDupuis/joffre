@@ -29,13 +29,32 @@
   let steadySince = Date.now()
   let downChecks = 0
   let toldDown = false
+  let listener = null
 
-  window.problems = { report, caught, details }
+  window.problems = { report, caught, happened, listen, details, describe, pathOf }
 
-  function report(name, { message = "", error, stack = error?.stack, requestId, steadily = false } = {}) {
-    if (leaving || (!error && !navigator.onLine) || (steadily && !steady())) return
+  function listen(callback) {
+    listener = callback
+  }
+
+  function tell(name, fields = {}) {
+    try {
+      listener?.(name, fields)
+    } catch {}
+  }
+
+  function happened(name, { error, detail = error?.message, ms } = {}) {
+    note([ name, error?.name, detail ].filter(Boolean).join(": "))
+    tell(name, { error: error?.name, detail, ms })
+  }
+
+  function report(name, { message = "", error, stack = error?.stack, requestId, steadily = false, told = false } = {}) {
+    if (leaving) return
 
     message ||= error ? String(error.message || error) : ""
+    if (!told) tell("error", { error: name, detail: message, id: requestId, place: placeOf(stack) })
+    if ((!error && !navigator.onLine) || (steadily && !steady())) return
+
     const key = `${name}|${message}`
     reportedAt = reportedAt.filter((at) => Date.now() - at < HOUR)
     if (reportedAt.length >= MOST_REPORTS || Date.now() - (toldAt.get(key) ?? -Infinity) < SAME_AGAIN_AFTER) return
@@ -48,11 +67,19 @@
   }
 
   function caught(error) {
-    if (!isError(error) || error.name === "AbortError" || !isOurs(error.stack, error.message)) return
-    if (NOISE.test(error.message) || HANDLED_STATUS.test(error.message)) return
+    if (!isError(error) || error.name === "AbortError" || NOISE.test(error.message)) return
+
+    const ours = isOurs(error.stack, error.message)
+    if (!leaving) tell("error", { error: error.name || "Error", detail: ours ? error.message : undefined, place: placeOf(error.stack) })
+    if (!ours || HANDLED_STATUS.test(error.message)) return
     if (isNetworkTrouble(error)) return
 
-    report(error.name || "Error", { error })
+    report(error.name || "Error", { error, told: true })
+  }
+
+  function placeOf(stack) {
+    const [ , file, position ] = String(stack || "").match(/\/([\w.-]+?)(?:-[0-9a-f]{8})?\.js(:\d+:\d+)/) || []
+    return file && `${file}.js${position}`
   }
 
   function details() {
@@ -175,6 +202,7 @@
       return response
     } catch (error) {
       note(`${request} ${error?.name} after ${Date.now() - startedAt} ms`)
+      if (error?.name !== "AbortError" && !leaving) tell("request failed", { error: error?.name, detail: error?.message, path: pathOf(address), ms: Date.now() - startedAt })
       throw error
     }
   }
@@ -194,7 +222,8 @@
     const { target, error, message, filename } = event
     if (target instanceof Element) return fileFailed(target)
     if (isError(error)) return caught(error)
-    if (!NOISE.test(message) && filename && isOurs(filename)) report("Error", { message, stack: `${filename}:${event.lineno}:${event.colno}` })
+    if (NOISE.test(message)) return
+    if (filename && isOurs(filename)) report("Error", { message, stack: `${filename}:${event.lineno}:${event.colno}` })
   }, { capture: true })
 
   function fileFailed(element) {
@@ -210,7 +239,10 @@
 
   function tapped({ target }) {
     if (!(target instanceof Element)) return
-    note(`tap ${describe(target.closest("a, button, input, select, textarea, label, summary, [role=button]") || target)}`)
+
+    const tap = describe(target.closest("a, button, input, select, textarea, label, summary, [role=button]") || target)
+    note(`tap ${tap}`)
+    tell("tap", { tap })
   }
 
   document.addEventListener("pointerdown", tapped, { capture: true })
@@ -228,17 +260,17 @@
   })
 
   document.addEventListener("visibilitychange", () => {
-    note(document.hidden ? "left the app" : "came back")
+    happened(document.hidden ? "left the app" : "came back")
     unsettled()
     if (document.hidden) store()
     else takeBack()
   })
   window.addEventListener("online", () => {
-    note("back online")
+    happened("back online")
     unsettled()
     flush()
   })
-  window.addEventListener("offline", () => note("offline"))
+  window.addEventListener("offline", () => happened("offline"))
   window.addEventListener("beforeunload", () => {
     leaving = true
     setTimeout(() => { leaving = false }, STEADY_AFTER)

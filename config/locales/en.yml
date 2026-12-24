@@ -90,7 +90,7 @@ en:
       success: "Your account was updated."
   passkeys:
     browser:
-      unavailable: "This browser can't use passkeys. Try opening Joffre in Safari or Chrome."
+      unavailable: "Biometric unlock doesn't work in this browser. To use it, open Joffre in Safari or Chrome."
       canceled: "That didn't go through. You can try again. The device needs a screen lock, such as a code or a fingerprint."
       failed: "Something went wrong. Try again in a moment."
       already: "This device already has a passkey for Joffre. You're all set."
@@ -117,7 +117,8 @@ en:
   passkey_sessions:
     button:
       submit: "Biometric unlock"
-      canceled: "That didn't go through. Try again, or use your email instead."
+      already_on: "Already turned on biometric unlock?"
+      failed: "That didn't work. Use your email this time."
     create:
       failure: "That passkey doesn't work here. Use your email instead."
   sign_in_links:
@@ -251,6 +252,8 @@ en:
       title: "Welcome to Joffre"
       waiting_on_you: "Waiting on you"
       friend_code: "Your friend code:"
+      copy: "Copy"
+      copied: "Copied!"
       my_games: "My Games"
       new_game: "New Game"
       join_game: "Join Game"

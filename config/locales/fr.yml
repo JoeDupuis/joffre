@@ -61,7 +61,7 @@ fr:
       success: "Votre compte est à jour."
   passkeys:
     browser:
-      unavailable: "Ce navigateur ne permet pas les clés d’accès. Essayez d’ouvrir Joffre dans Safari ou Chrome."
+      unavailable: "Le déverrouillage biométrique ne fonctionne pas dans ce navigateur. Pour l’utiliser, ouvrez Joffre dans Safari ou Chrome."
       canceled: "Ça n’a pas fonctionné. Vous pouvez réessayer. L’appareil doit avoir un verrouillage d’écran, comme un code ou une empreinte."
       failed: "Un problème est survenu. Réessayez dans un instant."
       already: "Cet appareil a déjà une clé d’accès pour Joffre. Tout est prêt."
@@ -88,7 +88,8 @@ fr:
   passkey_sessions:
     button:
       submit: "Déverrouillage biométrique"
-      canceled: "Ça n’a pas fonctionné. Réessayez, ou utilisez plutôt votre courriel."
+      already_on: "Déverrouillage biométrique déjà activé?"
+      failed: "Ça n’a pas fonctionné. Utilisez votre courriel cette fois-ci."
     create:
       failure: "Cette clé d’accès ne fonctionne pas ici. Utilisez plutôt votre courriel."
   sign_in_links:
@@ -247,6 +248,8 @@ fr:
       title: "Bienvenue au Joffre"
       waiting_on_you: "On vous attend"
       friend_code: "Votre code d’ami :"
+      copy: "Copier"
+      copied: "Copié!"
       my_games: "Mes parties"
       new_game: "Nouvelle partie"
       join_game: "Rejoindre une partie"

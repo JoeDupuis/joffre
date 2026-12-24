@@ -1,4 +1,6 @@
 class NudgeBotsJob < ApplicationJob
+  self.traced = false
+
   queue_as :default
 
   def perform

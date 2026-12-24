@@ -55,7 +55,7 @@ class SoundsTest < ApplicationSystemTestCase
     play(1)
     assert_selector ".trick > .slot.-filled", count: 1
     assert_selector "#table-menu .segment.-on[aria-pressed=true]", text: "Off"
-    click_on "Close"
+    find("#table-menu button[aria-label='Close']").click
     assert_played "button", "button"
 
     visit settings_path
@@ -71,7 +71,7 @@ class SoundsTest < ApplicationSystemTestCase
     find(".topbar .icon-button").click
     within("#table-menu .language-row", text: "Sounds") { click_on "Off" }
     assert_selector "#table-menu .segment.-on", text: "Off"
-    click_on "Close"
+    find("#table-menu button[aria-label='Close']").click
     assert_played "button", "button"
   end
 

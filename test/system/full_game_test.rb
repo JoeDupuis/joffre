@@ -297,7 +297,7 @@ class FullGameTest < ApplicationSystemTestCase
   end
 
   def clear_overlays
-    within("#table-menu") { click_on "Close" } if has_selector?("#table-menu", wait: 0)
+    find("#table-menu button[aria-label='Close']").click if has_selector?("#table-menu", wait: 0)
     click_on "Next hand" if has_selector?("#round-result", wait: 0)
   end
 

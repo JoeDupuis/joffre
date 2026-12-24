@@ -92,6 +92,10 @@
   border: none;
   cursor: pointer;
 
+  &[hidden] {
+    display: none;
+  }
+
   &:hover {
     text-decoration-thickness: 2px;
   }

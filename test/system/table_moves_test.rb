@@ -43,6 +43,21 @@ class TableMovesTest < ApplicationSystemTestCase
     assert_equal 1, @game.moves.count
   end
 
+  test "the table fills the window on wide screens" do
+    open_table
+
+    [ [ 1456, 1000 ], [ 1920, 1080 ], [ 2560, 1440 ], [ 3440, 1440 ] ].each do |size|
+      page.current_window.resize_to(*size)
+      left, right, top, bottom = evaluate_script(<<~JS)
+        (() => {
+          const stage = document.querySelector(".stage").getBoundingClientRect()
+          return [ stage.left, innerWidth - stage.right, stage.top, innerHeight - stage.bottom ]
+        })()
+      JS
+      [ left, right, top, bottom ].each { |gap| assert_in_delta 0, gap, 1, "gap at #{size.join("x")}" }
+    end
+  end
+
   test "a card that could not be sent goes back to the hand" do
     open_table
     execute_script <<~JS
