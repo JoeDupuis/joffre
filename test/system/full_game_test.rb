@@ -5,6 +5,10 @@ class FullGameTest < ApplicationSystemTestCase
   POINTS_PER_HAND = 10
   MAX_HANDS = 12
 
+  def self.expected_seconds(test)
+    test.include?("whole_game") ? 60 : 15
+  end
+
   setup do
     @users = (SEATS + [ :eve ]).index_with do |seat|
       User.create!(name: seat.to_s.capitalize, email_address: "#{seat}@joffre.test", password: "password")
