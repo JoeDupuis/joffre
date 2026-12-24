@@ -9,6 +9,8 @@ Capybara::Selenium::Driver::ChromeDriver.prepend(Module.new do
     raise unless error.message.include?("is not a valid URL")
 
     execute_cdp("Storage.clearDataForOrigin", origin: Capybara.current_session.server.base_url, storageTypes: "all")
+  ensure
+    resize_window_to(current_window_handle, *ApplicationSystemTestCase::WINDOW_SIZE) if @browser
   end
 end)
 
@@ -31,9 +33,11 @@ Games::MovesController.prepend(OneGameChangeAtATime)
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   extend ShardTestHelper
 
+  WINDOW_SIZE = [ 1400, 1400 ]
+
   parallelize(workers: 1)
 
-  driven_by :selenium, using: :headless_chrome, screen_size: [ 1400, 1400 ] do |options|
+  driven_by :selenium, using: :headless_chrome, screen_size: WINDOW_SIZE do |options|
     options.add_argument("--use-fake-device-for-media-stream")
     options.add_argument("--use-fake-ui-for-media-stream")
     options.add_preference("credentials_enable_service", false)
