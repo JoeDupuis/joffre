@@ -118,6 +118,37 @@ class TableMovesTest < ApplicationSystemTestCase
     assert_no_selector ".replay-bar"
   end
 
+  test "a slow answer never makes the table go back a move" do
+    open_table
+    play_from_hand
+    assert_text "is playing…"
+    set_hidden(true)
+    play(2)
+    execute_script RECORD_FELT
+    execute_script <<~JS
+      const table = Stimulus.getControllerForElementAndIdentifier(document.querySelector(".table-app"), "live-table")
+      const send = window.fetch
+      const waiting = setInterval(() => {
+        if (table.queue.length === 0) return
+        clearInterval(waiting)
+        window.fetch = async (...args) => {
+          const response = await send(...args)
+          if (!String(args[0]).includes("/moves")) return response
+          await new Promise((resolve) => setTimeout(resolve, 2500))
+          window.answered = true
+          return response
+        }
+        table.sync({ after: 1 })
+      }, 5)
+    JS
+    set_hidden(false)
+
+    assert_selector ".trick > .slot.-filled", count: 3, wait: 5
+    wait_until { evaluate_script("window.answered") }
+    sleep 0.5
+    assert_equal [ 1, 2, 3 ], evaluate_script("window.feltLog").map { |entry| entry["cards"] }
+  end
+
   test "coming back plays what was missed, and it can be watched again" do
     play(3)
     open_table

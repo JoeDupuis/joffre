@@ -22,6 +22,7 @@ module Joffre
 
     config.x.table_pace = 1
     config.x.gravatar = false
+    config.x.portraits = { "brown" => "brown-0-glasses", "red" => "red-0-glasses" }
     config.x.release = ENV["KAMAL_VERSION"]
 
     # Configuration for the application, engines, and railties goes here.

@@ -177,7 +177,8 @@ export default class extends Controller {
       if (epoch !== this.epoch) return
 
       this.retryDelay = null
-      this.queue = Array.from(page.content.children).filter((element) => element instanceof HTMLTemplateElement)
+      const tables = Array.from(page.content.children).filter((element) => element instanceof HTMLTemplateElement)
+      this.queue = "after" in params ? tables.filter((table) => Number(table.dataset.move) >= this.shown) : tables
       this.advance()
     } catch (error) {
       window.problems?.caught(error)
