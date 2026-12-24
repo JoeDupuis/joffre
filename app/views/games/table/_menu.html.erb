@@ -3,6 +3,9 @@
   <div class="head">
     <div class="kicker"><%= t("games.table.menu") %></div>
     <h2 class="title" id="menu-title"><%= table.game.name %></h2>
+    <button type="button" class="close" aria-label="<%= t("games.table.close") %>" data-action="table#closeMenu">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg>
+    </button>
   </div>
   <div class="body -scroll">
     <%= link_to games_path, class: "overlay-button -back" do %>
@@ -31,5 +34,4 @@
 
     <%= render "games/table/rules", game: table.game %>
   </div>
-  <button type="button" class="overlay-button -ghost" data-action="table#closeMenu"><%= t("games.table.close") %></button>
 </div>
