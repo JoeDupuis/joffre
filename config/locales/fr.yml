@@ -248,6 +248,8 @@ fr:
       title: "Bienvenue au Joffre"
       waiting_on_you: "On vous attend"
       friend_code: "Votre code d’ami :"
+      copy: "Copier"
+      copied: "Copié!"
       my_games: "Mes parties"
       new_game: "Nouvelle partie"
       join_game: "Rejoindre une partie"
