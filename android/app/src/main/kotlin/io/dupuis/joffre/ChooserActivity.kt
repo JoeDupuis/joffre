@@ -21,14 +21,15 @@ class ChooserActivity : AppCompatActivity() {
         }
 
         column.addView(TextView(this).apply {
-            text = "Open Joffre three ways, to compare how the moves between screens feel."
+            text = "Open Joffre four ways, to compare how the moves between screens feel."
             textSize = 20f
             setTextColor(Color.WHITE)
             setPadding(0, 0, 0, padding)
         })
-        column.addView(choice("1. Turbo app, our transitions") { turbo(false) })
-        column.addView(choice("2. Turbo app, Android's transitions") { turbo(true) })
-        column.addView(choice("3. The site in Chrome, as an app") { startActivity(Intent(this, ChromeActivity::class.java)) })
+        column.addView(choice("1. New: one web view that stays") { startActivity(Intent(this, OneViewActivity::class.java)) })
+        column.addView(choice("2. Turbo app, our transitions") { turbo(false) })
+        column.addView(choice("3. Turbo app, Android's transitions") { turbo(true) })
+        column.addView(choice("4. The site in Chrome, as an app") { startActivity(Intent(this, ChromeActivity::class.java)) })
         setContentView(column)
     }
 
