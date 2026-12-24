@@ -133,6 +133,7 @@ export async function join() {
   const borrowed = microphone
   const asking = borrowed ? Promise.resolve(borrowed) : navigator.mediaDevices.getUserMedia(VOICE)
   const giveBack = (stream) => stream !== microphone && silence(stream)
+  asking.then((stream) => attempt !== mine && giveBack(stream), () => {})
   try {
     let [ stream, details ] = await Promise.all([ asking, fetchCall(room.url) ])
     if (borrowed && !microphone && attempt === mine) stream = await navigator.mediaDevices.getUserMedia(VOICE)
