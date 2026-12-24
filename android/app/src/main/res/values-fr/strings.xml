@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_home">Accueil</string>
+    <string name="tab_games">Parties</string>
+    <string name="tab_friends">Amis</string>
+    <string name="tab_settings">Réglages</string>
+    <string name="offline">Pas de connexion à Joffre. Vérifiez votre Internet, puis réessayez.</string>
+    <string name="retry">Réessayer</string>
+</resources>

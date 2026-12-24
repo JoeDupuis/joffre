@@ -7,7 +7,7 @@ module PasskeyCeremony
   private
 
   def relying_party
-    WebAuthn::RelyingParty.new(name: "Joffre", id: request.host, allowed_origins: [ request.base_url ])
+    WebAuthn::RelyingParty.new(name: "Joffre", id: request.host, allowed_origins: [ request.base_url, *AndroidApp.passkey_origins ])
   end
 
   def begin_ceremony(options)

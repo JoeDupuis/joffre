@@ -54,6 +54,16 @@ class PasskeySessionsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "signs in from the Android app and refuses another app" do
+    authenticator = @client.send(:authenticator)
+
+    sign_in_with_passkey(WebAuthn::FakeClient.new("android:apk-key-hash:another-app", authenticator:), @user)
+    assert_response :unprocessable_entity
+
+    sign_in_with_passkey(WebAuthn::FakeClient.new(AndroidApp.passkey_origins.first, authenticator:), @user)
+    assert_response :created
+  end
+
   test "a device with a passkey gets the easy button first" do
     get new_session_path
     assert_select ".button.-large[data-action='passkey#signIn']"
