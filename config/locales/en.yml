@@ -222,10 +222,6 @@ en:
     error:
       title: "Something broke in Joffre"
       feedback: "%{name} says something is wrong"
-      more:
-        one: "1 more problem in Joffre"
-        other: "%{count} more problems in Joffre"
-      more_body: "Many came in at once, so these are grouped."
     invite:
       title: "%{game}: you're in"
       body: "%{owner} added you to the game."

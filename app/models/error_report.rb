@@ -1,7 +1,9 @@
 class ErrorReport < ApplicationRecord
   KEPT_FOR = 30.days
   NOTIFY_AGAIN_AFTER = 1.day
-  ALERTS_PER_HOUR = { "server" => 10, "browser" => 10, "visitor" => 3 }.freeze
+  SERIOUS_PLAYERS = 3
+  SERIOUS_REPEATS = 10
+  SERIOUS_ALERTS_PER_HOUR = 3
   BACKTRACE_LINES = 30
   MESSAGE_LIMIT = 1_000
 
@@ -39,17 +41,6 @@ class ErrorReport < ApplicationRecord
 
     def record_feedback(message, **context)
       track(:feedback, [ SecureRandom.uuid ], error_class: "Feedback", message:, **context)
-    end
-
-    def alert_about_the_rest
-      count = where(alerted_at: nil).update_all(alerted_at: Time.current)
-      return if count.zero?
-
-      path = Rails.application.routes.url_helpers.error_reports_path
-      each_admin do |admin|
-        admin.push(title: I18n.t("notifications.error.more", count:), body: I18n.t("notifications.error.more_body"), path:, tag: "errors") if PushSubscription.enabled?
-        ErrorMailer.more(admin, count).deliver_later
-      end
     end
 
     def each_admin
@@ -92,7 +83,7 @@ class ErrorReport < ApplicationRecord
   end
 
   def occurred!(message:, backtrace:, source:)
-    alert = (alerted_at.nil? || alerted_at < NOTIFY_AGAIN_AFTER.ago) && !too_many_alerts?
+    alert = feedback? || (serious? && !alerted_lately? && !too_many_alerts?)
     update!(message:, backtrace:, source:, occurrences: occurrences + 1, last_occurred_at: Time.current, alerted_at: alert ? Time.current : alerted_at)
     ErrorNotificationJob.perform_later(self) if alert
   end
@@ -105,21 +96,31 @@ class ErrorReport < ApplicationRecord
     User.where(id: events.select(:user_id)).order(:name)
   end
 
+  def serious?
+    return false if feedback? || visitor?
+
+    lately = events.where(created_at: 1.hour.ago..)
+    lately.distinct.count(:user_id) >= SERIOUS_PLAYERS || lately.count >= SERIOUS_REPEATS
+  end
+
   def notify_admins
-    who = latest_event&.user&.name
+    who = players.map(&:name).to_sentence.presence
     path = Rails.application.routes.url_helpers.error_report_path(self)
     self.class.each_admin do |admin|
       title = feedback? ? I18n.t("notifications.error.feedback", name: who) : I18n.t("notifications.error.title")
-      body = feedback? ? message.presence || I18n.t("error_reports.no_words") : [ who, "#{error_class}: #{message}" ].compact.join(" · ")
-      admin.push(title:, body: body.truncate(150), path:, tag: "error-#{id}") if PushSubscription.enabled?
-      ErrorMailer.alert(admin, self).deliver_later
+      body = feedback? ? message.presence || I18n.t("error_reports.no_words") : [ "#{error_class}: #{message}".truncate(100), who ].compact.join(" · ")
+      pushed = PushSubscription.enabled? && admin.push(title:, body: body.truncate(150), path:, tag: "error-#{id}")
+      ErrorMailer.alert(admin, self).deliver_later if feedback? || !pushed
     end
   end
 
   private
 
+  def alerted_lately?
+    alerted_at.present? && alerted_at > NOTIFY_AGAIN_AFTER.ago
+  end
+
   def too_many_alerts?
-    limit = ALERTS_PER_HOUR[kind]
-    limit && self.class.where(kind:, alerted_at: 1.hour.ago..).count >= limit
+    self.class.where.not(kind: :feedback).where(alerted_at: 1.hour.ago..).count >= SERIOUS_ALERTS_PER_HOUR
   end
 end
