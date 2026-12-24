@@ -13,16 +13,16 @@ android {
         applicationId = "io.dupuis.joffre.trial"
         minSdk = 28
         targetSdk = 36
-        versionCode = 2
-        versionName = "trial-2"
+        versionCode = 3
+        versionName = "trial-3"
     }
 
     signingConfigs {
         create("trial") {
             storeFile = file(providers.environmentVariable("JOFFRE_KEYSTORE").getOrElse("trial.jks"))
-            storePassword = "joffre-trial"
+            storePassword = providers.environmentVariable("JOFFRE_KEYSTORE_PASSWORD").orNull
             keyAlias = "trial"
-            keyPassword = "joffre-trial"
+            keyPassword = providers.environmentVariable("JOFFRE_KEYSTORE_PASSWORD").orNull
         }
     }
 
@@ -57,9 +57,8 @@ kotlin {
 }
 
 dependencies {
-    implementation("dev.hotwire:core:1.5.0")
-    implementation("dev.hotwire:navigation-fragments:1.5.0")
-    implementation("androidx.webkit:webkit:1.13.0")
+    implementation("androidx.credentials:credentials:1.6.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.6.0")
+    implementation("androidx.webkit:webkit:1.14.0")
     implementation("com.google.android.material:material:1.12.0")
-    implementation("com.google.androidbrowserhelper:androidbrowserhelper:2.8.0")
 }

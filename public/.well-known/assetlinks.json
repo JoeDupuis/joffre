@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls", "delegate_permission/common.get_login_creds"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.dupuis.joffre.trial",
+      "sha256_cert_fingerprints": ["41:38:26:F2:3F:12:32:79:63:A3:2E:94:BF:BA:30:AA:85:F2:BC:4B:34:3F:FD:54:F0:45:21:8A:55:0B:C3:41"]
+    }
+  }
+]

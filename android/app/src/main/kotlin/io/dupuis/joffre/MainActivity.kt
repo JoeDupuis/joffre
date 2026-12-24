@@ -36,13 +36,14 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.Lifecycle
+import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import org.json.JSONObject
 import java.io.File
 
-class OneViewActivity : AppCompatActivity() {
+class MainActivity : AppCompatActivity() {
     private val site = BuildConfig.SITE.toUri()
     private val tabPaths = mapOf(
         R.id.tab_home to "/",
@@ -84,7 +85,7 @@ class OneViewActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge(SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT), SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT))
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_one_view)
+        setContentView(R.layout.activity_main)
 
         pageHolder = findViewById(R.id.page_holder)
         tabs = findViewById(R.id.tabs)
@@ -159,6 +160,9 @@ class OneViewActivity : AppCompatActivity() {
             domStorageEnabled = true
             mediaPlaybackRequiresUserGesture = false
         }
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_AUTHENTICATION)) {
+            WebSettingsCompat.setWebAuthenticationSupport(view.settings, WebSettingsCompat.WEB_AUTHENTICATION_SUPPORT_FOR_APP)
+        }
         view.webViewClient = PageClient()
         view.webChromeClient = PagePrompts()
 
@@ -212,8 +216,8 @@ class OneViewActivity : AppCompatActivity() {
         val history = page?.copyBackForwardList()
         val previous = history?.takeIf { it.currentIndex > 0 }?.getItemAtIndex(history.currentIndex - 1)?.url?.toUri()
         when {
-            offline.isVisible || leavesFrom(address.toUri()) -> finish()
-            !pageReady -> if (page?.canGoBack() == true) page?.goBack() else finish()
+            offline.isVisible || leavesFrom(address.toUri()) -> moveTaskToBack(true)
+            !pageReady -> if (page?.canGoBack() == true) page?.goBack() else moveTaskToBack(true)
             previous == null || !ours(previous) || signsIn(previous) -> visit("/", "replace")
             else -> page?.evaluateJavascript("history.back()", null)
         }
