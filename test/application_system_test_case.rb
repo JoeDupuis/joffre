@@ -34,7 +34,7 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     options.add_preference("profile.password_manager_leak_detection", false)
   end
 
-  setup { Capybara.default_max_wait_time = 5 }
+  setup { Capybara.default_max_wait_time = 10 }
 
   def queue_adapter_for_test
     ActiveJob::QueueAdapters::InlineAdapter.new

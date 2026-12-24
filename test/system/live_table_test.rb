@@ -66,7 +66,7 @@ class LiveTableTest < ApplicationSystemTestCase
   test "a short flick up plays a card" do
     player = open_table_on_your_turn
 
-    touch(0, -40, -80, pause: 0)
+    touch(0, -40, -80, pause: 15)
 
     assert_selector ".hand .slot", count: 7
     assert_equal 7, player.cards.in_hand.count
@@ -153,9 +153,11 @@ class LiveTableTest < ApplicationSystemTestCase
     box = evaluate_script(<<~JS)
       (({ left, top }) => ({ x: left + 12, y: top + 40 }))(document.querySelector(".hand .slot.-playable").getBoundingClientRect())
     JS
+    @touch_time = Time.now.to_f
     heights.each_with_index do |height, index|
       send_touch(index.zero? ? "touchStart" : "touchMove", [ { x: box["x"], y: box["y"] + height } ])
       sleep pause / 1000.0
+      @touch_time += pause / 1000.0
     end
     let_go unless hold
   end
@@ -165,7 +167,7 @@ class LiveTableTest < ApplicationSystemTestCase
   end
 
   def send_touch(type, points)
-    page.driver.browser.execute_cdp("Input.dispatchTouchEvent", type:, touchPoints: points)
+    page.driver.browser.execute_cdp("Input.dispatchTouchEvent", type:, touchPoints: points, timestamp: @touch_time)
   end
 
   def play_next_card

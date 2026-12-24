@@ -3,6 +3,7 @@ import { Turbo } from "@hotwired/turbo-rails"
 import { play } from "sounds"
 
 const REQUEST_TIMEOUT = 15000
+const CONNECTION_WAIT = 1500
 const LONGEST_RETRY = 15000
 const BUBBLE_TIME = 6000
 const BUBBLE_TIME_PER_LETTER = 50
@@ -48,7 +49,8 @@ export default class extends Controller {
 
     if (this.docked.matches && this.remembered) this.panelTarget.hidden = false
     this.arrange()
-    this.sync()
+    if (!this.stream || this.stream.hasAttribute("connected")) this.sync()
+    else this.retryTimer = setTimeout(() => this.sync(), CONNECTION_WAIT)
   }
 
   panelTargetConnected(panel) {
