@@ -74,6 +74,10 @@ class User < ApplicationRecord
     (friends + inverse_friends).uniq
   end
 
+  def waiting_table
+    games.for_everyone.pending.order(:id).last
+  end
+
   def invitations_to_answer
     invitations.answerable.includes(:inviter, game: { players: :user }).order(:updated_at)
   end

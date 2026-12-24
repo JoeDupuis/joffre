@@ -38,6 +38,7 @@ Rails.application.routes.draw do
       resource :call, only: [ :show ]
       resource :return, only: [ :create ]
       resource :end_vote, only: [ :create, :destroy ]
+      resource :bot_proposal, only: [ :create, :update ]
       resource :rematch, only: [ :create ]
       resource :hiding, only: [ :create ]
       resources :replacements, only: [ :create ]
@@ -50,6 +51,7 @@ Rails.application.routes.draw do
     resources :players
   end
   get "join/:game_code" => "games/players#new", as: :join_game
+  resources :public_seats, only: :create
   resources :friendships, only: [ :index, :new, :create, :update, :destroy ]
 
   mount LetterOpenerWeb::Engine, at: "/letter_opener" if Rails.env.development?

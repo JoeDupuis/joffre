@@ -23,12 +23,61 @@ en:
         one: "1 new message"
         other: "%{count} new messages"
       phrases:
+        hello: "Hello!"
         nice: "Nice one!"
         oops: "Oops!"
         thanks: "Thanks!"
         still_there: "Still there?"
         one_minute: "One minute"
         good_game: "Good game!"
+    public:
+      quick:
+        name: "Live game"
+        title: "Play together live"
+      slow:
+        name: "Game at your own pace"
+        title: "Play at my own pace"
+      ways_in: "Play with anyone"
+      rules: "The usual rules: the first team to %{score} wins, bids start at %{bid}."
+      turn: "%{time} per turn."
+      nobody: "Nobody is waiting right now. You can start with bots."
+      waiting:
+        one: "1 person is waiting"
+        other: "%{count} people are waiting"
+      bot_seat: "A game is on, and you can take a bot's seat."
+      sit_down: "Sit down"
+      open_table: "Open a table"
+      seated: "You have a seat at this table."
+      back_to_table: "Back to my table"
+      play_again: "Play again"
+      give_up_confirm: "Give up your seat? A bot takes it and the game goes on."
+      table:
+        seats: "%{count} of 4"
+        you: "You"
+        free: "Free seat"
+        no_answer: "No answer yet"
+        agreed: "Says yes"
+        alone: "You're the first one here"
+        alone_quick: "Start with bots now, or wait. When people arrive, they can take a bot's seat."
+        alone_slow: "Start with bots now, or wait. You can close Joffre and come back later."
+        together: "Waiting for more players"
+        together_hint: "Don't want to wait? Ask the others to start now with bots."
+        start_with_bots: "Start with bots"
+        starting: "Everyone is here!"
+        starting_hint: "The game is about to start."
+        you_asked: "You asked to start with bots"
+        you_agreed: "You said yes"
+        waiting_for: "Waiting for %{names}."
+        no_answer_quick: "If someone doesn't answer in time, a bot plays for them until they're back."
+        no_answer_slow: "With no answer, the game starts anyway."
+        asks: "%{name} wants to start now with bots"
+        asks_hint: "Bots take the free seats until people arrive."
+        asks_quick: "With no answer, the game starts and a bot plays for you."
+        go: "Let's go"
+        wait: "I'd rather wait"
+    bot_proposals:
+      update:
+        declined: "OK, you keep waiting. The others started without you."
     turn_limits:
       title: "Time per turn"
       help: "When time runs out, a bot plays that turn. The player stays in the game."
@@ -112,6 +161,7 @@ en:
       update:
         success: "Player moved."
       destroy:
+        gave_up_seat: "You gave up your seat."
         success: "Player removed."
       new:
         title: "Join Game"

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_110000) do
   create_table "bids", force: :cascade do |t|
     t.integer "amount"
     t.datetime "created_at", null: false
@@ -101,7 +101,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_100000) do
     t.integer "rematch_id"
     t.integer "turn_limit", default: 0, null: false
     t.datetime "turn_ends_at"
+    t.boolean "public", default: false, null: false
+    t.datetime "starts_at"
     t.index ["game_code"], name: "index_games_on_game_code", unique: true
+    t.index ["public", "status"], name: "index_games_on_public_and_status"
     t.index ["rematch_id"], name: "index_games_on_rematch_id"
   end
 
@@ -184,6 +187,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_100000) do
     t.integer "cleared_move", default: 0, null: false
     t.integer "read_message", default: 0, null: false
     t.integer "missed_turns", default: 0, null: false
+    t.integer "bots_answer"
+    t.datetime "waiting_at"
     t.index ["game_id", "user_id"], name: "index_players_on_game_id_and_user_id", unique: true
     t.index ["game_id"], name: "index_players_on_game_id"
     t.index ["user_id"], name: "index_players_on_user_id"

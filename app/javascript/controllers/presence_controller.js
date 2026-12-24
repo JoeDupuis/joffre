@@ -4,9 +4,10 @@ import { cable } from "@hotwired/turbo-rails"
 const HEARTBEAT = 15000
 
 export default class extends Controller {
-  static values = { game: Number }
+  static values = { game: Number, waiting: Boolean }
 
   report = () => {
+    if (this.waitingValue) this.subscription?.perform("waiting")
     if (document.visibilityState === "visible") this.subscription?.perform("here")
   }
 

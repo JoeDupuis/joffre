@@ -1,0 +1,56 @@
+<% players = game.players.includes(:user).order(:id).to_a %>
+<% names = PlayerNames.new(players.map(&:user)) %>
+<% asking = game.asking? %>
+<div class="waiting-table">
+  <header class="head">
+    <h1><%= game.name %></h1>
+    <span class="seated"><%= t("games.public.table.seats", count: players.size) %></span>
+  </header>
+
+  <ul class="waiting-seats">
+    <% players.each do |player| %>
+      <li class="seat-row">
+        <%= avatar(player.user, names) %>
+        <span class="name" dir="auto"><%= player == you ? t("games.public.table.you") : names.label(player.user) %></span>
+        <% if asking && player != you %>
+          <span class="answer"><%= t(player.bots_answer ? "games.public.table.agreed" : "games.public.table.no_answer") %></span>
+        <% end %>
+      </li>
+    <% end %>
+    <% (Game::SEATS - players.size).times do %>
+      <li class="seat-row -free">
+        <span class="avatar" aria-hidden="true"></span>
+        <span class="name"><%= t("games.public.table.free") %></span>
+      </li>
+    <% end %>
+  </ul>
+
+  <section class="waiting-card" id="waiting-card" aria-live="polite">
+    <% if asking %>
+      <%= render "games/public/proposal", game:, you:, players:, names: %>
+    <% elsif game.starts_at %>
+      <%= render "games/public/countdown", game: %>
+      <h2 class="title"><%= t("games.public.table.starting") %></h2>
+      <p class="hint"><%= t("games.public.table.starting_hint") %></p>
+    <% else %>
+      <h2 class="title"><%= t(players.one? ? "games.public.table.alone" : "games.public.table.together") %></h2>
+      <p class="hint"><%= t(players.one? ? "games.public.table.alone_#{game.turn_limit}" : "games.public.table.together_hint") %></p>
+      <%= button_to t("games.public.table.start_with_bots"), game_bot_proposal_path(game), class: "button", form_class: "form" %>
+    <% end %>
+  </section>
+
+  <p class="rules"><%= t("games.public.turn", time: turn_limit_name(game.turn_limit)) %> <%= t("games.public.rules", score: game.max_score, bid: game.minimum_bid) %></p>
+
+  <%= tag.button type: "button", class: "button -secondary chat-opener", hidden: !TableTalk.new(game, you).open?, data: { chat_target: "opener", action: "chat#open" } do %>
+    <%= render "games/messages/icon" %>
+    <%= t("games.messages.title") %>
+    <span class="count-badge" data-chat-target="count" hidden></span>
+  <% end %>
+
+  <%= render "push_subscriptions/toggle", place: "lobby" %>
+  <%= render "games/rules_panel", game: %>
+
+  <div class="action-buttons">
+    <%= button_to t("games.menu.give_up_seat"), games_player_path(you), method: :delete, class: "button -secondary" %>
+  </div>
+</div>

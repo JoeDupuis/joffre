@@ -60,6 +60,10 @@ class GamesController < ApplicationController
   private
 
   def redirect_outsider
+    game = Game.find_by(id: params[:id])
+    table = Current.user.waiting_table if game.nil? || game.public?
+    return redirect_to table if table
+
     invitation = Current.user.invitations.answerable.find_by(game_id: params[:id])
     return redirect_to join_game_path(invitation.game.game_code) if invitation
 

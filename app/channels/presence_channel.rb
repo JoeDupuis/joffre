@@ -9,6 +9,10 @@ class PresenceChannel < ApplicationCable::Channel
     player&.seen!
   end
 
+  def waiting
+    player&.still_waiting!
+  end
+
   private
 
   def player

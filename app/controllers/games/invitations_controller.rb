@@ -7,7 +7,7 @@ module Games
     before_action :require_player, only: [ :new, :create ]
 
     def new
-      return redirect_to @game unless @game.pending?
+      return redirect_to @game if @game.public? || !@game.pending?
 
       @team = params[:team].presence
       @seating = @game.seating

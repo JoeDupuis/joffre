@@ -5,6 +5,7 @@ class Game < ApplicationRecord
   MAXIMUM_BID = 12
   INSULT = 5
   include TurnClock
+  include PublicTable
 
   RULES = %w[ turn_limit minimum_bid max_score all_players_pass_strategy insult_penalty dealer_can_match bidder_wins_double_finish ].freeze
   NAME_LIMIT = 60
@@ -43,7 +44,7 @@ class Game < ApplicationRecord
   end
 
   def self.with_code(code)
-    find_by(game_code: code.gsub(/\s/, "").upcase) if code.present?
+    among_friends.find_by(game_code: code.gsub(/\s/, "").upcase) if code.present?
   end
 
   def reload(...)
@@ -109,6 +110,7 @@ class Game < ApplicationRecord
   def rematch!(user)
     with_lock do
       raise ArgumentError, "Game is not over" unless over?
+      raise ArgumentError, "Public games have no rematch" if public?
       raise ArgumentError, "Not a player in this game" unless players.exists?(user:)
       return rejoin_rematch!(user) if rematch
 
@@ -134,12 +136,7 @@ class Game < ApplicationRecord
       raise ArgumentError, "Player is not in this game" unless player.game_id == id
       raise ArgumentError, "Not a friend of the owner" unless user&.bot? || replacement_candidates.include?(user)
 
-      waiting = everyone_away?
-      hand_over_ownership!(player) if user.bot? && player.owner?
-      players.update_all(voted_to_end: false) if user.bot?
-      player.update!(user:, missed_turns: 0, voted_to_end: false, last_seen_at: nil, cleared_move: 0, seen_move: moves.maximum(:number) || 0, read_message: messages.maximum(:id) || 0)
-      forget_seats
-      start_turn! if waiting || turn_player == player
+      hand_seat!(player, user)
     end
   end
 
@@ -160,6 +157,7 @@ class Game < ApplicationRecord
   def invite!(friend, by:, team: nil)
     with_lock do
       raise ArgumentError, "Game has started" unless pending?
+      raise ArgumentError, "Public games take no invites" if public?
       raise ArgumentError, "Not a player in this game" unless players.exists?(user: by)
       raise ArgumentError, "Not a friend of the inviter" unless by.all_friends.include?(friend)
       raise ArgumentError, "Already in this game" if players.exists?(user: friend)
@@ -434,6 +432,15 @@ class Game < ApplicationRecord
   end
 
   private
+
+  def hand_seat!(player, user)
+    waiting = everyone_away?
+    hand_over_ownership!(player) if user.bot? && player.owner?
+    players.update_all(voted_to_end: false) if user.bot?
+    player.update!(user:, missed_turns: 0, voted_to_end: false, last_seen_at: nil, cleared_move: 0, seen_move: moves.maximum(:number) || 0, read_message: messages.maximum(:id) || 0)
+    forget_seats
+    start_turn! if waiting || turn_player == player
+  end
 
   def other_humans(player)
     players.where.not(id: player.id).joins(:user).merge(User.humans)

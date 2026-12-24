@@ -12,7 +12,7 @@ class CallChannel < ApplicationCable::Channel
   end
 
   def subscribed
-    return reject unless player && params[:tab].to_s.match?(TAB)
+    return reject unless player && !player.game.public? && params[:tab].to_s.match?(TAB)
 
     stream_from self.class.stream_name(params[:game_id])
     stream_from self.class.stream_name(params[:game_id], tab)
