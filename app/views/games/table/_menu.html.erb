@@ -5,9 +5,11 @@
     <h2 class="title" id="menu-title"><%= table.game.name %></h2>
   </div>
   <div class="body -scroll">
-    <div class="menu-actions">
-      <%= link_to t("games.menu.all_games"), games_path, class: "overlay-button -ghost" %>
-    </div>
+    <%= link_to games_path, class: "overlay-button -back" do %>
+      <%= render "games/table/back_arrow" %>
+      <%= t("games.menu.back") %>
+    <% end %>
+    <p class="seat-kept"><%= t("games.menu.seat_kept") %></p>
 
     <%= render "push_subscriptions/toggle" %>
 

@@ -417,7 +417,7 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
 
     get games_url
 
-    assert_select ".game-item", text: /Game One.*Quit/m
+    assert_select ".game-item", text: /Game One.*Give up my seat/m
     assert_select ".game-item", text: /Playing Game/ do |items|
       assert_select items.first, "form", 0
     end
@@ -824,6 +824,21 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
       get games_url
       assert_select "[data-controller='push-notifications'][data-push-notifications-public-key-value=?]", Rails.configuration.x.vapid.public_key
     end
+  end
+
+  test "going back to your games is a different action from giving up your seat" do
+    you = users(:two)
+    sign_in_as(you)
+
+    get game_url(games(:playing_game))
+    assert_select ".topbar a.back-link[href='#{games_path}'][aria-label='Back to My Games']"
+    assert_select ".overlay.-menu a.-back[href='#{games_path}']", text: "Back to My Games"
+    assert_select ".overlay.-menu .seat-kept"
+
+    lobby = Game.create!(name: "Waiting", minimum_bid: 6, max_score: 41, players: [ Player.new(user: users(:one), owner: true, dealer: true), Player.new(user: you) ])
+    get game_url(lobby)
+    assert_select ".game-lobby a[href='#{games_path}']", text: "Back to My Games"
+    assert_select ".game-lobby button[data-turbo-confirm]", text: "Give up my seat"
   end
 
   test "the lobby offers turn alerts" do

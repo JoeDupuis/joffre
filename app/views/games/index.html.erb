@@ -35,7 +35,7 @@
           <% elsif owner && game.pending? %>
             <%= button_to t(".delete"), game_path(game), method: :delete, class: "text-button -danger", data: { turbo_confirm: t("games.menu.delete_confirm", name: game.name) } %>
           <% elsif game.pending? && (player = game.players.find { |member| member.user_id == Current.user.id }) %>
-            <%= button_to t(".quit"), games_player_path(player), method: :delete, class: "text-button -danger" %>
+            <%= button_to t("games.menu.give_up_seat"), games_player_path(player), method: :delete, class: "text-button -danger", data: { turbo_confirm: t("games.menu.give_up_seat_confirm", name: game.name) } %>
           <% end %>
         </div>
       <% end %>

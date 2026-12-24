@@ -35,7 +35,7 @@ class ScreenTransitionsTest < ApplicationSystemTestCase
     go("raise") { click_on "Start Game" }
     assert_selector ".table-app"
     find("button[aria-label='Menu']").click
-    go("lower") { click_on "All games" }
+    go("lower") { within("#table-menu") { click_on "Back to My Games" } }
     assert_selector ".game-item", text: "Friday night"
   end
 
