@@ -98,7 +98,7 @@ fr:
       christmas_presents: "L’allure de Noël avec des cadeaux"
     hints:
       glasses_cards: "Le zéro brun et le zéro rouge portent des lunettes. Sans cela, les joueurs voient les dessins d’origine."
-      christmas_hats: "S’ajoute au zéro rouge que voit le joueur."
+      christmas_hats: "S’ajoute au zéro rouge que voit le joueur et change l’icône dans l’onglet du navigateur."
       christmas_presents: "Du rouge et du vert, des cartes emballées à l’accueil et une boucle sur chaque levée."
     index:
       title: "Interrupteurs"

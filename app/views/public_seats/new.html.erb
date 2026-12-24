@@ -1,6 +1,7 @@
 <% usual = Game.new %>
 <% content_for :level, "2" %>
-<%= turbo_stream_from :public_tables %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
+<%= turbo_stream_from :public_tables, data: { controller: "live-refresh" } %>
 <div class="container ways-in">
   <h1><%= t("games.public.ways_in") %></h1>
   <p class="hint"><%= t("games.public.anyone") %></p>
