@@ -103,18 +103,18 @@ class PasskeysTest < ApplicationSystemTestCase
     assert_eventually { ErrorReport.where(error_class: "Passkey failed", message: "NotAllowedError: Operation failed").one? }
   end
 
-  test "inside another app's browser, it says to open Safari or Chrome" do
-    agent = evaluate_script("navigator.userAgent")
-    page.driver.browser.execute_cdp("Network.setUserAgentOverride", userAgent: "#{agent} [FBAN/MessengerForiOS;FBAV/500.0]")
-    visit new_session_path
-    assert_field "email_address"
-    assert_no_button "Biometric unlock"
-    visit sign_in_path(token: SignInLink.issue(@user))
-    assert_text "open this link in Safari or Chrome"
-    click_button "Sign in", exact: true
-    assert_text "Welcome to Joffre"
-  ensure
-    page.driver.browser.execute_cdp("Network.setUserAgentOverride", userAgent: agent) if agent
+  test "a phone browser that can't do it says to open Safari or Chrome" do
+    as_iphone do
+      assert_no_biometric_unlock
+    end
+  end
+
+  test "so does a browser inside another app, whatever it claims" do
+    with_authenticator do
+      as_iphone(" [FBAN/MessengerForiOS;FBAV/500.0]") do
+        assert_no_biometric_unlock
+      end
+    end
   end
 
   test "a device that already has a passkey says so" do
@@ -141,6 +141,27 @@ class PasskeysTest < ApplicationSystemTestCase
   end
 
   private
+
+  def assert_no_biometric_unlock
+    visit new_session_path
+    assert_text "open Joffre in Safari or Chrome"
+    assert_field "email_address"
+    assert_no_button "Biometric unlock"
+
+    visit sign_in_path(token: SignInLink.issue(@user))
+    assert_text "open this link in Safari or Chrome"
+    click_button "Sign in", exact: true
+    assert_text "Welcome to Joffre"
+  end
+
+  def as_iphone(inside = "")
+    agent = evaluate_script("navigator.userAgent")
+    iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148#{inside}"
+    page.driver.browser.execute_cdp("Network.setUserAgentOverride", userAgent: iphone)
+    yield
+  ensure
+    page.driver.browser.execute_cdp("Network.setUserAgentOverride", userAgent: agent)
+  end
 
   def assert_eventually(seconds = 5)
     deadline = seconds.seconds.from_now

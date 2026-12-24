@@ -1,19 +1,21 @@
 import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
-import { canUsePasskeys } from "passkey_browser"
+import { canUsePasskeys, onPhone } from "passkey_browser"
 
 const TOO_FAST_TO_BE_A_PERSON = 700
 const LONGEST_WAIT = 500
 
 export default class extends Controller {
   static targets = ["button", "problem"]
-  static values = { optionsUrl: String, url: String, canceled: String, failed: String, suggest: Boolean, already: String, unavailable: String }
+  static values = { optionsUrl: String, url: String, canceled: String, failed: String, suggest: Boolean, already: String, unavailable: String, optional: Boolean }
 
-  connect() {
-    if (canUsePasskeys()) return this.suggest()
+  async connect() {
+    const usable = await canUsePasskeys()
+    if (!this.element.isConnected) return
+    if (usable) return this.suggest()
 
     this.buttonTarget.hidden = true
-    if (this.unavailableValue) this.explain(this.unavailableValue)
+    if (onPhone || !this.optionalValue) this.explain(this.unavailableValue)
   }
 
   disconnect() {
