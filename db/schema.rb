@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_233000) do
   create_table "bids", force: :cascade do |t|
     t.integer "amount"
     t.datetime "created_at", null: false
@@ -216,6 +216,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_180000) do
     t.integer "actor", null: false
     t.integer "bot_version"
     t.datetime "created_at", null: false
+    t.string "bot_level"
+    t.string "bot_style"
     t.index ["played_hand_id", "number"], name: "index_played_moves_on_played_hand_id_and_number", unique: true
     t.index ["user_id"], name: "index_played_moves_on_user_id"
   end

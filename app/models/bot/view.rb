@@ -1,7 +1,10 @@
 class Bot::View
   Deal = Bot::Deal
+  GAME = 75.0
+  PACE = 0.3
+  TIDY = 0.2
 
-  attr_reader :seat, :hand, :bid, :declarer, :insult, :unseen
+  attr_reader :seat, :hand, :bid, :bids, :declarer, :insult, :unseen, :trump, :played
 
   def self.of(game, player)
     seats = game.ordered_players
@@ -14,7 +17,7 @@ class Bot::View
       hand: player.cards.in_hand.sum { |card| 1 << card.code },
       bid: high&.amount,
       declarer: high && seats.index(high.player),
-      bids_made: game.bids.count,
+      bids: game.bids.order(:id).pluck(:amount),
       tricks: tricks.map { |trick| [ seats.index(trick.first.player), trick.map(&:code) ] },
       trick: game.playing? ? cards.(game.current_trick).map(&:code) : [],
       leader: (seats.index(game.play_order.first) if game.playing?),
@@ -29,7 +32,7 @@ class Bot::View
     )
   end
 
-  def initialize(seat:, hand:, bid: nil, declarer: nil, tricks: [], trick: [], leader: nil, scores: [ 0, 0 ], bids_made: 4, minimum: 6, max_score: 41, insult: 0, dealer_must_bid: false, dealer_can_match: false, bidder_wins: false, dealer: nil)
+  def initialize(seat:, hand:, bid: nil, declarer: nil, tricks: [], trick: [], leader: nil, scores: [ 0, 0 ], bids: [], minimum: 6, max_score: 41, insult: 0, dealer_must_bid: false, dealer_can_match: false, bidder_wins: false, dealer: nil)
     @seat = seat
     @hand = hand
     @bid = bid
@@ -38,7 +41,7 @@ class Bot::View
     @trick = trick
     @leader = leader
     @scores = scores
-    @bids_made = bids_made
+    @bids = bids
     @minimum = minimum
     @max_score = max_score
     @insult = insult
@@ -68,9 +71,9 @@ class Bot::View
     Deal.new(hands:, leader: @leader, declarer: @declarer, trump: @trump, trick: @trick, points: @points.dup, gone: @gone, insult: @insult)
   end
 
-  def bid_options
+  def bid_options(raises = 4)
     passes = must_bid?(@seat) && @bid.nil? ? [] : [ nil ]
-    passes + (minimum_after(@bid, @seat)..Game::MAXIMUM_BID).first(4)
+    passes + (minimum_after(@bid, @seat)..Game::MAXIMUM_BID).first(raises)
   end
 
   def minimum_after(high, seat)
@@ -84,7 +87,25 @@ class Bot::View
   end
 
   def bidders_after
-    (@seat + 1..@seat + 3 - @bids_made).map { |seat| seat & 3 }
+    (@bids.size + 1..3).map { |index| bidder(index) }
+  end
+
+  def bidder(index)
+    (@dealer + 1 + index) & 3
+  end
+
+  def standing(ours, theirs, bidding_team)
+    return ours - theirs if @max_score.nil?
+
+    (GAME * chance_to_win(ours, theirs, bidding_team)) + ((ours - theirs) * TIDY)
+  end
+
+  def chance_to_win(ours, theirs, bidding_team)
+    result = game_won(ours, theirs, bidding_team)
+    return (result + 1) / 2.0 unless result.zero?
+
+    needed = [ @max_score - @scores[team] - ours, @max_score - @scores[1 - team] - theirs ].map { |points| [ points, 0 ].max }
+    1 / (1 + Math.exp((needed.first - needed.last) * PACE / Math.sqrt(needed.min + 6)))
   end
 
   def game_won(ours, theirs, bidding_team)
@@ -103,14 +124,14 @@ class Bot::View
     @points = [ 0, 0 ]
     @gone = 0
     @voids = Array.new(4) { [ false ] * 4 }
-    played = Array.new(4, 0)
+    @played = [ 0 ] * 4
     [ *@tricks, [ @leader, @trick ] ].each do |leader, cards|
       next if cards.empty?
 
       @trump ||= cards.first >> 3
       cards.each_with_index do |card, index|
         seat = (leader + index) & 3
-        played[seat] += 1
+        @played[seat] |= 1 << card
         @gone |= 1 << card
         @voids[seat][cards.first >> 3] = true if card >> 3 != cards.first >> 3
       end
@@ -121,7 +142,7 @@ class Bot::View
       finished.play(cards.last)
       @points = @points.zip(finished.points).map(&:sum)
     end
-    @sizes = played.map { |count| 8 - count }
+    @sizes = @played.map { |cards| 8 - cards.digits(2).sum }
     @unseen = Deal::FULL_DECK & ~(@gone | @hand)
     @hidden = (0...32).select { |card| @unseen[card] == 1 }
     @others = (0...4).to_a - [ @seat ]

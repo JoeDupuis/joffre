@@ -1,52 +1,77 @@
 class Bot::Brain
   Deal = Bot::Deal
   Instinct = Bot::Instinct
-  WIN = 25
-  WORLDS = 200
 
-  def initialize(view, worlds: WORLDS, random: Random.new)
+  def initialize(view, level: Bot::Level[:strong], style: Bot::Style[:steady], random: Random.new)
     @view = view
-    @worlds = worlds
+    @level = level
+    @style = style
     @random = random
   end
 
   def card
-    choices = distinct(@view.deal(@view.guess(@random)).legal)
-    return choices.first if choices.one?
+    values = card_values
+    values.one? ? values.keys.first : wander(values)
+  end
 
-    totals = Hash.new(0)
-    @worlds.times do
-      deal = @view.deal(@view.guess(@random))
-      choices.each { |card| totals[card] += worth(Instinct.finish(deal.dup.play(card)), @view.bid) }
+  def card_values
+    choices = distinct(@view.deal(@view.guess(@random)).legal)
+    return { choices.first => 0.0 } if choices.one?
+
+    totals = Hash.new(0.0)
+    worlds(@level.worlds).each do |hands|
+      deal = @view.deal(hands)
+      choices.each { |card| totals[card] += worth(@level.imagines.finish(deal.dup.play(card)), @view.bid) }
     end
-    choices.max_by { |card| totals[card] }
+    totals.to_h { |card, total| [ card, (total / @level.worlds) + (@view.trump ? 0 : @style.lead_taste * (card & 7)) ] }
   end
 
   def bid
-    options = @view.bid_options
-    return options.first if options.one?
+    options = @view.bid_options(@style.raises)
+    return options.first if options.size == 1
 
     totals = Hash.new(0)
     lead = Instinct.opening(@view.hand)
-    @worlds.times do
-      hands = @view.guess(@random)
+    worlds(@level.bid_worlds).each do |hands|
       outcomes = {}
       options.each do |amount|
         declarer, final = auction(hands, amount)
-        next if declarer.nil?
+        if declarer.nil?
+          totals[amount] += @view.standing(0, 0, @view.team)
+          next
+        end
 
         outcomes[declarer] ||= begin
           deal = Deal.new(hands: hands.dup, leader: declarer, insult: @view.insult)
           deal.play(lead) if declarer == @view.seat
-          Instinct.finish(deal)
+          @level.imagines.finish(deal)
         end
         totals[amount] += worth(outcomes[declarer], final, declarer)
       end
     end
+    nerve = partner_holds_the_bid? ? 0 : @style.nerve_today(@random) * @level.bid_worlds
+    options.each { |amount| totals[amount] += nerve if amount }
     options.max_by { |amount| [ totals[amount], -amount.to_i ] }
   end
 
   private
+
+  def partner_holds_the_bid?
+    @view.declarer && @view.declarer & 1 == @view.team
+  end
+
+  def worlds(count)
+    return Array.new(count) { @view.guess(@random) } unless @level.reads_bids
+
+    Bot::Belief.new(@view).worlds(count, @random)
+  end
+
+  def wander(values)
+    best = values.values.max
+    chances = values.transform_values { |value| Math.exp((value - best) / @style.wander) }
+    pick = @random.rand * chances.values.sum
+    chances.find { |_, chance| (pick -= chance).negative? }&.first || values.key(best)
+  end
 
   def auction(hands, amount)
     declarer = @view.declarer
@@ -70,7 +95,7 @@ class Bot::Brain
     elsif theirs < bid
       theirs = -bid
     end
-    ours - theirs + (WIN * @view.game_won(ours, theirs, declarer & 1))
+    @view.standing(ours, theirs, declarer & 1)
   end
 
   def distinct(legal)

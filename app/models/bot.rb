@@ -1,10 +1,19 @@
 module Bot
-  VERSION = 1
-  NAMES = [ "Gérard Bot", "Thérèse Bot", "Réjean Bot", "Lucette Bot" ].freeze
+  VERSION = 2
+  STYLES = { "Gérard Bot" => :gambler, "Thérèse Bot" => :sitter, "Réjean Bot" => :doubter, "Lucette Bot" => :steady }.freeze
+  NAMES = STYLES.keys.freeze
+
+  def self.level
+    Rails.configuration.x.bot_level
+  end
 
   def self.free_for(game)
     name = (NAMES - game.users.reload.map(&:name)).sample
     User.bots.find_by(name:) || User.create!(name:, bot: true, email_address: "#{SecureRandom.uuid}@bots.invalid", password: SecureRandom.base58(32))
+  end
+
+  def self.style_of(player)
+    player.user.bot? ? STYLES.fetch(player.user.name, :steady) : :steady
   end
 
   def self.take_turn(game)
@@ -13,7 +22,7 @@ module Bot
     player = game.turn_player
 
     turn = game.turn_key
-    brain = Brain.new(View.of(game, player))
+    brain = Brain.new(View.of(game, player), level: Level[level], style: Style[style_of(player)])
     choice = game.bidding? ? brain.bid : brain.card
 
     game = Game.find(game.id)
