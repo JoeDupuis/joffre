@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Joffre trial</string>
+    <string name="asset_statements">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://joffre.dupuis.io\"}}]</string>
+
+    <color name="yellow">#f4cd62</color>
+    <color name="teal">#1d6b70</color>
+
+    <style name="Joffre" parent="Theme.Material3.Light.NoActionBar">
+        <item name="android:colorBackground">@color/teal</item>
+        <item name="android:windowBackground">@color/teal</item>
+        <item name="colorPrimary">@color/teal</item>
+    </style>
+</resources>

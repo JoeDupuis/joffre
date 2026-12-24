@@ -1,0 +1,19 @@
+{
+  "settings": {},
+  "rules": [
+    {
+      "patterns": [".*"],
+      "properties": {
+        "uri": "hotwire://fragment/page",
+        "context": "default",
+        "pull_to_refresh_enabled": false
+      }
+    },
+    {
+      "patterns": ["/session/new$", "/session/password$", "^/$"],
+      "properties": {
+        "presentation": "replace_root"
+      }
+    }
+  ]
+}
