@@ -6,6 +6,8 @@ import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.net.Uri
@@ -25,6 +27,7 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
+import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
@@ -32,8 +35,12 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import androidx.core.content.edit
+import androidx.core.graphics.ColorUtils
+import androidx.core.graphics.toColorInt
 import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
@@ -44,6 +51,7 @@ import androidx.webkit.WebViewFeature
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import org.json.JSONObject
 import java.io.File
+import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
     private val site = BuildConfig.SITE.toUri()
@@ -54,14 +62,25 @@ class MainActivity : AppCompatActivity() {
         R.id.tab_settings to "/settings"
     )
 
+    private val tabNames = mapOf(
+        R.id.tab_home to R.string.tab_home,
+        R.id.tab_games to R.string.tab_games,
+        R.id.tab_friends to R.string.tab_friends,
+        R.id.tab_settings to R.string.tab_settings
+    )
+
     private lateinit var pageHolder: FrameLayout
     private lateinit var tabs: BottomNavigationView
+    private lateinit var topStrip: View
     private lateinit var bottomStrip: View
     private lateinit var cover: View
     private lateinit var offline: View
     private var page: WebView? = null
     private var address = BuildConfig.SITE + "/"
     private var pageReady = false
+    private var wall = 0
+    private var felt = 0
+    private var language: String? = null
     private var failed = false
     private val hearsPage by lazy {
         WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER) &&
@@ -99,7 +118,10 @@ class MainActivity : AppCompatActivity() {
         cover = findViewById(R.id.cover)
         offline = findViewById(R.id.offline)
 
-        val topStrip = findViewById<View>(R.id.top_strip)
+        topStrip = findViewById(R.id.top_strip)
+        wall = getColor(R.color.yellow)
+        felt = getColor(R.color.teal)
+        getPreferences(MODE_PRIVATE).getString(LANGUAGE, null)?.let(::speak)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.screen)) { _, insets ->
             val room = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or
@@ -250,6 +272,8 @@ class MainActivity : AppCompatActivity() {
             "screen" -> {
                 if (failed) return
                 pageReady = true
+                speak(message.optString("language"))
+                paint(message)
                 showScreen(message.getString("path"), message.getBoolean("tabs"), message.getBoolean("table"))
             }
             "share" -> share(message.optString("title"), listOf(message.optString("text"), message.optString("url")).filter(String::isNotBlank).joinToString("\n"))
@@ -258,12 +282,39 @@ class MainActivity : AppCompatActivity() {
 
     private fun showScreen(path: String, showTabs: Boolean, table: Boolean = false) {
         tabPaths.entries.find { it.value == path }?.let { tabs.menu.findItem(it.key).isChecked = true }
-        bottomStrip.setBackgroundColor(getColor(if (showTabs) R.color.cream else if (table) R.color.yellow else R.color.teal))
+        bottomStrip.setBackgroundColor(if (showTabs) getColor(R.color.cream) else if (table) wall else felt)
         if (showTabs) tabs.isVisible = true
         tabs.animate()
             .translationY(if (showTabs) 0f else (tabs.height + bottomStrip.height).toFloat())
             .setDuration(TABS_MOVE)
             .withEndAction { if (!showTabs) tabs.visibility = View.INVISIBLE }
+    }
+
+    private fun paint(message: JSONObject) {
+        wall = colorIn(message, "wall") ?: getColor(R.color.yellow)
+        felt = colorIn(message, "felt") ?: getColor(R.color.teal)
+        topStrip.setBackgroundColor(wall)
+        page?.setBackgroundColor(felt)
+        WindowCompat.getInsetsController(window, topStrip).isAppearanceLightStatusBars = ColorUtils.calculateLuminance(wall) > DARK
+        tabs.itemActiveIndicatorColor = ColorStateList.valueOf(colorIn(message, "mark") ?: getColor(R.color.yellow))
+        val chosen = intArrayOf(android.R.attr.state_checked)
+        val tint = ColorStateList(arrayOf(chosen, intArrayOf()), intArrayOf(felt, getColor(R.color.quiet)))
+        tabs.itemIconTintList = tint
+        tabs.itemTextColor = tint
+    }
+
+    private fun colorIn(message: JSONObject, name: String) =
+        message.optString(name).takeIf { HEX.matches(it) }?.toColorInt()
+
+    private fun speak(wanted: String) {
+        if (wanted.isEmpty() || wanted == language) return
+
+        language = wanted
+        getPreferences(MODE_PRIVATE).edit { putString(LANGUAGE, wanted) }
+        val words = createConfigurationContext(Configuration(resources.configuration).apply { setLocale(Locale.forLanguageTag(wanted)) })
+        tabNames.forEach { (tab, name) -> tabs.menu.findItem(tab).title = words.getString(name) }
+        findViewById<TextView>(R.id.offline_words).text = words.getString(R.string.offline)
+        findViewById<TextView>(R.id.retry).text = words.getString(R.string.retry)
     }
 
     private fun showProblem() {
@@ -416,6 +467,9 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val FORMER_HOST = "joffre.dupuis.io"
+        private const val LANGUAGE = "language"
+        private const val DARK = 0.3
+        private val HEX = Regex("#[0-9a-fA-F]{6}")
         private const val ADDRESS = "address"
         private const val CRASHED_SOON = 20_000L
         private const val TABS_MOVE = 220L
