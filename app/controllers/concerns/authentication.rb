@@ -18,7 +18,18 @@ module Authentication
     end
 
     def require_authentication
-      resume_session ? Current.user.active! : request_authentication
+      return request_authentication unless resume_session
+
+      Current.user.active!
+      keep_signed_in
+    end
+
+    def keep_signed_in
+      remember_session(Current.session) if Current.session.renew
+    end
+
+    def remember_session(session)
+      cookies.signed.permanent[:session_id] = { value: session.id, httponly: true, same_site: :lax }
     end
 
     def resume_session
@@ -55,7 +66,7 @@ module Authentication
       cookies.delete(:picked_locale)
       user.sessions.create!(user_agent: request.user_agent, ip_address: request.remote_ip).tap do |session|
         Current.session = session
-        cookies.signed.permanent[:session_id] = { value: session.id, httponly: true, same_site: :lax }
+        remember_session(session)
       end
     end
 
