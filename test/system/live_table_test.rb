@@ -35,13 +35,30 @@ class LiveTableTest < ApplicationSystemTestCase
     assert_predicate @viewer.reload, :voted_to_end?
   end
 
+  test "the X in the corner of the menu stays put while the menu scrolls, and closes it" do
+    sign_in(@viewer.user)
+    @viewer.user.update!(locale: "fr")
+    visit game_path(@game)
+    current_window.resize_to(500, 700)
+
+    find("button[aria-label='Menu']").click
+    corner = find("#table-menu button[aria-label='Fermer']")
+    assert_equal corner, evaluate_script("document.activeElement")
+    execute_script("document.querySelector('#table-menu .body').scrollTop = 300")
+    assert_operator evaluate_script("document.querySelector('#table-menu .body').scrollTop"), :>, 0
+    assert_in_delta 24, distance_from_menu_top(corner), 1
+
+    corner.click
+    assert_no_selector "#table-menu"
+  end
+
   test "one tap plays a card" do
     player = open_table_on_your_turn
 
     touch(0, 0)
 
     assert_selector ".hand .slot", count: 7
-    assert_equal 7, player.cards.in_hand.count
+    assert_saved_hand_of 7, player
   end
 
   test "a card dragged to the middle is played, even when the table refreshes on the way" do
@@ -60,6 +77,7 @@ class LiveTableTest < ApplicationSystemTestCase
     let_go
     assert_selector ".trick > .slot.-S.-filled"
     assert_selector ".hand .slot", count: 7
+    assert_saved_hand_of 7, player
     assert_equal 1, player.cards.find(card).trick.sequence
   end
 
@@ -69,7 +87,7 @@ class LiveTableTest < ApplicationSystemTestCase
     touch(0, -40, -80, pause: 15)
 
     assert_selector ".hand .slot", count: 7
-    assert_equal 7, player.cards.in_hand.count
+    assert_saved_hand_of 7, player
   end
 
   test "a card that is not brought to the middle goes back to the hand" do
@@ -97,7 +115,7 @@ class LiveTableTest < ApplicationSystemTestCase
     mouse = page.driver.browser.action
     mouse.move_to(first(".hand .slot.-playable").native).click_and_hold.move_by(80, -250).pause(duration: 0.2).release.perform
     assert_selector ".hand .slot", count: 7
-    assert_equal 7, player.cards.in_hand.count
+    assert_saved_hand_of 7, player
   end
 
   test "a card does not stay on the mouse when its release was missed" do
@@ -181,6 +199,16 @@ class LiveTableTest < ApplicationSystemTestCase
     fill_in "password", with: "password"
     click_on "Sign in"
     assert_text "Welcome to Joffre"
+  end
+
+  def assert_saved_hand_of(count, player)
+    deadline = Time.current + 5
+    sleep 0.05 until player.cards.in_hand.count == count || Time.current > deadline
+    assert_equal count, player.cards.in_hand.count
+  end
+
+  def distance_from_menu_top(element)
+    evaluate_script("arguments[0].getBoundingClientRect().top - document.querySelector('#table-menu').getBoundingClientRect().top", element)
   end
 
   def slow_down_page_loads(milliseconds)
