@@ -1,5 +1,5 @@
 <%# locals: (user:, submit: false, optional: false) -%>
-<div class="photo-picker" data-controller="photo" data-photo-submit-value="<%= submit %>" data-photo-change-label-value="<%= t("photos.picker.change") %>">
+<div class="photo-picker" data-controller="photo" data-photo-submit-value="<%= submit %>" data-photo-change-label-value="<%= t("photos.picker.change") %>" data-photo-unreadable-value="<%= t("photos.picker.unreadable") %>" data-photo-unsent-value="<%= t("photos.picker.unsent") %>" data-action="turbo:submit-end@document->photo#submitted">
   <span class="avatar" aria-hidden="true">
     <% if user.persisted? %>
       <%= PlayerNames.new([ user ]).initials(user) %>
@@ -17,7 +17,7 @@
       <small class="help"><%= t("photos.picker.optional") %></small>
     <% end %>
   </div>
-  <p class="problem" role="alert" hidden data-photo-target="problem"><%= t("photos.picker.unreadable") %></p>
+  <p class="problem" role="alert" hidden data-photo-target="problem"></p>
   <input type="file" name="photo" accept="image/jpeg" hidden data-photo-target="field">
 
   <dialog class="photo-dialog" aria-labelledby="photo-dialog-title" data-photo-target="dialog" data-action="close->photo#closed resize@window->photo#resize">

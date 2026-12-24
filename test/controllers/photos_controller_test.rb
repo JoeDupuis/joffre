@@ -72,6 +72,17 @@ class PhotosControllerTest < ActionDispatch::IntegrationTest
     assert_nil User.find_by(name: "Fresh").photo_key
   end
 
+  test "a photo that breaks while saving does not stop someone from signing up" do
+    original = Photo.method(:take)
+    Photo.define_singleton_method(:take) { |*| raise ActiveRecord::StatementTimeout }
+    sign_up photo: picture_upload
+
+    assert_redirected_to root_url
+    assert_equal 1, User.find_by(name: "Fresh").sessions.count
+  ensure
+    Photo.define_singleton_method(:take, original)
+  end
+
   private
 
   def sign_up(**params)

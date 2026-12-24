@@ -233,6 +233,7 @@ fr:
       zoom: "Zoom"
       use: "Utiliser cette photo"
       cancel: "Annuler"
+      unsent: "Votre photo n’a pas été enregistrée. Vérifiez votre connexion et réessayez."
       unreadable: "Impossible d’ouvrir cette photo. Essayez-en une autre."
   settings:
     show:

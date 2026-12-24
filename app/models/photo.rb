@@ -1,7 +1,7 @@
 class Photo < ApplicationRecord
   SIZE = 256
   UPLOAD_LIMIT = 5.megabytes
-  PIXEL_LIMIT = 50_000_000
+  PIXEL_LIMIT = 4_000_000
   CHECK_AGAIN_AFTER = 1.month
 
   belongs_to :user
@@ -35,8 +35,19 @@ class Photo < ApplicationRecord
       end
     end
 
+    def forget_gravatar(user)
+      return unless user.photo&.gravatar?
+
+      user.with_lock do
+        next unless user.photo&.gravatar?
+
+        save_for(user, source: :gravatar, image: nil)
+        user.photo.update!(checked_at: nil)
+      end
+    end
+
     def users_to_look_up
-      User.humans.left_joins(:photo).merge(where(id: nil).or(gravatar.where(checked_at: ...CHECK_AGAIN_AFTER.ago)))
+      User.humans.left_joins(:photo).merge(where(id: nil).or(gravatar.where(checked_at: [ nil, ...CHECK_AGAIN_AFTER.ago ])))
     end
 
     def square(bytes)

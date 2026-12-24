@@ -52,6 +52,20 @@ class PhotosTest < ApplicationSystemTestCase
     broken&.close!
   end
 
+  test "a photo that could not be sent does not look saved" do
+    sign_in
+    visit settings_path
+    choose_photo
+    page.driver.browser.network_conditions = { offline: true, latency: 0, throughput: 0 }
+    click_on "Use this photo"
+
+    assert_text "Your photo wasn't saved."
+    assert_no_selector ".photo-picker img.photo"
+    assert_text "Add a photo"
+  ensure
+    page.driver.browser.delete_network_conditions
+  end
+
   private
 
   def sign_in

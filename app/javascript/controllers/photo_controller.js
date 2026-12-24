@@ -4,10 +4,11 @@ const OUTPUT = 512
 
 export default class extends Controller {
   static targets = ["chooser", "field", "preview", "label", "problem", "dialog", "stage", "picture", "zoom"]
-  static values = { submit: Boolean, changeLabel: String }
+  static values = { submit: Boolean, changeLabel: String, unreadable: String, unsent: String }
 
   initialize() {
     this.pointers = new Map()
+    this.saved = { src: this.previewTarget.getAttribute("src"), label: this.labelTarget.textContent }
   }
 
   disconnect() {
@@ -28,7 +29,7 @@ export default class extends Controller {
     try {
       await this.pictureTarget.decode()
     } catch {
-      this.problemTarget.hidden = false
+      this.complain(this.unreadableValue)
       return
     }
     if (!this.element.isConnected || this.dialogTarget.open) return
@@ -77,13 +78,13 @@ export default class extends Controller {
   }
 
   zoom() {
-    this.scale = Number(this.zoomTarget.value)
-    this.draw()
+    this.zoomTo(Number(this.zoomTarget.value))
   }
 
   zoomTo(scale) {
-    this.zoomTarget.value = scale
-    this.zoom()
+    this.scale = Math.min(Math.max(scale, 1), Number(this.zoomTarget.max))
+    this.zoomTarget.value = this.scale
+    this.draw()
   }
 
   wheel(event) {
@@ -136,7 +137,7 @@ export default class extends Controller {
       if (this.submitValue) this.fieldTarget.form.requestSubmit()
     } catch {
       this.dialogTarget.close()
-      this.problemTarget.hidden = false
+      this.complain(this.unreadableValue)
     } finally {
       this.working = false
     }
@@ -154,6 +155,21 @@ export default class extends Controller {
     return new Promise((resolve, reject) => {
       canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("No picture")), "image/jpeg", 0.9)
     })
+  }
+
+  submitted({ target, detail: { success } }) {
+    if (success || !this.submitValue || target !== this.fieldTarget.form) return
+
+    this.previewTarget.hidden = !this.saved.src
+    if (this.saved.src) this.previewTarget.src = this.saved.src
+    else this.previewTarget.removeAttribute("src")
+    this.labelTarget.textContent = this.saved.label
+    this.complain(this.unsentValue)
+  }
+
+  complain(text) {
+    this.problemTarget.textContent = text
+    this.problemTarget.hidden = false
   }
 
   show(blob) {

@@ -28,7 +28,7 @@ class PhotoTest < ActiveSupport::TestCase
     assert_not Photo.take(@user, nil)
     assert_not Photo.take(@user, picture_upload("<svg></svg>"))
     assert_not Photo.take(@user, picture_upload("0" * (Photo::UPLOAD_LIMIT + 1)))
-    assert_not Photo.take(@user, picture_upload(picture(width: 10_000, height: 10_000)))
+    assert_not Photo.take(@user, picture_upload(picture(width: 3_000, height: 3_000)))
     assert_nil @user.reload.photo
   end
 
@@ -97,6 +97,20 @@ class PhotoTest < ActiveSupport::TestCase
         User.create!(name: "Robot", email_address: "robot@bots.invalid", bot: true)
       end
     end
+  end
+
+  test "a changed address drops the old gravatar even when gravatar is down" do
+    with_gravatar(picture) { Photo.look_up(@user) }
+    @user.update!(email_address: "other@example.com")
+
+    assert_nil @user.reload.photo_key
+    assert_nil @user.photo.image
+    assert_includes Photo.users_to_look_up, @user
+  end
+
+  test "a changed address keeps the player's own photo" do
+    Photo.take(@user, picture_upload)
+    assert_no_changes(-> { @user.reload.photo_key }) { @user.update!(email_address: "other@example.com") }
   end
 
   test "an outage is tried again later" do

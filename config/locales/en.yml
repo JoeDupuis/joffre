@@ -237,6 +237,7 @@ en:
       zoom: "Zoom"
       use: "Use this photo"
       cancel: "Cancel"
+      unsent: "Your photo wasn't saved. Check your connection and try again."
       unreadable: "We couldn't open that photo. Please try another one."
   settings:
     show:

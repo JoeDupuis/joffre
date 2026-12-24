@@ -101,6 +101,7 @@ class User < ApplicationRecord
   private
 
   def look_up_gravatar
+    Photo.forget_gravatar(self)
     GravatarJob.perform_later(self) if Gravatar.enabled? && !bot?
   end
 
