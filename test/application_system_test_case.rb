@@ -1,4 +1,5 @@
 require "test_helper"
+require_relative "test_helpers/shard_test_helper"
 require "capybara/selenium/driver_specializations/chrome_driver"
 
 Capybara::Selenium::Driver::ChromeDriver.prepend(Module.new do
@@ -28,6 +29,8 @@ GamesController.prepend(OneGameChangeAtATime)
 Games::MovesController.prepend(OneGameChangeAtATime)
 
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
+  extend ShardTestHelper
+
   parallelize(workers: 1)
 
   driven_by :selenium, using: :headless_chrome, screen_size: [ 1400, 1400 ] do |options|
