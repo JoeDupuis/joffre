@@ -66,6 +66,11 @@
     min-height: 44px;
     margin: 0;
 
+    & > form {
+      flex: none;
+      margin: 0;
+    }
+
     & > .name {
       min-width: 0;
       padding: 10px 0;

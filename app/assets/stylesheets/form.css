@@ -15,6 +15,7 @@ form {
   & input[type="password"],
   & input[type="text"],
   & input[type="number"],
+  & input[type="date"],
   & textarea,
   & select {
     display: block;

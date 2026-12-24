@@ -43,7 +43,9 @@ module GamesHelper
   end
 
   def card_portrait(suite)
-    Rails.configuration.x.portraits.fetch(suite, "#{suite}-0")
+    glasses = suite.in?(%w[brown red]) && Feature.on?(:glasses_cards, Current.user)
+    hat = suite == "red" && Feature.on?(:christmas_hats, Current.user)
+    [ suite, 0, *("glasses" if glasses), *("christmas" if hat) ].join("-")
   end
 
   def card_face_urls

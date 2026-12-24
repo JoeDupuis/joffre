@@ -16,6 +16,7 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".settings-panel a[href='#{edit_account_path}']"
     assert_select ".settings-panel form[action='#{session_path}']"
     assert_select "a[href='#{error_reports_path}']", 0
+    assert_select "a[href='#{features_path}']", 0
   end
 
   test "every signed in screen links to the settings" do

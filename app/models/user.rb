@@ -20,6 +20,7 @@ class User < ApplicationRecord
   has_many :sent_friend_requests, -> { pending }, class_name: "Friendship", foreign_key: "user_id"
   has_many :silences, dependent: :destroy
   has_many :inverse_silences, class_name: "Silence", foreign_key: :other_id, dependent: :destroy
+  has_many :feature_memberships, dependent: :destroy
 
   NAME_LIMIT = 50
 

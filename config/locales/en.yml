@@ -120,6 +120,40 @@ en:
     alert:
       by: "Reported by %{name}"
       open: "Open the reports"
+  features:
+    names:
+      glasses_cards: "Zero cards with glasses"
+      christmas_hats: "Christmas hat on the red zero"
+    hints:
+      glasses_cards: "The brown and red zeros wear glasses. Without this, players see the original drawings."
+      christmas_hats: "Goes on whichever red zero the player sees."
+    index:
+      title: "Switches"
+      intro: "Changes show the next time a page opens. “Everyone” includes visitors who are signed out."
+      everyone: "For everyone"
+      "on": "On"
+      "off": "Off"
+      chosen: "Only for these players"
+      also_chosen: "These players keep it when it is off for everyone"
+      remove: "Remove"
+      remove_person: "Remove %{name}"
+      add: "Add players"
+      add_hint: "Email, friend code or player number. Separate several with commas."
+      add_submit: "Add"
+      ends_on: "Last day"
+      ends_hint: "Turns off by itself after that day. Leave it empty for no end."
+      save: "Save"
+      over: "This ended on %{date}, so it is off for all players."
+    update:
+      success: "The switch is changed."
+    members:
+      create:
+        success:
+          one: "One player added."
+          other: "%{count} players added."
+        failure: "No player found for: %{missing}"
+      destroy:
+        success: "Player removed."
   word_filters:
     label: "Hide bad words"
     hint: "Puts stars over them in messages, for you only."

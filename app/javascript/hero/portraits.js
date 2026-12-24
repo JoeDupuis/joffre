@@ -4,6 +4,7 @@ const INK = "#1a1c22"
 const CREAM = "#fff8e7"
 const ROUNDED = '<defs><clipPath id="card"><rect width="200" height="300" rx="13"/></clipPath></defs>'
 const PORTRAIT_START = '<g clip-path="url(#in)">'
+const HAT_START = '<g id="hat">'
 const BAND_START = '<rect x="0" y="254"'
 const BADGE_START = '<circle cx="33" cy="132"'
 
@@ -61,6 +62,9 @@ export const PORTRAITS = {
   }
 }
 
+PORTRAITS["red-0-christmas"] = { ...PORTRAITS["red-0"], head: "red-0" }
+PORTRAITS["red-0-glasses-christmas"] = { ...PORTRAITS["red-0-glasses"], head: "red-0-glasses" }
+
 const ready = {}
 
 export function layersFor(name, src) {
@@ -83,19 +87,28 @@ async function cut(name, src) {
   if (!response.ok) throw new Error(`Card request failed with ${response.status}`)
 
   const { backdrop, portrait, front, badge } = split(await response.text())
-  const { hat, light, lids } = PORTRAITS[name]
-  const outline = `M${pairs(hat).join("L")}Z`
+  const { head = name, light, lids } = PORTRAITS[name]
   const layers = {
     backdrop: `${ROUNDED}<g clip-path="url(#card)">${backdrop}</g>`,
-    hair: headDrawing(name),
-    body: clipped(`<path clip-rule="evenodd" d="M9 -40H191V256H9Z${outline}"/>`, portrait),
+    hair: headDrawing(head),
+    ...undress(portrait, PORTRAITS[name].hat),
     lids: lids.map((lid) => eyelid(lid, light)).join(""),
-    hat: clipped(`<path d="${outline}"/>`, portrait),
     front: `${ROUNDED}<g clip-path="url(#card)">${front}</g>`,
     badge
   }
 
   return Object.fromEntries(Object.entries(layers).map(([name, drawing]) => [name, picture(drawing)]))
+}
+
+function undress(portrait, hat) {
+  const hatAt = portrait.indexOf(HAT_START)
+  if (hatAt > 0) return { body: portrait.slice(0, hatAt), hat: portrait.slice(hatAt) }
+
+  const outline = `M${pairs(hat).join("L")}Z`
+  return {
+    body: clipped(`<path clip-rule="evenodd" d="M9 -40H191V256H9Z${outline}"/>`, portrait),
+    hat: clipped(`<path d="${outline}"/>`, portrait)
+  }
 }
 
 function split(svg) {
