@@ -469,7 +469,7 @@ fr:
       my_games: "Mes parties"
       new_game: "Nouvelle partie"
       join_game: "Rejoindre une partie"
-      find_game: "Trouver une partie"
+      public_game: "Partie publique"
       friends: "Amis"
   photos:
     create:

@@ -14,10 +14,10 @@ class PublicSeatsControllerTest < ActionDispatch::IntegrationTest
   test "home only has a button that leads to the two ways in" do
     get root_path
     assert_select ".way-in", count: 0
-    assert_select ".home-nav a.-secondary[href=?]", new_public_seat_path, text: "Find a Game"
+    assert_select ".home-nav a.-secondary[href=?]", new_public_seat_path, text: "Public Game"
   end
 
-  test "finding a game says when nobody waits and counts those who do" do
+  test "the public game screen says when nobody waits and counts those who do" do
     get new_public_seat_path
     assert_select ".way-in", count: 2
     assert_select "#way-in-quick .count", text: "Nobody is waiting right now. You can start with bots."
@@ -120,7 +120,7 @@ class PublicSeatsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#waiting-card .title", text: "User Two veut commencer maintenant avec des bots"
     patch game_bot_proposal_path(table), params: { agreed: true }
     get new_public_seat_path
-    assert_select "h1", text: "Trouver une partie"
+    assert_select "h1", text: "Partie publique"
     assert_select "#way-in-quick .title", text: "Jouer en simultané"
     assert_select "#way-in-slow .turn", text: "1 jour par tour."
   end
