@@ -68,6 +68,23 @@ class MaintenanceTest < ActiveSupport::TestCase
     assert_nil @game.reload.turn_ends_at
   end
 
+  test "no bot takes over a turn that runs out while the app is being stopped" do
+    @game.update_columns(turn_ends_at: 10.seconds.from_now)
+    Maintenance.start!
+    travel 1.minute
+
+    assert_not @game.bot_turn?
+    Maintenance.finish!
+    assert_equal 10.seconds.from_now, @game.reload.turn_ends_at
+  end
+
+  test "a damaged marker does not keep the app from starting" do
+    Maintenance.file.write("")
+
+    assert_equal 0, Maintenance.finish!
+    assert_not Maintenance.on?
+  end
+
   test "nothing happens without maintenance" do
     assert_nil Maintenance.finish!
   end

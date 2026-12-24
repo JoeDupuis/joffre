@@ -19,7 +19,7 @@ module Game::TurnClock
     player = turn_player
     return false if player.nil? || everyone_away?
 
-    player.user.bot? || player.away? || turn_ends_at&.past? || false
+    player.user.bot? || player.away? || (turn_ends_at&.past? && !Maintenance.on?) || false
   end
 
   def everyone_away?

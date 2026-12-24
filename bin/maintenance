@@ -3,12 +3,14 @@ require "json"
 require "net/http"
 require "open3"
 
-SITE = URI("https://joffre.dupuis.io/up")
-ZONE = "f4ddb31d89f93f89d1f0d9dbcd30f142"
-ROUTE = { pattern: "joffre.dupuis.io/*", script: "joffre-maintenance" }.freeze
+SITES = {
+  "joffre.dupuis.io" => "f4ddb31d89f93f89d1f0d9dbcd30f142"
+}.freeze
+WORKER = "joffre-maintenance"
 HEADER = "X-Joffre-Maintenance"
+NAME = /\bjoffre-web-\h{40}\S*/
 LOCK = "Maintenance is on. Turn it off before deploying."
-CONTAINERS = "docker ps %s --filter label=service=joffre --filter label=role=web --format '{{.Names}}'"
+CONTAINERS = "docker ps %s --filter label=service=joffre --filter label=role=web"
 
 def kamal(*command)
   puts "kamal #{command.join(" ")}"
@@ -22,11 +24,11 @@ def ask_kamal(*command)
 end
 
 def containers(options = nil)
-  ask_kamal("server", "exec", "--raw", format(CONTAINERS, options)).scan(/^joffre-web-\h{40}\S*/)
+  ask_kamal("server", "exec", "--raw", "#{format(CONTAINERS, options)} --format '{{.Names}}'").scan(NAME)
 end
 
-def cloudflare(verb, path = nil, body = nil)
-  uri = URI("https://api.cloudflare.com/client/v4/zones/#{ZONE}/workers/routes#{path}")
+def cloudflare(zone, verb, path = nil, body = nil)
+  uri = URI("https://api.cloudflare.com/client/v4/zones/#{zone}/workers/routes#{path}")
   request = Net::HTTP.const_get(verb).new(uri, "Authorization" => "Bearer #{ENV.fetch("CLOUDFLARE_ROUTES_TOKEN")}", "Content-Type" => "application/json")
   request.body = body.to_json if body
   answer = JSON.parse(Net::HTTP.start(uri.host, uri.port, use_ssl: true) { |http| http.request(request).body })
@@ -34,51 +36,70 @@ def cloudflare(verb, path = nil, body = nil)
   answer["result"]
 end
 
-def route
-  cloudflare(:Get).find { |route| route["pattern"] == ROUTE[:pattern] }
+def found_routes
+  SITES.flat_map do |host, zone|
+    cloudflare(zone, :Get).select { |route| route["pattern"] == "#{host}/*" }.map { |route| [ zone, route ] }
+  end
 end
 
-def wait_for_site(description)
+def missing_routes
+  covered = found_routes.map { |_, route| route["pattern"] }
+  SITES.map { |host, zone| [ zone, { pattern: "#{host}/*", script: WORKER } ] }.reject { |_, route| covered.include?(route[:pattern]) }
+end
+
+def answers?(host)
+  yield Net::HTTP.get_response(URI("https://#{host}/up"))
+rescue SystemCallError, SocketError, Timeout::Error, OpenSSL::SSL::SSLError, EOFError
+  false
+end
+
+def wait_for_sites(description, &check)
   seen = 0
   60.times do
-    seen = yield(Net::HTTP.get_response(SITE)) ? seen + 1 : 0
+    seen = SITES.keys.all? { |host| answers?(host, &check) } ? seen + 1 : 0
     return puts(description) if seen == 5
     sleep 2
   end
   abort "Not true after two minutes: #{description}"
 end
 
-def locked?
+def lock
   status = ask_kamal("lock", "status")
-  return true if status.include?(LOCK)
+  return status if status.include?(LOCK)
 
   abort "A deploy is running, try again when it is done:\n#{status}" unless status.include?("There is no deploy lock")
 end
 
 def turn_on
-  locked = locked?
-  cloudflare(:Post, nil, ROUTE) unless route
-  wait_for_site("Players see the maintenance page") { |response| response.key?(HEADER) }
-
-  if containers.any?
-    kamal "app", "exec", "--reuse", "bin/rails maintenance:start"
-    kamal "app", "stop"
+  running = containers
+  unless lock
+    missing_routes
+    kamal "lock", "acquire", "--message", [ LOCK, *running ].join(" ")
   end
-  abort "The app is still running" if containers.any?
 
-  kamal "lock", "acquire", "--message", LOCK unless locked
+  kamal "app", "exec", "--reuse", "bin/rails maintenance:start" if running.any?
+  missing_routes.each { |zone, route| cloudflare(zone, :Post, nil, route) }
+  wait_for_sites("Players see the maintenance page") { |response| response.key?(HEADER) }
+
+  kamal "server", "exec", "#{format(CONTAINERS, "--quiet")} | xargs --no-run-if-empty docker stop --time 30"
+  abort "The app is still running" if containers.any?
   puts "Maintenance is on. The app is stopped, so nothing is written."
 end
 
 def turn_off
-  kamal "lock", "release" if locked?
-  if containers.empty?
-    container = containers("--all").first or abort "There is no app on the server to start. Deploy it first."
+  routes = found_routes
+  stopped = lock
+  kamal "lock", "release" if stopped
+
+  if containers.any?
+    kamal "app", "exec", "--reuse", "bin/rails maintenance:finish"
+  else
+    container = stopped.to_s[NAME] || containers("--all").first or abort "There is no app on the server to start. Deploy it first."
     kamal "app", "start", "--version", container.delete_prefix("joffre-web-")
   end
 
-  route&.then { |found| cloudflare(:Delete, "/#{found["id"]}") }
-  wait_for_site("Joffre is back") { |response| response.is_a?(Net::HTTPOK) && !response.key?(HEADER) }
+  routes.each { |zone, route| cloudflare(zone, :Delete, "/#{route["id"]}") }
+  wait_for_sites("Joffre is back") { |response| response.is_a?(Net::HTTPOK) && !response.key?(HEADER) }
 end
 
 case ARGV
