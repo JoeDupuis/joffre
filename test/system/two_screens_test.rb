@@ -64,19 +64,19 @@ class TwoScreensTest < ApplicationSystemTestCase
     end
   end
 
-  test "a trick tapped away on the phone leaves the computer too" do
+  test "a trick that already left the computer does not come back on the phone" do
     play(4)
-    winner = @game.reload.last_completed_trick.winner
-    winner.user.update!(password: "password")
     see_everything
-    on(:computer) { open_table(winner) }
-    on(:phone) do
-      open_table(winner)
-      find(".trick > .collect").click
+    on(:computer) do
+      open_table
       assert_no_selector ".trick > .slot.-filled"
     end
+    wait_until { @you.reload.cleared_move == 4 }
 
-    on(:computer) { assert_no_selector ".trick > .slot.-filled" }
+    on(:phone) do
+      open_table
+      assert_no_selector ".trick > .slot.-filled", wait: 0
+    end
   end
 
   test "a hand result closed on the phone closes on the computer" do
@@ -140,6 +140,14 @@ class TwoScreensTest < ApplicationSystemTestCase
 
   def see_everything
     @game.players.update_all(seen_move: @game.moves.maximum(:number))
+  end
+
+  def wait_until(timeout: 5)
+    deadline = Time.current + timeout
+    until yield
+      flunk "timed out waiting for the server" if Time.current > deadline
+      sleep 0.05
+    end
   end
 
   def shown
