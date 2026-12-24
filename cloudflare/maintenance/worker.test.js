@@ -3,7 +3,7 @@ import test from "node:test"
 import worker from "./worker.js"
 
 function ask({ path = "/games/1", method = "GET", cf, ...headers } = {}) {
-  const request = new Request(`https://joffre.dupuis.io${path}`, { method, headers: { Accept: "text/html", ...headers } })
+  const request = new Request(`https://joffre.ca${path}`, { method, headers: { Accept: "text/html", ...headers } })
   if (cf) Object.defineProperty(request, "cf", { value: cf })
   return worker.fetch(request)
 }
@@ -18,6 +18,11 @@ test("everything is answered 503 with the maintenance header", () => {
     assert.equal(response.headers.get("X-Joffre-Maintenance"), "on")
     assert.equal(response.headers.get("Cache-Control"), "no-store")
   }
+})
+
+test("certificate checks still reach the server", async (context) => {
+  context.mock.method(globalThis, "fetch", async (request) => new Response(request.url))
+  assert.equal(await (await ask({ path: "/.well-known/acme-challenge/a" })).text(), "https://joffre.ca/.well-known/acme-challenge/a")
 })
 
 test("only pages get the page", async () => {

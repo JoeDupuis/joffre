@@ -4,6 +4,7 @@ const HEADERS = { "X-Joffre-Maintenance": "on", "Retry-After": "60", "Cache-Cont
 
 export default {
   fetch(request) {
+    if (new URL(request.url).pathname.startsWith("/.well-known/")) return fetch(request)
     if (!request.headers.get("Accept")?.includes("text/html")) return new Response("Maintenance\n", { status: 503, headers: HEADERS })
 
     return new Response(page(languageOf(request), backTo(request)), {

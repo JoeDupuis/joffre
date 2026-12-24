@@ -4,6 +4,7 @@ require "net/http"
 require "open3"
 
 SITES = {
+  "joffre.ca" => "d0a568c6cb3664aeabb05b7fe64324e3",
   "joffre.dupuis.io" => "f4ddb31d89f93f89d1f0d9dbcd30f142"
 }.freeze
 WORKER = "joffre-maintenance"
