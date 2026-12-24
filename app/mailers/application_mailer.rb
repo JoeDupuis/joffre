@@ -1,4 +1,4 @@
 class ApplicationMailer < ActionMailer::Base
-  default from: "from@example.com"
+  default from: "Joffre <no-reply@joffre.dupuis.io>"
   layout "mailer"
 end
