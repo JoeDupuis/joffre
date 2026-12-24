@@ -50,11 +50,11 @@
   <%= render "rules_panel", game: @game %>
 
   <div class="action-buttons">
+    <%= link_to t("games.menu.back"), games_path, class: "button -secondary" %>
     <% if @game.owner == Current.user %>
       <%= button_to t(".delete"), game_path(@game), method: :delete, class: "text-button -danger", data: { turbo_confirm: t("games.menu.delete_confirm", name: @game.name) } %>
     <% elsif Current.player %>
-      <%= button_to t(".quit"), games_player_path(Current.player), method: :delete, class: "text-button -danger" %>
+      <%= button_to t("games.menu.give_up_seat"), games_player_path(Current.player), method: :delete, class: "text-button -danger", data: { turbo_confirm: t("games.menu.give_up_seat_confirm", name: @game.name) } %>
     <% end %>
-    <%= link_to t(".back"), root_path, class: "button -secondary" %>
   </div>
 </div>

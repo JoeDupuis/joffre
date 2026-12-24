@@ -3,10 +3,15 @@
 <div class="container -narrow -hero">
   <h1><%= t(".title") %></h1>
 
-  <%= form_with url: session_path do |form| %>
-    <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", placeholder: t(".email_placeholder"), value: params[:email_address] %>
-    <%= form.password_field :password, required: true, autocomplete: "current-password", placeholder: t(".password_placeholder"), maxlength: 72 %>
-    <%= form.submit t(".submit") %>
+  <% if cookies[:passkey_device].present? %>
+    <%= render "passkey_sessions/button", primary: true %>
+    <details class="password-instead">
+      <summary class="text-button"><%= t(".use_password") %></summary>
+      <%= render "sessions/form", autofocus: false %>
+    </details>
+  <% else %>
+    <%= render "sessions/form", autofocus: true %>
+    <%= render "passkey_sessions/button", primary: false %>
   <% end %>
 
   <div class="link-list">

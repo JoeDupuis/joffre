@@ -49,6 +49,13 @@ class PasswordsControllerTest < ActionDispatch::IntegrationTest
     assert_notice "Password has been reset"
   end
 
+  test "a reset removes passkeys" do
+    @user.passkeys.create!(external_id: "stolen", public_key: "key")
+    put password_path(@user.password_reset_token), params: { password: "password one", password_confirmation: "password one" }
+
+    assert_empty @user.passkeys.reload
+  end
+
   test "update with non matching passwords" do
     token = @user.password_reset_token
     assert_no_changes -> { @user.reload.password_digest } do

@@ -33,5 +33,7 @@
     <%= form.submit t(".submit") %>
   <% end %>
 
+  <%= render "passkeys/list", passkeys: @user.passkeys.order(:created_at) %>
+
   <%= link_to t(".back"), root_path, class: "button -secondary" %>
 </div>

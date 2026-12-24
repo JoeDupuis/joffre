@@ -221,6 +221,14 @@
     }
   }
 
+  & .seat-kept {
+    margin: 8px 0 16px;
+    font-size: 16px;
+    line-height: 1.4;
+    text-align: center;
+    color: var(--fg-dim);
+  }
+
   & .stuck {
     & .subtitle {
       margin: 14px 0 2px;
@@ -310,6 +318,17 @@
     &:active {
       transform: scale(0.985);
     }
+  }
+
+  &.-back {
+    max-width: none;
+    min-height: 56px;
+    gap: 10px;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--paper);
+    background: var(--ink);
+    border-color: var(--ink);
   }
 
   &.-danger {

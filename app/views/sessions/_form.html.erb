@@ -1,0 +1,6 @@
+<%# locals: (autofocus:) -%>
+<%= form_with url: session_path do |form| %>
+  <%= form.email_field :email_address, required: true, autofocus:, autocomplete: "username", placeholder: t("sessions.new.email_placeholder"), value: params[:email_address] %>
+  <%= form.password_field :password, required: true, autocomplete: "current-password", placeholder: t("sessions.new.password_placeholder"), maxlength: 72 %>
+  <%= form.submit t("sessions.new.submit") %>
+<% end %>

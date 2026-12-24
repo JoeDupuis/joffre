@@ -51,7 +51,7 @@ class CallTest < ApplicationSystemTestCase
 
     on(@partner) do
       assert_selector ".seat.-partner[data-call=off]"
-      click_on "Leave"
+      click_on "Hang up"
       assert_no_selector ".mic-button"
     end
 
@@ -67,7 +67,7 @@ class CallTest < ApplicationSystemTestCase
       on(player) do
         open_game(player)
         click_on "Join"
-        assert_button "Leave"
+        assert_button "Hang up"
       end
     end
     on(@you) { assert_hears 1 }
@@ -321,7 +321,7 @@ class CallTest < ApplicationSystemTestCase
     using_session(:computer) do
       open_game(@you)
       join_call
-      assert_button "Leave"
+      assert_button "Hang up"
     end
 
     using_session(:phone) { assert_button "Join" }
@@ -457,7 +457,7 @@ class CallTest < ApplicationSystemTestCase
   def join_call
     find(".chat-button").click
     click_on "Join"
-    assert_button "Leave"
+    assert_button "Hang up"
   end
 
   def assert_hears(count)

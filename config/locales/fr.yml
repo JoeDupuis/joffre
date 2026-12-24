@@ -26,6 +26,67 @@ fr:
       back: "Retour à l’accueil"
     update:
       success: "Votre compte est à jour."
+  passkeys:
+    browser:
+      unavailable: "Ce navigateur ne permet pas les clés d’accès. Essayez d’ouvrir Joffre dans Safari ou Chrome."
+      canceled: "Ça n’a pas fonctionné. Vous pouvez réessayer. L’appareil doit avoir un verrouillage d’écran, comme un code ou une empreinte."
+      failed: "Un problème est survenu. Réessayez dans un instant."
+      already: "Cet appareil a déjà une clé d’accès pour Joffre. Tout est prêt."
+    new:
+      title: "Connexion facile la prochaine fois"
+      intro: "Aucun mot de passe à retenir. Votre téléphone ou votre ordinateur vous connecte avec votre visage, votre empreinte ou le verrouillage de l’écran."
+      submit: "Activer sur cet appareil"
+      later: "Pas maintenant"
+    create:
+      success: "C’est prêt. La prochaine fois, connectez-vous sans mot de passe."
+      failure: "Impossible d’enregistrer la clé d’accès. Réessayez."
+    destroy:
+      success: "Clé d’accès retirée."
+    list:
+      title: "Connexion sans mot de passe"
+      hint: "Une clé d’accès vous connecte avec votre visage, votre empreinte ou le verrouillage de l’écran."
+      other_device: "Autre appareil"
+      used: "Dernière utilisation : %{date}"
+      added: "Ajoutée : %{date}"
+      remove: "Retirer"
+      remove_confirm: "Retirer cette clé d’accès ? Vous ne pourrez plus l’utiliser pour vous connecter."
+      add: "Ajouter une clé d’accès sur cet appareil"
+      link: "Se connecter sur un autre appareil"
+  passkey_sessions:
+    button:
+      submit: "Se connecter sans mot de passe"
+      hint: "Avec votre visage, votre empreinte ou le verrouillage de l’écran."
+      canceled: "Ça n’a pas fonctionné. Réessayez, ou utilisez votre courriel et votre mot de passe."
+    create:
+      failure: "Cette clé d’accès ne fonctionne pas ici. Utilisez votre courriel et votre mot de passe."
+  sign_in_links:
+    new:
+      title: "Se connecter sur un autre appareil"
+      intro: "Obtenez un lien qui ouvre le compte de %{name} sans mot de passe. C’est pratique pour aider quelqu’un à commencer sur son propre téléphone."
+      warning: "Le lien fonctionne une seule fois, pendant 7 jours. Toute personne qui l’a peut ouvrir le compte : envoyez-le seulement à la bonne personne."
+      current_password: "Mot de passe actuel de ce compte"
+      submit: "Obtenir le lien"
+      back: "Retour au compte"
+    create:
+      failure: "Ce n’est pas le mot de passe actuel."
+    show:
+      title: "Le lien est prêt"
+      intro: "Envoyez ce lien, ou balayez le code avec l’appareil photo de l’autre téléphone. Il ouvre le compte de %{name}."
+      warning: "Il fonctionne une seule fois, pendant 7 jours. Un nouveau lien remplace celui-ci."
+      qr_label: "Code à balayer avec l’autre téléphone"
+      link_label: "Lien de connexion"
+      share: "Envoyer"
+      copy: "Copier"
+      copied: "Copié"
+      share_text: "Touchez pour ouvrir Joffre au nom de %{name}"
+      back: "Retour au compte"
+  sign_ins:
+    invalid: "Ce lien de connexion a déjà servi ou a expiré. Demandez-en un nouveau."
+    show:
+      title: "Bonjour, %{name} !"
+      intro: "Touchez le bouton pour commencer à jouer sur cet appareil."
+      other_browser: "Pour vous connecter facilement plus tard, ouvrez ce lien dans Safari ou Chrome avant de toucher le bouton."
+      submit: "Se connecter"
   hello: "Bonjour tout le monde"
   activerecord:
     models:
@@ -159,6 +220,7 @@ fr:
       email_placeholder: "Votre adresse courriel"
       password_placeholder: "Votre mot de passe"
       submit: "Se connecter"
+      use_password: "Utiliser le courriel et le mot de passe"
       forgot_password: "Mot de passe oublié ?"
       sign_up: "Pas encore de compte ? Inscrivez-vous"
     create:

@@ -1,0 +1,20 @@
+<%# locals: (passkeys:) -%>
+<section class="passkey-panel">
+  <h2 class="title"><%= t("passkeys.list.title") %></h2>
+  <p class="hint"><%= t("passkeys.list.hint") %></p>
+  <% if passkeys.any? %>
+    <ul class="list">
+      <% passkeys.each do |passkey| %>
+        <li class="passkey">
+          <div class="device">
+            <strong><%= passkey.device || t("passkeys.list.other_device") %></strong>
+            <span class="hint"><%= passkey.last_used_at ? t("passkeys.list.used", date: l(passkey.last_used_at.to_date, format: :long)) : t("passkeys.list.added", date: l(passkey.created_at.to_date, format: :long)) %></span>
+          </div>
+          <%= button_to t("passkeys.list.remove"), passkey_path(passkey), method: :delete, class: "text-button", data: { turbo_confirm: t("passkeys.list.remove_confirm") } %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+  <%= link_to t("passkeys.list.add"), new_passkey_path, class: "button" %>
+  <%= link_to t("passkeys.list.link"), new_sign_in_link_path, class: "text-button" %>
+</section>

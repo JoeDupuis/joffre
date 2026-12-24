@@ -40,6 +40,6 @@
     <% if TableTalk.new(table.game, table.you).open? %>
       <button type="button" class="overlay-button -ghost" data-action="chat#open"><%= t("games.messages.title") %><span class="count-badge" data-chat-target="count" hidden></span></button>
     <% end %>
-    <%= link_to t("games.game_over.back"), games_path, class: "overlay-button -ghost" %>
+    <%= link_to t("games.menu.back"), games_path, class: "overlay-button -ghost" %>
   </div>
 </div>

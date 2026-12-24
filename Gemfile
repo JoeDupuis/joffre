@@ -18,6 +18,8 @@ gem "stimulus-rails"
 gem "jbuilder"
 gem "rails-i18n", "~> 8.1"
 gem "web-push", "~> 3.1"
+gem "webauthn", "~> 3.5"
+gem "rqrcode", "~> 3.2"
 
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
 gem "bcrypt", "~> 3.1.7"

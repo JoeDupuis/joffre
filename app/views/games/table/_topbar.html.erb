@@ -1,4 +1,11 @@
 <header id="table-topbar" class="topbar">
+  <% unless table.game.over? %>
+    <%= link_to games_path, class: "back-link", title: t("games.menu.back"), aria: { label: t("games.menu.back") } do %>
+      <%= render "games/table/back_arrow" %>
+      <span class="label"><%= t("games.index.title") %></span>
+    <% end %>
+  <% end %>
+
   <div class="score-pill">
     <span class="team -us">
       <span class="label">
