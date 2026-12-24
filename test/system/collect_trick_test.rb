@@ -42,6 +42,20 @@ class CollectTrickTest < ApplicationSystemTestCase
     assert_no_selector ".replay-bar"
   end
 
+  test "with the presents look a trick is tied with a bow on its way to the score" do
+    Feature.named("christmas_presents").switch(true)
+    play(4)
+    open_table_as(winner)
+    execute_script("new MutationObserver(() => window.parcel ||= document.querySelector('.gift-parcel')?.querySelectorAll('.playing-card, .gift-bow').length).observe(document.querySelector('.stage'), { childList: true, subtree: true })")
+
+    find(".trick > .collect").click
+
+    assert_collected
+    assert_no_selector ".collected-cards", wait: 5
+    assert_equal 5, evaluate_script("window.parcel")
+    assert_text "Your turn — play a card"
+  end
+
   test "a trick you won leaves by itself and stays away" do
     3.times { @game.play_card!(@game.reload.active_player.playable_cards.min_by(&:rank)) }
     you = @game.reload.active_player

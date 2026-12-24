@@ -2,6 +2,8 @@ import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
 import { play } from "sounds"
 import { state } from "call"
+import { presentsOn } from "gifts/drawing"
+import { PARCEL_TIME, sendParcel } from "gifts/parcel"
 
 const PARTS = ["table-topbar", "table-felt", "table-panel", "table-results", "table-menu"]
 const AWAY_AFTER = 5000
@@ -353,7 +355,7 @@ export default class extends Controller {
 
   pauseForCollect() {
     this.shownAt = Date.now()
-    this.hold = COLLECT_TIME
+    this.hold = this.collectTime
     this.advance()
   }
 
@@ -380,17 +382,22 @@ export default class extends Controller {
     layer.className = "collected-cards"
     layer.ariaHidden = "true"
 
-    const slides = cards.map((card, index) => {
+    const collected = cards.map((card) => {
       const { x, y } = middle(card)
       const width = card.offsetWidth
       const height = card.offsetHeight
       const copy = card.cloneNode(true)
       copy.removeAttribute("id")
       Object.assign(copy.style, { width: `${width}px`, left: `${x - width / 2}px`, top: `${y - height / 2}px` })
+      return { card, copy, x, y }
+    })
+
+    stage.append(layer)
+    const slides = presentsOn() ? sendParcel(layer, collected, pile, goal) : collected.map(({ copy, x, y }, index) => {
       layer.append(copy)
 
       const to = (point) => `translate(${point.x - x}px, ${point.y - y}px)`
-      return () => copy.animate([
+      return copy.animate([
         { transform: "none", easing: "ease-out" },
         { transform: `${to(pile)} rotate(${index * 5 - 8}deg)`, offset: 0.32, easing: "ease-in" },
         { transform: `${to(goal)} rotate(${index * 5 - 20}deg) scale(0.22)`, opacity: 1, offset: 0.94 },
@@ -398,9 +405,12 @@ export default class extends Controller {
       ], { duration: COLLECT_TIME, fill: "forwards" }).finished
     })
 
-    stage.append(layer)
-    Promise.allSettled(slides.map((slide) => slide())).then(() => layer.remove())
-    score.animate([ { scale: 1 }, { scale: 1.16 }, { scale: 1 } ], { duration: 260, delay: COLLECT_TIME * 0.86, easing: "ease-out" })
+    Promise.allSettled(slides).then(() => layer.remove())
+    score.animate([ { scale: 1 }, { scale: 1.16 }, { scale: 1 } ], { duration: 260, delay: this.collectTime * 0.86, easing: "ease-out" })
+  }
+
+  get collectTime() {
+    return presentsOn() ? PARCEL_TIME : COLLECT_TIME
   }
 
   middleOf(box) {
