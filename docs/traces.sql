@@ -35,7 +35,7 @@ FROM (SELECT id, time, kind, name, unnest(spans) AS span FROM traces);
 CREATE OR REPLACE TEMP VIEW trips AS
 WITH redirects AS (
   SELECT turbo, "user", arg_min(name, time) AS name, arg_min(id, time) AS id, sum(ms) AS ms, sum(sql_ms) AS sql_ms
-  FROM traces WHERE kind = 'request' AND turbo IS NOT NULL AND status BETWEEN 300 AND 399
+  FROM traces WHERE kind = 'request' AND turbo IS NOT NULL AND status IN (301, 302, 303, 307, 308)
   GROUP BY turbo, "user"
 )
 SELECT
