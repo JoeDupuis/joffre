@@ -57,6 +57,8 @@ class PlayedHandTest < ActiveSupport::TestCase
     moves = PlayedHand.unfinished.sole.moves
     assert_equal %w[ bot stand_in person ], moves.map(&:actor)
     assert_equal [ Bot::VERSION, Bot::VERSION, nil ], moves.map(&:bot_version)
+    assert_equal [ Bot::STYLES[bot.name].to_s, "steady", nil ], moves.map(&:bot_style)
+    assert_equal [ Bot::LEVEL.to_s, Bot::LEVEL.to_s, nil ], moves.map(&:bot_level)
     assert_equal bot, moves.first.user
   end
 

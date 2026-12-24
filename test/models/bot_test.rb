@@ -103,6 +103,58 @@ class BotTest < ActiveSupport::TestCase
     end
   end
 
+  test "guesses give the strong hand to the one who bid high and named trump" do
+    view = Bot::View.new(seat: 0, hand: 0x00FF0000, bids: [ nil, 9, nil, nil ], bid: 9, declarer: 2, dealer: 0, leader: 2, trick: [ 31 ])
+    reds = ->(worlds) { worlds.sum { |hands| (hands[2] & Bot::Deal::SUIT_MASKS[3]).digits(2).sum } / 300.0 }
+
+    informed = reds.(Bot::Belief.new(view).worlds(300, Random.new(1)))
+    assert_operator informed, :>, reds.(Array.new(300) { |seed| view.guess(Random.new(seed)) }) + 0.5
+  end
+
+  test "believes a pass less from a strong hand, and a forced bid says nothing" do
+    strong = [ 24, 27, 29, 30, 31, 23, 22, 7 ].sum { |card| 1 << card }
+    weak = [ 1, 2, 9, 10, 17, 18, 25, 3 ].sum { |card| 1 << card }
+    hands = ->(hand) { [ 0, hand, 0, 0 ] }
+    belief = ->(bids, dealer) { Bot::Belief.new(Bot::View.new(seat: 0, hand: 0, bids:, dealer:, dealer_must_bid: true)) }
+
+    passed = belief.([ nil ], 0)
+    assert_operator passed.likelihood(hands.(weak)), :>, 3 * passed.likelihood(hands.(strong))
+    forced = belief.([ nil, nil, nil, 6 ], 1)
+    assert_in_delta forced.likelihood([ 0, weak, 0, 0 ]), forced.likelihood([ 0, strong, 0, 0 ])
+  end
+
+  test "four reds with the Joffre are worth a bid" do
+    hand = [ 24, 27, 30, 31, 5, 6, 12, 18 ].sum { |card| 1 << card }
+
+    assert bids(hand, :steady).count(&:itself) >= 9
+  end
+
+  test "styles bid differently with the same cards" do
+    hand = [ 24, 27, 30, 2, 5, 6, 12, 18 ].sum { |card| 1 << card }
+    taken = ->(style) { bids(hand, style).count(&:itself) }
+
+    assert_operator taken.(:gambler), :>, taken.(:sitter)
+  end
+
+  test "takes brown by leading the Kaiser, which someone else must pick up" do
+    view = Bot::View.new(seat: 0, hand: [ 16, 17, 23, 22, 7, 14, 1, 9 ].sum { |card| 1 << card }, bids: [ nil, nil, nil, 7 ], bid: 7, declarer: 0, dealer: 0, leader: 0)
+
+    assert_equal Bot::Deal::KAISER, Bot::Brain.new(view, random: Random.new(1)).card
+  end
+
+  test "varies between cards that are about as good, and never picks a much worse one" do
+    brain = Bot::Brain.new(Bot::View.new(seat: 0, hand: 0), random: Random.new(1))
+    picks = Array.new(100) { brain.send(:wander, { 1 => 2.0, 9 => 1.95, 17 => -3.0 }) }
+
+    assert_equal [ 1, 9 ], picks.uniq.sort
+  end
+
+  test "every bot has a style and every style works" do
+    assert_equal Bot::NAMES, Bot::STYLES.keys
+    Bot::STYLES.each_value { |style| assert_equal style, Bot::Style[style].name }
+    assert Bot::Level[Bot::LEVEL]
+  end
+
   test "bots cannot be found as friends" do
     @game.seat_bots!(1)
     bot = User.bots.first
@@ -169,6 +221,11 @@ class BotTest < ActiveSupport::TestCase
   end
 
   private
+
+  def bids(hand, style)
+    view = Bot::View.new(seat: 1, hand:, bids: [], dealer: 0, dealer_must_bid: true)
+    Array.new(10) { |seed| Bot::Brain.new(view, style: Bot::Style[style], random: Random.new(seed)).bid }
+  end
 
   def act(game, player)
     if game.bidding?

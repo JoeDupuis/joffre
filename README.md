@@ -33,7 +33,7 @@ System tests drive headless Chrome. Run them separately from the unit tests.
 ## Where things are
 
 - `app/models/game.rb`: the rules, from bidding to scoring
-- `app/models/bot.rb` and `app/models/bot`: the bots. A bot sees only what a player in its seat would see, imagines many ways the hidden cards could be dealt, plays each one out and picks what does best on average
+- `app/models/bot.rb` and `app/models/bot`: the bots. A bot sees only what a player in its seat would see, imagines many ways the hidden cards could be dealt, plays each one out and picks what does best on average. See [The bots](#the-bots)
 - `app/models/game_table.rb`: what one player sees at the table
 - `app/models/move.rb` and `app/models/replay.rb`: the history used to show moves one at a time
 - `app/views/games/table`: the table
@@ -74,6 +74,26 @@ To restore one, stop the app, copy the chosen file over `storage/production.sqli
 ## Recorded hands
 
 Every hand is kept in `played_hands`, with its deal, dealer, rules, scores before the hand, contract and points, and every bid and card in `played_moves`. They are there to tune the bots and, later, to match players with bots of their level. Seats go from 0 to 3 in playing order, so seats 0 and 2 are partners, and `scores` and `points` list their team first. A card is a number from 0 to 31: its colour (blue, green, brown, red) times 8, plus its rank. A bid without a value is a pass. `actor` tells a person from a bot or a bot standing in for someone who is away; leave stand-ins out when looking at how a person plays. Deleting an account leaves the hands but removes the player from them.
+
+## The bots
+
+- `Bot::Belief` favours the hidden hands that fit what others bid and the trump they named.
+- `Bot::Level` is how hard a bot thinks: `easy`, `medium`, `strong` or `best`. `Bot::LEVEL` is the one used in games.
+- `Bot::Style` is how a bot likes to play: how eager it is to bid, how far it raises, what it likes to open with. `Bot::STYLES` gives each bot its own. A bot also varies between moves that are about as good, so it can't be learned by heart.
+
+To see if a change makes bots better, play two of them against each other. Each deal is played twice with the seats swapped, so luck cancels out:
+
+```sh
+bin/rails bots:compare A=strong-gambler B=strong DEALS=400
+```
+
+To learn from the recorded hands, now and then:
+
+```sh
+bin/kamal app exec --reuse "bin/rails bots:study"
+```
+
+It says which `Bot::Belief` numbers would match best how people really bid and pick trump, and how many points each player gives up per card compared to the strong bot, which is a measure of their level. Change the numbers by hand, check with `bots:compare`, then raise `Bot::VERSION`.
 
 ## Error reports
 

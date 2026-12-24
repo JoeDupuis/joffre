@@ -36,6 +36,17 @@ module Bot::Instinct
       (0...Deal::SUITS).sum { |suit| (suit == trump ? TRUMP : SIDE)[(hand >> (suit * 8)) & 0xFF] }
   end
 
+  def best_promise(hand)
+    promise = BASE + (hand[Deal::JOFFRE] * 0.24) + (hand[Deal::KAISER] * 0.56)
+    edge = -Float::INFINITY
+    0.step(24, 8) do |shift|
+      cards = (hand >> shift) & 0xFF
+      promise += SIDE[cards]
+      edge = EDGE[cards] if cards.positive? && EDGE[cards] > edge
+    end
+    promise + edge
+  end
+
   def lead(deal, hand)
     unseen = Deal::FULL_DECK & ~(deal.gone | hand)
     trumps = Deal::SUIT_MASKS[deal.trump]
@@ -65,6 +76,8 @@ module Bot::Instinct
   def follow(deal, legal)
     seat = deal.seat
     last = deal.trick.size == 3
+    return duck(deal, legal) if deal.pot.negative?
+
     unseen = Deal::FULL_DECK & ~(deal.gone | deal.hands[seat])
 
     if (deal.best_seat ^ seat) & 1 == 0
@@ -74,7 +87,7 @@ module Bot::Instinct
     end
 
     winners = winning(deal, legal)
-    return give_up(deal, legal) if winners.zero? || (last && deal.pot.negative?)
+    return give_up(deal, legal) if winners.zero?
 
     if last
       return Deal::JOFFRE if winners[Deal::JOFFRE] == 1
@@ -90,6 +103,12 @@ module Bot::Instinct
     return card if master?(card, unseen) || deal.pot > 1
 
     (deal.best_seat ^ seat) & 1 == 0 ? discard(deal, legal) : card
+  end
+
+  def duck(deal, legal)
+    winners = winning(deal, legal)
+    losers = legal & ~winners
+    losers.zero? ? bottom_strength(deal, winners) : discard(deal, losers)
   end
 
   def give_up(deal, legal)
@@ -148,4 +167,5 @@ module Bot::Instinct
     shortness = { 0 => 0.91, 1 => 0.32 }.fetch(cards.digits(2).sum, 0)
     (0..7).sum { |rank| cards[rank] * SIDE_RANKS[rank] } + (cards[7] * cards[6] * 0.35) + shortness
   end.freeze
+  EDGE = TRUMP.zip(SIDE).map { |trump, side| trump - side }.freeze
 end
