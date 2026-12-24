@@ -88,7 +88,7 @@ fr:
   passkey_sessions:
     button:
       submit: "Déverrouillage biométrique"
-      canceled: "Ça n’a pas fonctionné. Réessayez, ou utilisez plutôt votre courriel."
+      canceled: "Ça n’a pas fonctionné. Si le déverrouillage biométrique n’est pas encore activé sur cet appareil, connectez-vous d’abord avec votre courriel. Répondez ensuite oui quand Joffre propose de l’activer."
     create:
       failure: "Cette clé d’accès ne fonctionne pas ici. Utilisez plutôt votre courriel."
   sign_in_links:

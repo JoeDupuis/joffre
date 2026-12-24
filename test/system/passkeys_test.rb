@@ -62,9 +62,59 @@ class PasskeysTest < ApplicationSystemTestCase
     with_authenticator(verified: false) do
       visit new_session_path
       click_on "Biometric unlock"
-      assert_text "Try again, or use your email instead."
+      assert_text "sign in with your email first"
       assert_field "email_address"
     end
+  end
+
+  test "the button waits for the page's own offer to stop, then reuses its challenge" do
+    visit new_session_path
+    execute_script <<~JS
+      window.asked = []
+      let busy = false
+      PublicKeyCredential.isConditionalMediationAvailable = async () => true
+      navigator.credentials.get = ({ mediation, signal, publicKey }) => new Promise((_, reject) => {
+        window.asked.push([ mediation || "button", busy, new Uint8Array(publicKey.challenge).join() ])
+        if (mediation !== "conditional") return setTimeout(() => reject(new DOMException("No", "NotAllowedError")), 800)
+        busy = true
+        signal.addEventListener("abort", () => setTimeout(() => { busy = false; reject(new DOMException("Stopped", "AbortError")) }, 200))
+      })
+    JS
+    click_on "Sign in with a password"
+    click_on "Sign in without a password"
+    assert_eventually { evaluate_script("window.asked.length") == 1 }
+    click_on "Biometric unlock"
+    assert_text "sign in with your email first"
+
+    offer, button = evaluate_script("window.asked")
+    assert_equal [ "conditional", false ], offer.first(2)
+    assert_equal [ "button", false ], button.first(2)
+    assert_equal offer.last, button.last
+    assert_equal 0, ErrorReport.count
+  end
+
+  test "a phone that refuses without asking is reported" do
+    visit new_session_path
+    execute_script <<~JS
+      navigator.credentials.get = async () => { throw new DOMException("Operation failed", "NotAllowedError") }
+    JS
+    click_on "Biometric unlock"
+    assert_text "sign in with your email first"
+    assert_eventually { ErrorReport.where(error_class: "Passkey failed", message: "NotAllowedError: Operation failed").one? }
+  end
+
+  test "inside another app's browser, it says to open Safari or Chrome" do
+    agent = evaluate_script("navigator.userAgent")
+    page.driver.browser.execute_cdp("Network.setUserAgentOverride", userAgent: "#{agent} [FBAN/MessengerForiOS;FBAV/500.0]")
+    visit new_session_path
+    assert_field "email_address"
+    assert_no_button "Biometric unlock"
+    visit sign_in_path(token: SignInLink.issue(@user))
+    assert_text "open this link in Safari or Chrome"
+    click_button "Sign in", exact: true
+    assert_text "Welcome to Joffre"
+  ensure
+    page.driver.browser.execute_cdp("Network.setUserAgentOverride", userAgent: agent) if agent
   end
 
   test "a device that already has a passkey says so" do
@@ -91,6 +141,12 @@ class PasskeysTest < ApplicationSystemTestCase
   end
 
   private
+
+  def assert_eventually(seconds = 5)
+    deadline = seconds.seconds.from_now
+    sleep 0.05 until (done = yield) || Time.current > deadline
+    assert done, "It did not happen within #{seconds} seconds"
+  end
 
   def with_authenticator(verified: true)
     options = Selenium::WebDriver::VirtualAuthenticatorOptions.new(transport: :internal, resident_key: true, user_verification: true, user_verified: verified)

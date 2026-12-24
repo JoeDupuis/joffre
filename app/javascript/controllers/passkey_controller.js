@@ -1,12 +1,16 @@
 import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
+import { canUsePasskeys } from "passkey_browser"
+
+const TOO_FAST_TO_BE_A_PERSON = 700
+const LONGEST_WAIT = 500
 
 export default class extends Controller {
   static targets = ["button", "problem"]
   static values = { optionsUrl: String, url: String, canceled: String, failed: String, suggest: Boolean, already: String, unavailable: String }
 
   connect() {
-    if (window.PublicKeyCredential && navigator.credentials) return this.suggest()
+    if (canUsePasskeys()) return this.suggest()
 
     this.buttonTarget.hidden = true
     if (this.unavailableValue) this.explain(this.unavailableValue)
@@ -16,16 +20,21 @@ export default class extends Controller {
     this.suggestion?.abort()
   }
 
-  async suggest() {
+  suggest() {
     if (!this.suggestValue || document.documentElement.hasAttribute("data-turbo-preview")) return
 
+    this.suggesting = this.waitForSuggestion()
+  }
+
+  async waitForSuggestion() {
     this.suggestion?.abort()
     const { signal } = this.suggestion = new AbortController()
 
     try {
       if (!await PublicKeyCredential.isConditionalMediationAvailable?.() || signal.aborted) return
-      const options = await this.post(this.optionsUrlValue, {}, signal)
-      const credential = await this.ask(options, { mediation: "conditional", signal })
+      this.readyOptions = await this.post(this.optionsUrlValue, {}, signal)
+      const credential = await this.ask(this.readyOptions, { mediation: "conditional", signal })
+      this.readyOptions = null
       const { location } = await this.post(this.urlValue, { credential })
       this.leave(location)
     } catch (error) {
@@ -35,6 +44,7 @@ export default class extends Controller {
 
   async signIn() {
     this.suggestion?.abort()
+    await Promise.race([ this.suggesting, new Promise((resolve) => setTimeout(resolve, LONGEST_WAIT)) ])
     await this.run((options) => this.ask(options))
     if (this.element.isConnected && !this.buttonTarget.disabled) this.suggest()
   }
@@ -69,14 +79,19 @@ export default class extends Controller {
 
     this.buttonTarget.disabled = true
     this.problemTarget.hidden = true
+    let askedAt
 
     try {
-      const credential = await ceremony(await this.post(this.optionsUrlValue))
+      const options = this.readyOptions || await this.post(this.optionsUrlValue)
+      this.readyOptions = null
+      askedAt = Date.now()
+      const credential = await ceremony(options)
       const { location } = await this.post(this.urlValue, { credential })
       this.leave(location)
     } catch (error) {
       if (error.location) return this.leave(error.location)
       this.buttonTarget.disabled = false
+      this.report(error, Date.now() - askedAt)
       this.explain(this.reason(error))
     }
   }
@@ -86,11 +101,19 @@ export default class extends Controller {
     Turbo.visit(location, { action: "replace" })
   }
 
+  report(error, waited) {
+    const canceled = error.name === "NotAllowedError" && waited > TOO_FAST_TO_BE_A_PERSON
+    if (canceled || [ "AbortError", "InvalidStateError", "TypeError" ].includes(error.name)) return
+
+    const problem = error instanceof Refusal ? "Refused by Joffre" : `${error.name}: ${error.message}`
+    window.problems?.report("Passkey failed", { message: problem })
+  }
+
   reason(error) {
     if (error instanceof Refusal) return error.message || this.failedValue
     if (error.name === "InvalidStateError" && this.alreadyValue) return this.alreadyValue
     if (["NotAllowedError", "AbortError", "NotSupportedError", "ConstraintError"].includes(error.name)) return this.canceledValue
-    console.error(error)
+    if (error.name === "TypeError") console.error(error)
     return this.failedValue
   }
 
