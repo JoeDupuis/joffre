@@ -18,6 +18,7 @@
     style.textContent = `
       body[data-player]:not([data-player=""]):is([data-level="0"], [data-level="1"]):not(.-immersive) { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
       body[data-player]:not([data-player=""]) .masthead .links { display: none; }
+      [data-passkey-support-target="missing"] { display: none; }
     `
     document.head.append(style)
     show(document.body)
