@@ -125,7 +125,7 @@ class BotTest < ActiveSupport::TestCase
     @game.update!(status: :bidding)
     bot = @game.current_bidder
 
-    assert_enqueued_with(job: BotTurnJob, args: [ @game ]) { @game.notify_turn_player(except: bot) }
+    assert_enqueued_with(job: BotTurnJob, args: [ @game ]) { @game.start_turn!(except: bot) }
   end
 
   test "bots left waiting are nudged" do

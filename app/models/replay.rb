@@ -9,6 +9,8 @@ class Replay
   end
 
   def opening_table
+    return current_table if current_table.urgent?
+
     move = moves_from(player.seen_move).first
     return current_table if move.nil? || move == latest
 
@@ -42,7 +44,7 @@ class Replay
   private
 
   def your_last_number
-    game.moves.where(player:, kind: [ :bid, :card ]).maximum(:number) || 0
+    game.moves.where(player:, by_bot: false, kind: [ :bid, :card ]).maximum(:number) || 0
   end
 
   def past_tables(moves)

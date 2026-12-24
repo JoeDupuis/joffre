@@ -36,6 +36,7 @@
   }
 
   & > .token {
+    position: relative;
     min-width: 0;
     max-width: 100%;
     display: flex;
@@ -330,7 +331,8 @@
 
       & > .token,
       & > .bubble-slot {
-        position: static;
+        position: relative;
+        inset: auto;
       }
     }
 

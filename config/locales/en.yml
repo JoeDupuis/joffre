@@ -292,6 +292,17 @@ en:
   notifications:
     player_report:
       title: "%{name} was reported"
+    reminder:
+      title: "%{game}: your turn"
+      body:
+        one: "1 hour left. After that, a bot plays this turn for you."
+        other: "%{count} hours left. After that, a bot plays this turn for you."
+    away:
+      title: "%{game}: a bot is playing for you"
+      body: "Open the game and tap “I'm back” to take over again."
+    waiting:
+      title: "%{game}: the game is waiting for you"
+      body: "Everyone is away. Open the game and tap “I'm back” to go on."
     error:
       title: "Something broke in Joffre"
       feedback: "%{name} says something is wrong"
@@ -307,6 +318,7 @@ en:
       bid: "Time to make your bid."
       play: "Time to play a card."
       new_hand: "New hand dealt. You bid first."
+      time: "You have %{time}."
       messages:
         one: "1 new message."
         other: "%{count} new messages."

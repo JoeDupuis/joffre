@@ -34,6 +34,12 @@
                       { required: true } %>
     </div>
 
+    <div class="form-field">
+      <%= form.label :turn_limit, t("games.turn_limits.title") %>
+      <%= form.select :turn_limit, Game.turn_limits.keys.map { |limit| [turn_limit_name(limit), limit] } %>
+      <small class="help"><%= t("games.turn_limits.help") %></small>
+    </div>
+
     <fieldset class="rule-options">
       <legend class="legend"><%= t(".house_rules") %></legend>
       <% %i[ insult_penalty dealer_can_match bidder_wins_double_finish ].each do |rule| %>

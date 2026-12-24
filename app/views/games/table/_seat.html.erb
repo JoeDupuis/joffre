@@ -9,10 +9,18 @@
       <% if table.dealer?(player) %>
         <span class="dealer" title="<%= t("games.table.dealer") %>"><%= t("games.table.dealer_mark") %></span>
       <% end %>
+      <% if player.away? %>
+        <span class="bot-badge" title="<%= t("games.table.bot_plays_for", name: player.user.name) %>">
+          <svg viewBox="0 0 24 24"><path d="M12 7V3M4 8h16v12H4zM9 13v2M15 13v2" /></svg>
+        </span>
+      <% end %>
     <% end %>
     <span class="meta">
       <span class="name <%= name_tightness(seat_name(player, table)) %>" dir="auto" title="<%= player.user.name %>"><%= dev_clickable_player_name(player, game: table.game, label: seat_name(player, table)) %></span>
       <span class="role"><%= table.teammate?(player) ? t("games.table.your_team") : t("games.table.opponent") %></span>
+      <% if player.away? %>
+        <span class="table-announcer"><%= t("games.table.bot_plays_for", name: player.user.name) %></span>
+      <% end %>
     </span>
   </div>
   <% cards_left = table.cards_left(player) %>

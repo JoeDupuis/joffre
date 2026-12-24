@@ -1,0 +1,93 @@
+.turn-clock {
+  flex: none;
+  min-width: 46px;
+  padding: 1px 9px 2px;
+  font-size: 17px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--hi-fg);
+  background: var(--hi);
+  border-radius: 999px;
+
+  &[hidden],
+  .you-strip:not(.-active) > & {
+    display: none;
+  }
+}
+
+.table-app.-running-out .seat.-active > .token {
+  outline: none;
+  animation: none;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    z-index: -1;
+    background: conic-gradient(var(--hi) calc(var(--time-left, 1) * 1turn), var(--table-deep) 0);
+    border-radius: 999px;
+  }
+}
+
+.seat .bot-badge {
+  position: absolute;
+  left: -8px;
+  bottom: -7px;
+  width: 19px;
+  height: 19px;
+  padding: 2px;
+  color: var(--ink);
+  background: var(--paper);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--ink);
+
+  & > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.you-strip {
+  & > .back-form {
+    flex: none;
+    margin: 0;
+  }
+
+  & .back-button {
+    position: relative;
+    height: calc(var(--strip-h) - 6px);
+    max-height: 34px;
+    margin: 0;
+    padding: 0 16px;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--cream);
+    background: var(--sash);
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: -8px;
+    }
+  }
+}
+
+@container table (max-width: 420px) {
+  .you-strip:has(.turn-clock:not([hidden]), .back-button) > .dealer-chip {
+    display: none;
+  }
+}

@@ -1,5 +1,8 @@
-<div class="table-app" data-controller="table live-table presence chat call" data-presence-game-value="<%= table.game.id %>"
-     data-action="keydown.esc@window->table#closeMenu round-result:dismissed->live-table#resultRead"
+<div class="table-app" data-controller="table live-table turn-clock presence chat call" data-presence-game-value="<%= table.game.id %>"
+     data-action="keydown.esc@window->table#closeMenu round-result:dismissed->live-table#resultRead live-table:clock->turn-clock#set"
+     data-turn-clock-left-value="<%= table.turn_left || -1 %>"
+     data-turn-clock-limit-value="<%= table.game.turn_limit %>"
+     data-turn-clock-warning-value="<%= t("games.table.ten_seconds") %>"
      <%= tag.attributes(data: chat_data(table.game)) %>
      data-live-table-moves-url-value="<%= game_moves_path(table.game) %>"
      data-live-table-sighting-url-value="<%= game_sighting_path(table.game) %>"
@@ -36,5 +39,6 @@
   </div>
   <%= render "games/messages/panel", game: table.game %>
   <p class="table-announcer" aria-live="polite" data-live-table-target="announcer"></p>
+  <p class="table-announcer" aria-live="assertive" data-turn-clock-target="voice"></p>
   <template data-live-table-target="offline"><%= flash_message("alert", t("games.replay.offline")) %></template>
 </div>
