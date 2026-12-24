@@ -292,6 +292,7 @@ function receive(room, message) {
   if (message.from === room.id) return
 
   const { kind, from } = message
+  if (kind === "silenced") return hush(message.users)
   if (kind === "ask") return call === room && announce()
   if (kind === "leave") return forget(room, from)
   if (kind === "away") return room.people.get(from)?.link?.pc.connectionState !== "connected" && forget(room, from)

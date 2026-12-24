@@ -142,6 +142,9 @@ class ChatTest < ApplicationSystemTestCase
       find(".chat-button").click
       assert_selector ".message", count: 1, text: "Hello"
     end
+
+    @you.user.silences.destroy_all
+    on(:phone) { assert_selector ".message", count: 3 }
   end
 
   test "switching the word filter off at the table shows the words" do

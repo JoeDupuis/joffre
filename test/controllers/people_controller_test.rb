@@ -90,6 +90,33 @@ class PeopleControllerTest < ActionDispatch::IntegrationTest
     assert_equal @game, PlayerReport.sole.game
   end
 
+  test "someone who left the table can still be blocked and reported" do
+    @game.messages.create!(user: @other, body: "Rude")
+    @game.players.find_by(user: @other).update_columns(user_id: User.create!(name: "Newcomer", email_address: "new@example.com", password: "password").id)
+
+    get person_url(@other, game_id: @game.id)
+    assert_response :success
+  end
+
+  test "unmuting a stranger ends in the settings" do
+    stranger = User.create!(name: "Unknown", email_address: "unknown@example.com", password: "password")
+    @you.silence!(stranger)
+
+    delete person_mute_url(stranger), headers: { "HTTP_REFERER" => person_url(stranger) }
+
+    assert_redirected_to settings_path
+  end
+
+  test "joining warns about someone you blocked" do
+    @you.silence!(@other, blocked: true)
+    game = Game.create!(name: "Friday")
+    game.players.create!(user: @other, owner: true)
+
+    get join_game_url(game.game_code)
+
+    assert_select ".join-hint", "Someone you blocked is at this table: #{@other.name}"
+  end
+
   test "refuses an unknown reason" do
     post person_reports_url(@other), params: { player_report: { reason: "nope", details: "" } }
     assert_response :unprocessable_entity

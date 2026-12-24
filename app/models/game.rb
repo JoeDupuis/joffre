@@ -124,18 +124,20 @@ class Game < ApplicationRecord
     end
   end
 
-  def replacement_candidates
+  def replacement_candidates(leaving = nil)
     owner_user = owner
     return [] unless owner_user
 
-    owner_user.all_friends.without(*users).reject { |friend| kept_apart_from?(friend) }
+    friends = owner_user.all_friends - users
+    apart = Silence.blocked.between(users.to_a - [ leaving&.user ], friends).pluck(:user_id, :other_id).flatten
+    friends.reject { |friend| apart.include?(friend.id) }
   end
 
   def replace_player!(player, user)
     with_lock do
       raise ArgumentError, "Game is not in progress" unless in_progress?
       raise ArgumentError, "Player is not in this game" unless player.game_id == id
-      raise ArgumentError, "Not a friend of the owner" unless user&.bot? || replacement_candidates.include?(user)
+      raise ArgumentError, "Not a friend of the owner" unless user&.bot? || replacement_candidates(player).include?(user)
 
       hand_over_ownership!(player) if user.bot? && player.owner?
       players.update_all(voted_to_end: false) if user.bot?
@@ -486,7 +488,10 @@ class Game < ApplicationRecord
   end
 
   def rejoin_rematch!(user)
-    rematch.players.create!(user:) unless rematch.players.exists?(user:)
+    return rematch if rematch.players.exists?(user:)
+    raise ArgumentError, "Blocked by or blocking someone at the table" if rematch.kept_apart_from?(user)
+
+    rematch.players.create!(user:)
     rematch
   end
 

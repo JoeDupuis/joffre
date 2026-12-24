@@ -1,6 +1,8 @@
 require "test_helper"
 
 class SilenceTest < ActiveSupport::TestCase
+  include ActionCable::TestHelper
+
   setup do
     @game = games(:playing_game)
     @you, @other, @third = @game.ordered_players.map(&:user)
@@ -86,6 +88,43 @@ class SilenceTest < ActiveSupport::TestCase
     assert_equal 3, rematch.players.count
     assert_not_includes rematch.users, @other
     assert_equal @you, rematch.owner
+  end
+
+  test "a rematch hosted by someone you blocked refuses you" do
+    @game.update_columns(status: Game.statuses[:done])
+    @you.silence!(@other, blocked: true)
+    @game.rematch!(@other)
+
+    assert_raises(ArgumentError) { @game.rematch!(@you) }
+  end
+
+  test "a friend blocked by the player who leaves can take that seat only" do
+    friend = User.create!(name: "Friend", email_address: "friend@example.com", password: "password")
+    owner = @game.owner
+    leaving, staying = @game.players.where.not(user: owner).first(2)
+    Friendship.create!(user: owner, friend:, pending: false)
+    leaving.user.silence!(friend, blocked: true)
+
+    assert_includes @game.replacement_candidates(leaving), friend
+    assert_not_includes @game.replacement_candidates(staying), friend
+  end
+
+  test "blocking takes back an invitation to your table" do
+    host, inviter, guest = 3.times.map { |n| User.create!(name: "Person #{n}", email_address: "p#{n}@example.com", password: "password") }
+    game = Game.create!(name: "Friday")
+    game.players.create!(user: host, owner: true)
+    game.players.create!(user: inviter)
+    game.invitations.create!(user: guest, inviter:, team: 1)
+
+    host.silence!(guest, blocked: true)
+
+    assert_empty game.invitations.reload
+  end
+
+  test "tells your own calls right away and nobody else" do
+    message = capture_broadcasts(CallChannel.own_stream_name(@game.id, @you)) { @you.silence!(@other) }.sole
+    assert_equal [ @other.id ], message["users"]
+    assert_no_broadcasts(CallChannel.stream_name(@game.id)) { @you.silences.destroy_all }
   end
 
   test "disappears with either account" do

@@ -82,6 +82,9 @@ class CallTest < ApplicationSystemTestCase
       click_on "Unmute"
       assert_text "is no longer muted"
       assert_equal [ false ], silent_voices
+
+      @you.user.silence!(@left.user)
+      Timeout.timeout(5) { sleep 0.1 until silent_voices == [ true ] }
     end
   end
 

@@ -100,6 +100,7 @@ fr:
       destroy:
         success: "Joueur retiré."
       new:
+        blocked_here: "Vous avez bloqué quelqu’un à cette table : %{names}"
         title: "Rejoindre une partie"
         game_code: "Code de la partie"
         game_code_placeholder: "Code à 6 caractères"

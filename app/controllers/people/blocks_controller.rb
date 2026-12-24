@@ -9,13 +9,7 @@ module People
 
     def destroy
       Current.user.silences.where(other: @person).destroy_all
-      redirect_to settings_or_person, notice: t(".success", name: @person.name)
-    end
-
-    private
-
-    def settings_or_person
-      Current.user.people_met.exists?(@person.id) ? back_to_person : settings_path
+      redirect_to back_to_person, notice: t(".success", name: @person.name)
     end
   end
 end

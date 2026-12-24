@@ -14,7 +14,7 @@ module PersonScoped
   end
 
   def back_to_person
-    person_path(@person, game_id: @game&.id)
+    Current.user.people_met.exists?(@person.id) ? person_path(@person, game_id: @game&.id) : settings_path
   end
 
   def back_from_person

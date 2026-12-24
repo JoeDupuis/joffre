@@ -170,9 +170,11 @@ export default class extends Controller {
     clearTimeout(this.retryTimer)
     this.syncing = true
     this.stale = false
+    const after = this.fromStart ? 0 : this.last
+    this.fromStart = false
     const list = this.listTarget
     try {
-      const response = await fetch(`${this.urlValue}?after=${this.last}`, { headers: { Accept: "text/html" }, cache: "no-store", signal: AbortSignal.timeout(REQUEST_TIMEOUT) })
+      const response = await fetch(`${this.urlValue}?after=${after}`, { headers: { Accept: "text/html" }, cache: "no-store", signal: AbortSignal.timeout(REQUEST_TIMEOUT) })
       if (response.redirected || response.status === 404) return
       if (!response.ok) throw new Error(`Messages request failed with ${response.status}`)
 
@@ -223,6 +225,12 @@ export default class extends Controller {
 
   hideSilenced(users) {
     hush(users)
+    const heardAgain = this.silenced?.some((user) => !users.includes(user))
+    this.silenced = users
+    if (heardAgain) {
+      this.fromStart = true
+      this.sync()
+    }
     const hidden = this.messages.filter((message) => users.includes(Number(message.dataset.user)))
     if (hidden.length === 0) return
 

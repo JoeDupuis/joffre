@@ -99,6 +99,7 @@ class User < ApplicationRecord
       Player.where(game_id: players.select(:game_id)).select(:user_id),
       friendships.select(:friend_id),
       inverse_friendships.select(:user_id),
+      Message.where(game_id: players.select(:game_id)).select(:user_id),
       silences.select(:other_id)
     ]
     User.humans.where.not(id:).and(known.map { |ids| User.where(id: ids) }.reduce(:or))

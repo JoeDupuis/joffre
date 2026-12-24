@@ -11,11 +11,20 @@ class CallChannel < ApplicationCable::Channel
     ActionCable.server.broadcast(stream_name(game_id), { kind: "removed", user: user_id })
   end
 
+  def self.hush(game_id, user)
+    ActionCable.server.broadcast(own_stream_name(game_id, user), { kind: "silenced", users: user.silenced_ids })
+  end
+
+  def self.own_stream_name(game_id, user)
+    stream_name(game_id, "user-#{user.id}")
+  end
+
   def subscribed
     return reject unless player && params[:tab].to_s.match?(TAB)
 
     stream_from self.class.stream_name(params[:game_id])
     stream_from self.class.stream_name(params[:game_id], tab)
+    stream_from self.class.own_stream_name(params[:game_id], current_user)
   end
 
   def unsubscribed
