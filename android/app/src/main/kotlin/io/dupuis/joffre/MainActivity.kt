@@ -14,12 +14,14 @@ import android.os.SystemClock
 import android.provider.MediaStore
 import android.view.HapticFeedbackConstants
 import android.view.View
+import android.webkit.CookieManager
 import android.webkit.PermissionRequest
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
@@ -61,6 +63,10 @@ class MainActivity : AppCompatActivity() {
     private var address = BuildConfig.SITE + "/"
     private var pageReady = false
     private var failed = false
+    private val hearsPage by lazy {
+        WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER) &&
+            WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)
+    }
     private var crashes = 0
     private var openedAt = 0L
 
@@ -73,7 +79,7 @@ class MainActivity : AppCompatActivity() {
         pendingMedia = null
     }
     private val askForCamera = registerForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
-        if (allowed) openCamera() else answerFiles(null)
+        if (allowed) openCamera() else choosePhoto()
     }
     private val takePhoto = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         answerFiles(photo?.takeIf { result.resultCode == Activity.RESULT_OK }?.let { arrayOf(it) })
@@ -122,8 +128,9 @@ class MainActivity : AppCompatActivity() {
             override fun handleOnBackPressed() = goBack()
         })
 
-        address = intent.data?.takeIf(::ours)?.toString()
-            ?: savedInstanceState?.getString(ADDRESS)
+        val reopened = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        address = savedInstanceState?.getString(ADDRESS)
+            ?: intent.data?.takeIf { ours(it) && !reopened }?.toString()
             ?: address
         openPage()
     }
@@ -138,6 +145,11 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         if (page == null && !offline.isVisible) openPage()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        CookieManager.getInstance().flush()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -167,9 +179,7 @@ class MainActivity : AppCompatActivity() {
         view.webChromeClient = PagePrompts()
 
         val origins = setOf(BuildConfig.SITE)
-        if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER) &&
-            WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)
-        ) {
+        if (hearsPage) {
             WebViewCompat.addWebMessageListener(view, "joffreApp", origins) { _, message, _, mainFrame, _ ->
                 if (mainFrame) message.data?.let { hear(JSONObject(it)) }
             }
@@ -193,6 +203,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun load(url: String) {
+        address = url
         failed = false
         cover.animate().cancel()
         cover.alpha = 1f
@@ -218,7 +229,7 @@ class MainActivity : AppCompatActivity() {
         val previous = history?.takeIf { it.currentIndex > 0 }?.getItemAtIndex(history.currentIndex - 1)?.url?.toUri()
         when {
             offline.isVisible || leavesFrom(address.toUri()) -> moveTaskToBack(true)
-            !pageReady -> if (page?.canGoBack() == true) page?.goBack() else moveTaskToBack(true)
+            !pageReady -> if (page?.canGoBack() == true) page?.goBack() else load(BuildConfig.SITE + "/")
             previous == null || !ours(previous) || signsIn(previous) -> visit("/", "replace")
             else -> page?.evaluateJavascript("history.back()", null)
         }
@@ -234,6 +245,7 @@ class MainActivity : AppCompatActivity() {
     private fun hear(message: JSONObject) {
         when (message.getString("kind")) {
             "screen" -> {
+                if (failed) return
                 pageReady = true
                 showScreen(message.getString("path"), message.getBoolean("tabs"), message.getBoolean("table"))
             }
@@ -249,6 +261,13 @@ class MainActivity : AppCompatActivity() {
             .translationY(if (showTabs) 0f else (tabs.height + bottomStrip.height).toFloat())
             .setDuration(TABS_MOVE)
             .withEndAction { if (!showTabs) tabs.visibility = View.INVISIBLE }
+    }
+
+    private fun showProblem() {
+        failed = true
+        pageReady = false
+        offline.isVisible = true
+        showScreen("", false)
     }
 
     private fun share(title: String, text: String) {
@@ -289,6 +308,14 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun choosePhoto() {
+        try {
+            chooseFile.launch(Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE))
+        } catch (_: ActivityNotFoundException) {
+            answerFiles(null)
+        }
+    }
+
     private fun answerFiles(files: Array<Uri>?) {
         pendingFiles?.onReceiveValue(files)
         pendingFiles = null
@@ -323,24 +350,22 @@ class MainActivity : AppCompatActivity() {
         }
 
         override fun onPageFinished(view: WebView, url: String) {
-            pageReady = !failed
+            if (!hearsPage) pageReady = !failed
         }
 
         override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
-            if (!request.isForMainFrame) return
+            if (request.isForMainFrame) showProblem()
+        }
 
-            failed = true
-            pageReady = false
-            offline.isVisible = true
-            showScreen("", false)
+        override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, response: WebResourceResponse) {
+            if (request.isForMainFrame && response.statusCode >= 500) showProblem()
         }
 
         override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
             dropPage()
             crashes = if (SystemClock.elapsedRealtime() - openedAt < CRASHED_SOON) crashes + 1 else 0
             if (crashes > 1) {
-                offline.isVisible = true
-                showScreen("", false)
+                showProblem()
                 return true
             }
             if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) openPage()
@@ -354,8 +379,13 @@ class MainActivity : AppCompatActivity() {
             if (!ours(request.origin) || wanted.isEmpty()) return request.deny()
             if (wanted.all(::has)) return answerMedia(request)
 
+            pendingMedia?.deny()
             pendingMedia = request
             askForMedia.launch(wanted.toTypedArray())
+        }
+
+        override fun onPermissionRequestCanceled(request: PermissionRequest) {
+            if (pendingMedia == request) pendingMedia = null
         }
 
         override fun onShowFileChooser(view: WebView, files: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
