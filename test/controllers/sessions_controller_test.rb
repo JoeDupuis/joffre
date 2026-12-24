@@ -47,4 +47,42 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_session_path
     assert_empty cookies[:session_id]
   end
+
+  test "coming back renews the sign in at most once a day, without making it fresh" do
+    sign_in_as(@user)
+    session = Current.session
+
+    get root_path
+    assert_nil session_cookie
+
+    travel 2.days
+    get root_path
+    assert_match(/expires=/i, session_cookie)
+    assert_not session.reload.fresh?
+
+    get root_path
+    assert_nil session_cookie
+
+    travel 2.years
+    get root_path
+    assert_response :success
+    assert session_cookie
+  end
+
+  test "signing out on a day the sign in is renewed still signs out" do
+    sign_in_as(@user)
+    travel 2.days
+
+    delete session_path
+    assert_empty cookies[:session_id]
+
+    get root_path
+    assert_redirected_to new_session_path
+  end
+
+  private
+
+  def session_cookie
+    Array(response.headers["Set-Cookie"]).flat_map { |header| header.split("\n") }.find { |cookie| cookie.start_with?("session_id=") }
+  end
 end
