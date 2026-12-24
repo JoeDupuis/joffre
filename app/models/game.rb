@@ -1,6 +1,4 @@
 class Game < ApplicationRecord
-  self.ignored_columns += %w[ password_digest ]
-
   enum :status, { pending: 0, bidding: 1, playing: 2, done: 3, ended: 4 }
   SEATS = 4
   MINIMUM_BIDS = [ 5, 6, 7 ].freeze
