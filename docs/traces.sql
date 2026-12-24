@@ -8,10 +8,13 @@ CREATE OR REPLACE SECRET joffre_traces (
   SCOPE 'r2://joffre-traces'
 );
 
-SET VARIABLE files = (
+SET VARIABLE everything = (
   SELECT list(file) FROM glob('r2://joffre-traces/raw/*/*.jsonl.gz')
   WHERE file >= 'r2://joffre-traces/raw/' || strftime(now()::TIMESTAMPTZ AT TIME ZONE 'UTC' - to_days(coalesce(try_cast(getenv('DAYS') AS INTEGER), 2)), '%Y-%m-%d')
 );
+SET VARIABLE files = [file FOR file IN getvariable('everything') IF NOT regexp_matches(file, '-(logs|errors)\.jsonl')];
+SET VARIABLE log_files = [file FOR file IN getvariable('everything') IF contains(file, '-logs.jsonl')];
+SET VARIABLE error_files = [file FOR file IN getvariable('everything') IF contains(file, '-errors.jsonl')] || getvariable('files')[1:1];
 
 CREATE OR REPLACE TEMP TABLE traces AS
 FROM read_json(
@@ -27,6 +30,27 @@ FROM read_json(
     visit: 'VARCHAR', level: 'VARCHAR', detail: 'VARCHAR', message: 'VARCHAR', place: 'VARCHAR',
     spans: 'STRUCT(name VARCHAR, detail VARCHAR, "at" DOUBLE, ms DOUBLE)[]', spans_dropped: 'INTEGER'
   }
+);
+
+CREATE OR REPLACE TEMP TABLE errors AS
+FROM read_json(
+  getvariable('error_files'),
+  format = 'newline_delimited',
+  ignore_errors = true,
+  columns = {
+    time: 'TIMESTAMPTZ', release: 'VARCHAR', report: 'BIGINT', event: 'BIGINT', kind: 'VARCHAR', name: 'VARCHAR', message: 'VARCHAR',
+    source: 'VARCHAR', occurrences: 'BIGINT', "user": 'BIGINT', game: 'BIGINT', page: 'VARCHAR', device: 'VARCHAR', user_agent: 'VARCHAR',
+    screen: 'VARCHAR', id: 'VARCHAR', backtrace: 'VARCHAR[]', steps: 'STRUCT(ago INTEGER, "text" VARCHAR)[]'
+  }
+) WHERE event IS NOT NULL
+QUALIFY row_number() OVER (PARTITION BY event ORDER BY len(steps) DESC NULLS LAST) = 1;
+
+CREATE OR REPLACE TEMP TABLE logs AS
+FROM read_json(
+  getvariable('log_files'),
+  format = 'newline_delimited',
+  ignore_errors = true,
+  columns = { time: 'TIMESTAMPTZ', release: 'VARCHAR', level: 'VARCHAR', id: 'VARCHAR', tags: 'VARCHAR[]', pid: 'INTEGER', "text": 'VARCHAR' }
 );
 
 CREATE OR REPLACE TEMP VIEW spans AS
