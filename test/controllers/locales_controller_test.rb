@@ -99,6 +99,14 @@ class LocalesControllerTest < ActionDispatch::IntegrationTest
     assert_select "html[lang=fr]"
   end
 
+  test "signing out in Quebec keeps the language that was on screen" do
+    sign_in_as(@user)
+    delete session_path, headers: { "Accept-Language" => "en", **QUEBEC }
+    get new_session_path, headers: { "Accept-Language" => "en", **QUEBEC }
+
+    assert_select "html[lang=en]"
+  end
+
   test "update saves the locale and redirects back" do
     sign_in_as(@user)
 
