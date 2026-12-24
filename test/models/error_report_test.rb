@@ -1,7 +1,7 @@
 require "test_helper"
 
 class ErrorReportTest < ActiveSupport::TestCase
-  include ActiveJob::TestHelper
+  include ActionMailer::TestHelper
 
   test "groups repeats of the same error and alerts once" do
     assert_enqueued_jobs(1, only: ErrorNotificationJob) do
@@ -67,14 +67,14 @@ class ErrorReportTest < ActiveSupport::TestCase
     assert_not_empty pushes
   end
 
-  test "spreads alerts out when many different errors come at once" do
-    travel_to Time.current do
-      12.times { |number| ErrorReport.record_from_browser(name: "Error#{("a".ord + number).chr}") }
+  test "a flood becomes one grouped alert, and visitors never use up the alerts for players" do
+    users(:one).update!(admin: true)
+    names = ("a".."m").map { |letter| "Error#{letter}" }
+    assert_enqueued_jobs(3, only: ErrorNotificationJob) { names.each { |name| ErrorReport.record_from_browser(name:) } }
+    assert_enqueued_jobs(10, only: ErrorNotificationJob) { names.each { |name| ErrorReport.record_from_browser(name:, user: users(:two)) } }
 
-      waits = enqueued_jobs.select { |job| job["job_class"] == "ErrorNotificationJob" }.map { |job| job[:at].to_i }
-      assert_equal 10, waits.count { |at| at <= Time.current.to_i }
-      assert_equal 2, waits.count { |at| at > Time.current.to_i }
-    end
+    assert_enqueued_emails(1) { 2.times { ErrorDigestJob.perform_now } }
+    assert_nil ErrorReport.find_by(alerted_at: nil)
   end
 
   test "keeps only the newest events" do

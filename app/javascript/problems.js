@@ -3,6 +3,7 @@
 
   const MOST_STEPS = 30
   const MOST_REPORTS = 20
+  const HOUR = 3600000
   const SAME_AGAIN_AFTER = 60000
   const SEND_AGAIN_AFTER = 30000
   const SEND_TIMEOUT = 15000
@@ -21,7 +22,7 @@
   const steps = []
   const toldAt = new Map()
   let waiting = []
-  let reports = 0
+  let reportedAt = []
   let sending = false
   let sendTimer = null
   let leaving = false
@@ -36,10 +37,11 @@
 
     message ||= error ? String(error.message || error) : ""
     const key = `${name}|${message}`
-    if (reports >= MOST_REPORTS || Date.now() - (toldAt.get(key) ?? -Infinity) < SAME_AGAIN_AFTER) return
+    reportedAt = reportedAt.filter((at) => Date.now() - at < HOUR)
+    if (reportedAt.length >= MOST_REPORTS || Date.now() - (toldAt.get(key) ?? -Infinity) < SAME_AGAIN_AFTER) return
 
     toldAt.set(key, Date.now())
-    reports++
+    reportedAt.push(Date.now())
     waiting.push({ at: Date.now(), name, message: message.slice(0, 1000), stack: stack?.slice(0, 8000), page: location.pathname, request_id: requestId, ...details() })
     note(`problem: ${name}`)
     flush()

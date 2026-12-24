@@ -1,13 +1,13 @@
 class ErrorReport < ApplicationRecord
   KEPT_FOR = 30.days
   NOTIFY_AGAIN_AFTER = 1.day
-  ALERTS_PER_HOUR = 10
+  ALERTS_PER_HOUR = { "server" => 10, "browser" => 10, "visitor" => 3 }.freeze
   BACKTRACE_LINES = 30
   MESSAGE_LIMIT = 1_000
 
   UNEXPECTED = %w[ ActiveRecord::RecordInvalid ActiveRecord::RecordNotSaved ActionController::InvalidAuthenticityToken ].freeze
 
-  enum :kind, { server: 0, browser: 1, feedback: 2 }
+  enum :kind, { server: 0, browser: 1, feedback: 2, visitor: 3 }
 
   has_many :events, class_name: "ErrorEvent", dependent: :delete_all
 
@@ -33,11 +33,29 @@ class ErrorReport < ApplicationRecord
       stack = readable_stack(stack)
       name = Redactor.clean(name).truncate(100).presence || "Error"
       message = Redactor.clean(message)
-      track(:browser, [ "browser", name, message.gsub(/\d+/, "#").first(200), stack[%r{[\w/.-]+\.js}] ], error_class: name, message:, backtrace: stack, request_id:, **context)
+      kind = context[:user] ? :browser : :visitor
+      track(kind, [ kind, name, message.gsub(/\d+/, "#").first(200), stack[%r{[\w/.-]+\.js}] ], error_class: name, message:, backtrace: stack, request_id:, **context)
     end
 
     def record_feedback(message, **context)
       track(:feedback, [ SecureRandom.uuid ], error_class: "Feedback", message:, **context)
+    end
+
+    def alert_about_the_rest
+      count = where(alerted_at: nil).update_all(alerted_at: Time.current)
+      return if count.zero?
+
+      path = Rails.application.routes.url_helpers.error_reports_path
+      each_admin do |admin|
+        admin.push(title: I18n.t("notifications.error.more", count:), body: I18n.t("notifications.error.more_body"), path:, tag: "errors") if PushSubscription.enabled?
+        ErrorMailer.more(admin, count).deliver_later
+      end
+    end
+
+    def each_admin
+      User.where(admin: true).find_each do |admin|
+        I18n.with_locale(admin.notification_locale) { yield admin }
+      end
     end
 
     def prune
@@ -70,10 +88,9 @@ class ErrorReport < ApplicationRecord
   end
 
   def occurred!(message:, backtrace:, source:)
-    alert = alerted_at.nil? || alerted_at < NOTIFY_AGAIN_AFTER.ago
-    hours = feedback? ? 0 : self.class.where(kind:, alerted_at: 1.hour.ago..).count / ALERTS_PER_HOUR
+    alert = (alerted_at.nil? || alerted_at < NOTIFY_AGAIN_AFTER.ago) && !too_many_alerts?
     update!(message:, backtrace:, source:, occurrences: occurrences + 1, last_occurred_at: Time.current, alerted_at: alert ? Time.current : alerted_at)
-    ErrorNotificationJob.set(hours.positive? ? { wait: hours.hours } : {}).perform_later(self) if alert
+    ErrorNotificationJob.perform_later(self) if alert
   end
 
   def latest_event
@@ -86,17 +103,19 @@ class ErrorReport < ApplicationRecord
 
   def notify_admins
     who = latest_event&.user&.name
-    User.where(admin: true).find_each do |admin|
-      notification = I18n.with_locale(admin.notification_locale) do
-        {
-          title: feedback? ? I18n.t("notifications.error.feedback", name: who) : I18n.t("notifications.error.title"),
-          body: (feedback? ? message.presence || I18n.t("error_reports.no_words") : [ who, "#{error_class}: #{message}" ].compact.join(" · ")).truncate(150),
-          path: Rails.application.routes.url_helpers.error_report_path(self),
-          tag: "error-#{id}"
-        }
-      end
-      admin.push(**notification) if PushSubscription.enabled?
+    path = Rails.application.routes.url_helpers.error_report_path(self)
+    self.class.each_admin do |admin|
+      title = feedback? ? I18n.t("notifications.error.feedback", name: who) : I18n.t("notifications.error.title")
+      body = feedback? ? message.presence || I18n.t("error_reports.no_words") : [ who, "#{error_class}: #{message}" ].compact.join(" · ")
+      admin.push(title:, body: body.truncate(150), path:, tag: "error-#{id}") if PushSubscription.enabled?
       ErrorMailer.alert(admin, self).deliver_later
     end
+  end
+
+  private
+
+  def too_many_alerts?
+    limit = ALERTS_PER_HOUR[kind]
+    limit && self.class.where(kind:, alerted_at: 1.hour.ago..).count >= limit
   end
 end

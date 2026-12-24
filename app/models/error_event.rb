@@ -26,8 +26,12 @@ class ErrorEvent < ApplicationRecord
   def self.steps_from(steps)
     Array(steps).last(MOST_STEPS).filter_map do |step|
       ago, text = step
-      [ ago.to_i.clamp(0, 1.week.to_i), Redactor.clean(text).truncate(200) ] if text.is_a?(String)
+      [ seconds(ago), Redactor.clean(text).truncate(200) ] if text.is_a?(String)
     end
+  end
+
+  def self.seconds(value)
+    value.to_s.to_i.clamp(0, 1.week.to_i)
   end
 
   def device

@@ -9,6 +9,12 @@ class ErrorMailer < ApplicationMailer
     end
   end
 
+  def more(admin, count)
+    I18n.with_locale(admin.notification_locale) do
+      mail to: admin.email_address, subject: t("notifications.error.more", count:)
+    end
+  end
+
   private
 
   def subject_line

@@ -5,6 +5,9 @@ production:
   nudge_bots:
     class: NudgeBotsJob
     schedule: every minute
+  error_digest:
+    class: ErrorDigestJob
+    schedule: every hour at minute 40
   nightly_maintenance:
     class: NightlyMaintenanceJob
     schedule: every day at 3am

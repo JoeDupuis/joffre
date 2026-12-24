@@ -15,7 +15,7 @@ class GlitchesController < ApplicationController
       user: Current.user,
       game: ErrorEvent.game_on(params[:page], Current.user),
       user_agent: request.user_agent,
-      created_at: params[:ago].to_i.clamp(0, 1.week.to_i).seconds.ago
+      created_at: ErrorEvent.seconds(params[:ago]).seconds.ago
     )
     head :no_content
   end

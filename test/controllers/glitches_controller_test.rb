@@ -55,8 +55,10 @@ class GlitchesControllerTest < ActionDispatch::IntegrationTest
     report_glitch(message: "a" * 70_000)
     assert_response :content_too_large
 
-    post glitches_url, params: { name: { a: 1 }, steps: { a: 1 } }, as: :json
-    assert_response :no_content
+    [ { name: { a: 1 }, steps: { a: 1 } }, { ago: [ 1 ] }, { ago: true }, { steps: [ [ [ 1 ], "x" ], [ nil, "y" ], 3 ] } ].each do |odd|
+      report_glitch(**odd)
+      assert_response :no_content
+    end
   end
 
   private

@@ -73,6 +73,6 @@ Errors in production are saved and listed at `/error_reports` for admins, who al
 bin/kamal app exec --reuse "bin/rails admin:grant EMAIL=someone@example.com"
 ```
 
-Each error keeps who hit it, the game, the page, the device and the last few steps. Browsers send theirs from `app/javascript/problems.js`, which also catches things that fail quietly, such as a move that never arrives. Text that players type is never sent, except what they write under "Something wrong?". New errors reach admins by push alert and email.
+Each error keeps who hit it, the game, the page, the device and the last few steps. Browsers send theirs from `app/javascript/problems.js`, which also catches things that fail quietly, such as a move that never arrives. Text that players type is never sent, except what they write under "Something wrong?". New errors reach admins by push alert and email; when many come at once, the rest arrive as one grouped alert each hour.
 
 An admin can make a read-only key on the errors screen. With it, `GET /error_reports.json` and `GET /error_reports/:id.json` answer to `Authorization: Bearer <key>`.
