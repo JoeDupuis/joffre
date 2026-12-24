@@ -151,13 +151,8 @@
       }
     }
 
-    & .hair:not(.-shown),
-    & .surprise:not(.-shown) {
+    & .hair:not(.-shown) {
       display: none;
-    }
-
-    & .surprise {
-      transform: scale(0.9, 0.15);
     }
 
     & .lids {

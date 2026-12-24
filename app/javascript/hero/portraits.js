@@ -1,4 +1,4 @@
-import { SURPRISES } from "hero/surprises"
+import { headDrawing } from "hero/heads"
 
 const INK = "#1a1c22"
 const CREAM = "#fff8e7"
@@ -13,51 +13,32 @@ export const PORTRAITS = {
     hat: [55, 70, 55, 118, 70, 119.5, 77.5, 123.8, 82, 127.4, 100, 127.4, 111, 127, 118, 125, 125, 123.6, 131, 119, 148, 118, 148, 70],
     pivot: [101, 125],
     pulledDown: [-13, 35, -5],
-    hair: {
-      outline: "M74 132C76 119 86 121 91 117C97 121 104 117 110 120C119 118 127 121 130 133Z",
-      strands: "M86 129Q88 125 92 123M114 129Q116 125 119 123",
-      fill: INK,
-      light: "#8fb3e0"
-    },
+    light: "#8fb3e0",
+    hairInFront: true,
     lids: [[71, 157, 7, 5.4, -4], [99, 157, 8.5, 5.6, 2]]
   },
   green: {
     colors: ["#ffffff"],
-    hat: [60, 85, 60, 160, 78, 167.8, 84.6, 168.6, 87, 172, 91.3, 172.4, 94.5, 167, 100.5, 165, 104, 161, 108, 157.6, 113, 154.6, 120, 151.6, 130, 149.7, 145, 149.6, 150, 152.4, 152.3, 158, 154.5, 164.6, 160, 164, 172, 160, 172, 85],
+    hat: [60, 85, 60, 160, 78, 167.8, 84.6, 168.6, 87, 172, 91.3, 172.4, 94.5, 167, 100.5, 165, 104, 161, 108, 157.6, 113, 154.6, 120, 151.6, 130, 149.7, 145, 149.6, 150, 152.4, 152.3, 158, 154.5, 164.6, 158, 167.5, 172, 166, 172, 85],
     pivot: [122, 160],
     pulledDown: [0, 19, 2],
-    hair: {
-      outline: "M90 176C84 140 96 121 121 119C146 119 157 136 154 166L145 160C136 150 118 152 108 160L102 176Z",
-      strands: "M97 158Q97 140 109 131",
-      fill: CREAM,
-      light: "#8cc49a"
-    },
+    light: "#8cc49a",
     lids: [[123.5, 163.4, 9, 4.6, -3], [145.5, 163, 7, 4.6, 6]]
   },
   brown: {
     colors: ["#7a4526", "#cf9f74", INK],
-    hat: [60, 60, 60, 200, 86, 200, 93.2, 199.4, 93.2, 194, 90, 189, 85.5, 182.5, 82.6, 176, 82, 170, 84, 164.5, 88, 159.6, 94, 155.6, 101.5, 152.6, 107, 154.2, 113, 155, 121, 155.6, 131, 155.8, 140, 154.4, 157, 154.4, 160, 158.6, 166, 158.3, 176, 162, 186, 150, 180, 60],
+    hat: [60, 60, 60, 200, 86, 200, 93.2, 199.4, 93.2, 194, 90, 189, 85.5, 182.5, 82.6, 176, 82, 170, 84, 164.5, 88, 159.6, 94, 155.6, 101.5, 152.6, 107, 154.2, 113, 155, 121, 155.6, 131, 155.8, 140, 154.4, 157, 154.4, 160, 158.6, 164.8, 158.4, 168, 161.8, 176, 164, 186, 150, 180, 60],
     pivot: [95, 190],
     pulledDown: [1, 14, 4],
-    hair: {
-      outline: "M94 199C82 186 78 170 81 152C84 124 102 112 126 112C150 113 164 130 163 160L150 156C130 158 112 156 104 158L96 178Z",
-      strands: "M90 156Q92 136 106 126",
-      fill: CREAM,
-      light: "#cf9f74"
-    },
+    light: "#cf9f74",
     lids: [[131, 161.6, 9, 4.8, 3], [155, 162, 6, 4.4, 0]]
   },
   red: {
     colors: ["#c8242f", "#f2b632", CREAM],
-    hat: [50, 65, 50, 134, 62, 136, 69, 140.4, 73.4, 138.6, 78, 137, 85, 134.2, 92, 134.6, 101, 134.4, 110, 133.4, 120, 135.2, 127, 136.5, 140, 136.4, 147, 139.8, 153.4, 145, 153.4, 147, 156.5, 147, 158, 144, 164, 146, 172, 140, 172, 65],
+    hat: [50, 65, 50, 142, 62, 141, 69, 140.4, 73.4, 138.6, 78, 137, 85, 134.2, 92, 134.6, 101, 134.4, 110, 133.4, 120, 135.2, 127, 136.5, 140, 136.4, 147, 139.8, 153.4, 145, 153.4, 147, 156.5, 147, 158, 144, 164, 146, 172, 140, 172, 65],
     pivot: [152, 142],
     pulledDown: [1, 17, -3],
-    hair: {
-      outline: "M73 142C72 114 90 101 114 101C140 102 156 120 157 150L148 146C140 136 118 134 104 136L84 138Z",
-      strands: "M145 136Q149 124 139 115M81 131Q82 122 88 116",
-      fill: CREAM,
-      light: "#ee8a7c"
-    },
+    light: "#ee8a7c",
     lids: [[86, 148.4, 7, 4.6, 4], [112, 148.6, 9.5, 4.8, 3]]
   }
 }
@@ -84,14 +65,13 @@ async function cut(suit, src) {
   if (!response.ok) throw new Error(`Card request failed with ${response.status}`)
 
   const { backdrop, portrait, front, badge } = split(await response.text())
-  const { hat, hair, lids } = PORTRAITS[suit]
+  const { hat, light, lids } = PORTRAITS[suit]
   const outline = `M${pairs(hat).join("L")}Z`
   const layers = {
     backdrop: `${ROUNDED}<g clip-path="url(#card)">${backdrop}</g>`,
-    hair: hairPiece(hair),
-    surprise: SURPRISES[suit].drawing(clipped(`<path d="${outline}"/>`, portrait)),
+    hair: headDrawing(suit),
     body: clipped(`<path clip-rule="evenodd" d="M9 -40H191V256H9Z${outline}"/>`, portrait),
-    lids: lids.map((lid) => eyelid(lid, hair.light)).join(""),
+    lids: lids.map((lid) => eyelid(lid, light)).join(""),
     hat: clipped(`<path d="${outline}"/>`, portrait),
     front: `${ROUNDED}<g clip-path="url(#card)">${front}</g>`,
     badge
@@ -126,12 +106,6 @@ function picture(drawing) {
 
 function clipped(shape, drawing) {
   return `<defs><clipPath id="cut">${shape}</clipPath></defs><g clip-path="url(#cut)">${drawing}</g>`
-}
-
-function hairPiece({ outline, strands, fill, light }) {
-  return `<path d="${outline}" fill="${CREAM}" stroke="${CREAM}" stroke-width="11" stroke-linejoin="round"/>` +
-    `<path d="${outline}" fill="${fill}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>` +
-    `<path d="${strands}" fill="none" stroke="${light}" stroke-width="2.4" stroke-linecap="round"/>`
 }
 
 function eyelid([x, y, rx, ry, turn], fill) {
