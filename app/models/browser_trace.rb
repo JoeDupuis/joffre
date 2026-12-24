@@ -1,15 +1,25 @@
 class BrowserTrace
   NAMES = %w[ request page visit tap freeze ].freeze
-  NUMBERS = %i[ ms connect_ms wait_ms download_ms shown_ms ready_ms tap_ms status bytes ].freeze
+  NUMBERS = %w[ ms connect_ms wait_ms download_ms redirect_ms shown_ms ready_ms tap_ms status bytes ].freeze
+  SHARED = { release: /\A[\w.-]{1,60}\z/, screen: /\A\d{1,5}x\d{1,5}( installed)?\z/, network: /\A(slow-)?[2-5]g\z/ }.freeze
+  ID = /\A[\w-]{1,100}\z/
   MOST_ROWS = 100
   LARGEST = 1.day.in_milliseconds
-  ID = /\A[\w-]{1,100}\z/
+  PATH_PART = %r{(?<=/)[^/\s]+}
+  PLAIN_PART = /\A(?:[a-z_-]{1,30}|\d{1,18})\z/
 
-  def self.record(rows, **shared)
-    Array(rows).first(MOST_ROWS).each do |row|
-      next unless row.is_a?(Hash) && row["name"].in?(NAMES)
+  class << self
+    def record(sent, **known)
+      shared = SHARED.to_h { |name, pattern| [ name, sent[name.to_s].to_s[pattern] ] }
+      Array(sent["rows"]).first(MOST_ROWS).each do |row|
+        next unless row.is_a?(Hash) && row["name"].in?(NAMES)
 
-      Tracing.note("browser", row["name"], **shared, **new(row).fields)
+        Tracing.note("browser", row["name"], **known, **shared, **new(row).fields)
+      end
+    end
+
+    def clean(text)
+      Redactor.clean(text).gsub(PATH_PART) { |part| part.match?(PLAIN_PART) ? part : "[hidden]" }.truncate(200)
     end
   end
 
@@ -18,14 +28,13 @@ class BrowserTrace
   end
 
   def fields
-    path = text("path")
     {
       time: (number("ago") || 0).fdiv(1000).seconds.ago,
       id: @row["id"].to_s[ID],
-      path:,
-      game: path.to_s[ErrorEvent::GAME_PAGE, 1]&.to_i,
+      path: text("path"),
+      game: Tracing.game_in(@row["path"]),
       tap: text("tap"),
-      **NUMBERS.index_with { |name| number(name.to_s) }
+      **NUMBERS.to_h { |name| [ name.to_sym, number(name) ] }
     }
   end
 
@@ -37,6 +46,6 @@ class BrowserTrace
   end
 
   def text(name)
-    Redactor.clean(@row[name]).truncate(200) if @row[name].is_a?(String)
+    self.class.clean(@row[name]) if @row[name].is_a?(String)
   end
 end

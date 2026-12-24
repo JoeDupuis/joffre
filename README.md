@@ -79,17 +79,18 @@ An admin can make a read-only key on the errors screen. With it, `GET /error_rep
 
 ## Traces
 
-In production every request, background job, live connection and browser timing leaves one line of JSON, so a slow tap can be followed from the phone to the database. Lines go to `storage/traces`, one file per 5 minutes. `ShipTracesJob` compresses finished files and moves them to the private R2 bucket `joffre-traces`, under `raw/<day>/`, where the bucket deletes them after 30 days. The bucket keys are in the credentials under `r2: account_id`, `access_key_id` and `secret_access_key`. Without them, files stay on the server for 30 days.
+In production every request, background job, live connection and browser timing leaves one line of JSON, so a slow tap can be followed from the phone to the database. Lines go to `storage/traces`, one file per 5 minutes. `ShipTracesJob` compresses finished files and moves them to the private R2 bucket `joffre-traces`, under `raw/<day>/`, where the bucket deletes them after 30 days. The app's bucket key comes from `TRACES_R2_ACCOUNT_ID`, `TRACES_R2_ACCESS_KEY_ID` and `TRACES_R2_SECRET_ACCESS_KEY`. Without them, files stay on the server for 30 days, or until they pass 500 MB.
 
-Player and game ids are kept. Chat, typed text, emails, tokens, sign-in codes and values written into queries are not. The table's "still here" pings, the minute by minute bot check, health checks and the trace uploads themselves are skipped.
+What may be recorded is a fixed list, `Tracing::Trace::FIELDS`; anything else is dropped. Players and games are ids. Chat, typed text, emails, tokens, sign-in codes, invite codes and values inside queries are never kept. The table's "still here" pings, the minute by minute bot check, health checks and the trace uploads themselves are skipped. Only signed-in browsers can send timings. If tracing fails, the page carries on.
 
-To query them, install [DuckDB](https://duckdb.org), make a key on the errors screen, then fetch the last few days (the newest lines are included) and open them:
+The app only writes to the bucket and never serves traces. To query them, install [DuckDB](https://duckdb.org) and use a separate read-only key for that bucket:
 
 ```sh
-JOFFRE_KEY=<key> bin/traces 3
+export JOFFRE_TRACES_ACCOUNT_ID=... JOFFRE_TRACES_KEY_ID=... JOFFRE_TRACES_SECRET=...
+DAYS=7 duckdb -init docs/traces.sql
 ```
 
-`docs/traces.sql` sets up three views. Times are in milliseconds.
+This loads the last days into three tables. Times are in milliseconds, and the newest lines arrive within about 10 minutes.
 
 - `traces`: one row per thing that happened. `kind` is `request`, `job`, `cable` or `browser`
 - `spans`: what happened inside each one (`sql`, `view`, `partial`, `http`, `enqueue`), with `at` counted from its start

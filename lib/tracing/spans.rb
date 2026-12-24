@@ -1,6 +1,7 @@
 module Tracing
   module Spans
     SQL_TEXT = /'(?:[^']|'')*(?:'|\z)/
+    SQL_NUMBER = /\b\d+(?:\.\d+)?\b/
     SHORTEST_PARTIAL = 1
     VIEWS = "app/views/"
 
@@ -21,7 +22,7 @@ module Tracing
       end
 
       def sql(payload)
-        payload[:sql].to_s.dup.force_encoding(Encoding::UTF_8).scrub.gsub(SQL_TEXT, "?").squish.truncate(300)
+        payload[:sql].to_s.dup.force_encoding(Encoding::UTF_8).scrub.gsub(SQL_TEXT, "?").gsub(SQL_NUMBER, "?").squish.truncate(300)
       end
 
       private

@@ -1,5 +1,5 @@
 (() => {
-  if (window.traces) return
+  if (window.traces || !window.problems?.describe) return
 
   const SEND_EVERY = 30000
   const MOST_ROWS = 50
@@ -47,9 +47,10 @@
       id: entry.serverTiming?.find(({ name }) => name === "trace")?.description,
       path: pathOf(entry.name),
       ms: entry.duration,
-      connect_ms: entry.requestStart && entry.requestStart - entry.startTime,
+      connect_ms: entry.requestStart && entry.requestStart - entry.fetchStart,
       wait_ms: entry.requestStart && entry.responseStart - entry.requestStart,
       download_ms: entry.responseStart && entry.responseEnd - entry.responseStart,
+      redirect_ms: entry.redirectEnd ? entry.redirectEnd - entry.redirectStart : undefined,
       status: entry.responseStatus || undefined,
       bytes: entry.transferSize
     }
@@ -67,6 +68,8 @@
   }
 
   watch("navigation", {}, (entry) => {
+    if (!entry.loadEventEnd) return
+
     const shown = performance.getEntriesByName("first-contentful-paint")[0]?.startTime
     add("page", entry.startTime, { ...loading(entry), ready_ms: entry.domContentLoadedEventEnd, shown_ms: shown })
   })

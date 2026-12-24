@@ -16,7 +16,7 @@ class TracingTest < ActionDispatch::IntegrationTest
       get game_url(@game), headers: { "User-Agent" => AGENT }
 
       row = traces.sole
-      assert_equal [ "request", "GamesController#show", 200, "GET", "/games/#{@game.id}", @game.id, @user.id, "Android, Chrome 158" ],
+      assert_equal [ "request", "GamesController#show", 200, "GET", "/games/:id", @game.id, @user.id, "Android, Chrome 158" ],
         row.values_at("kind", "name", "status", "method", "path", "game", "user", "device")
       assert_equal row["spans"].count { |span| span["name"] == "sql" }, row["sql_count"]
       assert_includes row["spans"].map { |span| span["detail"] }, "games/show.html.erb"
@@ -42,7 +42,17 @@ class TracingTest < ActionDispatch::IntegrationTest
   end
 
   test "text written into a query is hidden" do
-    assert_equal "SELECT 1 WHERE a = ? AND b = ? AND c = ?", Tracing::Spans.sql(sql: "SELECT 1 WHERE a = 'it''s' AND b = 'x' AND c = 'never closed")
+    assert_equal "SELECT ? WHERE a = ? AND b = ? AND c = ? AND d = ?", Tracing::Spans.sql(sql: "SELECT 1 WHERE a = 'it''s' AND b = 'x' AND c = 42 AND d = 'never closed")
+  end
+
+  test "only listed fields are written, and huge game numbers are dropped" do
+    with_traces do
+      Tracing.record("request", "X", surprise: "private") { |trace| trace[:other] = "private" }
+      get "/games/99999999999999999999999"
+      assert_not_includes traces.to_json, "private"
+      assert_nil traces.last["game"]
+      assert_equal 0o600, Tracing.directory.glob("*").sole.stat.mode & 0o777
+    end
   end
 
   test "a crash is named and still raised" do

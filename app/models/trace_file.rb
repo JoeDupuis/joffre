@@ -1,6 +1,7 @@
 class TraceFile
   NAME = /\A\d{4}-\d\d-\d\dT\d{4}\.jsonl\z/
   KEPT = 30.days
+  MOST_KEPT = 500.megabytes
   STILL_WRITING = 1.minute
 
   attr_reader :path
@@ -10,14 +11,19 @@ class TraceFile
       Tracing.directory.glob("*.jsonl").select { |path| path.basename.to_s.match?(NAME) }.sort.map { |path| new(path) }
     end
 
-    def find(name)
-      all.find { |file| file.name == name } || raise(ActiveRecord::RecordNotFound)
-    end
-
     def ship_finished
       finished = all.select(&:finished?)
       finished.each(&:ship!) if TraceBucket.enabled?
-      finished.select(&:expired?).each(&:delete)
+    ensure
+      prune
+    end
+
+    def prune
+      size = 0
+      all.reverse_each do |file|
+        size += file.size
+        file.delete if file.expired? || size > MOST_KEPT
+      end
     end
   end
 
@@ -29,8 +35,8 @@ class TraceFile
     path.basename.to_s
   end
 
-  def read
-    path.binread
+  def size
+    path.exist? ? path.size : 0
   end
 
   def day
@@ -50,11 +56,11 @@ class TraceFile
   end
 
   def key
-    "#{TraceBucket.folder(day)}#{name.from(11)}.gz"
+    "raw/#{day}/#{name.from(11)}.gz"
   end
 
   def ship!
-    TraceBucket.put(key, ActiveSupport::Gzip.compress(read))
+    TraceBucket.put(key, ActiveSupport::Gzip.compress(path.binread))
     delete
   rescue Errno::ENOENT
     nil

@@ -38,22 +38,34 @@ class ShipTracesJobTest < ActiveJob::TestCase
     end
   end
 
-  test "signs what it sends and reads the listing" do
+  test "drops the oldest files when there are too many" do
+    with_traces do
+      write(20.minutes.ago, "old")
+      write(10.minutes.ago, "new")
+      files = TraceFile.all.each { |file| file.define_singleton_method(:size) { 300.megabytes } }
+      replacing(TraceFile, :all, -> { files }) { TraceFile.prune }
+      assert_equal [ "new" ], TraceFile.all.map { |file| file.path.read }
+    end
+  end
+
+  test "signs what it sends" do
     with_traces(**KEYS) do
       asked = []
-      listing = "<?xml version='1.0'?><ListBucketResult xmlns='http://s3.amazonaws.com/doc/2006-03-01/'><Contents><Key>raw/2026-12-24/0925.jsonl.gz</Key></Contents></ListBucketResult>"
-      answer = Net::HTTPOK.new("1.1", "200", "OK")
-      answer.define_singleton_method(:body) { listing }
       http = Object.new
-      http.define_singleton_method(:request) { |request| asked << request; answer }
-      replacing(Net::HTTP, :start, ->(*, **, &block) { block.call(http) }) do
-        TraceBucket.put("raw/2026-12-24/0925.jsonl.gz", "body")
-        assert_equal [ "raw/2026-12-24/0925.jsonl.gz" ], TraceBucket.keys("2026-12-24")
-      end
+      http.define_singleton_method(:request) { |request| asked << request; Net::HTTPOK.new("1.1", "200", "OK") }
+      replacing(Net::HTTP, :start, ->(*, **, &block) { block.call(http) }) { TraceBucket.put("raw/2026-12-24/0925.jsonl.gz", "body") }
 
-      assert_equal [ "/joffre-traces/raw/2026-12-24/0925.jsonl.gz", "/joffre-traces/?list-type=2&prefix=raw%2F2026-12-24%2F" ], asked.map(&:path)
-      assert(asked.all? { |request| request["authorization"].start_with?("AWS4-HMAC-SHA256 Credential=id/") })
-      assert_includes TraceBucket.link("raw/2026-12-24/0925.jsonl.gz"), "X-Amz-Signature="
+      request = asked.sole
+      assert_equal [ "PUT", "/joffre-traces/raw/2026-12-24/0925.jsonl.gz", "body" ], [ request.method, request.path, request.body ]
+      assert request["authorization"].start_with?("AWS4-HMAC-SHA256 Credential=id/")
+    end
+  end
+
+  test "says so when the bucket refuses" do
+    with_traces(**KEYS) do
+      replacing(Net::HTTP, :start, ->(*, **) { Net::HTTPForbidden.new("1.1", "403", "Forbidden") }) do
+        assert_raises(TraceBucket::Unavailable) { TraceBucket.put("key", "body") }
+      end
     end
   end
 

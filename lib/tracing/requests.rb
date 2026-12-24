@@ -1,6 +1,7 @@
 module Tracing
   class Requests
     SKIPPED = %r{\A/(?:up|cable|traces)(?:[/.]|\z)}
+    TURBO_ID = /\A[\w-]{1,60}\z/
 
     def initialize(app)
       @app = app
@@ -25,11 +26,12 @@ module Tracing
       trace[:name] = controller ? "#{controller.class.name}##{controller.action_name}" : "no controller"
       trace[:status] = status
       trace[:method] = request.request_method
-      trace[:path] = Redactor.clean(request.path).truncate(200)
-      trace[:game] = request.path[ErrorEvent::GAME_PAGE, 1]&.to_i
+      trace[:path] = request.route_uri_pattern&.delete_suffix("(.:format)") if controller
+      trace[:game] = Tracing.game_in(request.path)
       trace[:user] = Current.session&.user_id
-      trace[:device] = ErrorEvent.device_from(request.user_agent)&.then { |device| Redactor.clean(device).truncate(100) }
+      trace[:device] = ErrorEvent.device_from(request.user_agent)
       trace[:format] = request.format&.symbol
+      trace[:turbo] = request.headers["X-Turbo-Request-Id"].to_s[TURBO_ID]
       trace[:prefetch] = true if request.headers["X-Sec-Purpose"] == "prefetch"
     end
 

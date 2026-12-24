@@ -6,6 +6,8 @@ require "tracing/outside_calls"
 require "tracing/spans"
 
 module Tracing
+  GAME_PAGE = %r{\A/games/(\d{1,18})(?!\d)}
+
   class << self
     attr_writer :directory
 
@@ -15,6 +17,10 @@ module Tracing
 
     def on?
       Rails.configuration.x.traces.on
+    end
+
+    def game_in(path)
+      path.to_s[GAME_PAGE, 1]&.to_i
     end
 
     def current

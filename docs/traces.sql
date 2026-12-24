@@ -1,26 +1,44 @@
-CREATE OR REPLACE VIEW traces AS
-SELECT * REPLACE (CAST(time AS TIMESTAMPTZ) AS time)
+SET TimeZone = 'America/Vancouver';
+
+CREATE OR REPLACE SECRET joffre_traces (
+  TYPE r2,
+  KEY_ID getenv('JOFFRE_TRACES_KEY_ID'),
+  SECRET getenv('JOFFRE_TRACES_SECRET'),
+  ACCOUNT_ID getenv('JOFFRE_TRACES_ACCOUNT_ID'),
+  SCOPE 'r2://joffre-traces'
+);
+
+SET VARIABLE files = (
+  SELECT list(file) FROM glob('r2://joffre-traces/raw/*/*.jsonl.gz')
+  WHERE file >= 'r2://joffre-traces/raw/' || strftime(now()::TIMESTAMPTZ AT TIME ZONE 'UTC' - to_days(coalesce(try_cast(getenv('DAYS') AS INTEGER), 2)), '%Y-%m-%d')
+);
+
+CREATE OR REPLACE TEMP TABLE traces AS
 FROM read_json(
-  'tmp/traces/*.jsonl*',
+  getvariable('files'),
   format = 'newline_delimited',
+  ignore_errors = true,
   columns = {
-    time: 'VARCHAR', kind: 'VARCHAR', name: 'VARCHAR', id: 'VARCHAR', parent: 'VARCHAR',
+    time: 'TIMESTAMPTZ', kind: 'VARCHAR', name: 'VARCHAR', id: 'VARCHAR', parent: 'VARCHAR', turbo: 'VARCHAR',
     ms: 'DOUBLE', status: 'INTEGER', method: 'VARCHAR', path: 'VARCHAR', format: 'VARCHAR', prefetch: 'BOOLEAN',
     "user": 'BIGINT', game: 'BIGINT', device: 'VARCHAR', screen: 'VARCHAR', network: 'VARCHAR', release: 'VARCHAR', error: 'VARCHAR',
-    sql_ms: 'DOUBLE', sql_count: 'INTEGER', view_ms: 'DOUBLE',
-    attempt: 'INTEGER', wait_ms: 'DOUBLE',
-    connect_ms: 'DOUBLE', download_ms: 'DOUBLE', ready_ms: 'DOUBLE', shown_ms: 'DOUBLE', bytes: 'BIGINT', tap: 'VARCHAR', tap_ms: 'DOUBLE',
+    sql_ms: 'DOUBLE', sql_count: 'INTEGER', view_ms: 'DOUBLE', attempt: 'INTEGER', wait_ms: 'DOUBLE',
+    connect_ms: 'DOUBLE', download_ms: 'DOUBLE', redirect_ms: 'DOUBLE', ready_ms: 'DOUBLE', shown_ms: 'DOUBLE', bytes: 'DOUBLE', tap: 'VARCHAR', tap_ms: 'DOUBLE',
     spans: 'STRUCT(name VARCHAR, detail VARCHAR, "at" DOUBLE, ms DOUBLE)[]', spans_dropped: 'INTEGER'
   }
 );
 
-CREATE OR REPLACE VIEW spans AS
+CREATE OR REPLACE TEMP VIEW spans AS
 SELECT id, time, kind, name AS inside, span.name, span.detail, span."at", span.ms
 FROM (SELECT id, time, kind, name, unnest(spans) AS span FROM traces);
 
-CREATE OR REPLACE VIEW trips AS
+CREATE OR REPLACE TEMP VIEW trips AS
 SELECT
   phone.time, phone."user", phone.game, phone.device, phone.release, phone.tap, phone.tap_ms, phone.path,
-  phone.ms AS phone_ms, server.ms AS server_ms, phone.ms - server.ms AS network_ms, server.sql_ms, server.name, phone.id
-FROM traces phone JOIN traces server ON server.id = phone.id AND server.kind = 'request'
+  coalesce(form.name, server.name) AS name,
+  phone.ms AS phone_ms, server.ms + coalesce(form.ms, 0) AS server_ms, phone.ms - server.ms - coalesce(form.ms, 0) AS network_ms,
+  server.sql_ms + coalesce(form.sql_ms, 0) AS sql_ms, server.id, form.id AS form_id
+FROM traces phone
+JOIN traces server ON server.kind = 'request' AND server.id = phone.id
+LEFT JOIN traces form ON form.kind = 'request' AND phone.redirect_ms IS NOT NULL AND form.turbo = server.turbo AND form.status BETWEEN 300 AND 399
 WHERE phone.kind = 'browser' AND phone.name IN ('request', 'page');

@@ -19,7 +19,7 @@ Rails.application.routes.draw do
   resources :error_reports, only: %i[index show destroy]
   resource :error_key, only: %i[create destroy]
   resources :glitches, only: :create
-  resources :traces, only: %i[index show create], param: :name, constraints: { name: /[\dT-]+\.jsonl/ }
+  resources :traces, only: :create
   resource :problem, only: %i[new create]
   resource :account, only: [ :edit, :update ]
   resource :settings, only: :show

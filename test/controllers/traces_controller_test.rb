@@ -18,14 +18,24 @@ class TracesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "signed out browsers count too" do
+  test "signed out browsers are refused and keep their way back" do
     with_traces do
+      get edit_account_url
       send_rows({ name: "page", path: "/session/new", ms: 5 })
-      assert_nil traces.sole["user"]
+      assert_response :unauthorized
+      assert_empty traces("browser")
+      post session_url, params: { email_address: @user.email_address, password: "password" }
+      assert_redirected_to edit_account_url
     end
   end
 
+  test "hides every part of an address that is not plain" do
+    assert_equal "a.x to /join/[hidden] in form /games/12/plays", BrowserTrace.clean("a.x to /join/ABCD1234 in form /games/12/plays")
+    assert_equal "/x/[hidden]/[hidden]", BrowserTrace.clean("/x/a@b.co/99999999999999999999")
+  end
+
   test "ignores what it does not know and survives odd rows" do
+    sign_in_as(@user)
     with_traces do
       send_rows({ name: "other" }, "junk", nil, [ 1 ], { name: { a: 1 } }, { name: "tap", id: { a: 1 }, ms: "1", ago: "x", path: [ 1 ], extra: "words" }, { name: "tap", ms: -5, ago: 1e300, id: "has space" })
       assert_response :no_content
@@ -37,27 +47,6 @@ class TracesControllerTest < ActionDispatch::IntegrationTest
       post traces_url, params: { rows: [ "a" * 70_000 ] }, as: :json
       assert_response :content_too_large
     end
-  end
-
-  test "an error key reads the list and the files" do
-    key = @user.tap { |user| user.update!(admin: true) }.new_error_key!
-    with_traces do
-      Tracing.note("job", "Something")
-      get traces_url, headers: { "Authorization" => "Bearer #{key}" }
-      link = response.body.lines(chomp: true).sole
-      get link, headers: { "Authorization" => "Bearer #{key}" }
-      assert_equal "Something", JSON.parse(response.body)["name"]
-      get "/traces/2020-01-01T0000.jsonl", headers: { "Authorization" => "Bearer #{key}" }
-      assert_response :not_found
-    end
-  end
-
-  test "nobody else reads them" do
-    get traces_url, headers: { "Authorization" => "Bearer nope" }
-    assert_redirected_to new_session_url
-    sign_in_as(@user)
-    get traces_url
-    assert_response :not_found
   end
 
   private

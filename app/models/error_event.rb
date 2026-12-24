@@ -35,15 +35,13 @@ class ErrorEvent < ApplicationRecord
   end
 
   def device
-    self.class.device_from(user_agent)
+    self.class.device_from(user_agent) || user_agent.presence
   end
 
   BROWSERS = { "Samsung Internet" => %r{SamsungBrowser/(\d+)}, "Edge" => %r{Edg\w*/(\d+)}, "Firefox" => %r{(?:Firefox|FxiOS)/(\d+)}, "Chrome" => %r{(?:Chrome|CriOS)/(\d+)}, "Safari" => %r{Version/([\d.]+).*Safari} }.freeze
 
   def self.device_from(user_agent)
-    return if user_agent.blank?
-
-    [ Passkey.device_name(user_agent), browser_from(user_agent) ].compact.join(", ").presence || user_agent
+    [ Passkey.device_name(user_agent), browser_from(user_agent) ].compact.join(", ").presence
   end
 
   def self.browser_from(user_agent)
