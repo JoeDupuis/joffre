@@ -31,8 +31,10 @@ class PushSubscription < ApplicationRecord
       ttl: 1.day.to_i,
       urgency: "high"
     )
+    true
   rescue WebPush::ExpiredSubscription, WebPush::InvalidSubscription
     destroy
+    false
   end
 
   private

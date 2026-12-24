@@ -16,7 +16,15 @@ module ApplicationCable
       trace("disconnect", ms: ((Time.current - @connected_at) * 1000).round) if @connected_at
     end
 
+    def handle_channel_command(payload)
+      super unless already_unsubscribed?(payload)
+    end
+
     private
+      def already_unsubscribed?(payload)
+        payload["command"] == "unsubscribe" && subscriptions.identifiers.exclude?(payload["identifier"])
+      end
+
       def trace(name, **fields)
         @trace_id ||= SecureRandom.uuid
         Tracing.note("cable", name, id: @trace_id, user: current_user.id, device: ErrorEvent.device_from(request.user_agent), **fields)
