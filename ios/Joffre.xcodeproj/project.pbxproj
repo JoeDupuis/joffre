@@ -98,8 +98,8 @@
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.2;
-				JOFFRE_OTHER_SITE = "https://joffre.ca";
-				JOFFRE_SITE = "https://joffre.dupuis.io";
+				JOFFRE_OTHER_SITE = "https://joffre.dupuis.io";
+				JOFFRE_SITE = "https://joffre.ca";
 				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_VERSION = 5.0;

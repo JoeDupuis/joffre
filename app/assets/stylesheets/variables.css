@@ -1,4 +1,5 @@
 :root {
+  --side: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   /* ========================================
      Palette
      ======================================== */

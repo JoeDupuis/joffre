@@ -38,8 +38,8 @@ final class MainViewController: UIViewController {
         NSLayoutConstraint.activate([
             page.topAnchor.constraint(equalTo: safe.topAnchor),
             page.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            page.leadingAnchor.constraint(equalTo: safe.leadingAnchor),
-            page.trailingAnchor.constraint(equalTo: safe.trailingAnchor),
+            page.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            page.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             topStrip.topAnchor.constraint(equalTo: view.topAnchor),
             topStrip.bottomAnchor.constraint(equalTo: safe.topAnchor),
             topStrip.leadingAnchor.constraint(equalTo: view.leadingAnchor),
