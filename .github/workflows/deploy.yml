@@ -55,5 +55,5 @@ jobs:
           bin/kamal accessory reboot photos
           bin/kamal server exec "timeout 30 sh -c 'until docker exec joffre-photos bundle exec hotcell-health; do sleep 1; done' || (docker logs --tail 20 joffre-photos; exit 1)"
           bin/kamal deploy
-          bin/kamal app exec --reuse "bin/rails photos:check"
+          bin/kamal app exec --reuse "bin/rails photos:check photos:look_up"
           bin/kamal server exec "docker image prune --force --filter label=cell=joffre-photos"
