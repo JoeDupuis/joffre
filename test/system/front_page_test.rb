@@ -13,7 +13,9 @@ class FrontPageTest < ApplicationSystemTestCase
     %w[blue green brown red].each do |suit|
       tap_card(suit)
       assert_selector ".slot[data-suit=#{suit}] .hair.-shown", visible: :all
+      assert_eventually { surprise_height(suit) > 0.9 }
       assert_no_selector ".slot[data-suit=#{suit}] .hair.-shown", visible: :all
+      assert_no_selector ".slot[data-suit=#{suit}] .surprise.-shown", visible: :all
     end
 
     assert_selector ".hair.-shown", visible: :all, count: 4
@@ -136,6 +138,10 @@ class FrontPageTest < ApplicationSystemTestCase
 
     def left_of(suit)
       evaluate_script("document.querySelector('.slot[data-suit=#{suit}] > .mover').getBoundingClientRect().left")
+    end
+
+    def surprise_height(suit)
+      evaluate_script("new DOMMatrix(getComputedStyle(document.querySelector('.slot[data-suit=#{suit}] .surprise')).transform).d")
     end
 
     def slot_left(suit)

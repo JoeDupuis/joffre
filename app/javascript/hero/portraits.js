@@ -1,3 +1,5 @@
+import { SURPRISES } from "hero/surprises"
+
 const INK = "#1a1c22"
 const CREAM = "#fff8e7"
 const ROUNDED = '<defs><clipPath id="card"><rect width="200" height="300" rx="13"/></clipPath></defs>'
@@ -12,8 +14,8 @@ export const PORTRAITS = {
     pivot: [101, 125],
     pulledDown: [-13, 35, -5],
     hair: {
-      outline: "M74 132C76 119 86 121 91 114C97 119 104 112 110 119C119 116 127 121 130 133Z",
-      strands: "M86 129Q88 123 92 120M101 128Q102 122 105 119M114 129Q116 124 119 122",
+      outline: "M74 132C76 119 86 121 91 117C97 121 104 117 110 120C119 118 127 121 130 133Z",
+      strands: "M86 129Q88 125 92 123M114 129Q116 125 119 123",
       fill: INK,
       light: "#8fb3e0"
     },
@@ -26,8 +28,8 @@ export const PORTRAITS = {
     pulledDown: [0, 19, 2],
     hair: {
       outline: "M90 176C84 140 96 121 121 119C146 119 157 136 154 166L145 160C136 150 118 152 108 160L102 176Z",
-      strands: "M97 156Q99 138 111 131M107 149Q111 137 122 131M143 146Q142 137 135 131",
-      fill: INK,
+      strands: "M97 158Q97 140 109 131",
+      fill: CREAM,
       light: "#8cc49a"
     },
     lids: [[123.5, 163.4, 9, 4.6, -3], [145.5, 163, 7, 4.6, 6]]
@@ -39,8 +41,8 @@ export const PORTRAITS = {
     pulledDown: [1, 14, 4],
     hair: {
       outline: "M94 199C82 186 78 170 81 152C84 124 102 112 126 112C150 113 164 130 163 160L150 156C130 158 112 156 104 158L96 178Z",
-      strands: "M90 152Q95 130 114 123M102 148Q108 134 126 126M150 146Q148 132 138 125",
-      fill: INK,
+      strands: "M90 156Q92 136 106 126",
+      fill: CREAM,
       light: "#cf9f74"
     },
     lids: [[131, 161.6, 9, 4.8, 3], [155, 162, 6, 4.4, 0]]
@@ -52,7 +54,7 @@ export const PORTRAITS = {
     pulledDown: [1, 17, -3],
     hair: {
       outline: "M73 142C72 114 90 101 114 101C140 102 156 120 157 150L148 146C140 136 118 134 104 136L84 138Z",
-      strands: "M137 131Q140 121 135 112M145 136Q149 127 145 119M80 131Q81 122 86 117",
+      strands: "M145 136Q149 124 139 115M81 131Q82 122 88 116",
       fill: CREAM,
       light: "#ee8a7c"
     },
@@ -87,6 +89,7 @@ async function cut(suit, src) {
   const layers = {
     backdrop: `${ROUNDED}<g clip-path="url(#card)">${backdrop}</g>`,
     hair: hairPiece(hair),
+    surprise: SURPRISES[suit].drawing(clipped(`<path d="${outline}"/>`, portrait)),
     body: clipped(`<path clip-rule="evenodd" d="M9 -40H191V256H9Z${outline}"/>`, portrait),
     lids: lids.map((lid) => eyelid(lid, hair.light)).join(""),
     hat: clipped(`<path d="${outline}"/>`, portrait),

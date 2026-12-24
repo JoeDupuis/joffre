@@ -1,6 +1,7 @@
 import { play } from "sounds"
 import { PORTRAITS, origin, place } from "hero/portraits"
 import { animate, random, wait } from "hero/motion"
+import { SURPRISES } from "hero/surprises"
 import { TRICKS } from "hero/tricks"
 
 const DRAG_REACH = 8
@@ -8,7 +9,7 @@ const THROW_SPEED = 550
 const TOP_SPEED = 2600
 const FLIGHT = 0.95
 const PULLED_FOR = 900
-const LAYERS = ["hair", "body", "lids", "hat"]
+const LAYERS = ["hair", "surprise", "body", "lids", "hat"]
 
 const clamp = (value, limit) => Math.max(-limit, Math.min(limit, value))
 
@@ -19,6 +20,7 @@ export default class HeroCard {
     this.stage = stage
     this.suit = slot.dataset.suit
     this.portrait = PORTRAITS[this.suit]
+    this.surprise = SURPRISES[this.suit]
     this.angle = Number(slot.dataset.angle)
     this.phase = index * 1.7
     this.rest()
@@ -51,6 +53,7 @@ export default class HeroCard {
     })
 
     this.bust.append(...LAYERS.map((name) => this.pictures[name]))
+    if (this.surprise.behind) this.bust.prepend(this.pictures.surprise)
     this.lean.append(this.bust)
     drawing.append(this.pictures.backdrop, this.lean, this.pictures.front, this.pictures.badge)
     this.sheen.append(this.glare)
@@ -60,6 +63,7 @@ export default class HeroCard {
     this.face = face
     this.hat = this.pictures.hat
     this.hat.style.transformOrigin = origin(this.portrait.pivot)
+    this.pictures.surprise.style.transformOrigin = origin(this.surprise.seat)
     this.bust.style.transformOrigin = origin([113, 256])
     this.pictures.badge.style.transformOrigin = origin([33, 132])
     this.turnedOver = false
@@ -363,10 +367,28 @@ export default class HeroCard {
   }
 
   async uncover(act) {
-    this.pictures.hair.classList.add("-shown")
+    const hidden = [this.pictures.hair, this.pictures.surprise]
+    hidden.forEach((picture) => picture.classList.add("-shown"))
     this.slot.style.zIndex = 3
     await act()
-    this.pictures.hair.classList.remove("-shown")
+    hidden.forEach((picture) => picture.classList.remove("-shown"))
+  }
+
+  popUp(from, until, duration) {
+    const tucked = { transform: "scale(0.9, 0.15)" }
+    const span = until - from
+    return animate(this.pictures.surprise, [
+      tucked,
+      { ...tucked, offset: from, easing: "ease-out" },
+      { transform: "scale(0.94, 1.14)", offset: from + span * 0.16, easing: "ease-in-out" },
+      { transform: "scale(1.04, 0.95)", offset: from + span * 0.27, easing: "ease-in-out" },
+      { transform: "none", offset: from + span * 0.36 },
+      { transform: "rotate(-5deg)", offset: from + span * 0.5, easing: "ease-in-out" },
+      { transform: "rotate(5deg)", offset: from + span * 0.68, easing: "ease-in-out" },
+      { transform: "none", offset: from + span * 0.84, easing: "ease-in" },
+      { ...tucked, offset: until },
+      tucked
+    ], duration)
   }
 
   async tossHat() {
@@ -376,12 +398,15 @@ export default class HeroCard {
     await wait(this.index * 90)
     const side = this.index < 2 ? -1 : 1
     this.vy -= 380
-    await this.uncover(() => animate(this.hat, [
-      { transform: place(0, 0), easing: "cubic-bezier(.1, .6, .4, 1)" },
-      { transform: place(side * 14, -120, side * 200), offset: 0.45, easing: "cubic-bezier(.6, 0, .9, .5)" },
-      { transform: place(0, 4, side * 360), offset: 0.88 },
-      { transform: place(0, 0, side * 360) }
-    ], 1250))
+    await this.uncover(() => {
+      this.popUp(0.05, 0.86, 1700)
+      return animate(this.hat, [
+        { transform: place(0, 0), easing: "cubic-bezier(.1, .6, .4, 1)" },
+        { transform: place(side * 14, -170, side * 200), offset: 0.45, easing: "cubic-bezier(.6, 0, .9, .5)" },
+        { transform: place(0, 4, side * 360), offset: 0.9 },
+        { transform: place(0, 0, side * 360) }
+      ], 1700)
+    })
     this.busy = false
     this.lower()
     play("card")
