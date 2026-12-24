@@ -33,5 +33,7 @@ module Joffre
     #
     # config.time_zone = "Central Time (US & Canada)"
     # config.eager_load_paths << Rails.root.join("extras")
+
+    config.x.contact_email = nil
   end
 end

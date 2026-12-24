@@ -134,12 +134,20 @@ class Game < ApplicationRecord
       raise ArgumentError, "Player is not in this game" unless player.game_id == id
       raise ArgumentError, "Not a friend of the owner" unless user&.bot? || replacement_candidates.include?(user)
 
-      waiting = everyone_away?
       hand_over_ownership!(player) if user.bot? && player.owner?
-      players.update_all(voted_to_end: false) if user.bot?
-      player.update!(user:, missed_turns: 0, voted_to_end: false, last_seen_at: nil, cleared_move: 0, seen_move: moves.maximum(:number) || 0, read_message: messages.maximum(:id) || 0)
-      forget_seats
-      start_turn! if waiting || turn_player == player
+      change_seat!(player, user)
+    end
+  end
+
+  def give_up_seat!(user)
+    with_lock do
+      player = seat_for!(user)
+      if other_humans(player).none?
+        destroy!
+      else
+        hand_over_ownership!(player) if player.owner?
+        pending? ? player.destroy! : change_seat!(player, Bot.free_for(self))
+      end
     end
   end
 
@@ -437,6 +445,14 @@ class Game < ApplicationRecord
 
   def other_humans(player)
     players.where.not(id: player.id).joins(:user).merge(User.humans)
+  end
+
+  def change_seat!(player, user)
+    waiting = in_progress? && everyone_away?
+    players.update_all(voted_to_end: false) if user.bot?
+    player.update!(user:, missed_turns: 0, voted_to_end: false, last_seen_at: nil, cleared_move: 0, seen_move: moves.maximum(:number) || 0, read_message: messages.maximum(:id) || 0)
+    forget_seats
+    start_turn! if waiting || turn_player == player
   end
 
   def hand_over_ownership!(player)

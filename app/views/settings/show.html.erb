@@ -32,5 +32,10 @@
     <%= button_to t(".sign_out"), session_path, method: :delete, class: "text-button" %>
   </section>
 
+  <div class="link-list -small">
+    <%= link_to t("pages.privacy.title"), privacy_path %>
+    <%= link_to t("pages.terms.title"), terms_path %>
+  </div>
+
   <%= link_to t(".back"), root_path, class: "button -secondary" %>
 </div>

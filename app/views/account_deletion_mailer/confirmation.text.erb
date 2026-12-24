@@ -1,0 +1,5 @@
+<%= t(".intro", name: @user.name) %>
+
+<%= account_deletion_url(token: @token) %>
+
+<%= t(".expires", minutes: AccountDeletion::LIFETIME.in_minutes.to_i) %> <%= t(".ignore") %>

@@ -22,6 +22,9 @@ Rails.application.routes.draw do
   resources :traces, only: :create
   resource :problem, only: %i[new create]
   resource :account, only: [ :edit, :update ]
+  resource :account_deletion, path: "account/deletion", only: %i[new create show destroy]
+  get "privacy" => "pages#privacy"
+  get "terms" => "pages#terms"
   resource :settings, only: :show
   resource :photo, only: %i[create destroy]
   get "photos/:key" => "photos#show", as: :player_photo
