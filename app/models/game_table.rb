@@ -190,6 +190,15 @@ class GameTable
     bidding? && last_round&.bid_known?
   end
 
+  def last_round_read?
+    deal = game.moves.deal.where(number: ..move&.number.to_i).maximum(:number)
+    deal.present? && you.cleared_move >= deal
+  end
+
+  def seen?
+    move.present? && move.number <= you.seen_move
+  end
+
   def winning_team
     game.winning_team
   end

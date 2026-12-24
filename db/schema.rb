@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_020000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_030000) do
   create_table "bids", force: :cascade do |t|
     t.integer "amount"
     t.datetime "created_at", null: false
@@ -119,6 +119,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_020000) do
     t.integer "seen_move", default: 0, null: false
     t.datetime "last_seen_at"
     t.boolean "hidden", default: false, null: false
+    t.integer "cleared_move", default: 0, null: false
     t.index ["game_id", "user_id"], name: "index_players_on_game_id_and_user_id", unique: true
     t.index ["game_id"], name: "index_players_on_game_id"
     t.index ["user_id"], name: "index_players_on_user_id"

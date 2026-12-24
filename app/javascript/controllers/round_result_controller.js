@@ -1,12 +1,12 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static values = { key: String }
+  static values = { key: String, read: Boolean }
 
   connect() {
     this.preserve = this.preserve.bind(this)
     document.addEventListener("turbo:before-morph-element", this.preserve)
-    this.element.hidden = this.dismissed(this.keyValue)
+    this.element.hidden = this.readValue || this.dismissed(this.keyValue)
   }
 
   disconnect() {
@@ -35,6 +35,7 @@ export default class extends Controller {
     if (newElement?.dataset.controller !== this.identifier) return
 
     const key = newElement.dataset.roundResultKeyValue
-    newElement.hidden = key === this.keyValue ? this.element.hidden : this.dismissed(key)
+    const read = newElement.dataset.roundResultReadValue === "true"
+    newElement.hidden = read || (key === this.keyValue ? this.element.hidden : this.dismissed(key))
   }
 }

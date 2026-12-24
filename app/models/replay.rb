@@ -20,6 +20,10 @@ class Replay
   end
 
   def tables_after(number)
+    all_tables_after([ number, player.seen_move - 1 ].max)
+  end
+
+  def all_tables_after(number)
     past_tables(moves_from(number + 1))
   end
 

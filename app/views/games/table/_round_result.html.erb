@@ -3,7 +3,7 @@
 <% bidder_is_you = summary.bidder == table.you %>
 <% outcome = summary.made? ? "made" : "missed" %>
 <div id="round-result" class="overlay -round" role="dialog" aria-modal="true" aria-labelledby="round-result-title" hidden
-     data-controller="round-result" data-round-result-key-value="joffre:game-<%= table.game.id %>:round-<%= summary.number %>">
+     data-controller="round-result" data-round-result-read-value="<%= table.last_round_read? %>" data-round-result-key-value="joffre:game-<%= table.game.id %>:round-<%= summary.number %>">
   <div class="head">
     <div class="kicker"><%= t("games.round_result.kicker", number: summary.number) %></div>
     <h2 class="title" id="round-result-title"><%= summary.made? ? t("games.round_result.made") : t("games.round_result.set") %></h2>

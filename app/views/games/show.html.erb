@@ -9,5 +9,6 @@
   <% content_for :immersive, true %>
   <% content_for :head, tag.meta(name: "turbo-cache-control", content: "no-preview") %>
   <%= turbo_stream_from @game, id: "game-stream" %>
+  <%= turbo_stream_from Current.player, :sightings, id: "sightings-stream" %>
   <%= render "games/table/table", table: Replay.new(@game, Current.player).opening_table %>
 <% end %>
