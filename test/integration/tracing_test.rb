@@ -55,6 +55,14 @@ class TracingTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "a made-up request id is replaced" do
+    with_traces do
+      get game_url(@game), headers: { "X-Request-Id" => "words-from-someone" }
+      assert_match Tracing::ID, traces.sole["id"]
+      assert_includes response.headers["server-timing"], traces.sole["id"]
+    end
+  end
+
   test "a crash is named and still raised" do
     with_traces do
       assert_raises(RuntimeError) { Tracing.record("job", "Broken") { raise "private words" } }

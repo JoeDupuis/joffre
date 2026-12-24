@@ -29,6 +29,14 @@ class ShipTracesJobTest < ActiveJob::TestCase
     end
   end
 
+  test "works through a backlog a part at a time" do
+    with_traces(**KEYS) do
+      (TraceFile::SENT_AT_ONCE + 1).times { |number| write((10 + number * 5).minutes.ago) }
+      replacing(TraceBucket, :put, ->(*) { }) { ShipTracesJob.perform_now }
+      assert_equal 1, TraceFile.all.size
+    end
+  end
+
   test "without a bucket, keeps 30 days on the server" do
     with_traces do
       write(31.days.ago)

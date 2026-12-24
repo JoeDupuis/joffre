@@ -2,6 +2,7 @@ class TraceFile
   NAME = /\A\d{4}-\d\d-\d\dT\d{4}\.jsonl\z/
   KEPT = 30.days
   MOST_KEPT = 500.megabytes
+  SENT_AT_ONCE = 100
   STILL_WRITING = 1.minute
 
   attr_reader :path
@@ -12,7 +13,7 @@ class TraceFile
     end
 
     def ship_finished
-      finished = all.select(&:finished?)
+      finished = all.select(&:finished?).first(SENT_AT_ONCE)
       finished.each(&:ship!) if TraceBucket.enabled?
     ensure
       prune

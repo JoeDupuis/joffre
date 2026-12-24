@@ -1,6 +1,6 @@
 module ApplicationCable
   class Channel < ActionCable::Channel::Base
-    class_attribute :traced, default: true
+    class_attribute :traced, default: true, instance_accessor: false, instance_predicate: false
 
     def perform_action(data)
       return super unless self.class.traced

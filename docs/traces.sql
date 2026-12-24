@@ -33,12 +33,17 @@ SELECT id, time, kind, name AS inside, span.name, span.detail, span."at", span.m
 FROM (SELECT id, time, kind, name, unnest(spans) AS span FROM traces);
 
 CREATE OR REPLACE TEMP VIEW trips AS
+WITH redirects AS (
+  SELECT turbo, "user", arg_min(name, time) AS name, arg_min(id, time) AS id, sum(ms) AS ms, sum(sql_ms) AS sql_ms
+  FROM traces WHERE kind = 'request' AND turbo IS NOT NULL AND status BETWEEN 300 AND 399
+  GROUP BY turbo, "user"
+)
 SELECT
   phone.time, phone."user", phone.game, phone.device, phone.release, phone.tap, phone.tap_ms, phone.path,
   coalesce(form.name, server.name) AS name,
   phone.ms AS phone_ms, server.ms + coalesce(form.ms, 0) AS server_ms, phone.ms - server.ms - coalesce(form.ms, 0) AS network_ms,
   server.sql_ms + coalesce(form.sql_ms, 0) AS sql_ms, server.id, form.id AS form_id
 FROM traces phone
-JOIN traces server ON server.kind = 'request' AND server.id = phone.id
-LEFT JOIN traces form ON form.kind = 'request' AND phone.redirect_ms IS NOT NULL AND form.turbo = server.turbo AND form.status BETWEEN 300 AND 399
+JOIN traces server ON server.kind = 'request' AND server.id = phone.id AND server."user" IS NOT DISTINCT FROM phone."user"
+LEFT JOIN redirects form ON phone.redirect_ms IS NOT NULL AND form.turbo = server.turbo AND form."user" IS NOT DISTINCT FROM phone."user"
 WHERE phone.kind = 'browser' AND phone.name IN ('request', 'page');

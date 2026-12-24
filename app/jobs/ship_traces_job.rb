@@ -3,6 +3,7 @@ class ShipTracesJob < ApplicationJob
   TOLD_AFTER = 1.hour
 
   queue_as :default
+  limits_concurrency to: 1, key: "traces", duration: 15.minutes, on_conflict: :discard
 
   def perform
     TraceFile.ship_finished

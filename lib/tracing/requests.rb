@@ -1,7 +1,6 @@
 module Tracing
   class Requests
     SKIPPED = %r{\A/(?:up|cable|traces)(?:[/.]|\z)}
-    TURBO_ID = /\A[\w-]{1,60}\z/
 
     def initialize(app)
       @app = app
@@ -11,7 +10,7 @@ module Tracing
       return @app.call(env) if !Tracing.on? || env["PATH_INFO"].match?(SKIPPED)
 
       request = ActionDispatch::Request.new(env)
-      Tracing.record("request", id: request.request_id) do |trace|
+      Tracing.record("request", id: request.request_id.to_s[ID] || SecureRandom.uuid) do |trace|
         status, headers, body = @app.call(env)
         Tracing.safely { describe(trace, request, status) }
         Tracing.safely { name_for_browser(headers, trace[:id]) }
@@ -31,7 +30,7 @@ module Tracing
       trace[:user] = Current.session&.user_id
       trace[:device] = ErrorEvent.device_from(request.user_agent)
       trace[:format] = request.format&.symbol
-      trace[:turbo] = request.headers["X-Turbo-Request-Id"].to_s[TURBO_ID]
+      trace[:turbo] = request.headers["X-Turbo-Request-Id"].to_s[ID]
       trace[:prefetch] = true if request.headers["X-Sec-Purpose"] == "prefetch"
     end
 

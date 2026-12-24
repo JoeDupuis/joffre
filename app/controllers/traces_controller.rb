@@ -1,6 +1,7 @@
 class TracesController < ApplicationController
   SIZE_LIMIT = 64.kilobytes
 
+  wrap_parameters false
   allow_unauthenticated_access
   skip_forgery_protection
   before_action :require_player

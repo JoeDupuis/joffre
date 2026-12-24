@@ -2,7 +2,9 @@ class BrowserTrace
   NAMES = %w[ request page visit tap freeze ].freeze
   NUMBERS = %w[ ms connect_ms wait_ms download_ms redirect_ms shown_ms ready_ms tap_ms status bytes ].freeze
   SHARED = { release: /\A[\w.-]{1,60}\z/, screen: /\A\d{1,5}x\d{1,5}( installed)?\z/, network: /\A(slow-)?[2-5]g\z/ }.freeze
-  ID = /\A[\w-]{1,100}\z/
+  PATH = %r{\A(?:/|https?://)\S*\z}
+  ACTION = /[\w.:@+-]*(?:->)?[\w-]+#\w+(?::!?\w+)*/
+  TAP = /\A[a-z][\w-]*(?:#[\w-]+)?(?:\.[\w-]+)*(?: \[#{ACTION}(?:\s+#{ACTION})*\])?(?: to \S+)?(?: in form \S+)?\z/
   MOST_ROWS = 100
   LARGEST = 1.day.in_milliseconds
   PATH_PART = %r{(?<=/)[^/\s]+}
@@ -30,10 +32,10 @@ class BrowserTrace
   def fields
     {
       time: (number("ago") || 0).fdiv(1000).seconds.ago,
-      id: @row["id"].to_s[ID],
-      path: text("path"),
+      id: @row["id"].to_s[Tracing::ID],
+      path: text("path", PATH),
       game: Tracing.game_in(@row["path"]),
-      tap: text("tap"),
+      tap: text("tap", TAP),
       **NUMBERS.to_h { |name| [ name.to_sym, number(name) ] }
     }
   end
@@ -45,7 +47,7 @@ class BrowserTrace
     value.clamp(0, LARGEST).round(1) if value.is_a?(Numeric)
   end
 
-  def text(name)
-    self.class.clean(@row[name]) if @row[name].is_a?(String)
+  def text(name, shape)
+    self.class.clean(@row[name]) if @row[name].is_a?(String) && @row[name].squish.match?(shape)
   end
 end

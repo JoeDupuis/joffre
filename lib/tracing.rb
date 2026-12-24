@@ -6,6 +6,7 @@ require "tracing/outside_calls"
 require "tracing/spans"
 
 module Tracing
+  ID = /\A\h{8}(?:-\h{4}){3}-\h{12}\z/
   GAME_PAGE = %r{\A/games/(\d{1,18})(?!\d)}
 
   class << self
