@@ -460,6 +460,30 @@ class CallTest < ApplicationSystemTestCase
     end
   end
 
+  test "an iPhone switches its sound to recording before asking for the microphone" do
+    on(@you) do
+      open_game(@you)
+      act_like_an_iphone
+      join_call
+      assert_equal "play-and-record", evaluate_script("navigator.audioSession.type")
+      click_on "Hang up"
+      assert_button "Join"
+      assert_equal "ambient", evaluate_script("navigator.audioSession.type")
+    end
+  end
+
+  test "an iPhone goes back to its usual sound when the call can't start" do
+    on(@you) do
+      open_game(@you)
+      act_like_an_iphone
+      execute_script "window.fetch = () => Promise.reject(new TypeError('offline'))"
+      find(".chat-button").click
+      click_on "Join"
+      assert_text "The call didn't start"
+      assert_equal "ambient", evaluate_script("navigator.audioSession.type")
+    end
+  end
+
   test "says what to do when the microphone is refused" do
     on(@you) do
       open_game(@you)
@@ -504,6 +528,18 @@ class CallTest < ApplicationSystemTestCase
 
   def in_call?
     evaluate_async_script("import('call').then(({ state }) => arguments[0](state().inCall))")
+  end
+
+  def act_like_an_iphone
+    execute_script <<~JS
+      const ask = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices)
+      Object.defineProperty(navigator, "audioSession", { value: { type: "ambient" }, configurable: true })
+      navigator.mediaDevices.getUserMedia = (...args) => {
+        if ([ "auto", "play-and-record" ].includes(navigator.audioSession.type)) return ask(...args)
+
+        return Promise.reject(new DOMException("AudioSession category is not compatible with audio capture.", "InvalidStateError"))
+      }
+    JS
   end
 
   def hold_microphone

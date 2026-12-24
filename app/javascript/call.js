@@ -131,12 +131,12 @@ export async function join() {
   lost = null
   changed()
   const borrowed = microphone
-  const asking = borrowed ? Promise.resolve(borrowed) : navigator.mediaDevices.getUserMedia(VOICE)
+  const asking = borrowed ? Promise.resolve(borrowed) : askForMicrophone()
   const giveBack = (stream) => stream !== microphone && silence(stream)
   asking.then((stream) => attempt !== mine && giveBack(stream), () => {})
   try {
     let [ stream, details ] = await Promise.all([ asking, fetchCall(room.url) ])
-    if (borrowed && !microphone && attempt === mine) stream = await navigator.mediaDevices.getUserMedia(VOICE)
+    if (borrowed && !microphone && attempt === mine) stream = await askForMicrophone()
     if (attempt !== mine) return giveBack(stream)
 
     if (call) endCall()
@@ -147,7 +147,6 @@ export async function join() {
       muted = false
       use(stream)
     }
-    soundSession("play-and-record")
     timers = [ setInterval(announce, HEARTBEAT), setInterval(listen, LISTEN_EVERY) ]
     announce()
     signal(room, "ask")
@@ -156,6 +155,7 @@ export async function join() {
     if (attempt === mine) fail(room, [ "NotAllowedError", "SecurityError" ].includes(error.name) ? "refused" : "failed", error)
   } finally {
     if (attempt === mine) attempt = null
+    if (!microphone && !attempt) soundSession("ambient")
     tidy()
     changed()
   }
@@ -203,7 +203,7 @@ function hangUp() {
   const stream = microphone
   microphone = null
   silence(stream)
-  soundSession("ambient")
+  if (!attempt) soundSession("ambient")
   tidy()
   changed()
 }
@@ -228,12 +228,17 @@ function use(stream) {
   })
 }
 
+function askForMicrophone() {
+  soundSession("play-and-record")
+  return navigator.mediaDevices.getUserMedia(VOICE)
+}
+
 async function takeMicrophoneBack() {
   if (!microphone || document.hidden || microphone.getAudioTracks().some((track) => track.readyState === "live")) return
 
   const silent = microphone
   try {
-    const stream = await navigator.mediaDevices.getUserMedia(VOICE)
+    const stream = await askForMicrophone()
     if (microphone !== silent) return silence(stream)
 
     use(stream)
