@@ -9,6 +9,15 @@ self.addEventListener("push", (event) => {
   event.waitUntil(self.registration.showNotification(title, options))
 })
 
+function visit(client, path) {
+  return new Promise((resolve) => {
+    const { port1, port2 } = new MessageChannel()
+    port1.onmessage = () => resolve(true)
+    setTimeout(resolve, 1000, false)
+    client.postMessage({ visit: path }, [ port2 ])
+  })
+}
+
 self.addEventListener("notificationclick", (event) => {
   event.notification.close()
   const path = event.notification.data?.path || "/"
@@ -21,6 +30,9 @@ self.addEventListener("notificationclick", (event) => {
     const other = windows.find((client) => "navigate" in client)
     if (other) {
       try {
+        const focused = await other.focus()
+        if (await visit(focused, path)) return
+
         const navigated = await other.navigate(path)
         return (navigated || other).focus()
       } catch {}

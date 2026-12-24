@@ -142,6 +142,80 @@ class CallTest < ApplicationSystemTestCase
     on(@left) { assert_no_selector ".seat[data-call]" }
   end
 
+  test "going back to the call's table cancels a move to another table" do
+    other = create_game(@you.user, "Other table")
+    on(@you) do
+      open_game(@you)
+      join_call
+      visit_softly game_path(other)
+      hold_requests
+      click_on "Join"
+      find(".call-bar .back").click
+      assert_selector ".table-app.-in-call"
+      execute_script "window.answer()"
+      sleep 0.5
+      assert_selector ".table-app.-in-call"
+      assert_no_selector ".call-bar"
+    end
+  end
+
+  test "hanging up cancels a move to another table without an error" do
+    other = create_game(@you.user, "Other table")
+    on(@you) do
+      open_game(@you)
+      join_call
+      visit_softly game_path(other)
+      hold_requests
+      click_on "Join"
+      find(".call-bar .leave").click
+      execute_script "window.answer()"
+      sleep 0.5
+      assert_no_text "The call didn't start"
+      assert_button "Join"
+      assert_not in_call?
+    end
+  end
+
+  test "a muted player stays muted at another table" do
+    other = create_game(@you.user, "Other table")
+    on(@you) do
+      open_game(@you)
+      join_call
+      visit_softly game_path(other)
+      find(".call-bar .mute").click
+      click_on "Join"
+      assert_selector ".game-page.-in-call .voice-box .mute.-off"
+    end
+  end
+
+  test "a call with only bots can be hung up at the table" do
+    @players.without(@you).each { |player| @game.replace_player!(player, Bot.free_for(@game)) }
+    on(@you) do
+      open_game(@you)
+      assert_no_selector ".chat-button"
+      execute_script "import('call').then(({ join }) => join())"
+      find(".chat-button").click
+      click_on "Hang up"
+      assert_no_selector ".table-app.-in-call"
+    end
+  end
+
+  test "opening a game from an alert keeps the call" do
+    on(@you) do
+      open_game(@you)
+      join_call
+      go_to_games
+      execute_script <<~JS
+        const { port1, port2 } = new MessageChannel()
+        port1.onmessage = ({ data }) => window.told = data
+        navigator.serviceWorker.dispatchEvent(new MessageEvent("message", { data: { visit: "#{game_path(games(:bidding_game))}" }, ports: [ port2 ] }))
+      JS
+      assert_current_path game_path(games(:bidding_game))
+      assert_selector ".call-bar"
+      assert_equal "visiting", evaluate_script("window.told")
+    end
+  end
+
   test "signing out ends the call" do
     on(@you) do
       open_game(@you)
@@ -435,6 +509,14 @@ class CallTest < ApplicationSystemTestCase
       const ask = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices)
       const allowed = new Promise((resolve) => window.allow = resolve)
       navigator.mediaDevices.getUserMedia = (...args) => window.asking = allowed.then(() => ask(...args))
+    JS
+  end
+
+  def hold_requests
+    execute_script <<~JS
+      const send = window.fetch
+      const allowed = new Promise((resolve) => window.answer = resolve)
+      window.fetch = (...args) => String(args[0]).endsWith("/call") ? allowed.then(() => send(...args)) : send(...args)
     JS
   end
 

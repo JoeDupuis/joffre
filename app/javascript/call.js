@@ -55,6 +55,7 @@ export function watch(table) {
   Object.assign(room, table)
   shown = table
   onScreen = room
+  if (room === call) attempt = null
   if (lost?.game === room.game) lost = null
   tidy()
   if (wasAskedToStart(room)) join()
@@ -133,17 +134,18 @@ export async function join() {
   const asking = borrowed ? Promise.resolve(borrowed) : navigator.mediaDevices.getUserMedia(VOICE)
   const giveBack = (stream) => stream !== microphone && silence(stream)
   try {
-    const [ stream, details ] = await Promise.all([ asking, fetchCall(room.url) ])
+    let [ stream, details ] = await Promise.all([ asking, fetchCall(room.url) ])
+    if (borrowed && !microphone && attempt === mine) stream = await navigator.mediaDevices.getUserMedia(VOICE)
     if (attempt !== mine) return giveBack(stream)
-    if (borrowed && !microphone) throw new Error("The microphone was let go")
 
     if (call) endCall()
     call = room
     iceServers = details.ice_servers
     joinedAt = details.now
-    muted = false
-    if (borrowed) microphone.getAudioTracks().forEach((track) => { track.enabled = true })
-    else use(stream)
+    if (!microphone) {
+      muted = false
+      use(stream)
+    }
     soundSession("play-and-record")
     timers = [ setInterval(announce, HEARTBEAT), setInterval(listen, LISTEN_EVERY) ]
     announce()
@@ -159,6 +161,7 @@ export async function join() {
 }
 
 export function leave() {
+  attempt = null
   if (call) hangUp()
 }
 

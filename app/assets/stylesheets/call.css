@@ -137,6 +137,10 @@
   }
 }
 
+.table-app.-in-call .chat-button[hidden] {
+  display: grid !important;
+}
+
 .voice-box[hidden] {
   display: none;
 }
@@ -156,7 +160,7 @@
 
   position: sticky;
   top: 0;
-  z-index: 40;
+  z-index: calc(var(--z-dropdown) + 11);
   box-sizing: border-box;
   height: var(--call-bar);
   display: flex;
