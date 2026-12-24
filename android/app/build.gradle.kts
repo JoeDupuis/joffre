@@ -43,7 +43,6 @@ android {
         }
         create("trial") {
             initWith(getByName("release"))
-            applicationIdSuffix = ".trial"
             versionNameSuffix = "-trial"
             signingConfig = signingConfigs.getByName("trial")
             resValue("string", "app_name", "Joffre trial")
@@ -59,6 +58,12 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+androidComponents {
+    onVariants(selector().withBuildType("trial")) { variant ->
+        variant.applicationId.set("io.dupuis.joffre.trial")
     }
 }
 
