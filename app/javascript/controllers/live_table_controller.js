@@ -606,7 +606,7 @@ export default class extends Controller {
   }
 
   get chatting() {
-    return this.element.querySelector(".stage").inert || Boolean(this.element.querySelector(".chat .field")?.value.trim())
+    return this.element.classList.contains("-in-call") || this.element.querySelector(".stage").inert || Boolean(this.element.querySelector(".chat .field")?.value.trim())
   }
 
   get menuOpen() {

@@ -105,7 +105,7 @@ function wake() {
   if (!soundsOn() || !window.AudioContext) return
 
   if (!context) {
-    if (navigator.audioSession) navigator.audioSession.type = "ambient"
+    if (navigator.audioSession && navigator.audioSession.type !== "play-and-record") navigator.audioSession.type = "ambient"
     context = new AudioContext({ latencyHint: "interactive" })
   }
   if (context.state !== "running") context.resume().catch(() => {})

@@ -53,6 +53,21 @@ export default class extends Controller {
     else this.retryTimer = setTimeout(() => this.sync(), CONNECTION_WAIT)
   }
 
+  logTargetConnected(log) {
+    this.logSize?.disconnect()
+    this.followEnd = true
+    this.logSize = new ResizeObserver(() => this.followEnd && this.scrollToEnd())
+    this.logSize.observe(log)
+  }
+
+  logTargetDisconnected(log) {
+    this.logSize?.unobserve(log)
+  }
+
+  scrolled() {
+    this.followEnd = this.atEnd
+  }
+
   panelTargetConnected(panel) {
     if (!this.listeners || !this.listening) return
     const old = this.panelTargets.filter((other) => other !== panel)
@@ -75,6 +90,7 @@ export default class extends Controller {
     this.observer.disconnect()
     clearTimeout(this.retryTimer)
     clearTimeout(this.waitingTimer)
+    this.logSize?.disconnect()
     this.removeBubbles()
   }
 
@@ -119,10 +135,8 @@ export default class extends Controller {
     const view = window.visualViewport
     if (!view || view.scale > 1.01) return
 
-    const atEnd = this.atEnd
     const covered = Math.max(0, window.innerHeight - view.height - view.offsetTop)
     this.panelTarget.style.setProperty("--keyboard", `${covered}px`)
-    if (atEnd) this.scrollToEnd()
   }
 
   get isOpen() {

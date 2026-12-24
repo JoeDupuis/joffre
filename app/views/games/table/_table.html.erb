@@ -1,7 +1,6 @@
-<div class="table-app" data-controller="table live-table presence chat" data-presence-game-value="<%= table.game.id %>"
+<div class="table-app" data-controller="table live-table presence chat call" data-presence-game-value="<%= table.game.id %>"
      data-action="keydown.esc@window->table#closeMenu round-result:dismissed->live-table#resultRead"
-     data-chat-url-value="<%= game_messages_path(table.game) %>"
-     data-chat-reading-url-value="<%= game_message_reading_path(table.game) %>"
+     <%= tag.attributes(data: chat_data(table.game)) %>
      data-live-table-moves-url-value="<%= game_moves_path(table.game) %>"
      data-live-table-sighting-url-value="<%= game_sighting_path(table.game) %>"
      data-live-table-pace-value="<%= Rails.configuration.x.table_pace %>"
@@ -18,6 +17,10 @@
 
     <div class="handbar">
       <%= render "games/table/panel", table: %>
+      <button type="button" class="mic-button" data-call-target="mute" data-action="call#mute" hidden>
+        <%= render "games/calls/mic" %>
+        <span class="label"></span>
+      </button>
       <%= tag.button type: "button", class: "chat-button", hidden: !TableTalk.new(table.game, table.you).open?, aria: { label: t("games.messages.title") }, data: { chat_target: "opener", action: "chat#open" } do %>
         <%= render "games/messages/icon" %>
         <span class="count-badge" data-chat-target="count" hidden></span>

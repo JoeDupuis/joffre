@@ -1,5 +1,16 @@
 en:
   games:
+    call:
+      title: "Voice call"
+      nobody: "For everyone at the table"
+      alone: "Waiting for the others to join"
+      names: "In the call: %{names}"
+      join: "Join"
+      leave: "Leave"
+      open: "Mic on"
+      muted: "Muted"
+      refused: "Joffre can't use your microphone. Allow it in your browser's settings, then try again."
+      failed: "The call didn't start. Check your connection and microphone, then try again."
     messages:
       title: "Table talk"
       everyone: "Everyone at the table sees this"

@@ -3,7 +3,7 @@
 <% if @game.pending? %>
   <%= turbo_stream_from @game, id: "game-stream", data: { controller: "live-refresh" } %>
   <%= turbo_stream_from Current.player, :sightings, id: "sightings-stream" if Current.player %>
-  <%= tag.div class: "game-page", id: "game-lobby", data: (chat_data(@game) if Current.player) do %>
+  <%= tag.div class: "game-page", id: "game-lobby", data: ({ controller: "chat call", **chat_data(@game) } if Current.player) do %>
     <%= render "lobby" %>
     <%= render "games/messages/panel", game: @game if Current.player %>
   <% end %>

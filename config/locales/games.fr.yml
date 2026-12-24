@@ -1,5 +1,16 @@
 fr:
   games:
+    call:
+      title: "Appel vocal"
+      nobody: "Pour toute la table"
+      alone: "En attente des autres joueurs"
+      names: "Dans l’appel : %{names}"
+      join: "Rejoindre"
+      leave: "Quitter"
+      open: "Micro"
+      muted: "Muet"
+      refused: "Joffre n’a pas accès à votre micro. Autorisez-le dans les réglages du navigateur, puis réessayez."
+      failed: "L’appel n’a pas démarré. Vérifiez votre connexion et votre micro, puis réessayez."
     messages:
       title: "La table"
       everyone: "Tout le monde à la table lit ceci"
