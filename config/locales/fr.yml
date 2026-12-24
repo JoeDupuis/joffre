@@ -130,7 +130,7 @@ fr:
         one: "Un bot prend votre place dans votre partie en cours, pour que les autres puissent continuer. Dans les parties terminées, le nom d’un bot remplace le vôtre."
         other: "Un bot prend votre place dans vos %{count} parties en cours, pour que les autres puissent continuer. Dans les parties terminées, le nom d’un bot remplace le vôtre."
       any_games: "Un bot prend votre place dans vos parties en cours, pour que les autres puissent continuer. Dans les parties terminées, le nom d’un bot remplace le vôtre."
-      leftovers_html: "Les copies de sauvegarde disparaissent en 14 jours au plus, et les données techniques en 30 jours au plus. Pour en savoir plus : %{privacy}."
+      leftovers_html: "Les copies de sauvegarde disparaissent en 14 jours au plus, et les données techniques en 30 jours au plus. Les signalements sont gardés 90 jours. Pour en savoir plus : %{privacy}."
       forever: "C’est définitif."
     new:
       title: "Supprimer votre compte Joffre"

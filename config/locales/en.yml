@@ -159,7 +159,7 @@ en:
         one: "A bot takes your seat in the game you're playing, so the others can go on. In finished games, a bot's name replaces yours."
         other: "A bot takes your seat in the %{count} games you're playing, so the others can go on. In finished games, a bot's name replaces yours."
       any_games: "A bot takes your seat in any game you're playing, so the others can go on. In finished games, a bot's name replaces yours."
-      leftovers_html: "Backup copies are gone within 14 days, and technical records within 30 days. More in the %{privacy}."
+      leftovers_html: "Backup copies are gone within 14 days, and technical records within 30 days. Reports about a player are kept for 90 days. More in the %{privacy}."
       forever: "This can't be undone."
     new:
       title: "Delete your Joffre account"

@@ -8,11 +8,16 @@
   <li><strong>Chat:</strong> the messages you send at a table stay with that game.</li>
   <li><strong>Turn alerts:</strong> if you turn them on, the address your browser gives us to reach that device.</li>
   <li><strong>Feedback:</strong> what you write to us, with the page you were on, your device and your last few steps.</li>
+  <li><strong>Muting and blocking:</strong> the players you muted or blocked, and whether you hide bad words. We don't tell those players.</li>
 </ul>
 
 <h2>Records for fixing problems</h2>
 <p>To find out why something is slow or broken, we record the pages opened, the buttons tapped, how long things took, the errors, the messages shown and the type of device. Players appear as a number. We don't record your chat messages, what you type or your email address there. If you are signed out, this is sent only when something fails, when you send a form or when you sign in.</p>
 <p>These records and the error reports are deleted after 30 days. The server also keeps its own technical log, which includes network addresses.</p>
+
+<h2>When a player is reported</h2>
+<p>If you report someone, we keep both names, the reason, what you wrote and up to the last 50 chat messages of that table, including those of the other players. Only the people who run Joffre can read the report. We don't tell the person you reported.</p>
+<p>A report is deleted after 90 days. The people who run Joffre also get an email with the names, the reason and what you wrote, which may stay longer.</p>
 
 <h2>Voice calls</h2>
 <p>Calls are never recorded. Sound goes straight between the players' devices when it can, so those devices can see each other's network address. Otherwise it passes through a Cloudflare relay.</p>
@@ -39,6 +44,7 @@
 <h2>Deleting your account</h2>
 <p>You can <%= link_to "delete your account", new_account_deletion_path %> at any time, from Settings, then Edit account. Your name, email address, photo, friends, sign-ins and chat messages are deleted right away. A bot takes your seat in your games, so the other players can go on or keep their scores.</p>
 <p>Copies stay in our nightly backups for up to 14 days. Error reports and technical records, including feedback you sent, are no longer tied to a name and are gone within 30 days. Feedback we already received by email may stay longer.</p>
+<p>If you were part of a report, it keeps your name and the messages copied into it until its 90 days are over.</p>
 
 <h2>Children</h2>
 <p>Players under 14 need a parent's permission.</p>
