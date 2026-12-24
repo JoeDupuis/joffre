@@ -1,0 +1,39 @@
+<% content_for :level, @game ? "2" : "3" %>
+<% content_for :title, @person.name %>
+<div class="container -narrow person-page">
+  <header class="who">
+    <%= avatar(@person) %>
+    <h1 class="name" dir="auto"><%= @person.name %></h1>
+  </header>
+
+  <% if @silence %>
+    <p class="state"><%= t(@silence.blocked? ? ".blocked" : ".muted") %></p>
+  <% end %>
+
+  <section class="settings-panel">
+    <% if @silence&.blocked? %>
+      <div class="choice">
+        <%= button_to t(".unblock"), person_block_path(@person, game_id: @game&.id), method: :delete, class: "button -secondary" %>
+      </div>
+    <% else %>
+      <div class="choice">
+        <% if @silence %>
+          <%= button_to t(".unmute"), person_mute_path(@person, game_id: @game&.id), method: :delete, class: "button -secondary" %>
+        <% else %>
+          <%= button_to t(".mute"), person_mute_path(@person, game_id: @game&.id), class: "button -secondary" %>
+          <p class="hint"><%= t(".mute_hint") %></p>
+        <% end %>
+      </div>
+      <div class="choice">
+        <%= button_to t(".block"), person_block_path(@person, game_id: @game&.id), class: "button -secondary", data: { turbo_confirm: t(".block_confirm", name: @person.name) } %>
+        <p class="hint"><%= t(".block_hint") %></p>
+      </div>
+    <% end %>
+    <div class="choice">
+      <%= link_to t(".report"), new_person_report_path(@person, game_id: @game&.id), class: "button -danger" %>
+      <p class="hint"><%= t(".report_hint") %></p>
+    </div>
+  </section>
+
+  <%= link_to t(@game ? ".back_to_game" : ".back_to_friends"), back_from_person, class: "button -secondary" %>
+</div>

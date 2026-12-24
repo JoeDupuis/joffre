@@ -1,4 +1,76 @@
 fr:
+  people:
+    show:
+      about: "À propos de %{name}"
+      at_the_table: "Joueurs à cette table"
+      at_the_table_hint: "Choisissez quelqu’un à mettre en sourdine, à bloquer ou à signaler."
+      muted: "En sourdine : vous ne voyez pas ses messages et ne l’entendez pas pendant les appels."
+      blocked: "Joueur bloqué : vous ne voyez pas ses messages, ne l’entendez pas pendant les appels, et les nouvelles parties ne vous placeront pas ensemble."
+      mute: "Mettre en sourdine"
+      mute_hint: "Vous ne verrez plus ses messages et ne l’entendrez plus pendant les appels. Cette personne n’en est pas avisée."
+      unmute: "Retirer la sourdine"
+      block: "Bloquer"
+      block_hint: "Vous ne verrez plus ses messages et ne l’entendrez plus, vous ne serez plus amis, et les nouvelles parties ne vous placeront plus ensemble. Une partie déjà commencée continue. Cette personne n’en est pas avisée."
+      block_confirm: "Bloquer %{name}?"
+      unblock: "Débloquer"
+      report: "Signaler"
+      report_hint: "Parlez-nous d’insultes, de menaces, d’un nom ou d’une photo choquante, ou de tricherie."
+      back_to_game: "Retour à la partie"
+      back_to_friends: "Retour aux amis"
+    silenced:
+      muted: "En sourdine"
+      blocked: "Bloqué"
+    mutes:
+      create:
+        success: "Vous avez mis %{name} en sourdine."
+      destroy:
+        success: "Vous avez retiré la sourdine de %{name}."
+    blocks:
+      create:
+        success: "Vous avez bloqué %{name}."
+      destroy:
+        success: "Vous avez débloqué %{name}."
+    reports:
+      new:
+        title: "Signaler %{name}"
+        reason: "De quoi s’agit-il?"
+        details: "Que s’est-il passé? (facultatif)"
+        sent_along: "Les messages de votre partie ensemble sont envoyés avec le signalement, pour que nous puissions voir ce qui s’est dit. Nous gardons les signalements 90 jours. Cette personne n’en est pas avisée."
+        block_too: "Bloquer aussi %{name}"
+        submit: "Envoyer le signalement"
+        back: "Annuler"
+      create:
+        success: "Merci. Votre signalement est bien reçu et nous allons l’examiner."
+  player_reports:
+    reasons:
+      messages: "Messages blessants ou menaçants"
+      voice: "Propos blessants pendant un appel"
+      name_or_photo: "Nom ou photo choquante"
+      unfair_play: "Tricherie ou partie gâchée"
+      something_else: "Autre chose"
+    index:
+      title: "Joueurs signalés"
+      empty: "Aucun signalement."
+      by: "Signalé par %{name}, %{time}"
+      game: "Partie : %{name}"
+      email: "Courriel : %{email}"
+      no_account: "Ce compte n’existe plus."
+      no_messages: "Aucun message dans cette partie."
+      messages: "Messages de la table (%{count})"
+      handled: "Traité"
+      mark_handled: "Marquer comme traité"
+      reopen: "Rouvrir"
+    update:
+      success: "Signalement mis à jour."
+  player_report_mailer:
+    alert:
+      by: "Signalé par %{name}"
+      open: "Voir les signalements"
+  word_filters:
+    label: "Cacher les gros mots"
+    hint: "Les remplace par des étoiles dans les messages, pour vous seulement."
+    "on": "Oui"
+    "off": "Non"
   problems:
     new:
       title: "Un problème?"
@@ -160,6 +232,8 @@ fr:
       models:
         user:
           attributes:
+            name:
+              bad_words: "ne peut pas contenir de mots choquants"
             base:
               current_password: "Le mot de passe actuel est requis pour changer le courriel ou le mot de passe"
               sign_in_again: "Par sécurité, déconnectez-vous et reconnectez-vous, puis faites ce changement aussitôt"
@@ -173,6 +247,7 @@ fr:
               invalid_code: "introuvable : vérifiez le code"
               full: "est complète"
               started: "a déjà commencé"
+              closed_to_you: "ne vous est pas ouverte. Parlez-en à la personne qui vous a invité."
         friendship:
           attributes:
             friend_id:
@@ -207,6 +282,8 @@ fr:
     update:
       failure: "Impossible de changer la langue."
   notifications:
+    player_report:
+      title: "Signalement : %{name}"
     error:
       title: "Un problème est survenu dans Joffre"
       feedback: "%{name} signale un problème"
@@ -276,6 +353,7 @@ fr:
       unreadable: "Impossible d’ouvrir cette photo. Essayez-en une autre."
   settings:
     show:
+      silenced: "Joueurs en sourdine ou bloqués"
       title: "Réglages"
       account: "Compte"
       signed_in_as: "Vous êtes connecté en tant que %{email}"
@@ -404,6 +482,7 @@ fr:
     create:
       now_friends: "Vous êtes maintenant ami avec %{name}"
       not_played_with: "Impossible d’ajouter cette personne. Vous êtes peut-être déjà amis, ou une demande est en attente."
+      blocked: "Vous avez bloqué %{name}. Débloquez cette personne avant de lui envoyer une demande d’ami."
       rate_limited: "Trop de demandes envoyées. Attendez un peu avant d’en envoyer d’autres."
       blank: "Entrez une adresse courriel ou un code d’ami."
       not_found: "Aucun utilisateur avec ce courriel ou ce code d’ami."

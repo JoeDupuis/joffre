@@ -116,6 +116,48 @@ class ChatTest < ApplicationSystemTestCase
     end
   end
 
+  test "muting someone from their seat hides what they wrote" do
+    @game.messages.create!(user: @partner.user, body: "Old news")
+    on(:phone) do
+      open_game(@you)
+      find(".chat-button").click
+      assert_selector ".message", text: "Old news"
+    end
+    on(:you) do
+      open_game(@you)
+      find(".seat.-partner .about").click(x: 12, y: 20)
+      assert_selector "h1", text: @partner.user.name
+      click_on "Mute"
+      assert_text "#{@partner.user.name} is muted."
+      click_on "Back to the game"
+      assert_selector ".table-app"
+    end
+    on(:phone) { assert_no_selector ".message", text: "Old news" }
+
+    @game.messages.create!(user: @partner.user, body: "Hear me")
+    @game.messages.create!(user: @others.first.user, body: "Hello")
+
+    on(:you) do
+      assert_selector ".chat-button .count-badge", text: "1"
+      find(".chat-button").click
+      assert_selector ".message", count: 1, text: "Hello"
+    end
+  end
+
+  test "switching the word filter off at the table shows the words" do
+    @game.messages.create!(user: @partner.user, body: "oh shit")
+    on(:you) do
+      open_game(@you)
+      find(".chat-button").click
+      assert_selector ".message .text", text: "oh s***"
+      find(".chat .close").click
+      find(".topbar .icon-button").click
+      within("#table-menu .word-filter") { click_on "Off" }
+      assert_selector ".message .text", text: "oh shit", visible: :all
+      assert_selector ".chat", count: 1, visible: :all
+    end
+  end
+
   private
 
   def on(name, &)

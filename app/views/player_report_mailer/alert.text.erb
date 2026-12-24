@@ -1,0 +1,7 @@
+<%= t("player_reports.reasons.#{@player_report.reason}") %>
+
+<%= @player_report.details %>
+
+<%= t(".by", name: @player_report.reporter_name) %>
+
+<%= t(".open") %>: <%= player_reports_url %>

@@ -2,6 +2,9 @@
 <% bid = table.bid_for(player) if table.bidding? %>
 <div class="seat -<%= seat.position %> <%= table.teammate?(player) ? "-us" : "-them" %> <%= "-active" if table.active_player == player %>" data-player="<%= player.id %>">
   <div class="token">
+    <% unless player.user.bot? %>
+      <%= link_to "", person_path(player.user, game_id: table.game.id), class: "about", draggable: false, aria: { label: t("people.show.about", name: seat_name(player, table)) } %>
+    <% end %>
     <%= avatar(player.user, table.names) do %>
       <% if table.dealer?(player) %>
         <span class="dealer" title="<%= t("games.table.dealer") %>"><%= t("games.table.dealer_mark") %></span>

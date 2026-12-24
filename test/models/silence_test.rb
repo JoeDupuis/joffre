@@ -1,0 +1,98 @@
+require "test_helper"
+
+class SilenceTest < ActiveSupport::TestCase
+  setup do
+    @game = games(:playing_game)
+    @you, @other, @third = @game.ordered_players.map(&:user)
+  end
+
+  test "muting keeps friends, blocking ends friendships, requests and invitations" do
+    you, friend = users(:one), users(:two)
+    friendships(:one).accept!
+    you.silence!(friend)
+    assert_includes you.reload.all_friends, friend
+
+    you.silence!(friend, blocked: true)
+    assert_equal 1, you.silences.count
+    assert you.blocks?(friend)
+    assert_empty you.reload.all_friends
+    assert_empty friend.reload.all_friends
+  end
+
+  test "muting someone already blocked keeps the block" do
+    @you.silence!(@other, blocked: true)
+    @you.silence!(@other)
+    assert @you.blocks?(@other)
+  end
+
+  test "nobody silences themselves" do
+    assert_raises(ActiveRecord::RecordInvalid) { @you.silence!(@you) }
+  end
+
+  test "a silenced player's messages don't count as unread" do
+    @game.messages.create!(user: @other, body: "Hi")
+    @you.silence!(@other)
+
+    assert_empty Message.unread_by(@you)
+    assert_equal 1, Message.unread_by(@third).count
+  end
+
+  test "a request from someone blocked stays out of sight" do
+    you, stranger = users(:no_friends), users(:stranger_one)
+    you.silence!(stranger, blocked: true)
+    assert stranger.invite(you).persisted?
+
+    assert_empty you.received_friend_requests
+    assert_raises(ArgumentError) { you.invite(stranger) }
+  end
+
+  test "finds games without a block either way" do
+    outsider = users(:no_friends)
+    assert_includes Game.without_blocks_for(outsider), @game
+
+    outsider.silence!(@you)
+    assert_includes Game.without_blocks_for(outsider), @game
+    assert_not @game.kept_apart_from?(outsider)
+
+    outsider.silence!(@you, blocked: true)
+    assert_not_includes Game.without_blocks_for(outsider), @game
+    assert @game.kept_apart_from?(outsider)
+
+    outsider.silences.destroy_all
+    @you.silence!(outsider, blocked: true)
+    assert_not_includes Game.without_blocks_for(outsider), @game
+    assert @game.kept_apart_from?(outsider)
+  end
+
+  test "someone blocked can't join, but the one who blocked can" do
+    host, guest = users(:one), users(:stranger_one)
+    game = Game.create!(name: "Friday")
+    game.players.create!(user: host, owner: true)
+
+    guest.silence!(host, blocked: true)
+    assert game.players.build(user: guest).valid?
+
+    guest.silences.destroy_all
+    host.silence!(guest, blocked: true)
+    assert_not game.players.build(user: guest).valid?
+  end
+
+  test "a rematch leaves out the player its host blocked" do
+    @game.update_columns(status: Game.statuses[:done])
+    @you.silence!(@other, blocked: true)
+
+    rematch = @game.rematch!(@you)
+
+    assert_equal 3, rematch.players.count
+    assert_not_includes rematch.users, @other
+    assert_equal @you, rematch.owner
+  end
+
+  test "disappears with either account" do
+    person = User.create!(name: "Gone", email_address: "gone@example.com", password: "password")
+    @you.silence!(person)
+    person.silence!(@other)
+
+    assert_difference("Silence.count", -2) { person.destroy! }
+  end
+end

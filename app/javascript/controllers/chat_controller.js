@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
+import { hush } from "call"
 import { play } from "sounds"
 
 const REQUEST_TIMEOUT = 15000
@@ -205,6 +206,8 @@ export default class extends Controller {
     this.openerTargets.forEach((opener) => opener.hidden = template.dataset.open !== "true")
     this.read = Math.max(first ? 0 : this.read, Number(template.dataset.read))
 
+    this.hideSilenced(JSON.parse(template.dataset.silenced))
+
     const added = Array.from(template.content.children).filter((item) => !document.getElementById(item.id))
     added.forEach((item) => this.insert(item))
     this.mark()
@@ -216,6 +219,22 @@ export default class extends Controller {
     this.markRead()
     this.showCount()
     this.removeReadBubbles()
+  }
+
+  hideSilenced(users) {
+    hush(users)
+    const hidden = this.messages.filter((message) => users.includes(Number(message.dataset.user)))
+    if (hidden.length === 0) return
+
+    hidden.forEach((message) => {
+      this.behindElement?.querySelectorAll(`.chat-bubble[data-id="${message.dataset.id}"]`).forEach((bubble) => bubble.remove())
+      message.remove()
+    })
+    this.waiting = this.waiting.filter((message) => !hidden.includes(message))
+  }
+
+  get behindElement() {
+    return this.hasBehindTarget ? this.behindTarget : null
   }
 
   insert(item) {

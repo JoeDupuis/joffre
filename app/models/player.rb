@@ -16,6 +16,7 @@ class Player < ApplicationRecord
   validates :dealer, uniqueness: { scope: :game_id, if: :dealer?, message: :dealer_taken }
   validate :game_not_full, on: :create
   validate :game_not_started, on: :create
+  validate :not_blocked_at_the_table, on: :create
 
   before_create :assign_team
   after_create :use_up_invitation
@@ -108,6 +109,12 @@ class Player < ApplicationRecord
     return unless game
 
     errors.add(:game, :full) if game.players.count >= 4
+  end
+
+  def not_blocked_at_the_table
+    return unless game && user
+
+    errors.add(:game, :closed_to_you) if Silence.blocked.exists?(user_id: game.players.select(:user_id), other_id: user_id)
   end
 
   def game_not_started

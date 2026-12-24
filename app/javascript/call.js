@@ -26,6 +26,7 @@ let lost = null
 let microphone = null
 let iceServers = null
 let muted = false
+let silenced = new Set()
 let joinedAt = 0
 let timers = []
 
@@ -37,7 +38,7 @@ export function state(room = call) {
     joining: Boolean(attempt && attempt.room === room),
     muted,
     problem: room?.problem,
-    people: room ? others(room).map(({ player, name, muted, talking, link }) => ({ player, name, muted, talking, connected: link?.pc.connectionState === "connected" })) : []
+    people: room ? others(room).map(({ player, name, muted, talking, link }) => ({ player, name, muted, talking, silenced: Boolean(link?.audio.muted), connected: link?.pc.connectionState === "connected" })) : []
   }
 }
 
@@ -179,6 +180,15 @@ export function toggleMute() {
   microphone.getAudioTracks().forEach((track) => { track.enabled = !muted })
   announce()
   changed()
+}
+
+export function hush(users) {
+  silenced = new Set(users)
+  rooms.forEach((room) => room.people.forEach(quieten))
+}
+
+function quieten({ user, link }) {
+  if (link) link.audio.muted = silenced.has(user)
 }
 
 function leaveEverything() {
@@ -397,6 +407,7 @@ function makeLink(person, id) {
   call.early.delete(id)
   link.audio.autoplay = true
   link.audio.playsInline = true
+  quieten(person)
   microphone.getTracks().forEach((track) => pc.addTrack(track, microphone))
 
   pc.addEventListener("icecandidate", ({ candidate }) => candidate && person.link === link && signal(call, "candidate", { to: person.id, link: id, candidate }))
@@ -447,7 +458,7 @@ function listen() {
   call.people.forEach((person) => {
     const receiver = person.link?.pc.getReceivers()[0]
     const level = receiver?.getSynchronizationSources?.()[0]?.audioLevel || 0
-    if (level > TALKING && !person.muted) person.talkedAt = Date.now()
+    if (level > TALKING && !person.muted && !silenced.has(person.user)) person.talkedAt = Date.now()
     const talking = Date.now() - (person.talkedAt || 0) < KEEPS_TALKING
     if (talking !== Boolean(person.talking)) different = true
     person.talking = talking
