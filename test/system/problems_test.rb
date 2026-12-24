@@ -54,6 +54,18 @@ class ProblemsTest < ApplicationSystemTestCase
     assert_equal [ "Request answered 404", "GET /nowhere/1", 1 ], ErrorReport.last.then { |report| [ report.error_class, report.message, report.occurrences ] }
   end
 
+  test "a page that is open when maintenance starts loads again, without a report" do
+    Rails::HealthController.define_method(:announce_maintenance) { response.set_header("X-Joffre-Maintenance", "on") }
+    Rails::HealthController.after_action(:announce_maintenance)
+    execute_script "window.stale = true; fetch('/up')"
+
+    50.times { evaluate_script("window.stale === undefined") ? break : sleep(0.1) }
+    assert_nil evaluate_script("window.stale")
+    assert_equal 0, ErrorReport.count
+  ensure
+    Rails::HealthController.skip_after_action(:announce_maintenance)
+  end
+
   test "a problem that could not be sent goes out on the next page" do
     execute_script <<~JS
       localStorage.setItem("joffre:problems", JSON.stringify([ { at: Date.now() - 90000, name: "Move not sent", message: "/plays", page: "/games/#{@game.id}" } ]))

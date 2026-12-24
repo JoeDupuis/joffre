@@ -28,7 +28,9 @@
             <p class="unread"><%= render "games/messages/icon" %> <%= t("games.messages.unread", count: @unread[game.id]) %></p>
           <% end %>
           <p class="info">
-            <strong><%= t(".code") %></strong> <span class="code"><%= game.game_code %></span>
+            <% unless game.public? %>
+              <strong><%= t(".code") %></strong> <span class="code"><%= game.game_code %></span>
+            <% end %>
             <span class="count"><%= t(".settings", bid: game.minimum_bid, score: game.max_score) %></span>
           </p>
           <% if owner %>

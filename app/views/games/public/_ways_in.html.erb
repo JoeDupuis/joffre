@@ -1,0 +1,10 @@
+<% usual = Game.new %>
+<section class="ways-in">
+  <h2 class="title"><%= t("games.public.ways_in") %></h2>
+  <p class="rules"><%= t("games.public.rules", score: usual.max_score, bid: usual.minimum_bid) %></p>
+  <div class="choices">
+    <% Matchmaking.all.each do |matchmaking| %>
+      <%= render "games/public/way_in", matchmaking: %>
+    <% end %>
+  </div>
+</section>

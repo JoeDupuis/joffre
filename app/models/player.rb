@@ -23,9 +23,13 @@ class Player < ApplicationRecord
   after_create :use_up_invitation
   after_destroy :withdraw_sent_invitations
   after_commit :refresh_game_lists, if: -> { destroyed? || saved_change_to_user_id? }
+  after_commit :refresh_public_tables, if: -> { game&.public? && (destroyed? || saved_change_to_user_id?) }
   after_commit :leave_call, on: %i[ update destroy ], if: -> { destroyed? || saved_change_to_user_id? }
   after_update_commit :refresh_chat, if: :saved_change_to_user_id?
 
+  enum :bots_answer, { proposed: 0, agreed: 1 }
+
+  scope :unanswered, -> { where(bots_answer: nil) }
   scope :owner, -> { where(owner: true) }
   scope :dealer, -> { where(dealer: true) }
   scope :team_one, -> { where(team: 1) }
@@ -45,6 +49,10 @@ class Player < ApplicationRecord
 
   def seen!
     update_columns(last_seen_at: Time.current)
+  end
+
+  def still_waiting!
+    update_columns(waiting_at: Time.current)
   end
 
   def saw!(move:, cleared: 0)
@@ -81,6 +89,10 @@ class Player < ApplicationRecord
   def tell_your_screens
     reload
     Turbo::StreamsChannel.broadcast_action_to(self, :sightings, action: :seen, attributes: { move: seen_move, cleared: cleared_move })
+  end
+
+  def refresh_public_tables
+    broadcast_refresh_later_to(:public_tables)
   end
 
   def leave_call

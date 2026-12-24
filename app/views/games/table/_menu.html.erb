@@ -38,7 +38,13 @@
       <% end %>
     <% end %>
 
-    <%= render "games/table/stuck", table: %>
+    <% if table.game.public? %>
+      <div class="menu-actions">
+        <%= button_to t("games.menu.give_up_seat"), games_player_path(table.you), method: :delete, class: "overlay-button -danger", form_class: "form", data: { turbo_confirm: t("games.public.give_up_confirm") } %>
+      </div>
+    <% else %>
+      <%= render "games/table/stuck", table: %>
+    <% end %>
 
     <% if summaries.any? %>
       <h3 class="section-title"><%= t("games.menu.history") %></h3>

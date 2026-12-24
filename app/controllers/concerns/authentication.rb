@@ -4,11 +4,16 @@ module Authentication
   included do
     before_action :require_authentication
     helper_method :authenticated?
+    class_attribute :suspended_access, default: [], instance_predicate: false
   end
 
   class_methods do
     def allow_unauthenticated_access(**options)
       skip_before_action :require_authentication, **options
+    end
+
+    def allow_suspended_access(only: nil)
+      self.suspended_access = only ? Array(only).map(&:to_s) : :all
     end
   end
 
@@ -19,9 +24,19 @@ module Authentication
 
     def require_authentication
       return request_authentication unless resume_session
+      return turn_away if Current.user.suspended? && !open_to_suspended?
 
       Current.user.active!
       keep_signed_in
+    end
+
+    def open_to_suspended?
+      suspended_access == :all || suspended_access.include?(action_name)
+    end
+
+    def turn_away
+      flash.keep
+      redirect_to suspended_account_path
     end
 
     def keep_signed_in

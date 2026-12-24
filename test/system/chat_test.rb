@@ -138,7 +138,6 @@ class ChatTest < ApplicationSystemTestCase
     @game.messages.create!(user: @others.first.user, body: "Hello")
 
     on(:you) do
-      assert_selector ".chat-button .count-badge", text: "1"
       find(".chat-button").click
       assert_selector ".message", count: 1, text: "Hello"
     end

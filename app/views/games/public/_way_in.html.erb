@@ -1,0 +1,17 @@
+<% pace = matchmaking.pace %>
+<% table = matchmaking.table_of(Current.user) %>
+<% waiting = matchmaking.waiting_for(Current.user) %>
+<% bot_seat = matchmaking.bot_seat_for?(Current.user, avoiding: session[:left_games]) unless table || waiting.positive? %>
+<div class="way-in" id="way-in-<%= pace %>">
+  <h3 class="title"><%= t("games.public.#{pace}.title") %></h3>
+  <p class="turn"><%= t("games.public.turn", time: turn_limit_name(pace)) %></p>
+  <% if table %>
+    <p class="count -on"><%= t("games.public.seated") %></p>
+    <%= link_to t("games.public.back_to_table"), table, class: "button" %>
+  <% else %>
+    <p class="count <%= "-on" if waiting.positive? || bot_seat %>">
+      <%= waiting.positive? ? t("games.public.waiting", count: waiting) : t(bot_seat ? "games.public.bot_seat" : "games.public.nobody") %>
+    </p>
+    <%= button_to t(waiting.positive? || bot_seat ? "games.public.sit_down" : "games.public.open_table"), public_seats_path, params: { pace: }, class: "button", form_class: "form" %>
+  <% end %>
+</div>

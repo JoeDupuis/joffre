@@ -36,7 +36,11 @@
     <% end %>
   </div>
   <div class="overlay-actions">
-    <%= button_to t(table.game.rematch ? "games.game_over.join_rematch" : "games.game_over.rematch"), game_rematch_path(table.game), class: "overlay-button -primary", form_class: "form" %>
+    <% if table.game.public? %>
+      <%= button_to t("games.public.play_again"), public_seats_path, params: { pace: table.game.turn_limit }, class: "overlay-button -primary", form_class: "form" %>
+    <% else %>
+      <%= button_to t(table.game.rematch ? "games.game_over.join_rematch" : "games.game_over.rematch"), game_rematch_path(table.game), class: "overlay-button -primary", form_class: "form" %>
+    <% end %>
     <% if TableTalk.new(table.game, table.you).open? %>
       <button type="button" class="overlay-button -ghost" data-action="chat#open"><%= t("games.messages.title") %><span class="count-badge" data-chat-target="count" hidden></span></button>
     <% end %>

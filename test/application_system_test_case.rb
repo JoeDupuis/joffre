@@ -21,12 +21,17 @@ module OneGameChangeAtATime
     LOCK.synchronize { super }
   end
 
+  %i[ seat! give_up_seat! answer! tidy! ].each do |change|
+    define_method(change) { |*args, **options| LOCK.synchronize { super(*args, **options) } }
+  end
+
   def render_steady_table(...)
     LOCK.synchronize { super }
   end
 end
 
 Game.prepend(OneGameChangeAtATime)
+Matchmaking.prepend(OneGameChangeAtATime)
 GamesController.prepend(OneGameChangeAtATime)
 Games::MovesController.prepend(OneGameChangeAtATime)
 

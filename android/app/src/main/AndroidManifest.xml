@@ -33,6 +33,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" />
+                <data android:host="joffre.ca" />
                 <data android:host="joffre.dupuis.io" />
                 <data android:pathPrefix="/join/" />
                 <data android:path="/sign-in" />

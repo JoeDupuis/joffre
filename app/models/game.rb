@@ -5,6 +5,7 @@ class Game < ApplicationRecord
   MAXIMUM_BID = 12
   INSULT = 5
   include TurnClock
+  include PublicTable
 
   RULES = %w[ turn_limit minimum_bid max_score all_players_pass_strategy insult_penalty dealer_can_match bidder_wins_double_finish ].freeze
   NAME_LIMIT = 60
@@ -43,7 +44,7 @@ class Game < ApplicationRecord
   end
 
   def self.with_code(code)
-    find_by(game_code: code.gsub(/\s/, "").upcase) if code.present?
+    among_friends.find_by(game_code: code.gsub(/\s/, "").upcase) if code.present?
   end
 
   scope :without_blocks_for, ->(user) {
@@ -101,6 +102,7 @@ class Game < ApplicationRecord
 
   def vote_to_end!(user)
     with_lock do
+      raise ArgumentError, "Public games end when everyone has left" if public?
       raise ArgumentError, "Game is not in progress" unless in_progress?
 
       seat_for!(user).update!(voted_to_end: true)
@@ -119,6 +121,7 @@ class Game < ApplicationRecord
   def rematch!(user)
     with_lock do
       raise ArgumentError, "Game is not over" unless over?
+      raise ArgumentError, "Public games have no rematch" if public?
       raise ArgumentError, "Not a player in this game" unless players.exists?(user:)
       return rejoin_rematch!(user) if rematch
 
@@ -156,6 +159,8 @@ class Game < ApplicationRecord
       player = seat_for!(user)
       if other_humans(player).none?
         destroy!
+      elsif pending? && public?
+        leave_waiting_table!(player)
       else
         hand_over_ownership!(player) if player.owner?
         pending? ? player.destroy! : change_seat!(player, Bot.free_for(self))
@@ -180,6 +185,7 @@ class Game < ApplicationRecord
   def invite!(friend, by:, team: nil)
     with_lock do
       raise ArgumentError, "Game has started" unless pending?
+      raise ArgumentError, "Public games take no invites" if public?
       raise ArgumentError, "Not a player in this game" unless players.exists?(user: by)
       raise ArgumentError, "Not a friend of the inviter" unless by.all_friends.include?(friend)
       raise ArgumentError, "Already in this game" if players.exists?(user: friend)
@@ -502,6 +508,8 @@ class Game < ApplicationRecord
 
   def staying_together(seats, host)
     kept = seats.sort_by { |player| player.user == host ? 0 : 1 }.each_with_object([]) do |player, seated|
+      next if player.user.suspended?
+
       seated << player unless Silence.blocked.between(player.user, seated.map(&:user_id)).exists?
     end
     seats & kept
