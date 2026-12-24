@@ -13,7 +13,7 @@ android {
         applicationId = "ca.joffre.app"
         minSdk = 28
         targetSdk = 36
-        versionCode = 5
+        versionCode = 4
         versionName = "1.0"
     }
 
