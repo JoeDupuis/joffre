@@ -104,5 +104,7 @@ class PublicGamesTest < ApplicationSystemTestCase
     fill_in "password", with: "password"
     click_on "Sign in"
     assert_text "Welcome to Joffre"
+    click_on "Find a Game"
+    assert_selector ".way-in", count: 2
   end
 end

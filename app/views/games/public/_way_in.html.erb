@@ -3,7 +3,7 @@
 <% waiting = matchmaking.waiting_for(Current.user) %>
 <% bot_seat = matchmaking.bot_seat_for?(Current.user, avoiding: session[:left_games]) unless table || waiting.positive? %>
 <div class="way-in" id="way-in-<%= pace %>">
-  <h3 class="title"><%= t("games.public.#{pace}.title") %></h3>
+  <h2 class="title"><%= t("games.public.#{pace}.title") %></h2>
   <p class="turn"><%= t("games.public.turn", time: turn_limit_name(pace)) %></p>
   <% if table %>
     <p class="count -on"><%= t("games.public.seated") %></p>
