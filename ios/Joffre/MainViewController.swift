@@ -1,0 +1,266 @@
+import UIKit
+import WebKit
+
+final class MainViewController: UIViewController {
+    private let site = URL(string: Bundle.main.object(forInfoDictionaryKey: "JoffreSite") as! String)!
+
+    private lazy var page = makePage()
+    private let topStrip = UIView()
+    private let tabs = UITabBar()
+    private let cover = CoverView()
+    private lazy var offline = OfflineView { [weak self] in self?.retry() }
+
+    private lazy var address = site
+    private var pageReady = false
+    private var failed = false
+    private var pageLost = false
+    private var crashes = 0
+    private var openedAt = Date.distantPast
+
+    override var preferredStatusBarStyle: UIStatusBarStyle { .darkContent }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .teal
+        topStrip.backgroundColor = .wall
+        tabs.items = Tab.allCases.map(\.item)
+        tabs.tintColor = .teal
+        tabs.delegate = self
+        tabs.isHidden = true
+        offline.isHidden = true
+
+        [page, tabs, topStrip, offline, cover].forEach {
+            $0.translatesAutoresizingMaskIntoConstraints = false
+            view.addSubview($0)
+        }
+        let safe = view.safeAreaLayoutGuide
+        NSLayoutConstraint.activate([
+            page.topAnchor.constraint(equalTo: safe.topAnchor),
+            page.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            page.leadingAnchor.constraint(equalTo: safe.leadingAnchor),
+            page.trailingAnchor.constraint(equalTo: safe.trailingAnchor),
+            topStrip.topAnchor.constraint(equalTo: view.topAnchor),
+            topStrip.bottomAnchor.constraint(equalTo: safe.topAnchor),
+            topStrip.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            topStrip.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            tabs.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            tabs.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            tabs.trailingAnchor.constraint(equalTo: view.trailingAnchor)
+        ] + [offline, cover].flatMap { full in
+            [
+                full.topAnchor.constraint(equalTo: view.topAnchor),
+                full.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+                full.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+                full.trailingAnchor.constraint(equalTo: view.trailingAnchor)
+            ]
+        })
+
+        NotificationCenter.default.addObserver(self, selector: #selector(cameBack), name: UIApplication.didBecomeActiveNotification, object: nil)
+        load(address)
+    }
+
+    private func makePage() -> WKWebView {
+        let settings = WKWebViewConfiguration()
+        settings.allowsInlineMediaPlayback = true
+        settings.mediaTypesRequiringUserActionForPlayback = []
+        settings.applicationNameForUserAgent = "Version/\(UIDevice.current.systemVersion) Mobile/15E148 Safari/604.1"
+
+        let script = try! String(contentsOf: Bundle.main.url(forResource: "page", withExtension: "js")!, encoding: .utf8)
+        settings.userContentController.addUserScript(WKUserScript(source: script, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        settings.userContentController.add(self, name: "joffreApp")
+
+        let page = WKWebView(frame: .zero, configuration: settings)
+        page.navigationDelegate = self
+        page.uiDelegate = self
+        page.isOpaque = false
+        page.backgroundColor = .teal
+        page.underPageBackgroundColor = .teal
+        page.scrollView.contentInsetAdjustmentBehavior = .never
+        page.allowsBackForwardNavigationGestures = true
+        page.allowsLinkPreview = false
+
+        let wall = UIView(frame: CGRect(x: 0, y: -1000, width: page.scrollView.bounds.width, height: 1000))
+        wall.backgroundColor = .wall
+        wall.autoresizingMask = .flexibleWidth
+        page.scrollView.insertSubview(wall, at: 0)
+        #if DEBUG
+        page.isInspectable = true
+        #endif
+        return page
+    }
+
+    private func load(_ url: URL) {
+        address = url
+        failed = false
+        pageLost = false
+        pageReady = false
+        openedAt = Date()
+        cover.layer.removeAllAnimations()
+        cover.alpha = 1
+        cover.isHidden = false
+        offline.isHidden = true
+        page.load(URLRequest(url: url))
+    }
+
+    private func retry() {
+        crashes = 0
+        load(address)
+    }
+
+    private func visit(_ path: String) {
+        guard pageReady else { return load(URL(string: path, relativeTo: site)!.absoluteURL) }
+
+        if address.path == path || (address.path.isEmpty && path == "/") {
+            page.evaluateJavaScript("window.scrollTo({ top: 0, behavior: 'smooth' })")
+        } else {
+            page.callAsyncJavaScript("Turbo.visit(path)", arguments: ["path": path], in: nil, in: .page)
+        }
+    }
+
+    private func ours(_ url: URL?) -> Bool {
+        url?.scheme == site.scheme && url?.host() == site.host() && url?.port == site.port
+    }
+
+    private func openOutside(_ url: URL) {
+        UIApplication.shared.open(url)
+    }
+
+    private func showScreen(path: String, showTabs: Bool, table: Bool) {
+        if let tab = Tab.allCases.first(where: { $0.path == path }) {
+            tabs.selectedItem = tabs.items?[tab.rawValue]
+        }
+        page.allowsBackForwardNavigationGestures = !table
+        moveTabs(shown: showTabs)
+    }
+
+    private func moveTabs(shown: Bool) {
+        if shown && tabs.isHidden {
+            tabs.transform = CGAffineTransform(translationX: 0, y: tabs.bounds.height)
+            tabs.isHidden = false
+        }
+        UIView.animate(withDuration: 0.22, delay: 0, options: [.beginFromCurrentState, .curveEaseOut]) {
+            self.tabs.transform = shown ? .identity : CGAffineTransform(translationX: 0, y: self.tabs.bounds.height)
+        } completion: { finished in
+            if finished && !shown { self.tabs.isHidden = true }
+        }
+    }
+
+    private func uncover() {
+        UIView.animate(withDuration: 0.18, delay: 0, options: .beginFromCurrentState) {
+            self.cover.alpha = 0
+        } completion: { finished in
+            if finished { self.cover.isHidden = true }
+        }
+    }
+
+    private func showProblem() {
+        failed = true
+        pageReady = false
+        offline.isHidden = false
+        cover.isHidden = true
+        moveTabs(shown: false)
+    }
+
+    private func reopen() {
+        crashes = Date().timeIntervalSince(openedAt) < 20 ? crashes + 1 : 0
+        if crashes > 1 { showProblem() } else { load(address) }
+    }
+
+    @objc private func cameBack() {
+        if pageLost { reopen() }
+    }
+}
+
+extension MainViewController: UITabBarDelegate {
+    func tabBar(_ tabBar: UITabBar, didSelect item: UITabBarItem) {
+        visit(Tab(rawValue: item.tag)!.path)
+    }
+}
+
+extension MainViewController: WKScriptMessageHandler {
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard !failed, ours(message.frameInfo.request.url), let screen = message.body as? [String: Any], let path = screen["path"] as? String else { return }
+
+        pageReady = true
+        if let current = page.url, ours(current) { address = current }
+        uncover()
+        showScreen(path: path, showTabs: screen["tabs"] as? Bool ?? false, table: screen["table"] as? Bool ?? false)
+    }
+}
+
+extension MainViewController: WKNavigationDelegate {
+    func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
+        guard action.targetFrame?.isMainFrame == true, let url = action.request.url, !ours(url), url.scheme != "about" else { return .allow }
+
+        openOutside(url)
+        return .cancel
+    }
+
+    func webView(_ webView: WKWebView, decidePolicyFor response: WKNavigationResponse) async -> WKNavigationResponsePolicy {
+        guard response.isForMainFrame, let status = (response.response as? HTTPURLResponse)?.statusCode, status >= 500 else { return .allow }
+
+        showProblem()
+        return .cancel
+    }
+
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        pageReady = false
+        if let url = webView.url, ours(url) { address = url }
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        if !failed { uncover() }
+    }
+
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        stopped(by: error)
+    }
+
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        stopped(by: error)
+    }
+
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        pageReady = false
+        pageLost = true
+        if UIApplication.shared.applicationState == .active { reopen() }
+    }
+
+    private func stopped(by error: Error) {
+        let error = error as NSError
+        if error.domain == NSURLErrorDomain && error.code != NSURLErrorCancelled { showProblem() }
+    }
+}
+
+extension MainViewController: WKUIDelegate {
+    func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for action: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
+        guard let url = action.request.url else { return nil }
+
+        if ours(url) { load(url) } else { openOutside(url) }
+        return nil
+    }
+
+    func webView(_ webView: WKWebView, decideMediaCapturePermissionsFor origin: WKSecurityOrigin, initiatedBy frame: WKFrameInfo, type: WKMediaCaptureType) async -> WKPermissionDecision {
+        frame.isMainFrame && ours(frame.request.url) ? .grant : .deny
+    }
+
+    func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo) async {
+        _ = await ask(message, choices: [(String(localized: "OK"), .default)])
+    }
+
+    func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo) async -> Bool {
+        await ask(message, choices: [(String(localized: "Cancel"), .cancel), (String(localized: "OK"), .default)]) == 1
+    }
+
+    private func ask(_ message: String, choices: [(title: String, style: UIAlertAction.Style)]) async -> Int {
+        guard presentedViewController == nil else { return 0 }
+
+        return await withCheckedContinuation { answer in
+            let alert = UIAlertController(title: nil, message: message, preferredStyle: .alert)
+            for (index, choice) in choices.enumerated() {
+                alert.addAction(UIAlertAction(title: choice.title, style: choice.style) { _ in answer.resume(returning: index) })
+            }
+            present(alert, animated: true)
+        }
+    }
+}
