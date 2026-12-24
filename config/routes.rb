@@ -26,6 +26,15 @@ Rails.application.routes.draw do
   get "privacy" => "pages#privacy"
   get "terms" => "pages#terms"
   resource :settings, only: :show
+  resource :word_filter, only: :update
+  resources :people, only: :show do
+    scope module: :people do
+      resource :mute, only: %i[create destroy]
+      resource :block, only: %i[create destroy]
+      resources :reports, only: %i[new create]
+    end
+  end
+  resources :player_reports, only: %i[index update]
   resource :photo, only: %i[create destroy]
   get "photos/:key" => "photos#show", as: :player_photo
   resource :push_subscription, only: %i[create destroy]

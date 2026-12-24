@@ -114,6 +114,7 @@ en:
       destroy:
         success: "Player removed."
       new:
+        blocked_here: "Someone you blocked is at this table: %{names}"
         title: "Join Game"
         game_code: "Game Code"
         game_code_placeholder: "Enter 6-character code"

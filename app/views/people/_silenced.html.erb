@@ -1,0 +1,8 @@
+<ul class="silenced-list">
+  <% silences.each do |silence| %>
+    <li class="person">
+      <%= link_to silence.other.name, person_path(silence.other), class: "name", dir: "auto" %>
+      <span class="status-badge"><%= t(silence.blocked? ? "people.silenced.blocked" : "people.silenced.muted") %></span>
+    </li>
+  <% end %>
+</ul>

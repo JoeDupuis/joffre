@@ -1,0 +1,12 @@
+<div class="word-filter">
+  <div class="language-row">
+    <span class="label"><%= t("word_filters.label") %></span>
+    <div class="segmented" role="group" aria-label="<%= t("word_filters.label") %>">
+      <% [ true, false ].each do |hide| %>
+        <% on = Current.user.hide_bad_words? == hide %>
+        <%= button_to t(hide ? "word_filters.on" : "word_filters.off"), word_filter_path, method: :patch, params: { hide: }, class: class_names("segment", "-on": on), form_class: "form", aria: { pressed: on } %>
+      <% end %>
+    </div>
+  </div>
+  <p class="note"><%= t("word_filters.hint") %></p>
+</div>
