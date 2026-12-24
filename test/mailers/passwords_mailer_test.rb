@@ -18,6 +18,6 @@ class PasswordsMailerTest < ActionMailer::TestCase
     mail = I18n.with_locale(:en) { PasswordsMailer.reset(user) }
 
     assert_equal "Reset your password", mail.subject
-    assert_equal [ "no-reply@joffre.dupuis.io" ], mail.from
+    assert_equal [ "no-reply@joffre.ca" ], mail.from
   end
 end

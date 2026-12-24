@@ -54,9 +54,11 @@ Rails.application.configure do
   config.solid_queue.connects_to = { database: { writing: :queue } }
 
   config.x.gravatar = true
+  config.x.host = "joffre.ca"
+  config.x.old_host = "joffre.dupuis.io"
 
   # Set host to be used by links generated in mailer templates.
-  config.action_mailer.default_url_options = { host: "joffre.dupuis.io", protocol: "https" }
+  config.action_mailer.default_url_options = { host: config.x.host, protocol: "https" }
 
   config.action_mailer.smtp_settings = {
     address: "smtp.mx.cloudflare.net",
