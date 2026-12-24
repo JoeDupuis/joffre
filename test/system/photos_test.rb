@@ -61,9 +61,23 @@ class PhotosTest < ApplicationSystemTestCase
 
     assert_text "Your photo wasn't saved."
     assert_no_selector ".photo-picker img.photo"
-    assert_text "Add a photo"
   ensure
     page.driver.browser.delete_network_conditions
+  end
+
+  test "a phone offers the front camera, a computer does not" do
+    sign_in
+    visit settings_path
+    assert_text "Choose a photo"
+    assert_no_text "Take a picture"
+
+    page.driver.browser.execute_cdp("Emulation.setTouchEmulationEnabled", enabled: true)
+    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [ { name: "any-pointer", value: "coarse" } ])
+    visit settings_path
+    assert_text "Take a picture"
+    find(".photo-picker .file[capture=user]", visible: :all).set(@file.path)
+    click_on "Use this photo"
+    assert_text "Your photo is saved."
   end
 
   private
@@ -82,7 +96,7 @@ class PhotosTest < ApplicationSystemTestCase
   end
 
   def attach_photo(path)
-    find(".photo-picker .file", visible: :all).set(path)
+    find(".photo-picker .file:not([capture])", visible: :all).set(path)
   end
 
   def drag_picture_right

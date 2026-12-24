@@ -231,6 +231,8 @@ en:
     picker:
       add: "Add a photo"
       change: "Change photo"
+      take: "Take a picture"
+      choose: "Choose a photo"
       optional: "Optional. Other players see it next to your name."
       title: "Move your face into the circle"
       zoom: "Zoom"
