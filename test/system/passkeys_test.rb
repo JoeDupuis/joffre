@@ -63,16 +63,19 @@ class PasskeysTest < ApplicationSystemTestCase
     visit new_session_path
     execute_script <<~JS
       window.asked = []
-      let busy = false
+      window.busy = false
       PublicKeyCredential.isConditionalMediationAvailable = async () => true
       navigator.credentials.get = ({ mediation, signal, publicKey }) => new Promise((_, reject) => {
-        window.asked.push([ mediation || "button", busy, new Uint8Array(publicKey.challenge).join() ])
+        window.asked.push([ mediation || "button", window.busy, new Uint8Array(publicKey.challenge).join() ])
         if (mediation !== "conditional") return setTimeout(() => reject(new DOMException("No", "NotAllowedError")), 800)
-        busy = true
-        signal.addEventListener("abort", () => setTimeout(() => { busy = false; reject(new DOMException("Stopped", "AbortError")) }, 200))
+        window.busy = true
+        signal.addEventListener("abort", () => setTimeout(() => { window.busy = false; reject(new DOMException("Stopped", "AbortError")) }, 200))
       })
     JS
     click_on "Sign in with a password"
+    assert_field "password"
+    assert_eventually { !evaluate_script("window.busy") }
+    execute_script "window.asked.length = 0"
     click_on "Sign in without a password"
     assert_eventually { evaluate_script("window.asked.length") == 1 }
     click_on "Already turned on biometric unlock?"
