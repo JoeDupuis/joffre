@@ -157,9 +157,28 @@ class BotTest < ActiveSupport::TestCase
     view = Bot::View.new(seat: 0, hand: 0, scores: [ 20, 30 ], max_score: 41)
 
     assert_operator view.standing(5, 3, 0), :>, view.standing(3, 5, 0)
-    assert_equal Bot::View::GAME, view.standing(21, 5, 0)
-    assert_equal 0, view.standing(5, 11, 0)
+    assert_equal [ 1, 0 ], [ view.chance_to_win(21, 5, 0), view.chance_to_win(5, 11, 0) ]
+    assert_operator view.standing(22, 4, 0), :>, view.standing(21, 5, 0)
     assert_in_delta Bot::View::GAME / 2, Bot::View.new(seat: 0, hand: 0).standing(4, 4, 0)
+  end
+
+  test "a weak hand is passed when a redeal is possible" do
+    view = Bot::View.new(seat: 0, hand: [ 1, 2, 9, 10, 17, 18, 25, 26 ].sum { |card| 1 << card }, bids: [ nil, nil, nil ], dealer: 0)
+
+    assert_nil Bot::Brain.new(view, random: Random.new(1)).bid
+  end
+
+  test "the doubter still bids an excellent hand" do
+    assert bids([ 24, 27, 28, 29, 30, 31, 23, 15 ].sum { |card| 1 << card }, :doubter).any?
+  end
+
+  test "keeps the Joffre from opponents even when the game is already won" do
+    view = Bot::View.new(
+      seat: 0, hand: [ 24, 25, 1 ].sum { |card| 1 << card }, bid: 6, declarer: 2, leader: 1, trick: [ 31, 26, 27 ], scores: [ 40, 0 ],
+      tricks: [ [ 2, [ 15, 14, 2, 13 ] ], [ 2, [ 12, 11, 3, 10 ] ], [ 2, [ 9, 8, 4, 16 ] ], [ 2, [ 23, 22, 5, 17 ] ], [ 2, [ 21, 20, 6, 18 ] ] ]
+    )
+
+    assert_equal [ 25 ], Array.new(10) { |seed| Bot::Brain.new(view, random: Random.new(seed)).card }.uniq
   end
 
   test "nobody's style makes them outbid their partner" do

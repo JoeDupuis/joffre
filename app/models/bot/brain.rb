@@ -28,7 +28,7 @@ class Bot::Brain
 
   def bid
     options = @view.bid_options(@style.raises)
-    return options.first if options.one?
+    return options.first if options.size == 1
 
     totals = Hash.new(0)
     lead = Instinct.opening(@view.hand)
@@ -36,7 +36,10 @@ class Bot::Brain
       outcomes = {}
       options.each do |amount|
         declarer, final = auction(hands, amount)
-        next if declarer.nil?
+        if declarer.nil?
+          totals[amount] += @view.standing(0, 0, @view.team)
+          next
+        end
 
         outcomes[declarer] ||= begin
           deal = Deal.new(hands: hands.dup, leader: declarer, insult: @view.insult)
