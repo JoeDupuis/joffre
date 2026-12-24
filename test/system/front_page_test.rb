@@ -29,7 +29,7 @@ class FrontPageTest < ApplicationSystemTestCase
 
   test "a thrown card comes back to the fan" do
     open_front_page
-    home = left_of("red")
+    home = slot_left("red")
 
     page.driver.browser.action.move_to(card("red").native).click_and_hold
       .move_by(-60, -10).move_by(-120, -30).move_by(-160, -30).release.perform
@@ -113,7 +113,17 @@ class FrontPageTest < ApplicationSystemTestCase
     def open_front_page
       visit new_session_path
       assert_selector ".hero.-alive"
-      assert_eventually { evaluate_script("document.querySelectorAll('.hero .mover.-over').length").zero? && (left_of("blue") - slot_left("blue")).abs < 15 }
+      assert_eventually { evaluate_script("document.querySelectorAll('.hero .mover.-over').length").zero? && cards_home? }
+    end
+
+    def cards_home?
+      evaluate_script(<<~JS)
+        [...document.querySelectorAll(".hero .slot")].every((slot) => {
+          const home = slot.getBoundingClientRect()
+          const card = slot.querySelector(":scope > .mover").getBoundingClientRect()
+          return Math.abs(card.left - home.left) < 15 && Math.abs(card.top - home.top) < 30
+        })
+      JS
     end
 
     def card(suit)
