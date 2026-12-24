@@ -64,7 +64,7 @@ class ErrorEvent < ApplicationRecord
       report: report.id,
       event: id,
       kind: report.kind,
-      name: Redactor.clean_report(report.error_class),
+      name: report.server? ? report.error_class : Redactor.clean_report(report.error_class),
       message: report.feedback? ? "[hidden]" : Redactor.clean_report(message),
       source: report.source,
       occurrences: report.occurrences,

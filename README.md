@@ -86,7 +86,7 @@ What may be recorded is a fixed list, `Tracing::Trace::FIELDS`; anything else is
 Two more kinds of files go to the same bucket the same way, with the same 30 days, so a problem can be looked into without opening a connection to the server:
 
 - `HHMM-errors.jsonl.gz`: every error report from the server and from browsers, with its message, backtrace, page, device, last steps, and the player and game as ids. The words of a "Something wrong?" message are left out; an admin reads those in the app. When the browser adds its steps to a server error, the same `event` is written a second time
-- `HHMM-logs.jsonl.gz`: a copy of what Rails logs. Submitted values, quoted text, emails, codes, tokens, network addresses and unusual parts of page addresses become `[hidden]`; record ids stay. `id` is the request or job id, the same as in the traces
+- `HHMM-logs.jsonl.gz`: a copy of what Rails logs. Submitted values, quoted text, emails, codes, tokens, network addresses and unusual parts of page addresses are hidden; record ids, bids and teams stay. `id` is the request or job id, the same as in the traces
 
 The container's own output is unchanged and still goes to journald, unshortened. What Rails doesn't log itself (Thruster, Puma's start-up, a container that can't boot, the photo sidecar) is only there, and so are the last minutes if the app dies and doesn't come back.
 

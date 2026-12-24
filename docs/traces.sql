@@ -12,9 +12,9 @@ SET VARIABLE everything = (
   SELECT list(file) FROM glob('r2://joffre-traces/raw/*/*.jsonl.gz')
   WHERE file >= 'r2://joffre-traces/raw/' || strftime(now()::TIMESTAMPTZ AT TIME ZONE 'UTC' - to_days(coalesce(try_cast(getenv('DAYS') AS INTEGER), 2)), '%Y-%m-%d')
 );
-SET VARIABLE files = list_filter(getvariable('everything'), file -> NOT regexp_matches(file, '-(logs|errors)\.jsonl'));
-SET VARIABLE log_files = list_filter(getvariable('everything'), file -> contains(file, '-logs.jsonl'));
-SET VARIABLE error_files = list_filter(getvariable('everything'), file -> contains(file, '-errors.jsonl')) || getvariable('files')[1:1];
+SET VARIABLE files = [file FOR file IN getvariable('everything') IF NOT regexp_matches(file, '-(logs|errors)\.jsonl')];
+SET VARIABLE log_files = [file FOR file IN getvariable('everything') IF contains(file, '-logs.jsonl')];
+SET VARIABLE error_files = [file FOR file IN getvariable('everything') IF contains(file, '-errors.jsonl')] || getvariable('files')[1:1];
 
 CREATE OR REPLACE TEMP TABLE traces AS
 FROM read_json(

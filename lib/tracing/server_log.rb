@@ -4,21 +4,25 @@ module Tracing
     STARTED = /\A(Started \w+|Finished) "(.*)"(.*) for \S+ at .*\z/
     PARAMETERS = /\A\s*Parameters: \{/
     OURS = %r{\A\s*(?:Processing by [\w:]+#\w+ as (?:\w*|\*/\*)|Render(?:ed|ing) [\w/. \[\]-]+(?:\(Duration: [\w.: |]+\))?)\z}
-    STRING = /"((?:[^"\\]|\\.)*)(?:"|\z)(\s*=>)?/
+    VALUE = /"((?:[^"\\]|\\.)*)(?:"|\z)(\s*=>)?|-?\d[\w.+-]*/
     NAME = /\A\w{1,40}\z/
-    NUMBER = /\A\d{1,5}\z/
-    RECORD_NAME = /(?:\A|_)id\z/
+    RECORD_NAME = /\A(?:(?:\w+_)?id|amount|team)\z/
     RECORD_NUMBER = /\A\d{1,18}\z/
     TAG = /\A[A-Z]\w*(?:::\w+)*\z/
 
     class << self
       def copy(severity, message, tags)
-        return if message.blank? || Thread.current[:copying_log]
+        return if Thread.current[:copying_log]
 
-        Thread.current[:copying_log] = true
-        Tracing.keep("logs") { row(severity, clean(message, tags), tags) }
-      ensure
-        Thread.current[:copying_log] = false
+        begin
+          Thread.current[:copying_log] = true
+          Tracing.safely do
+            text = clean(message, tags)
+            Tracing.keep("logs") { row(severity, text, tags) } if text.present?
+          end
+        ensure
+          Thread.current[:copying_log] = false
+        end
       end
 
       def clean(message, tags = [])
@@ -48,11 +52,14 @@ module Tracing
 
       def clean_parameters(text)
         name = nil
-        text.strip.gsub(STRING) do
-          value, arrow = $1, $2
-          shown = value == "[FILTERED]" || value.match?(arrow ? NAME : name.to_s.match?(RECORD_NAME) ? RECORD_NUMBER : NUMBER)
-          name = arrow && value
-          %("#{shown ? value : "[hidden]"}"#{arrow})
+        text.strip.gsub(VALUE) do |value|
+          string, arrow = $1, $2
+          next "[hidden]" if string.nil? && !name.to_s.match?(RECORD_NAME)
+          next value if string.nil?
+
+          name = string if arrow
+          shown = string == "[FILTERED]" || (arrow ? string.match?(NAME) : name.to_s.match?(RECORD_NAME) && string.match?(RECORD_NUMBER))
+          %("#{shown ? string : "[hidden]"}"#{arrow})
         end
       end
     end

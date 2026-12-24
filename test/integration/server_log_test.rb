@@ -85,6 +85,29 @@ class ServerLogTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "odd bytes never stop a log line" do
+    with_traces do
+      Rails.logger.info("bad \xFF byte")
+      assert_equal "bad \u{FFFD} byte", kept.sole["text"]
+    end
+  end
+
+  test "numbers someone sends are hidden unless they name a record" do
+    lines = { %({"message"=>{"body"=>"1234"}, "n"=>482913, "game_id"=>"12", "ids"=>[1, 2]}) => %({"message"=>{"body"=>"[hidden]"}, "n"=>[hidden], "game_id"=>"12", "ids"=>[[hidden], [hidden]]}),
+      %({"id" => 12, "x" => -1.5e3, "note" => "a \\" => 1", "typed words"=>"1"}) => %({"id" => 12, "x" => [hidden], "note" => "[hidden]", "[hidden]"=>"[hidden]"}) }
+    lines.each { |given, wanted| assert_equal "Parameters: #{wanted}", Tracing::ServerLog.clean("  Parameters: #{given}") }
+  end
+
+  test "two loggers and a full disk don't chase each other" do
+    second = ActiveSupport::TaggedLogging.logger(StringIO.new).extend(Tracing::ServerLog)
+    Rails.logger.broadcast_to(second)
+    with_traces do
+      replacing(Tracing::Log, :append, ->(*, **) { raise Errno::ENOSPC }) { assert_nothing_raised { Rails.logger.warn("still here") } }
+    end
+  ensure
+    Rails.logger.stop_broadcasting_to(second)
+  end
+
   test "quieter lines are skipped and a full disk never stops the app" do
     with_traces do
       Rails.logger.debug { "too quiet" }
