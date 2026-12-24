@@ -2,19 +2,28 @@
   --card-w: clamp(76px, 22.5vw, 168px);
 
   position: relative;
+  z-index: var(--z-base);
   padding: calc(18px + env(safe-area-inset-top)) var(--space-md) 0;
-  overflow: hidden;
   text-align: center;
   background: linear-gradient(180deg, transparent calc(100% - var(--card-w) * 0.62), rgba(4, 41, 44, 0.35) 0, transparent calc(100% - var(--card-w) * 0.62 + 34px)), linear-gradient(180deg, var(--wall) calc(100% - var(--card-w) * 0.62), transparent 0);
 
-  &::before {
-    content: "";
+  & > .edge {
     position: absolute;
     left: 0;
     right: 0;
     bottom: calc(var(--card-w) * 0.62);
     height: 14px;
     background: var(--edge);
+    overflow: hidden;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 160px;
+      background: linear-gradient(100deg, transparent, #fff 45%, #fff 55%, transparent);
+      transform: translateX(-200px);
+    }
   }
 
   & > .language {
@@ -34,6 +43,8 @@
     padding: 0.12em 0.1em 0;
     font-size: clamp(6rem, 30vw, 10.5rem);
     line-height: 0.95;
+    width: fit-content;
+    margin-inline: auto;
     transform: rotate(-4deg);
   }
 
@@ -47,22 +58,163 @@
       flex: none;
       width: var(--card-w);
       font-size: calc(var(--card-w) * 0.185);
+      aspect-ratio: 2 / 3;
+      transform: rotate(var(--angle));
       transform-origin: 50% 160%;
 
       & + .slot {
         margin-left: calc(var(--card-w) * -0.34);
       }
 
-      &:nth-child(1) { transform: rotate(-15deg); }
-      &:nth-child(2) { transform: rotate(-5deg); }
-      &:nth-child(3) { transform: rotate(5deg); }
-      &:nth-child(4) { transform: rotate(15deg); }
-
       & > .playing-card {
         box-shadow: -3px 5px 14px rgba(4, 41, 44, 0.38);
       }
+
+      &.-alive {
+        position: relative;
+
+        & > .playing-card {
+          visibility: hidden;
+        }
+      }
+    }
+
+    & > .shower {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
     }
   }
+
+  &.-alive {
+    & > .wordmark {
+      cursor: pointer;
+    }
+
+    & > .wordmark,
+    & > .fan {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+  }
+
+  & .mover {
+    position: absolute;
+    inset: 0;
+    cursor: grab;
+    touch-action: pan-y;
+
+    &:active {
+      cursor: grabbing;
+    }
+
+    & > .face,
+    & > .reverse {
+      position: absolute;
+      inset: 0;
+      border-radius: 6.5% / 4.34%;
+      box-shadow: -3px 5px 14px rgba(4, 41, 44, 0.38);
+    }
+
+    & > .reverse {
+      visibility: hidden;
+      background: var(--weave);
+      border: 4px solid var(--paper);
+    }
+
+    &.-over > .face {
+      visibility: hidden;
+    }
+
+    &.-over > .reverse {
+      visibility: visible;
+    }
+
+    & .layers {
+      position: absolute;
+      left: -15%;
+      top: -23.333%;
+      width: 130%;
+      height: 123.333%;
+
+      & * {
+        position: absolute;
+        inset: 0;
+        display: block;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+    }
+
+    & .hair:not(.-shown) {
+      display: none;
+    }
+
+    & .lids {
+      opacity: 0;
+    }
+
+    & .sheen {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      border-radius: inherit;
+      pointer-events: none;
+
+      & > i {
+        position: absolute;
+        inset: -30% -60%;
+        background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.3) 50%, transparent 58%);
+      }
+    }
+  }
+}
+
+html:has(.hero),
+body:has(> .hero) {
+  overflow-x: clip;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero {
+    & > .edge::after {
+      animation: edge-glint 9s 1.4s linear infinite;
+    }
+
+    & .hat {
+      transition: translate 0.38s cubic-bezier(0.3, 1.5, 0.5, 1), rotate 0.38s cubic-bezier(0.3, 1.5, 0.5, 1);
+    }
+  }
+
+  @media (scripting: enabled) {
+    .hero:not(.-seen) > .wordmark {
+      animation: sign-write 0.75s cubic-bezier(0.5, 0.1, 0.3, 1);
+    }
+
+    .hero:not(.-dealt) > .fan {
+      visibility: hidden;
+      animation: fan-fallback 0s 1.5s forwards;
+    }
+  }
+}
+
+@keyframes edge-glint {
+  0% { transform: translateX(-200px); }
+  14%, 100% { transform: translateX(calc(100vw + 40px)); }
+}
+
+@keyframes sign-write {
+  from { clip-path: inset(-20% 100% -20% -5%); }
+  to { clip-path: inset(-20% -10% -20% -5%); }
+}
+
+@keyframes fan-fallback {
+  to { visibility: visible; }
 }
 
 .container.-hero {

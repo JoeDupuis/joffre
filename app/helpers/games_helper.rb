@@ -50,6 +50,10 @@ module GamesHelper
     end
   end
 
+  def hero_deck_urls
+    Card.suites.keys.product((1..7).to_a).map { |suite, rank| image_path(card_face(Card.new(suite:, rank:))) }
+  end
+
   def other_player_names(game)
     PlayerNames.new(game.players.map(&:user).without(Current.user)).to_sentence
   end
