@@ -210,10 +210,6 @@ fr:
     error:
       title: "Un problème est survenu dans Joffre"
       feedback: "%{name} signale un problème"
-      more:
-        one: "1 autre problème dans Joffre"
-        other: "%{count} autres problèmes dans Joffre"
-      more_body: "Il y en a eu beaucoup d’un coup, alors ils sont regroupés."
     invite:
       title: "%{game} : vous êtes dans la partie"
       body: "%{owner} vous a ajouté à la partie."

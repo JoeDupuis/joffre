@@ -99,11 +99,13 @@ class User < ApplicationRecord
   end
 
   def push(**notification)
-    push_subscriptions.each do |subscription|
+    delivered = push_subscriptions.to_a.count do |subscription|
       subscription.deliver(**notification)
     rescue StandardError => error
       Rails.error.report(error, context: { push_subscription_id: subscription.id })
+      false
     end
+    delivered.positive?
   end
 
   private
