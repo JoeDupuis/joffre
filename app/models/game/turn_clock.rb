@@ -61,6 +61,15 @@ module Game::TurnClock
     BotTurnJob.perform_later(self) if bot_turn?
   end
 
+  def push_back_turn!(pause)
+    with_lock do
+      next unless in_progress? && turn_ends_at
+
+      update_columns(turn_ends_at: turn_ends_at + pause)
+      set_alarms(turn_player)
+    end
+  end
+
   private
 
   def allow_for_restart!
@@ -74,7 +83,9 @@ module Game::TurnClock
 
   def set_alarms(player)
     TurnTimeoutJob.set(wait_until: turn_ends_at).perform_later(self)
-    TurnNoticeJob.set(wait_until: REMINDER.before(turn_ends_at)).perform_later(player, :reminder, turn_ends_at) if slow?
+    return unless slow? && REMINDER.before(turn_ends_at).future?
+
+    TurnNoticeJob.set(wait_until: REMINDER.before(turn_ends_at)).perform_later(player, :reminder, turn_ends_at)
   end
 
   def check_bot_may_play!(player)

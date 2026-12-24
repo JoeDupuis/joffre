@@ -67,3 +67,6 @@ vendor/bundle
 
 # Ignore the Android app, which is built on its own.
 /android
+
+# Ignore the maintenance page, which Cloudflare serves.
+/cloudflare

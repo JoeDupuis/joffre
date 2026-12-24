@@ -15,6 +15,7 @@
   const NETWORK_TROUBLE = /failed to fetch$|load failed|networkerror|network ?connection|network error|timed? ?out|aborted|cancelled/i
   const HANDLED_STATUS = /failed with \d{3}$/
   const FILE_TROUBLE = /module/i
+  const MAINTENANCE = "X-Joffre-Maintenance"
   const NOISE = /ResizeObserver loop|^Script error\.?$/
 
   const { url, release } = document.currentScript.dataset
@@ -188,6 +189,17 @@
     }
   }
 
+  function inMaintenance(response) {
+    if (!response.headers.has(MAINTENANCE)) return false
+
+    location.reload()
+    return true
+  }
+
+  function lookForMaintenance() {
+    send("/up", { cache: "no-store", signal: AbortSignal.timeout(CHECK_EVERY) }).then(inMaintenance).catch(() => {})
+  }
+
   window.fetch = async function(input, options) {
     const address = input?.url || String(input)
     const request = `${(options?.method || input?.method || "GET").toUpperCase()} ${pathOf(address)}`
@@ -195,6 +207,7 @@
 
     try {
       const response = await send(input, options)
+      if (request.includes(" /") && inMaintenance(response)) return response
       if (!response.ok || !request.includes(" /assets/")) note(`${request} ${response.status} in ${Date.now() - startedAt} ms`)
       if (!response.ok && request.includes(" /") && !isExpected(response.status, request)) {
         report(`Request answered ${response.status}`, { message: request, requestId: response.headers.get("X-Request-Id") || undefined })
@@ -287,6 +300,7 @@
   setInterval(() => {
     const down = steady() && document.querySelector("turbo-cable-stream-source:not([connected])")
     downChecks = down ? downChecks + 1 : 0
+    if (down) lookForMaintenance()
     if (!down && steady()) toldDown = false
     if (downChecks < DOWN_CHECKS || toldDown) return
 
