@@ -47,12 +47,16 @@ class Bot::Brain
         totals[amount] += worth(outcomes[declarer], final, declarer)
       end
     end
-    nerve = @style.nerve_today(@random) * @level.bid_worlds
+    nerve = partner_holds_the_bid? ? 0 : @style.nerve_today(@random) * @level.bid_worlds
     options.each { |amount| totals[amount] += nerve if amount }
     options.max_by { |amount| [ totals[amount], -amount.to_i ] }
   end
 
   private
+
+  def partner_holds_the_bid?
+    @view.declarer && @view.declarer & 1 == @view.team
+  end
 
   def worlds(count)
     return Array.new(count) { @view.guess(@random) } unless @level.reads_bids

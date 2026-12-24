@@ -76,8 +76,6 @@ module Bot::Instinct
   def follow(deal, legal)
     seat = deal.seat
     last = deal.trick.size == 3
-    return duck(deal, legal) if deal.pot.negative?
-
     unseen = Deal::FULL_DECK & ~(deal.gone | deal.hands[seat])
 
     if (deal.best_seat ^ seat) & 1 == 0
@@ -85,6 +83,8 @@ module Bot::Instinct
       return Deal::JOFFRE if legal[Deal::JOFFRE] == 1 && (last || master?(best, unseen))
       return discard(deal, legal) if last || master?(best, unseen)
     end
+
+    return duck(deal, legal) if deal.pot.negative?
 
     winners = winning(deal, legal)
     return give_up(deal, legal) if winners.zero?
@@ -107,8 +107,11 @@ module Bot::Instinct
 
   def duck(deal, legal)
     winners = winning(deal, legal)
-    losers = legal & ~winners
-    losers.zero? ? bottom_strength(deal, winners) : discard(deal, losers)
+    return Deal::JOFFRE if deal.trick.size == 3 && winners[Deal::JOFFRE] == 1
+
+    plain = legal & ~(1 << Deal::JOFFRE)
+    losers = plain & ~winners
+    losers.zero? ? bottom_strength(deal, plain) : discard(deal, losers)
   end
 
   def give_up(deal, legal)

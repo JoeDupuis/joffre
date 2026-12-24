@@ -142,6 +142,24 @@ class BotTest < ActiveSupport::TestCase
     assert_equal Bot::Deal::KAISER, Bot::Brain.new(view, random: Random.new(1)).card
   end
 
+  test "a simulated player saves a Kaiser trick with the Joffre, but never hands it to the other side" do
+    trick = ->(cards, hand) do
+      deal = Bot::Deal.new(hands: [ 0, 0, 0, hand.sum { |card| 1 << card } ], leader: 0, trump: 0, trick: cards)
+      Bot::Instinct.choose(deal)
+    end
+
+    assert_equal Bot::Deal::JOFFRE, trick.([ 26, 31, 16 ], [ 24, 30 ])
+    assert_equal 31, trick.([ 26, 25, 16 ], [ 24, 31 ])
+    assert_equal 25, trick.([ 27, 26, 16 ], [ 24, 25, 31 ])
+  end
+
+  test "nobody's style makes them outbid their partner" do
+    view = Bot::View.new(seat: 3, hand: [ 1, 2, 9, 10, 17, 18, 25, 26 ].sum { |card| 1 << card }, bids: [ 7, nil ], bid: 7, declarer: 1, dealer: 0)
+    pushy = Bot::Style[:gambler].with(nerve: 50..50)
+
+    assert_nil Bot::Brain.new(view, style: pushy, random: Random.new(1)).bid
+  end
+
   test "varies between cards that are about as good, and never picks a much worse one" do
     brain = Bot::Brain.new(Bot::View.new(seat: 0, hand: 0), random: Random.new(1))
     picks = Array.new(100) { brain.send(:wander, { 1 => 2.0, 9 => 1.95, 17 => -3.0 }) }

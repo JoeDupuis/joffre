@@ -27,7 +27,7 @@ class BotLab::Study
     LEANS.product(SPREADS).min_by { |lean, spread| bid_surprise(lean, spread) }
   end
 
-  def view_at(hand, move)
+  def view_at(hand, move, **changes)
     before = hand.moves.select { |other| other.number < move.number }
     played = before.select(&:card?)
     tricks = played.each_slice(4).map { |trick| [ trick.first.seat, trick.map(&:value) ] }
@@ -37,7 +37,7 @@ class BotLab::Study
       seat: move.seat, hand: mask(hand.deal[move.seat] - played.map(&:value)),
       bid: hand.contract, declarer: hand.declarer, bids: before.select(&:bid?).map(&:value),
       tricks:, trick:, leader: (move.seat - trick.size) & 3,
-      scores: hand.scores, dealer: hand.dealer, **rules_of(hand)
+      scores: hand.scores, dealer: hand.dealer, **rules_of(hand), **changes
     )
   end
 
@@ -112,7 +112,7 @@ class BotLab::Study
   end
 
   def points_lost(hand, move)
-    values = Bot::Brain.new(view_at(hand, move), random: @random).card_values
+    values = Bot::Brain.new(view_at(hand, move, max_score: Float::INFINITY), random: @random).card_values
     return if values.one?
 
     same = values.keys.select { |card| card >> 3 == move.value >> 3 && card <= move.value }.max
