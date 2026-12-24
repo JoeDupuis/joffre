@@ -41,8 +41,10 @@ class User < ApplicationRecord
 
   scope :bots, -> { where(bot: true) }
   scope :humans, -> { where(bot: false) }
+  scope :suspended, -> { where.not(suspended_at: nil) }
+  scope :welcome, -> { humans.where(suspended_at: nil) }
   scope :by_email_or_code, ->(identifier) {
-    humans.merge(where(email_address: identifier).or(where(user_code: identifier.upcase)))
+    welcome.merge(where(email_address: identifier).or(where(user_code: identifier.upcase)))
   }
 
   def active!
@@ -61,6 +63,10 @@ class User < ApplicationRecord
     SecureRandom.base58(40).tap { |key| update!(error_key_digest: Digest::SHA256.hexdigest(key)) }
   end
 
+  def suspended?
+    suspended_at.present?
+  end
+
   def gone?
     (last_active_at || created_at) < GONE_AFTER.ago
   end
@@ -74,7 +80,7 @@ class User < ApplicationRecord
   end
 
   def all_friends
-    (friends + inverse_friends).uniq
+    (friends + inverse_friends).uniq.reject(&:suspended?)
   end
 
   def public_game(pace)
@@ -82,7 +88,7 @@ class User < ApplicationRecord
   end
 
   def received_friend_requests
-    Friendship.pending.where(friend: self).where.not(user_id: blocked_ids)
+    Friendship.pending.where(friend: self).where.not(user_id: blocked_ids).where.not(user_id: User.suspended.select(:id))
   end
 
   def silenced_ids
@@ -115,7 +121,7 @@ class User < ApplicationRecord
   end
 
   def played_with
-    User.humans.joins(players: :game)
+    User.welcome.joins(players: :game)
       .where(games: { id: games.where.not(status: :pending).select(:id) })
       .where.not(id: [ id, *blocked_ids, *Friendship.involving(self).map { |friendship| friendship.other(self) } ])
       .group(:id).order(Arel.sql("MAX(games.updated_at) DESC"))
@@ -137,6 +143,8 @@ class User < ApplicationRecord
   end
 
   def push(**notification)
+    return false if suspended?
+
     delivered = push_subscriptions.to_a.count do |subscription|
       subscription.deliver(**notification)
     rescue StandardError => error

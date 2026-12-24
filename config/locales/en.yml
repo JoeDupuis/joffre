@@ -89,8 +89,33 @@ en:
       handled: "Handled"
       mark_handled: "Mark as handled"
       reopen: "Reopen"
+      suspended: "Suspended"
+      suspended_accounts: "Suspended accounts"
+      suspended_since: "Suspended on %{time}"
     update:
       success: "Report updated."
+    suspension:
+      start: "Suspend account"
+      start_person: "Suspend the account of %{name}"
+      confirm_start: "Suspend %{name}? They won't be able to play or write, and a bot takes their seat in games with other people. You can lift this later, but they won't get those seats back."
+      lift: "Lift suspension"
+      lift_person: "Lift the suspension of %{name}"
+      confirm_lift: "Let %{name} play again?"
+  suspensions:
+    create:
+      success: "The account of %{name} is suspended."
+      failure: "This account can't be suspended."
+    destroy:
+      success: "%{name} can play again."
+  suspended_accounts:
+    show:
+      title: "Your account is suspended"
+      why_html: "You can't play or write to other players, because the %{terms} weren't respected."
+      terms: "terms of use"
+      mistake_html: "If you think this is a mistake, %{contact}."
+      contact: "write to us"
+      sign_out: "Sign out"
+      delete_account: "Delete my account"
   player_report_mailer:
     alert:
       by: "Reported by %{name}"
@@ -159,7 +184,7 @@ en:
         one: "A bot takes your seat in the game you're playing, so the others can go on. In finished games, a bot's name replaces yours."
         other: "A bot takes your seat in the %{count} games you're playing, so the others can go on. In finished games, a bot's name replaces yours."
       any_games: "A bot takes your seat in any game you're playing, so the others can go on. In finished games, a bot's name replaces yours."
-      leftovers_html: "Backup copies are gone within 14 days, and technical records within 30 days. More in the %{privacy}."
+      leftovers_html: "Backup copies are gone within 14 days, and technical records within 30 days. Reports about a player are kept for 90 days. More in the %{privacy}."
       forever: "This can't be undone."
     new:
       title: "Delete your Joffre account"

@@ -1,5 +1,6 @@
 class AccountDeletionsController < ApplicationController
   allow_unauthenticated_access only: %i[ new show destroy ]
+  allow_suspended_access only: :create
   rate_limit to: 10, within: 3.minutes, only: %i[ show destroy ], with: -> { redirect_to after_deletion_path, alert: t("rate_limited") }
   rate_limit to: 5, within: 15.minutes, by: -> { Current.user.id }, only: :create, name: "account", with: -> { redirect_to new_account_deletion_path, alert: t("rate_limited") }
   before_action :set_deletion, only: %i[ show destroy ]
