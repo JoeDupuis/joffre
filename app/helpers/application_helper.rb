@@ -18,6 +18,16 @@ module ApplicationHelper
     )
   end
 
+  def avatar(user, names = PlayerNames.new([ user ]), &block)
+    tag.span(class: "avatar", aria: { hidden: true }) do
+      safe_join([
+        names.initials(user),
+        (image_tag(player_photo_path(user.photo_key), alt: "", class: "photo", draggable: false) if user.photo_key),
+        (capture(&block) if block)
+      ].compact)
+    end
+  end
+
   def count_badge(count)
     tag.span(count, class: "count-badge") if count.positive?
   end

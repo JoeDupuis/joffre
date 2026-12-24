@@ -15,6 +15,7 @@ class SignInsController < ApplicationController
     terminate_session if authenticated?
     session[:return_to_after_authenticating] = link.return_to if link.return_to
     start_new_session_for @user
+    keep_photo if params[:photo].present?
     redirect_to after_sign_in_url(offer_passkey: true)
   end
 
@@ -26,6 +27,11 @@ class SignInsController < ApplicationController
 
   def redeem
     SignInLink.transaction { link.redeem && (@user.persisted? || @user.save!) }
+  end
+
+  def keep_photo
+    kept = Rails.error.handle(fallback: -> { false }) { Photo.take(@user, params[:photo]) }
+    flash[:alert] = t("photos.create.failure") unless kept
   end
 
   def new_account(name: nil)

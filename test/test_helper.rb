@@ -6,6 +6,7 @@ require_relative "test_helpers/broadcast_test_helper"
 require_relative "test_helpers/web_push_test_helper"
 require_relative "test_helpers/turnstile_test_helper"
 require_relative "test_helpers/passkey_test_helper"
+require_relative "test_helpers/photo_test_helper"
 
 module ActiveSupport
   class TestCase
@@ -14,6 +15,7 @@ module ActiveSupport
     include WebPushTestHelper
     include TurnstileTestHelper
     include PasskeyTestHelper
+    include PhotoTestHelper
     # Run tests in parallel with specified workers
     parallelize(workers: :number_of_processors)
 

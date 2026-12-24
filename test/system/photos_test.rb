@@ -1,0 +1,92 @@
+require "application_system_test_case"
+
+class PhotosTest < ApplicationSystemTestCase
+  setup do
+    @user = users(:one)
+    @user.update!(password: "password")
+    @file = Tempfile.new([ "me", ".png" ], binmode: true)
+    require "vips"
+    halves = Vips::Image.new_from_buffer(picture(width: 400, height: 400, color: [ 220, 0, 0 ]), "")
+      .join(Vips::Image.new_from_buffer(picture(width: 400, height: 400, color: [ 0, 0, 220 ]), ""), :horizontal)
+    @file.write(halves.write_to_buffer(".png"))
+    @file.flush
+  end
+
+  teardown { @file.close! }
+
+  test "a player moves the photo into the circle and it is saved" do
+    sign_in
+    visit settings_path
+    choose_photo
+    within ".photo-dialog" do
+      drag_picture_right
+      find("input[type=range]").send_keys(:right)
+      click_on "Use this photo"
+    end
+
+    assert_text "Your photo is saved."
+    assert_selector ".photo-picker img.photo"
+    red, _, blue = Vips::Image.new_from_buffer(@user.reload.photo.image, "").getpoint(128, 128)
+    assert_operator red, :>, 180
+    assert_operator blue, :<, 60
+
+    click_on "Remove photo"
+    assert_text "Your photo is removed."
+    assert_no_selector ".photo-picker img.photo"
+  end
+
+  test "cancelling or picking a broken file changes nothing" do
+    sign_in
+    visit settings_path
+    choose_photo
+    click_on "Cancel"
+    assert_no_selector ".photo-dialog"
+
+    broken = Tempfile.new([ "broken", ".png" ])
+    broken.write("not a picture")
+    broken.flush
+    attach_photo(broken.path)
+    assert_text "We couldn't open that photo."
+    assert_nil @user.reload.photo
+  ensure
+    broken&.close!
+  end
+
+  test "a photo that could not be sent does not look saved" do
+    sign_in
+    visit settings_path
+    choose_photo
+    page.driver.browser.network_conditions = { offline: true, latency: 0, throughput: 0 }
+    click_on "Use this photo"
+
+    assert_text "Your photo wasn't saved."
+    assert_no_selector ".photo-picker img.photo"
+    assert_text "Add a photo"
+  ensure
+    page.driver.browser.delete_network_conditions
+  end
+
+  private
+
+  def sign_in
+    visit password_session_path
+    fill_in "email_address", with: @user.email_address
+    fill_in "password", with: "password"
+    click_on "Sign in"
+    assert_no_current_path password_session_path
+  end
+
+  def choose_photo
+    attach_photo(@file.path)
+    assert_selector ".photo-dialog[open]"
+  end
+
+  def attach_photo(path)
+    find(".photo-picker .file", visible: :all).set(path)
+  end
+
+  def drag_picture_right
+    stage = find(".frame").native
+    page.driver.browser.action.move_to(stage).click_and_hold.move_by(120, 0).release.perform
+  end
+end

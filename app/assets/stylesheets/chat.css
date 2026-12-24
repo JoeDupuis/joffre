@@ -321,6 +321,10 @@
       border-radius: 14px 14px 14px 4px;
     }
 
+    &.-us > .avatar:has(> .photo) {
+      box-shadow: 0 0 0 2px var(--us);
+    }
+
     &.-us > .avatar {
       color: var(--us-fg);
       background: var(--us);

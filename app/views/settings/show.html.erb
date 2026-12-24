@@ -2,6 +2,17 @@
   <h1><%= t(".title") %></h1>
 
   <section class="settings-panel">
+    <h2 class="title"><%= t("photos.settings.title") %></h2>
+    <p class="hint"><%= t(Current.user.photo&.gravatar? && Current.user.photo_key ? "photos.settings.from_gravatar" : "photos.settings.hint") %></p>
+    <%= form_with url: photo_path, multipart: true do %>
+      <%= render "photos/picker", user: Current.user, submit: true %>
+    <% end %>
+    <% if Current.user.photo_key %>
+      <%= button_to t("photos.settings.remove"), photo_path, method: :delete, class: "text-button" %>
+    <% end %>
+  </section>
+
+  <section class="settings-panel">
     <%= render "locales/switcher" %>
     <%= render "sounds/switch" %>
     <%= render "push_subscriptions/toggle", place: "settings" %>

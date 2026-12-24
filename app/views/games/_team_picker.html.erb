@@ -10,7 +10,7 @@
         <ul class="players">
           <% seating.players_in(team).each do |player| %>
             <li class="player">
-              <span class="avatar" aria-hidden="true"><%= names.initials(player.user) %></span>
+              <%= avatar(player.user, names) %>
               <span class="name" dir="auto" title="<%= player.user.name %>"><%= player.user.name %></span>
               <% if player.owner? %>
                 <span class="status-badge"><%= t(".owner") %></span>
@@ -27,7 +27,7 @@
 
           <% seating.invitations_in(team).each do |invitation| %>
             <li class="player -invited">
-              <span class="avatar" aria-hidden="true"><%= names.initials(invitation.user) %></span>
+              <%= avatar(invitation.user, names) %>
               <span class="name" dir="auto" title="<%= invitation.user.name %>"><%= invitation.user.name %></span>
               <span class="status-badge"><%= t(".invited") %></span>
               <% if invitation.managed_by?(Current.user) %>

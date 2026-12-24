@@ -15,6 +15,10 @@
     <%= render "locales/switcher" %>
     <%= render "sounds/switch" %>
     <%= render "push_subscriptions/toggle" %>
+    <%= link_to settings_path, class: "photo-row" do %>
+      <%= avatar(Current.user) %>
+      <span><%= t(Current.user.photo_key ? "photos.picker.change" : "photos.picker.add") %></span>
+    <% end %>
 
     <%= render "games/table/stuck", table: %>
 

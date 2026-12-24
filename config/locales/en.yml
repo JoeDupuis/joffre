@@ -217,6 +217,27 @@ en:
       new_game: "New Game"
       join_game: "Join Game"
       friends: "Friends"
+  photos:
+    create:
+      success: "Your photo is saved."
+      failure: "We couldn't use that photo. Please try another one."
+    destroy:
+      success: "Your photo is removed."
+    settings:
+      title: "Your photo"
+      hint: "Other players see it next to your name. If you don't add one, we look for one on Gravatar using your email address."
+      from_gravatar: "We found this photo on Gravatar using your email address. You can use another one or remove it."
+      remove: "Remove photo"
+    picker:
+      add: "Add a photo"
+      change: "Change photo"
+      optional: "Optional. Other players see it next to your name."
+      title: "Move your face into the circle"
+      zoom: "Zoom"
+      use: "Use this photo"
+      cancel: "Cancel"
+      unsent: "Your photo wasn't saved. Check your connection and try again."
+      unreadable: "We couldn't open that photo. Please try another one."
   settings:
     show:
       title: "Settings"

@@ -213,6 +213,27 @@ fr:
       new_game: "Nouvelle partie"
       join_game: "Rejoindre une partie"
       friends: "Amis"
+  photos:
+    create:
+      success: "Votre photo est enregistrée."
+      failure: "Impossible d’utiliser cette photo. Essayez-en une autre."
+    destroy:
+      success: "Votre photo est retirée."
+    settings:
+      title: "Votre photo"
+      hint: "Les autres joueurs la voient à côté de votre nom. Si vous n’en ajoutez pas, nous en cherchons une sur Gravatar avec votre courriel."
+      from_gravatar: "Nous avons trouvé cette photo sur Gravatar avec votre courriel. Vous pouvez la changer ou la retirer."
+      remove: "Retirer la photo"
+    picker:
+      add: "Ajouter une photo"
+      change: "Changer la photo"
+      optional: "Facultatif. Les autres joueurs la voient à côté de votre nom."
+      title: "Placez votre visage dans le cercle"
+      zoom: "Zoom"
+      use: "Utiliser cette photo"
+      cancel: "Annuler"
+      unsent: "Votre photo n’a pas été enregistrée. Vérifiez votre connexion et réessayez."
+      unreadable: "Impossible d’ouvrir cette photo. Essayez-en une autre."
   settings:
     show:
       title: "Réglages"

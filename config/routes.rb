@@ -19,6 +19,8 @@ Rails.application.routes.draw do
   resources :error_reports, only: [ :index, :destroy ]
   resource :account, only: [ :edit, :update ]
   resource :settings, only: :show
+  resource :photo, only: %i[create destroy]
+  get "photos/:key" => "photos#show", as: :player_photo
   resource :push_subscription, only: %i[create destroy]
   resources :passwords, param: :token
   resources :games, only: [ :index, :new, :create, :show, :update, :destroy ] do
