@@ -345,3 +345,50 @@ html[data-transition] .call-bar:not([hidden]) {
     display: none;
   }
 }
+
+@container table ((max-width: 560px) and (max-height: 680px)) or (max-height: 459.98px) {
+  .handbar:has(.bid-panel) {
+    & > :is(.chat-button, .mic-button) {
+      top: 2px;
+      bottom: auto;
+    }
+
+    & > .mic-button {
+      right: auto;
+      left: 8px;
+      padding: 0 12px;
+
+      & > .label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+    }
+  }
+
+  .stage .felt > .seating.-bidding ~ .replay-button {
+    right: 8px;
+    bottom: 8px;
+  }
+
+  .bid-panel > .you-strip {
+    flex-wrap: wrap;
+    gap: 2px 8px;
+    padding-inline: 52px;
+  }
+}
+
+@container table (max-width: 359.98px) {
+  .bid-panel > .you-strip > .turn-flag {
+    padding-inline: 8px;
+    font-size: 15px;
+  }
+}
+
+@container felt (max-height: 209.98px) {
+  .seating.-bidding ~ .replay-button {
+    display: none;
+  }
+}
