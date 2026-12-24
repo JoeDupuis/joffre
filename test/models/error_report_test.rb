@@ -35,7 +35,7 @@ class ErrorReportTest < ActiveSupport::TestCase
     assert_enqueued_jobs(4, only: ErrorNotificationJob) { 4.times { ErrorReport.record_feedback("Help", user: users(:one)) } }
   end
 
-  test "emails an error only to an admin without push, and always emails a message" do
+  test "emails an error only when push reaches no device, and always emails a message" do
     users(:one).update!(admin: true)
     report = ErrorReport.record(failure)
     feedback = ErrorReport.record_feedback("Help", user: users(:two))
@@ -47,8 +47,15 @@ class ErrorReportTest < ActiveSupport::TestCase
       end
     end
 
-    users(:one).push_subscriptions.destroy_all
-    assert_enqueued_emails(1) { report.notify_admins }
+    with_vapid_keys do
+      expired = Struct.new(:body, :code).new("gone", "410")
+      failing = ->(**) { raise WebPush::ExpiredSubscription.new(expired, "push.test") }
+      original = WebPush.method(:payload_send)
+      WebPush.define_singleton_method(:payload_send, failing)
+      assert_enqueued_emails(1) { report.notify_admins }
+    ensure
+      WebPush.define_singleton_method(:payload_send, original)
+    end
   end
 
   test "ignores errors that are normal responses" do

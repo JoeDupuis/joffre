@@ -109,8 +109,7 @@ class ErrorReport < ApplicationRecord
     self.class.each_admin do |admin|
       title = feedback? ? I18n.t("notifications.error.feedback", name: who) : I18n.t("notifications.error.title")
       body = feedback? ? message.presence || I18n.t("error_reports.no_words") : [ who, "#{error_class}: #{message}" ].compact.join(" · ")
-      pushed = PushSubscription.enabled? && admin.push_subscriptions.any?
-      admin.push(title:, body: body.truncate(150), path:, tag: "error-#{id}") if pushed
+      pushed = PushSubscription.enabled? && admin.push(title:, body: body.truncate(150), path:, tag: "error-#{id}")
       ErrorMailer.alert(admin, self).deliver_later if feedback? || !pushed
     end
   end
