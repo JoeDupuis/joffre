@@ -25,6 +25,17 @@ body[data-look~="presents"] {
     background: var(--wall);
   }
 
+  & .hero .segmented {
+    background: var(--paper);
+  }
+
+  & .bid-panel > .bid-foot {
+    align-self: center;
+    padding: 2px 12px;
+    border-radius: 10px;
+    background: var(--wall);
+  }
+
   & .seat > .fan > .back {
     background: linear-gradient(90deg, transparent 40%, #f2c14b 40% 60%, transparent 60%), linear-gradient(transparent 42%, #f2c14b 42% 56%, transparent 56%), var(--weave);
   }
