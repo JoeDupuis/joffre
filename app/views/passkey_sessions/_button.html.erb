@@ -6,7 +6,8 @@
       passkey_suggest_value: true,
       passkey_canceled_value: t("passkey_sessions.button.canceled"),
       passkey_failed_value: t("passkeys.browser.failed"),
-      passkey_unavailable_value: (t("passkeys.browser.unavailable") if primary)
+      passkey_unavailable_value: t("passkeys.browser.unavailable"),
+      passkey_optional_value: !primary
     } do %>
   <button type="button" class="button <%= primary ? "-large" : "-secondary" %>" data-passkey-target="button" data-action="passkey#signIn"><%= t("passkey_sessions.button.submit") %></button>
   <p class="problem" role="alert" data-passkey-target="problem" hidden></p>

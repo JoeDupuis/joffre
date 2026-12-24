@@ -38,14 +38,14 @@ class ErrorEvent < ApplicationRecord
     self.class.device_from(user_agent) || user_agent.presence
   end
 
-  BROWSERS = { "Samsung Internet" => %r{SamsungBrowser/(\d+)}, "Edge" => %r{Edg\w*/(\d+)}, "Firefox" => %r{(?:Firefox|FxiOS)/(\d+)}, "Chrome" => %r{(?:Chrome|CriOS)/(\d+)}, "Safari" => %r{Version/([\d.]+).*Safari} }.freeze
+  BROWSERS = { "Messenger" => %r{FBAN/Messenger|MESSENGER|Orca-Android}, "Instagram" => /Instagram/, "Facebook" => /FBAN|FBAV|FB_IAB/, "Samsung Internet" => %r{SamsungBrowser/(\d+)}, "Edge" => %r{Edg\w*/(\d+)}, "Firefox" => %r{(?:Firefox|FxiOS)/(\d+)}, "Chrome" => %r{(?:Chrome|CriOS)/(\d+)}, "Safari" => %r{Version/([\d.]+).*Safari} }.freeze
 
   def self.device_from(user_agent)
     [ Passkey.device_name(user_agent), browser_from(user_agent) ].compact.join(", ").presence
   end
 
   def self.browser_from(user_agent)
-    BROWSERS.each { |name, pattern| return "#{name} #{$1}" if user_agent =~ pattern }
+    BROWSERS.each { |name, pattern| return [ name, $1 ].compact.join(" ") if user_agent =~ pattern }
     nil
   end
   private_class_method :browser_from

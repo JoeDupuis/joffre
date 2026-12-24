@@ -61,7 +61,7 @@ fr:
       success: "Votre compte est à jour."
   passkeys:
     browser:
-      unavailable: "Ce navigateur ne permet pas les clés d’accès. Essayez d’ouvrir Joffre dans Safari ou Chrome."
+      unavailable: "Le déverrouillage biométrique ne fonctionne pas dans ce navigateur. Pour l’utiliser, ouvrez Joffre dans Safari ou Chrome."
       canceled: "Ça n’a pas fonctionné. Vous pouvez réessayer. L’appareil doit avoir un verrouillage d’écran, comme un code ou une empreinte."
       failed: "Un problème est survenu. Réessayez dans un instant."
       already: "Cet appareil a déjà une clé d’accès pour Joffre. Tout est prêt."
