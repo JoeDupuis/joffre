@@ -34,4 +34,8 @@ module PasskeyCeremony
   def remember_passkey_device
     cookies.permanent[:passkey_device] = { value: "1", httponly: true, same_site: :lax }
   end
+
+  def forget_passkey_device
+    cookies.delete(:passkey_device)
+  end
 end

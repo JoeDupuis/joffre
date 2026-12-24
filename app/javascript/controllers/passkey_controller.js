@@ -49,19 +49,23 @@ export default class extends Controller {
     try {
       const credential = await ceremony(await this.post(this.optionsUrlValue))
       const { location } = await this.post(this.urlValue, { credential })
-      Turbo.cache.clear()
-      Turbo.visit(location, { action: "replace" })
+      this.leave(location)
     } catch (error) {
+      if (error.location) return this.leave(error.location)
       this.buttonTarget.disabled = false
       this.explain(this.reason(error))
     }
   }
 
+  leave(location) {
+    Turbo.cache.clear()
+    Turbo.visit(location, { action: "replace" })
+  }
+
   reason(error) {
     if (error instanceof Refusal) return error.message || this.failedValue
     if (error.name === "InvalidStateError" && this.alreadyValue) return this.alreadyValue
-    if (["NotAllowedError", "AbortError"].includes(error.name)) return this.canceledValue
-    if (["NotSupportedError", "ConstraintError"].includes(error.name)) return this.canceledValue
+    if (["NotAllowedError", "AbortError", "NotSupportedError", "ConstraintError"].includes(error.name)) return this.canceledValue
     console.error(error)
     return this.failedValue
   }
@@ -82,12 +86,17 @@ export default class extends Controller {
       body: JSON.stringify(body)
     })
     const answer = await response.json().catch(() => ({}))
-    if (!response.ok) throw new Refusal(answer.error)
+    if (!response.ok) throw new Refusal(answer)
     return answer
   }
 }
 
-class Refusal extends Error {}
+class Refusal extends Error {
+  constructor({ error, location }) {
+    super(error)
+    this.location = location
+  }
+}
 
 function describe({ id, rawId, type, authenticatorAttachment }) {
   return { id, rawId: encode(rawId), type, authenticatorAttachment, clientExtensionResults: {} }

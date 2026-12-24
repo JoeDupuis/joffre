@@ -16,6 +16,7 @@ class PasskeySessionsController < ApplicationController
       remember_passkey_device
       render json: { location: after_authentication_url }, status: :created
     else
+      forget_passkey_device
       render json: { error: failure_message }, status: :unprocessable_entity
     end
   end

@@ -7,7 +7,7 @@ class SignInsController < ApplicationController
     @user = link.user
   end
 
-  def update
+  def create
     return refuse_link unless link.redeem
 
     user = link.user

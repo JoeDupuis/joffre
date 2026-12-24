@@ -6,6 +6,7 @@
 
   <div class="passkey-panel">
     <p class="intro"><%= t(".intro") %></p>
-    <%= button_to t(".submit"), sign_in_path(params[:token]), method: :patch, class: "button -large" %>
+    <p class="problem" data-controller="passkey-support" hidden><%= t(".other_browser") %></p>
+    <%= button_to t(".submit"), sign_in_path, params: { token: params[:token] }, class: "button -large" %>
   </div>
 </div>

@@ -16,7 +16,7 @@ class SignInLinksController < ApplicationController
   def show
     return redirect_to new_sign_in_link_path unless flash[:sign_in_token]
 
-    @link = sign_in_url(flash[:sign_in_token])
+    @link = sign_in_url(token: flash[:sign_in_token])
     response.headers["Cache-Control"] = "no-store"
   end
 end

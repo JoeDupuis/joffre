@@ -26,6 +26,15 @@ class PasskeysController < ApplicationController
 
   def destroy
     Current.user.passkeys.find(params[:id]).destroy!
+    forget_passkey_device if Current.user.passkeys.none?
     redirect_to edit_account_path, notice: success_message
+  end
+
+  private
+
+  def request_authentication
+    return super unless request.format.json?
+
+    render json: { location: new_session_path }, status: :unauthorized
   end
 end

@@ -85,6 +85,7 @@ fr:
     show:
       title: "Bonjour, %{name} !"
       intro: "Touchez le bouton pour commencer à jouer sur cet appareil."
+      other_browser: "Pour vous connecter facilement plus tard, ouvrez ce lien dans Safari ou Chrome avant de toucher le bouton."
       submit: "Se connecter"
   hello: "Bonjour tout le monde"
   activerecord:

@@ -114,6 +114,7 @@ en:
     show:
       title: "Hello, %{name}!"
       intro: "Tap the button to start playing on this device."
+      other_browser: "For easier sign-ins later, open this link in Safari or Chrome before you tap the button."
       submit: "Sign in"
   hello: "Hello world"
   activerecord:

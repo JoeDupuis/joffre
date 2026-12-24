@@ -11,10 +11,13 @@ class PasskeysControllerTest < ActionDispatch::IntegrationTest
 
     get new_passkey_path
     assert_redirected_to new_session_path
-    post options_passkeys_path, as: :json
-    assert_redirected_to new_session_path
-    post passkeys_path, as: :json
-    assert_redirected_to new_session_path
+    [ options_passkeys_path, passkeys_path ].each do |path|
+      post path, as: :json
+      assert_response :unauthorized
+      assert_equal new_session_path, response.parsed_body["location"]
+    end
+    post session_path, params: { email_address: @user.email_address, password: "password" }
+    assert_redirected_to new_passkey_url
   end
 
   test "asks for a passkey the device can find by itself" do
@@ -67,6 +70,15 @@ class PasskeysControllerTest < ActionDispatch::IntegrationTest
     delete passkey_path(other)
     assert_response :not_found
     assert_equal [ other ], Passkey.all.to_a
+  end
+
+  test "removing the last passkey puts the password form back first" do
+    create_passkey(passkey_client)
+    delete passkey_path(@user.passkeys.first)
+    delete session_path
+
+    get new_session_path
+    assert_select ".passkey-sign-in.-primary", 0
   end
 
   test "the account page lists passkeys by device" do

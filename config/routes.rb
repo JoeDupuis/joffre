@@ -9,7 +9,7 @@ Rails.application.routes.draw do
     post :options, on: :collection
   end
   resource :sign_in_link, only: %i[new create show]
-  resources :sign_ins, path: "sign-in", param: :token, only: %i[show update]
+  resource :sign_in, path: "sign-in", only: %i[show create]
   resource :registration, only: %i[new create]
   resource :locale, only: :update
   resources :error_reports, only: [ :index, :destroy ]

@@ -13,7 +13,7 @@ class PasskeysTest < ApplicationSystemTestCase
 
   test "a link gets someone started, then a passkey signs them in" do
     with_authenticator do
-      visit sign_in_path(SignInLink.issue(@user))
+      visit sign_in_path(token: SignInLink.issue(@user))
       click_on "Sign in"
       click_on "Set it up on this device"
       assert_text "All set. Next time, sign in without a password."
@@ -51,13 +51,24 @@ class PasskeysTest < ApplicationSystemTestCase
 
   test "a device that already has a passkey says so" do
     with_authenticator do
-      visit sign_in_path(SignInLink.issue(@user))
+      visit sign_in_path(token: SignInLink.issue(@user))
       click_on "Sign in"
       click_on "Set it up on this device"
       assert_text "All set."
       visit new_passkey_path
       click_on "Set it up on this device"
       assert_text "This device already has a passkey"
+    end
+  end
+
+  test "setting up a passkey after being signed out leads back to sign in" do
+    with_authenticator do
+      visit sign_in_path(token: SignInLink.issue(@user))
+      click_on "Sign in"
+      assert_text "Sign in easily next time"
+      @user.sessions.destroy_all
+      click_on "Set it up on this device"
+      assert_field "email_address"
     end
   end
 
