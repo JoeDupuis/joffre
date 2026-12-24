@@ -12,7 +12,7 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
 
   test "keeps Cloudflare from hiding email addresses" do
     sign_in_as(users(:one))
-    get root_url
+    get settings_url
 
     protected_html = response.body[/<!--email_off-->(.*)<!--\/email_off-->/m, 1]
     assert_includes protected_html.to_s, users(:one).email_address

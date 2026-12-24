@@ -1,3 +1,4 @@
+<% content_for :level, "2" %>
 <div class="container">
   <h1><%= t(".title") %></h1>
 
@@ -30,5 +31,5 @@
     <p><%= t(".empty") %></p>
   <% end %>
 
-  <%= link_to t(".back"), root_path, class: "button -secondary" %>
+  <%= link_to t("settings.show.back_here"), settings_path, class: "button -secondary" %>
 </div>

@@ -5,7 +5,7 @@
       hero_back_value: image_path("sash.svg"),
       action: "turbo:before-morph-element->hero#keep turbo:before-morph-attribute->hero#keepClass"
     } do %>
-  <div class="language"><%= render "locales/buttons" %></div>
+  <div class="corner"><%= render authenticated? ? "settings/link" : "locales/buttons" %></div>
   <div class="edge"></div>
   <div class="wordmark" aria-hidden="true" data-hero-target="wordmark" data-action="click->hero#swing">Joffre</div>
   <div class="fan" aria-hidden="true" data-hero-target="fan">

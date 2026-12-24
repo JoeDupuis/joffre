@@ -11,10 +11,10 @@
     <% end %>
     <p class="seat-kept"><%= t("games.menu.seat_kept") %></p>
 
-    <%= render "push_subscriptions/toggle" %>
-
+    <h3 class="section-title"><%= t("settings.show.title") %></h3>
     <%= render "locales/switcher" %>
     <%= render "sounds/switch" %>
+    <%= render "push_subscriptions/toggle" %>
 
     <%= render "games/table/stuck", table: %>
 

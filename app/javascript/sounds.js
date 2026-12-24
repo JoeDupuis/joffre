@@ -25,7 +25,7 @@ const SOUNDS = {
   win: { files: ["win"], volume: 0.5 }
 }
 
-const BUTTONS = "button, summary, input[type=submit], input[type=checkbox], input[type=radio], .button, .link-button, .overlay-button, .text-button, .masthead .link"
+const BUTTONS = "button, summary, input[type=submit], input[type=checkbox], input[type=radio], .button, .link-button, .overlay-button, .text-button, .masthead .link, .settings-link"
 const OWN_SOUND = ".hand .slot, .bid-button, .collect, [aria-disabled=true]"
 const GESTURES = ["pointerup", "touchend", "click", "keydown"]
 const KEY = "joffre:sounds"
