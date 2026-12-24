@@ -519,6 +519,7 @@ en:
     destroy:
       success: "You have been logged out successfully."
   sign_in_requests:
+    expired: "That code was already used or has expired. Ask for a new email."
     human_check:
       waiting: "Checking that you're not a robot…"
       failed: "The robot check didn't load. Check your connection or ad blocker, then try again."

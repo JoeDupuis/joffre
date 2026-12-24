@@ -110,6 +110,55 @@ class SignInRequestsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_path
   end
 
+  test "a used code says so" do
+    perform_enqueued_jobs { ask_for_link(@user.email_address) }
+    patch sign_in_request_path, params: { code: emailed_code }
+
+    patch sign_in_request_path, params: { code: emailed_code }
+    assert_redirected_to new_session_path
+    assert_equal "That code was already used or has expired. Ask for a new email.", flash[:alert]
+  end
+
+  test "a code says so once its link was used, even when signed in" do
+    perform_enqueued_jobs { ask_for_link(@user.email_address) }
+    post sign_in_path, params: { token: emailed_token }
+
+    patch sign_in_request_path, params: { code: emailed_code }
+    assert_redirected_to root_path
+    follow_redirect!
+    assert_select ".flash-alert", /already used or has expired/
+  end
+
+  test "an expired code says so, on the page and when typed" do
+    2.times do |typed|
+      perform_enqueued_jobs { ask_for_link(@user.email_address) }
+      travel SignInLink::EMAIL_LIFETIME + 1.minute
+      typed.zero? ? get(sign_in_request_path) : patch(sign_in_request_path, params: { code: emailed_code })
+      assert_redirected_to new_session_path
+      follow_redirect!
+      assert_select ".flash-alert", /already used or has expired/
+    end
+  end
+
+  test "the code page without a request goes to sign in quietly" do
+    get sign_in_request_path
+    assert_redirected_to new_session_path
+    assert_nil flash[:alert]
+  end
+
+  test "a used or expired link says so" do
+    perform_enqueued_jobs { ask_for_link(@user.email_address) }
+    post sign_in_path, params: { token: emailed_token }
+    get emailed_link
+    follow_redirect!
+    assert_select ".flash-alert", /already used or has expired/
+
+    delete session_path
+    get emailed_link
+    follow_redirect!
+    assert_select ".flash-alert", /already used or has expired/
+  end
+
   test "a code can only be guessed a few times" do
     perform_enqueued_jobs { ask_for_link(@user.email_address) }
     wrong = emailed_code == "000000" ? "111111" : "000000"
