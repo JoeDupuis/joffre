@@ -1,6 +1,8 @@
 require "test_helper"
 
 class LocalesControllerTest < ActionDispatch::IntegrationTest
+  QUEBEC = { "CF-IPCountry" => "CA", "CF-Region-Code" => "QC" }
+
   setup { @user = users(:one) }
 
   test "a signed out visitor keeps the language they pick" do
@@ -75,6 +77,19 @@ class LocalesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "fr", User.find_by!(email_address: "test@example.com").locale
   end
 
+  test "signing up from Quebec saves French on the new account" do
+    sign_up(headers: QUEBEC)
+
+    assert_equal "fr", User.find_by!(email_address: "test@example.com").locale
+  end
+
+  test "English picked before signing up from Quebec is saved on the new account" do
+    patch locale_path, params: { locale: "en" }, headers: QUEBEC
+    sign_up(headers: QUEBEC)
+
+    assert_equal "en", User.find_by!(email_address: "test@example.com").locale
+  end
+
   test "signing out keeps the account language" do
     @user.update!(locale: "fr")
     post session_path, params: { email_address: @user.email_address, password: "password" }
@@ -128,7 +143,7 @@ class LocalesControllerTest < ActionDispatch::IntegrationTest
 
   private
 
-  def sign_up
-    post sign_in_path, params: { token: emailed_sign_in_token("test@example.com"), name: "Test User" }
+  def sign_up(headers: {})
+    post sign_in_path, params: { token: emailed_sign_in_token("test@example.com"), name: "Test User" }, headers:
   end
 end

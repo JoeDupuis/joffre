@@ -29,7 +29,7 @@ class SignInsController < ApplicationController
   end
 
   def new_account(name: nil)
-    User.new(name:, email_address: link.email_address, locale: device_locale)
+    User.new(name:, email_address: link.email_address, locale: device_locale || location_locale)
   end
 
   def require_link
