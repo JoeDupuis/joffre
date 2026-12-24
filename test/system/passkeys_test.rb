@@ -16,12 +16,12 @@ class PasskeysTest < ApplicationSystemTestCase
       visit sign_in_path(token: SignInLink.issue(@user))
       click_button "Sign in", exact: true
       click_on "Yes, turn it on"
-      assert_text "All set. Next time, use your face or fingerprint."
+      assert_text "Biometric unlock is on."
 
       click_on "Settings"
       click_on "Sign out"
       assert_no_field "email_address"
-      click_on "Use face or fingerprint"
+      click_on "Biometric unlock"
       assert_text "Welcome to Joffre"
       click_on "Settings"
       assert_text "one@example.com"
@@ -46,7 +46,7 @@ class PasskeysTest < ApplicationSystemTestCase
   test "a refused passkey explains itself and leaves the password" do
     with_authenticator(verified: false) do
       visit new_session_path
-      click_on "Use face or fingerprint"
+      click_on "Biometric unlock"
       assert_text "Try again, or use your email instead."
       assert_field "email_address"
     end
@@ -57,7 +57,7 @@ class PasskeysTest < ApplicationSystemTestCase
       visit sign_in_path(token: SignInLink.issue(@user))
       click_button "Sign in", exact: true
       click_on "Yes, turn it on"
-      assert_text "All set."
+      assert_text "Biometric unlock is on."
       visit new_passkey_path
       click_on "Yes, turn it on"
       assert_text "This device already has a passkey"
@@ -68,7 +68,7 @@ class PasskeysTest < ApplicationSystemTestCase
     with_authenticator do
       visit sign_in_path(token: SignInLink.issue(@user))
       click_button "Sign in", exact: true
-      assert_text "Turn on face or fingerprint sign-in?"
+      assert_text "Turn on biometric unlock?"
       @user.sessions.destroy_all
       click_on "Yes, turn it on"
       assert_field "email_address"
