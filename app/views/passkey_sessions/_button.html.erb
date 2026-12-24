@@ -1,0 +1,13 @@
+<%# locals: (primary:) -%>
+<%= tag.div class: [ "passkey-sign-in", ("-primary" if primary) ], data: {
+      controller: "passkey",
+      passkey_options_url_value: options_passkey_session_path,
+      passkey_url_value: passkey_session_path,
+      passkey_canceled_value: t("passkey_sessions.button.canceled"),
+      passkey_failed_value: t("passkeys.browser.failed"),
+      passkey_unavailable_value: (t("passkeys.browser.unavailable") if primary)
+    } do %>
+  <button type="button" class="button <%= primary ? "-large" : "-secondary" %>" data-passkey-target="button" data-action="passkey#signIn"><%= t("passkey_sessions.button.submit") %></button>
+  <p class="hint" data-passkey-target="hint"><%= t("passkey_sessions.button.hint") %></p>
+  <p class="problem" role="alert" data-passkey-target="problem" hidden></p>
+<% end %>

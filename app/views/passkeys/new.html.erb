@@ -1,0 +1,19 @@
+<div class="container -narrow">
+  <h1><%= t(".title") %></h1>
+
+  <%= tag.div class: "passkey-panel", data: {
+        controller: "passkey",
+        passkey_options_url_value: options_passkeys_path,
+        passkey_url_value: passkeys_path,
+        passkey_canceled_value: t("passkeys.browser.canceled"),
+        passkey_failed_value: t("passkeys.browser.failed"),
+        passkey_already_value: t("passkeys.browser.already"),
+        passkey_unavailable_value: t("passkeys.browser.unavailable")
+      } do %>
+    <p class="intro"><%= t(".intro") %></p>
+    <button type="button" class="button -large" data-passkey-target="button" data-action="passkey#create"><%= t(".submit") %></button>
+    <p class="problem" role="alert" data-passkey-target="problem" hidden></p>
+  <% end %>
+
+  <%= link_to t(".later"), root_path, class: "button -secondary" %>
+</div>
