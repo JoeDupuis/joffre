@@ -1,6 +1,7 @@
 # Pin npm packages by running ./bin/importmap
 
 pin "application"
+pin "call"
 pin "refresh_queue"
 pin "screen_transitions"
 pin "sounds"

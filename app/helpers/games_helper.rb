@@ -6,7 +6,15 @@ module GamesHelper
   end
 
   def chat_data(game)
-    { controller: "chat", chat_url_value: game_messages_path(game), chat_reading_url_value: game_message_reading_path(game) }
+    {
+      chat_url_value: game_messages_path(game),
+      chat_reading_url_value: game_message_reading_path(game),
+      call_game_value: game.id,
+      call_user_value: Current.user.id,
+      call_url_value: game_call_path(game),
+      call_muted_value: t("games.call.muted"),
+      call_open_value: t("games.call.open")
+    }
   end
 
   def replacement_options(game, player, friends)

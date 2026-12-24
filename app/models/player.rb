@@ -21,6 +21,7 @@ class Player < ApplicationRecord
   after_create :use_up_invitation
   after_destroy :withdraw_sent_invitations
   after_commit :refresh_game_lists, if: -> { destroyed? || saved_change_to_user_id? }
+  after_commit :leave_call, on: %i[ update destroy ], if: -> { destroyed? || saved_change_to_user_id? }
   after_update_commit :refresh_chat, if: :saved_change_to_user_id?
 
   scope :owner, -> { where(owner: true) }
@@ -74,6 +75,10 @@ class Player < ApplicationRecord
   def tell_your_screens
     reload
     Turbo::StreamsChannel.broadcast_action_to(self, :sightings, action: :seen, attributes: { move: seen_move, cleared: cleared_move })
+  end
+
+  def leave_call
+    CallChannel.remove(game_id, destroyed? ? user_id : user_id_previously_was)
   end
 
   def refresh_chat

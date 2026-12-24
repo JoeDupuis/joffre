@@ -1,6 +1,6 @@
 <% player = seat.player %>
 <% bid = table.bid_for(player) if table.bidding? %>
-<div class="seat -<%= seat.position %> <%= table.teammate?(player) ? "-us" : "-them" %> <%= "-active" if table.active_player == player %>">
+<div class="seat -<%= seat.position %> <%= table.teammate?(player) ? "-us" : "-them" %> <%= "-active" if table.active_player == player %>" data-player="<%= player.id %>">
   <div class="token">
     <span class="avatar" aria-hidden="true">
       <%= table.names.initials(player.user) %>
