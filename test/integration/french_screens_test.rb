@@ -10,7 +10,7 @@ class FrenchScreensTest < ActionDispatch::IntegrationTest
     assert_select "h1", "Connexion avec un mot de passe"
 
     get new_password_path, headers: { "Accept-Language" => "fr-CA" }
-    assert_select "h1", "Mot de passe oublié ?"
+    assert_select "h1", "Mot de passe oublié?"
   end
 
   test "signed out pages offer both languages" do

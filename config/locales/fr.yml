@@ -33,7 +33,7 @@ fr:
       failed: "Un problème est survenu. Réessayez dans un instant."
       already: "Cet appareil a déjà une clé d’accès pour Joffre. Tout est prêt."
     new:
-      title: "Activer le déverrouillage biométrique ?"
+      title: "Activer le déverrouillage biométrique?"
       intro: "La prochaine fois, ouvrez Joffre avec votre visage ou votre empreinte. Aucun mot de passe à retenir."
       submit: "Oui, activer"
       later: "Non"
@@ -49,7 +49,7 @@ fr:
       used: "Dernière utilisation : %{date}"
       added: "Ajoutée : %{date}"
       remove: "Retirer"
-      remove_confirm: "Retirer cette clé d’accès ? Vous ne pourrez plus l’utiliser pour vous connecter."
+      remove_confirm: "Retirer cette clé d’accès? Vous ne pourrez plus l’utiliser pour vous connecter."
       add: "Ajouter une clé d’accès sur cet appareil"
       link: "Se connecter sur un autre appareil"
   passkey_sessions:
@@ -83,17 +83,17 @@ fr:
   sign_ins:
     invalid: "Ce lien de connexion a déjà servi ou a expiré. Demandez-en un nouveau."
     show:
-      title: "Bonjour, %{name} !"
+      title: "Bonjour, %{name}!"
       intro: "Touchez le bouton pour commencer à jouer sur cet appareil."
       other_browser: "Pour vous connecter facilement plus tard, ouvrez ce lien dans Safari ou Chrome avant de toucher le bouton."
       submit: "Se connecter"
-      welcome: "Bienvenue au Joffre !"
-      name: "Quel nom les autres joueurs verront-ils ?"
+      welcome: "Bienvenue au Joffre!"
+      name: "Quel nom les autres joueurs verront-ils?"
       start: "Commencer à jouer"
   hello: "Bonjour tout le monde"
   activerecord:
     models:
-      bid: "Annonce"
+      bid: "Mise"
       friendship: "Demande d’ami"
       game: "Partie"
       player: "Joueur"
@@ -110,17 +110,17 @@ fr:
         password_confirmation: "Confirmation du mot de passe"
       game:
         all_players_pass_strategies:
-          dealer_must_bid: "Le donneur doit annoncer (impossible de passer)"
-          move_dealer: "Passer au donneur suivant et redistribuer"
+          dealer_must_bid: "Le brasseur doit miser (impossible de passer)"
+          move_dealer: "Passer au brasseur suivant et redistribuer"
         name: "Nom"
         game_code: "Code de la partie"
-        minimum_bid: "Annonce minimale"
+        minimum_bid: "Mise minimale"
         max_score: "Score à atteindre"
       player:
         game: "Partie"
         user: "Vous"
         user_id: "Vous"
-        dealer: "Donneur"
+        dealer: "Brasseur"
         team: "Équipe"
     errors:
       models:
@@ -151,7 +151,7 @@ fr:
         bid:
           attributes:
             amount:
-              dealer_must_bid: "Le donneur doit annoncer"
+              dealer_must_bid: "Le brasseur doit miser"
   games:
     show:
       failure: "Vous ne jouez pas dans cette partie, ou elle a été supprimée."
@@ -183,9 +183,9 @@ fr:
       body: "Rejoignez ou refusez : %{game}"
     turn:
       title: "%{game} : à vous de jouer"
-      bid: "C’est à vous d’annoncer."
+      bid: "C’est à vous de miser."
       play: "C’est à vous de jouer une carte."
-      new_hand: "Nouvelle donne. Vous annoncez en premier."
+      new_hand: "Nouvelle donne. Vous misez en premier."
       messages:
         one: "1 nouveau message."
         other: "%{count} nouveaux messages."
@@ -208,7 +208,7 @@ fr:
     index:
       title: "Bienvenue au Joffre"
       waiting_on_you: "On vous attend"
-      friend_code: "Votre code ami :"
+      friend_code: "Votre code d’ami :"
       my_games: "Mes parties"
       new_game: "Nouvelle partie"
       join_game: "Rejoindre une partie"
@@ -254,7 +254,7 @@ fr:
       email_placeholder: "Votre adresse courriel"
       password_placeholder: "Votre mot de passe"
       submit: "Se connecter"
-      forgot_password: "Mot de passe oublié ?"
+      forgot_password: "Mot de passe oublié?"
       use_email: "Se connecter sans mot de passe"
     create:
       failure: "Essayez une autre adresse courriel ou un autre mot de passe."
@@ -267,7 +267,7 @@ fr:
     form:
       email: "Votre adresse courriel"
       submit: "M’envoyer un lien de connexion"
-      new_here: "Nouveau sur Joffre ? Le lien crée votre compte. Aucun mot de passe requis."
+      new_here: "Nouveau sur Joffre? Le lien crée votre compte. Aucun mot de passe requis."
     create:
       failure: "Vérifiez l’adresse courriel et réessayez."
       human_check: "Nous n’avons pas pu confirmer que vous n’êtes pas un robot. Veuillez réessayer."
@@ -283,7 +283,7 @@ fr:
   sign_in_mailer:
     link:
       subject: "Votre lien de connexion à Joffre"
-      intro: "Bonjour ! Touchez le bouton pour vous connecter à Joffre."
+      intro: "Bonjour! Touchez le bouton pour vous connecter à Joffre."
       submit: "Se connecter à Joffre"
       code: "Ou entrez ce code dans Joffre :"
       expires: "Le lien et le code fonctionnent une seule fois, pendant %{minutes} minutes."
@@ -292,7 +292,7 @@ fr:
     invalid: "Ce lien a expiré ou a déjà servi."
     show:
       title: "Confirmez votre nouvelle adresse"
-      intro_html: "Utiliser %{email} pour le compte Joffre de %{name} ?"
+      intro_html: "Utiliser %{email} pour le compte Joffre de %{name}?"
       submit: "Oui, utiliser cette adresse"
     create:
       success: "Votre adresse courriel a été changée."
@@ -307,7 +307,7 @@ fr:
   passwords:
     invalid_token: "Le lien de réinitialisation est invalide ou a expiré."
     new:
-      title: "Mot de passe oublié ?"
+      title: "Mot de passe oublié?"
       email_placeholder: "Votre adresse courriel"
       submit: "Envoyer les instructions"
     create:
@@ -334,14 +334,14 @@ fr:
     index:
       played_with_hint: "Ajoutez-les comme amis pour les réinviter."
       remove: "Retirer cet ami"
-      remove_confirm: "Retirer %{name} de vos amis ?"
+      remove_confirm: "Retirer %{name} de vos amis?"
       title: "Amis"
       friends: "Vos amis"
       email: "Courriel : %{email}"
-      friend_code: "Code ami :"
+      friend_code: "Code d’ami :"
       no_friends: "Vous n’avez pas encore d’amis."
       received: "Demandes reçues"
-      wants_to_be_friends_html: "%{name} veut être votre ami !"
+      wants_to_be_friends_html: "%{name} veut être votre ami!"
       accept: "Accepter"
       decline: "Refuser"
       no_received: "Aucune demande d’ami en attente."
@@ -353,20 +353,20 @@ fr:
       back: "Retour à l’accueil"
     new:
       title: "Envoyer une demande d’ami"
-      identifier: "Courriel ou code ami"
-      identifier_placeholder: "Adresse courriel ou code ami à 8 caractères"
-      identifier_help: "Entrez une adresse courriel ou un code ami comme ABC12345"
+      identifier: "Courriel ou code d’ami"
+      identifier_placeholder: "Adresse courriel ou code d’ami à 8 caractères"
+      identifier_help: "Entrez une adresse courriel ou un code d’ami comme ABC12345"
       submit: "Envoyer la demande"
       cancel: "Annuler"
-      your_code: "Votre code ami"
+      your_code: "Votre code d’ami"
       share_code: "Partagez ce code :"
       your_email_html: "Votre courriel : %{email}"
     create:
       now_friends: "Vous êtes maintenant ami avec %{name}"
       not_played_with: "Impossible d’ajouter cette personne. Vous êtes peut-être déjà amis, ou une demande est en attente."
       rate_limited: "Trop de demandes envoyées. Attendez un peu avant d’en envoyer d’autres."
-      blank: "Entrez une adresse courriel ou un code ami."
-      not_found: "Aucun utilisateur avec ce courriel ou ce code ami."
+      blank: "Entrez une adresse courriel ou un code d’ami."
+      not_found: "Aucun utilisateur avec ce courriel ou ce code d’ami."
       success: "Demande d’ami envoyée à %{name}"
     update:
       success: "Vous êtes maintenant ami avec %{name}"
