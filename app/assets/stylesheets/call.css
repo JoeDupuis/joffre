@@ -215,6 +215,23 @@
     cursor: pointer;
   }
 
+  & > button[hidden] {
+    display: none;
+  }
+
+  & > .close {
+    background: none;
+    font-size: 22px;
+  }
+
+  &.-problem {
+    background: var(--bad);
+
+    & > .back > .who {
+      white-space: normal;
+    }
+  }
+
   & > .mute {
     display: flex;
     align-items: center;
@@ -242,6 +259,10 @@
 
 body {
   --call-bar: calc(56px + env(safe-area-inset-top));
+
+  &:has(> .call-bar.-problem) {
+    --call-bar: calc(104px + env(safe-area-inset-top));
+  }
 }
 
 body:has(> .call-bar:not([hidden])) {
@@ -257,8 +278,14 @@ body:has(> .call-bar:not([hidden])) {
     padding-top: 6px;
   }
 
-  & .game-page > .chat {
-    top: max(64px, var(--call-bar));
+  & .chat {
+    top: calc(var(--call-bar) + 8px);
+  }
+
+  @media (min-width: 1000px) and (min-height: 500px) {
+    & .chat {
+      top: var(--call-bar);
+    }
   }
 
   & > .table-app > .stage > .topbar {

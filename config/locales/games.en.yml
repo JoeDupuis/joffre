@@ -11,6 +11,7 @@ en:
       muted: "Muted"
       refused: "Joffre can't use your microphone. Allow it in your browser's settings, then try again."
       failed: "The call didn't start. Check your connection and microphone, then try again."
+      lost: "The call ended because your microphone stopped. You can join again."
     messages:
       title: "Table talk"
       everyone: "Everyone at the table sees this"

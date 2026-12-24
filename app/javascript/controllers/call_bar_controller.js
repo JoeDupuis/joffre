@@ -1,8 +1,8 @@
 import { Controller } from "@hotwired/stimulus"
-import { elsewhere, leave, state, toggleMute } from "call"
+import { dismiss, elsewhere, leave, state, toggleMute } from "call"
 
 export default class extends Controller {
-  static targets = ["back", "name", "status", "mute"]
+  static targets = ["back", "name", "status", "mute", "leave", "close"]
 
   connect() {
     this.listeners = new AbortController()
@@ -24,14 +24,23 @@ export default class extends Controller {
     leave()
   }
 
+  close() {
+    dismiss()
+  }
+
   show() {
     const table = elsewhere()
     this.element.hidden = !table
     if (!table) return
 
-    const { muted, people } = state()
     this.backTarget.href = table.page
     this.write(this.nameTarget, table.name)
+    this.muteTarget.hidden = this.leaveTarget.hidden = Boolean(table.problem)
+    this.closeTarget.hidden = !table.problem
+    this.element.classList.toggle("-problem", Boolean(table.problem))
+    if (table.problem) return this.write(this.statusTarget, this.statusTarget.dataset[table.problem])
+
+    const { muted, people } = state()
     this.write(this.statusTarget, this.status(people))
     this.muteTarget.classList.toggle("-off", muted)
     this.muteTarget.ariaPressed = String(muted)

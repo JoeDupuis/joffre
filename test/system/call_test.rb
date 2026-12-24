@@ -3,6 +3,10 @@ require "application_system_test_case"
 class CallTest < ApplicationSystemTestCase
   HEARS = "import('call').then(({ state }) => arguments[0](state().people.filter(({ connected }) => connected).length))"
 
+  def self.expected_seconds(_test)
+    8
+  end
+
   VOICE = <<~JS
     navigator.mediaDevices.getUserMedia = async () => {
       const context = new AudioContext()
@@ -144,16 +148,8 @@ class CallTest < ApplicationSystemTestCase
       join_call
       go_to_games
       assert_selector ".call-bar"
-      execute_script <<~JS
-        const form = document.createElement("form")
-        form.method = "post"
-        form.action = "/session"
-        form.innerHTML = '<input name="_method" value="delete">'
-        document.body.append(form)
-        form.requestSubmit()
-      JS
-      assert_current_path new_session_path
-      assert_not evaluate_async_script("import('call').then(({ state }) => arguments[0](state().inCall))")
+      sign_out
+      assert_not in_call?
     end
   end
 
@@ -161,9 +157,7 @@ class CallTest < ApplicationSystemTestCase
     on(@you) do
       open_game(@you)
       visit new_game_path
-      fill_in "Name", with: "Family night"
-      check "Start a voice call"
-      click_on "Create Game"
+      start_game_with_call "Family night"
       assert_selector ".game-page.-in-call"
       assert_text "Waiting for the others to join"
     end
@@ -189,6 +183,133 @@ class CallTest < ApplicationSystemTestCase
       assert_selector ".game-page .voice-box"
       assert_button "Join"
       assert_no_selector ".-in-call"
+    end
+  end
+
+  test "a player in a call still sees who is in another table's call" do
+    other = create_game(@you.user, "Other table")
+    other.players.create!(user: @left.user)
+    on(@left) do
+      open_game(@left, other)
+      click_on "Join"
+      assert_selector ".-in-call"
+    end
+
+    on(@you) do
+      open_game(@you)
+      join_call
+      visit_softly game_path(other)
+      assert_selector ".call-bar"
+      assert_selector ".game-lobby .voice-box", text: "In the call: #{@left.user.name}"
+    end
+  end
+
+  test "a call that can't move to another table stays where it is" do
+    other = create_game(@you.user, "Other table")
+    [ @you, @left ].each { |player| on(player) { open_game(player); join_call } }
+
+    on(@you) do
+      visit_softly game_path(other)
+      assert_selector ".call-bar"
+      execute_script "window.fetch = () => Promise.reject(new TypeError('offline'))"
+      click_on "Join"
+      assert_text "The call didn't start"
+      assert_selector ".call-bar"
+      assert_hears 1
+    end
+  end
+
+  test "signing out while the microphone is being asked for keeps it off" do
+    on(@you) do
+      open_game(@you)
+      hold_microphone
+      find(".chat-button").click
+      click_on "Join"
+      sign_out
+      release_microphone
+      assert_equal "ended", evaluate_async_script("window.asking.then((stream) => setTimeout(arguments[0], 300, stream.getTracks()[0].readyState))")
+      assert_not in_call?
+    end
+  end
+
+  test "a new game's call replaces one still waiting for the microphone" do
+    on(@you) do
+      open_game(@you)
+      hold_microphone
+      find(".chat-button").click
+      click_on "Join"
+      visit_softly new_game_path
+      start_game_with_call "Family night"
+      release_microphone
+      assert_selector ".game-page.-in-call"
+      assert_no_selector ".call-bar"
+    end
+  end
+
+  test "asking for a call after the session ended doesn't start one in another game" do
+    on(@you) do
+      open_game(@you)
+      visit new_game_path
+      @you.user.sessions.destroy_all
+      start_game_with_call "Family night"
+      assert_current_path new_session_path
+      fill_in "email_address", with: @you.user.email_address
+      fill_in "password", with: "password"
+      click_on "Sign in"
+      assert_no_current_path new_session_path
+      visit_softly game_path(@game)
+      assert_selector ".table-app"
+      sleep 0.5
+      assert_not in_call?
+    end
+  end
+
+  test "a player who lost their seat while offline leaves the call" do
+    on(@you) do
+      open_game(@you)
+      join_call
+      go_to_games
+      assert_selector ".call-bar"
+      evaluate_async_script("import('@hotwired/turbo-rails').then(async ({ cable }) => { (await cable.getConsumer()).disconnect(); arguments[0]() })")
+      @game.players.find(@you.id).destroy!
+      execute_script("import('@hotwired/turbo-rails').then(async ({ cable }) => (await cable.getConsumer()).connect())")
+      assert_no_selector ".call-bar"
+      assert_not in_call?
+    end
+  end
+
+  test "says so when the microphone stops away from the table" do
+    on(@you) do
+      open_game(@you)
+      execute_script <<~JS
+        const ask = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices)
+        navigator.mediaDevices.getUserMedia = (...args) => window.asking = ask(...args)
+      JS
+      join_call
+      go_to_games
+      execute_script <<~JS
+        navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException("no", "NotReadableError"))
+        window.asking.then((stream) => stream.getTracks().forEach((track) => { track.stop(); track.dispatchEvent(new Event("ended")) }))
+      JS
+      assert_selector ".call-bar.-problem", text: "your microphone stopped"
+      find(".call-bar .close").click
+      assert_no_selector ".call-bar"
+    end
+  end
+
+  test "the chat can be closed at another table during a call" do
+    on(@you) do
+      open_game(@you)
+      join_call
+      visit_softly game_path(games(:bidding_game))
+      assert_selector ".call-bar"
+      [ [ 1400, 1400 ], [ 800, 560 ], [ 500, 900 ] ].each do |size|
+        current_window.resize_to(*size)
+        find(".chat-button").click if page.has_selector?(".chat[hidden]", visible: :all, wait: 0.5)
+        find(".chat .close").click
+        assert_no_selector ".chat"
+        assert_selector ".call-bar"
+      end
     end
   end
 
@@ -278,8 +399,47 @@ class CallTest < ApplicationSystemTestCase
   private
 
   def go_to_games
-    execute_script "import('@hotwired/turbo-rails').then(({ Turbo }) => Turbo.visit('#{games_path}'))"
+    visit_softly games_path
     assert_selector "h1", text: "My Games"
+  end
+
+  def visit_softly(path)
+    execute_script "import('@hotwired/turbo-rails').then(({ Turbo }) => Turbo.visit('#{path}'))"
+    assert_current_path path
+  end
+
+  def start_game_with_call(name)
+    fill_in "Name", with: name
+    check "Start a voice call"
+    click_on "Create Game"
+  end
+
+  def sign_out
+    execute_script <<~JS
+      const form = document.createElement("form")
+      form.method = "post"
+      form.action = "/session"
+      form.innerHTML = '<input name="_method" value="delete">'
+      document.body.append(form)
+      form.requestSubmit()
+    JS
+    assert_current_path new_session_path
+  end
+
+  def in_call?
+    evaluate_async_script("import('call').then(({ state }) => arguments[0](state().inCall))")
+  end
+
+  def hold_microphone
+    execute_script <<~JS
+      const ask = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices)
+      const allowed = new Promise((resolve) => window.allow = resolve)
+      navigator.mediaDevices.getUserMedia = (...args) => window.asking = allowed.then(() => ask(...args))
+    JS
+  end
+
+  def release_microphone
+    execute_script "window.allow()"
   end
 
   def create_game(user, name)
@@ -309,13 +469,13 @@ class CallTest < ApplicationSystemTestCase
     end
   end
 
-  def open_game(player)
+  def open_game(player, game = @game)
     visit new_session_path
     fill_in "email_address", with: player.user.email_address
     fill_in "password", with: "password"
     click_on "Sign in"
     assert_no_current_path new_session_path
-    visit game_path(@game)
+    visit game_path(game)
     assert_selector "#game-stream[connected]", visible: :all
   end
 end

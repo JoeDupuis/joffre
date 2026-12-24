@@ -11,6 +11,7 @@ fr:
       muted: "Muet"
       refused: "Joffre n’a pas accès à votre micro. Autorisez-le dans les réglages du navigateur, puis réessayez."
       failed: "L’appel n’a pas démarré. Vérifiez votre connexion et votre micro, puis réessayez."
+      lost: "L’appel a pris fin parce que votre micro s’est arrêté. Vous pouvez y revenir."
     messages:
       title: "La table"
       everyone: "Tout le monde à la table lit ceci"

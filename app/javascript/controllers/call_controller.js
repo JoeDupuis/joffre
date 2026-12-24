@@ -11,7 +11,10 @@ export default class extends Controller {
     document.addEventListener("call:change", () => this.show(), { signal })
     document.addEventListener("turbo:morph", () => this.show(), { signal })
     document.addEventListener("turbo:render", () => this.show(), { signal })
-    if (supported) this.table = watch({ game: this.gameValue, url: this.urlValue, user: this.userValue, name: this.nameValue, page: this.pageValue })
+    if (supported) {
+      this.table = { game: this.gameValue, url: this.urlValue, user: this.userValue, name: this.nameValue, page: this.pageValue }
+      this.room = watch(this.table)
+    }
     this.show()
   }
 
@@ -39,7 +42,7 @@ export default class extends Controller {
   show() {
     if (!this.hasBoxTarget) return
 
-    const { inCall, joining, muted, problem, people } = state(this.gameValue)
+    const { inCall, joining, muted, problem, people } = state(this.room || null)
     this.element.classList.toggle("-in-call", inCall)
     this.element.classList.toggle("-call-on", !inCall && people.length > 0)
     this.boxTargets.forEach((box) => box.hidden = !supported)

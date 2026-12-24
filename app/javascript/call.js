@@ -10,122 +10,165 @@ const CONNECTS_WITHIN = 15000
 const MOST_EARLY = 100
 const LEFT_BEHIND = 3000
 const REQUEST_TIMEOUT = 10000
+const START_WITHIN = 60000
+const START_KEY = "joffre:start-call"
 const VOICE = { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }
 
 const tab = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
-const people = new Map()
-const early = new Map()
-let room = null
+const rooms = new Map()
 let onScreen = null
-let joinsNext = false
+let shown = null
+let lingering = null
+let leavingTimer = null
+let attempt = null
+let call = null
+let lost = null
 let microphone = null
 let iceServers = null
 let muted = false
 let joinedAt = 0
-let joining = false
-let problem = null
 let timers = []
-let leavingTimer = null
 
 export const supported = Boolean(window.RTCPeerConnection && navigator.mediaDevices?.getUserMedia)
 
-export function state(game = room?.game) {
-  if (room?.game !== game) return { inCall: false, joining, muted: false, problem, people: [] }
-
-  return { inCall: Boolean(microphone), joining, muted, problem, people: others().map(({ player, name, muted, talking, link }) => ({ player, name, muted, talking, connected: link?.pc.connectionState === "connected" })) }
+export function state(room = call) {
+  return {
+    inCall: Boolean(call && call === room),
+    joining: Boolean(attempt && attempt.room === room),
+    muted,
+    problem: room?.problem,
+    people: room ? others(room).map(({ player, name, muted, talking, link }) => ({ player, name, muted, talking, connected: link?.pc.connectionState === "connected" })) : []
+  }
 }
 
 export function elsewhere() {
-  return microphone && onScreen?.game !== room.game ? room : null
+  return call && call !== onScreen ? { name: call.name, page: call.page } : lost
 }
 
-function others() {
-  return [ ...people.values() ].filter(({ user }) => user !== room?.user)
+function others({ people, user }) {
+  return [ ...people.values() ].filter((person) => person.user !== user)
 }
 
 export function watch(table) {
-  clearTimeout(leavingTimer)
-  onScreen = room?.game === table.game ? Object.assign(room, table) : table
-  settle()
-  if (joinsNext) join()
-  joinsNext = false
+  if (rooms.has(table.game) && rooms.get(table.game).user !== table.user) close(rooms.get(table.game))
+  const room = rooms.get(table.game) || open(table)
+  Object.assign(room, table)
+  shown = table
+  onScreen = room
+  if (lost?.game === room.game) lost = null
+  tidy()
+  if (wasAskedToStart(room)) join()
   changed()
-  return onScreen
+  return room
 }
 
 export function stopWatching(table) {
-  if (onScreen !== table) return
+  if (shown !== table) return
 
-  onScreen = null
+  lingering = onScreen
+  shown = onScreen = null
   clearTimeout(leavingTimer)
   leavingTimer = setTimeout(() => {
-    settle()
-    changed()
+    lingering = null
+    tidy()
   }, LEFT_BEHIND)
   changed()
 }
 
-function enter(mine) {
-  room = mine
-  mine.id = `${mine.user}.${tab}`
-  mine.subscribing = cable.subscribeTo({ channel: "CallChannel", game_id: mine.game, tab }, {
-    connected: () => room === mine && reconnected(),
-    received: (message) => room === mine && receive(message)
+function open({ game, user }) {
+  const room = { game, user, id: `${user}.${tab}`, people: new Map(), early: new Map(), problem: null }
+  rooms.set(game, room)
+  room.subscribing = cable.subscribeTo({ channel: "CallChannel", game_id: game, tab }, {
+    connected: () => rooms.get(game) === room && reconnected(room),
+    received: (message) => rooms.get(game) === room && receive(room, message),
+    rejected: () => rooms.get(game) === room && lose(room)
   })
-  mine.subscribing.then((subscription) => {
-    mine.subscription = subscription
-    if (room === mine) reconnected()
+  room.subscribing.then((subscription) => {
+    room.subscription = subscription
+    if (rooms.get(game) === room) reconnected(room)
   })
-  timers.push(setInterval(forgetTheGone, HEARTBEAT))
+  room.timer = setInterval(() => forgetTheGone(room), HEARTBEAT)
+  return room
+}
+
+function close(room) {
+  clearInterval(room.timer)
+  rooms.delete(room.game)
+  room.subscribing.then((subscription) => subscription.unsubscribe())
+}
+
+function tidy() {
+  rooms.forEach((room) => {
+    if (![ onScreen, lingering, call, attempt?.room ].includes(room)) close(room)
+  })
+}
+
+export function startAt(page) {
+  try {
+    sessionStorage.setItem(START_KEY, JSON.stringify({ page, at: Date.now() }))
+  } catch {}
+}
+
+function wasAskedToStart({ page }) {
+  try {
+    const asked = JSON.parse(sessionStorage.getItem(START_KEY))
+    if (asked?.page !== page) return false
+
+    sessionStorage.removeItem(START_KEY)
+    return Date.now() - asked.at < START_WITHIN
+  } catch {
+    return false
+  }
 }
 
 export async function join() {
-  if (joining || !onScreen) return
-  if (room !== onScreen) leave()
-  if (microphone) return
+  const room = onScreen
+  if (!room || call === room || attempt?.room === room) return
 
-  const mine = room
-  joining = true
-  problem = null
+  const mine = attempt = { room }
+  room.problem = null
+  lost = null
   changed()
-  const asking = navigator.mediaDevices.getUserMedia(VOICE)
+  const borrowed = microphone
+  const asking = borrowed ? Promise.resolve(borrowed) : navigator.mediaDevices.getUserMedia(VOICE)
+  const giveBack = (stream) => stream !== microphone && silence(stream)
   try {
-    const [ stream, call ] = await Promise.all([ asking, fetchCall(mine.url) ])
-    if (room !== mine) return silence(stream)
+    const [ stream, details ] = await Promise.all([ asking, fetchCall(room.url) ])
+    if (attempt !== mine) return giveBack(stream)
+    if (borrowed && !microphone) throw new Error("The microphone was let go")
 
-    iceServers = call.ice_servers
-    joinedAt = call.now
+    if (call) endCall()
+    call = room
+    iceServers = details.ice_servers
+    joinedAt = details.now
     muted = false
-    use(stream)
+    if (borrowed) microphone.getAudioTracks().forEach((track) => { track.enabled = true })
+    else use(stream)
     soundSession("play-and-record")
-    timers.push(setInterval(() => announce(), HEARTBEAT), setInterval(listen, LISTEN_EVERY))
+    timers = [ setInterval(announce, HEARTBEAT), setInterval(listen, LISTEN_EVERY) ]
     announce()
-    signal("ask")
+    signal(room, "ask")
   } catch (error) {
-    asking.then(silence, () => {})
-    problem = [ "NotAllowedError", "SecurityError" ].includes(error.name) ? "refused" : "failed"
+    asking.then(giveBack, () => {})
+    if (attempt === mine) fail(room, [ "NotAllowedError", "SecurityError" ].includes(error.name) ? "refused" : "failed")
   } finally {
-    joining = false
-    settle()
+    if (attempt === mine) attempt = null
+    tidy()
     changed()
   }
 }
 
-export function joinNext() {
-  joinsNext = true
+export function leave() {
+  if (call) hangUp()
 }
 
-export function leave() {
-  if (!microphone) return
-
-  signal("leave")
-  hangUp()
-  settle()
+export function dismiss() {
+  lost = null
   changed()
 }
 
 export function toggleMute() {
-  if (!microphone) return
+  if (!call) return
 
   muted = !muted
   microphone.getAudioTracks().forEach((track) => { track.enabled = !muted })
@@ -133,28 +176,39 @@ export function toggleMute() {
   changed()
 }
 
-function settle() {
-  if (microphone || joining || room === onScreen) return
-
-  if (room) unwatch()
-  if (onScreen) enter(onScreen)
+function leaveEverything() {
+  attempt = lingering = lost = null
+  if (call) hangUp()
+  else tidy()
 }
 
-function unwatch() {
-  timers.forEach(clearInterval)
-  timers = []
-  room.subscribing.then((subscription) => subscription.unsubscribe())
-  room = null
-  people.clear()
-  early.clear()
+function fail(room, problem) {
+  room.problem = problem
+  if (room !== onScreen) lost = { game: room.game, name: room.name, page: room.page, problem }
+}
+
+function lose(room) {
+  if (attempt?.room === room) attempt = null
+  if (call === room) hangUp()
+  else changed()
 }
 
 function hangUp() {
-  if (microphone) silence(microphone)
+  endCall()
+  const stream = microphone
   microphone = null
-  people.forEach(unlink)
-  timers.splice(1).forEach(clearInterval)
+  silence(stream)
   soundSession("ambient")
+  tidy()
+  changed()
+}
+
+function endCall() {
+  signal(call, "leave")
+  timers.forEach(clearInterval)
+  call.people.forEach(unlink)
+  call.early.clear()
+  call = null
 }
 
 function silence(stream) {
@@ -172,17 +226,18 @@ function use(stream) {
 async function takeMicrophoneBack() {
   if (!microphone || document.hidden || microphone.getAudioTracks().some((track) => track.readyState === "live")) return
 
-  const lost = microphone
+  const silent = microphone
   try {
     const stream = await navigator.mediaDevices.getUserMedia(VOICE)
-    if (microphone !== lost) return silence(stream)
+    if (microphone !== silent) return silence(stream)
 
     use(stream)
     const [ track ] = stream.getAudioTracks()
-    people.forEach(({ link }) => link?.pc.getSenders().forEach((sender) => sender.replaceTrack(track)))
+    call.people.forEach(({ link }) => link?.pc.getSenders().forEach((sender) => sender.replaceTrack(track)))
   } catch {
-    problem = "failed"
-    leave()
+    if (microphone !== silent) return
+    fail(call, "lost")
+    hangUp()
   }
 }
 
@@ -197,29 +252,29 @@ function soundSession(type) {
   if (navigator.audioSession) navigator.audioSession.type = type
 }
 
-function signal(kind, details = {}) {
-  room?.subscription?.perform("signal", { kind, ...details })
+function signal(room, kind, details = {}) {
+  room.subscription?.perform("signal", { kind, ...details })
 }
 
 function announce() {
-  if (microphone) signal("here", { muted, joined: joinedAt })
+  signal(call, "here", { muted, joined: joinedAt })
 }
 
-function reconnected() {
-  signal("ask")
-  announce()
+function reconnected(room) {
+  signal(room, "ask")
+  if (call === room) announce()
 }
 
-function receive(message) {
+function receive(room, message) {
   if (message.from === room.id) return
 
   const { kind, from } = message
-  if (kind === "ask") return announce()
-  if (kind === "leave") return forget(from)
-  if (kind === "away") return people.get(from)?.link?.pc.connectionState !== "connected" && forget(from)
-  if (kind === "removed") return remove(message.user)
-  if (kind === "here") return meet(message)
-  if (!microphone) return
+  if (kind === "ask") return call === room && announce()
+  if (kind === "leave") return forget(room, from)
+  if (kind === "away") return room.people.get(from)?.link?.pc.connectionState !== "connected" && forget(room, from)
+  if (kind === "removed") return remove(room, message.user)
+  if (kind === "here") return meet(room, message)
+  if (call !== room) return
 
   if (kind === "hello") callUp(message)
   else if (kind === "offer") answer(message)
@@ -227,26 +282,26 @@ function receive(message) {
   else if (kind === "candidate") addCandidate(message)
 }
 
-function meet(message) {
+function meet(room, message) {
   const { from, player, user, name } = message
-  if (user === room.user) return microphone && message.joined > joinedAt && leave()
+  if (user === room.user) return call === room && message.joined > joinedAt && hangUp()
 
-  const person = people.get(from) || { id: from }
-  people.set(from, Object.assign(person, { player, user, name, muted: Boolean(message.muted), seenAt: Date.now() }))
-  askForCall(person)
+  const person = room.people.get(from) || { id: from }
+  room.people.set(from, Object.assign(person, { player, user, name, muted: Boolean(message.muted), seenAt: Date.now() }))
+  if (call === room) askForCall(person)
   changed()
 }
 
-function remove(user) {
-  if (user === room.user) leave()
-  people.forEach((person) => person.user === user && forget(person.id))
+function remove(room, user) {
+  if (user === room.user) lose(room)
+  room.people.forEach((person) => person.user === user && forget(room, person.id))
 }
 
 function askForCall(person) {
-  if (!microphone || (person.link && !isStuck(person.link)) || room.id > person.id || Date.now() - (person.askedAt || 0) < ASK_AGAIN_AFTER) return
+  if ((person.link && !isStuck(person.link)) || call.id > person.id || Date.now() - (person.askedAt || 0) < ASK_AGAIN_AFTER) return
 
   person.askedAt = Date.now()
-  signal("hello", { to: person.id })
+  signal(call, "hello", { to: person.id })
 }
 
 function isStuck({ pc, madeAt }) {
@@ -254,8 +309,8 @@ function isStuck({ pc, madeAt }) {
 }
 
 function callUp({ from, player, user, name }) {
-  const person = people.get(from) || { id: from, player, user, name, seenAt: Date.now() }
-  people.set(from, person)
+  const person = call.people.get(from) || { id: from, player, user, name, seenAt: Date.now() }
+  call.people.set(from, person)
   makeLink(person, crypto.randomUUID?.() || `${Date.now()}-${Math.random()}`)
   offer(person)
 }
@@ -264,22 +319,24 @@ async function offer(person, options) {
   const { link } = person
   try {
     await link.pc.setLocalDescription(await link.pc.createOffer(options))
-    if (person.link === link) signal("offer", { to: person.id, link: link.id, description: link.pc.localDescription })
+    if (person.link === link) signal(call, "offer", { to: person.id, link: link.id, description: link.pc.localDescription })
   } catch (error) {
     if (person.link === link) unlink(person)
   }
 }
 
 async function answer({ from, player, user, name, link: id, description }) {
-  const person = people.get(from) || { id: from, player, user, name, seenAt: Date.now() }
-  people.set(from, person)
+  const person = call.people.get(from) || { id: from, player, user, name, seenAt: Date.now() }
+  call.people.set(from, person)
   if (person.link?.id !== id) makeLink(person, id)
 
   const { link } = person
   try {
     await link.pc.setRemoteDescription(description)
     await link.pc.setLocalDescription(await link.pc.createAnswer())
-    signal("answer", { to: from, link: id, description: link.pc.localDescription })
+    if (person.link !== link) return
+
+    signal(call, "answer", { to: from, link: id, description: link.pc.localDescription })
     await addWaitingCandidates(link)
   } catch {
     if (person.link === link) unlink(person)
@@ -287,19 +344,20 @@ async function answer({ from, player, user, name, link: id, description }) {
 }
 
 async function accept({ from, link: id, description }) {
-  const link = people.get(from)?.link
+  const person = call.people.get(from)
+  const link = person?.link
   if (link?.id !== id || link.pc.signalingState !== "have-local-offer") return
 
   try {
     await link.pc.setRemoteDescription(description)
     await addWaitingCandidates(link)
   } catch {
-    unlink(people.get(from))
+    if (person.link === link) unlink(person)
   }
 }
 
 async function addCandidate({ from, link: id, candidate }) {
-  const link = people.get(from)?.link
+  const link = call.people.get(from)?.link
   if (link?.id !== id) return keepForLater(id, candidate)
   if (!link.pc.remoteDescription) return link.waiting.push(candidate)
 
@@ -307,8 +365,8 @@ async function addCandidate({ from, link: id, candidate }) {
 }
 
 function keepForLater(id, candidate) {
-  if (early.size >= MOST_EARLY) early.clear()
-  early.set(id, [ ...(early.get(id) || []), candidate ])
+  if (call.early.size >= MOST_EARLY) call.early.clear()
+  call.early.set(id, [ ...(call.early.get(id) || []), candidate ])
 }
 
 async function addWaitingCandidates(link) {
@@ -318,13 +376,13 @@ async function addWaitingCandidates(link) {
 function makeLink(person, id) {
   unlink(person)
   const pc = new RTCPeerConnection({ iceServers })
-  const link = person.link = { id, pc, madeAt: Date.now(), waiting: early.get(id) || [], audio: new Audio() }
-  early.delete(id)
+  const link = person.link = { id, pc, madeAt: Date.now(), waiting: call.early.get(id) || [], audio: new Audio() }
+  call.early.delete(id)
   link.audio.autoplay = true
   link.audio.playsInline = true
   microphone.getTracks().forEach((track) => pc.addTrack(track, microphone))
 
-  pc.addEventListener("icecandidate", ({ candidate }) => candidate && person.link === link && signal("candidate", { to: person.id, link: id, candidate }))
+  pc.addEventListener("icecandidate", ({ candidate }) => candidate && person.link === link && signal(call, "candidate", { to: person.id, link: id, candidate }))
   pc.addEventListener("track", ({ track, streams }) => {
     link.audio.srcObject = streams[0] || new MediaStream([ track ])
     link.audio.play().catch(() => {})
@@ -349,24 +407,24 @@ function unlink(person) {
   link.pc.close()
 }
 
-function forget(id) {
-  const person = people.get(id)
+function forget(room, id) {
+  const person = room.people.get(id)
   if (!person) return
 
   unlink(person)
-  people.delete(id)
+  room.people.delete(id)
   changed()
 }
 
-function forgetTheGone() {
-  people.forEach((person) => {
-    if (Date.now() - person.seenAt > GONE_AFTER) forget(person.id)
+function forgetTheGone(room) {
+  room.people.forEach((person) => {
+    if (Date.now() - person.seenAt > GONE_AFTER) forget(room, person.id)
   })
 }
 
 function listen() {
   let different = false
-  people.forEach((person) => {
+  call.people.forEach((person) => {
     const receiver = person.link?.pc.getReceivers()[0]
     const level = receiver?.getSynchronizationSources?.()[0]?.audioLevel || 0
     if (level > TALKING && !person.muted) person.talkedAt = Date.now()
@@ -383,7 +441,7 @@ function changed() {
 
 document.addEventListener("visibilitychange", () => {
   takeMicrophoneBack()
-  if (!document.hidden && microphone) people.forEach(({ link }) => link?.audio.play().catch(() => {}))
+  if (!document.hidden && call) call.people.forEach(({ link }) => link?.audio.play().catch(() => {}))
 })
-document.addEventListener("turbo:render", () => document.getElementById("call-bar") || leave())
-window.addEventListener("pagehide", (event) => !event.persisted && leave())
+document.addEventListener("turbo:render", () => document.getElementById("call-bar") || leaveEverything())
+window.addEventListener("pagehide", (event) => !event.persisted && leaveEverything())
