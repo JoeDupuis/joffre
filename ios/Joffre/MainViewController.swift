@@ -197,8 +197,12 @@ extension MainViewController: WKNavigationDelegate {
     }
 
     func webView(_ webView: WKWebView, decidePolicyFor response: WKNavigationResponse) async -> WKNavigationResponsePolicy {
-        guard response.isForMainFrame, let status = (response.response as? HTTPURLResponse)?.statusCode, status >= 500 else { return .allow }
+        guard response.isForMainFrame, let answer = response.response as? HTTPURLResponse, answer.statusCode >= 500 else { return .allow }
 
+        if ours(answer.url), answer.value(forHTTPHeaderField: "X-Joffre-Maintenance") != nil {
+            showScreen(path: "", showTabs: false, table: false)
+            return .allow
+        }
         showProblem()
         return .cancel
     }
