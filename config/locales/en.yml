@@ -69,7 +69,7 @@ en:
         submit: "Send the report"
         back: "Cancel"
       create:
-        success: "Thank you. We got your report and we'll look into it."
+        success: "Thank you. Your report about %{name} is sent and we'll look into it."
   player_reports:
     reasons:
       messages: "Hurtful or threatening messages"
