@@ -45,8 +45,55 @@ fr:
       empty: "Aucune erreur. Tout va bien."
     destroy:
       success: "Rapport retiré."
+  account_deletions:
+    invalid: "Ce lien a expiré ou a déjà servi."
+    about:
+      gone: "Votre nom, votre courriel, votre photo, vos amis, vos connexions et vos messages sont supprimés tout de suite."
+      games:
+        zero: "Dans les parties terminées, le nom d’un bot remplace le vôtre."
+        one: "Un bot prend votre place dans votre partie en cours, pour que les autres puissent continuer. Dans les parties terminées, le nom d’un bot remplace le vôtre."
+        other: "Un bot prend votre place dans vos %{count} parties en cours, pour que les autres puissent continuer. Dans les parties terminées, le nom d’un bot remplace le vôtre."
+      any_games: "Un bot prend votre place dans vos parties en cours, pour que les autres puissent continuer. Dans les parties terminées, le nom d’un bot remplace le vôtre."
+      leftovers_html: "Les copies de sauvegarde disparaissent en 14 jours au plus, et les données techniques en 30 jours au plus. Pour en savoir plus : %{privacy}."
+      forever: "C’est définitif."
+    new:
+      title: "Supprimer votre compte Joffre"
+      sign_in: "Me connecter pour supprimer mon compte"
+      password: "Votre mot de passe"
+      by_password: "Supprimer mon compte"
+      now: "Supprimer mon compte"
+      confirm: "Supprimer votre compte pour de bon?"
+      email_hint_html: "Pour nous assurer que c’est bien vous, nous enverrons un lien à %{email}. Rien n’est supprimé avant que vous l’ouvriez et confirmiez."
+      by_email: "M’envoyer le lien"
+      by_email_instead: "Confirmer plutôt par courriel"
+      keep: "Garder mon compte"
+    create:
+      emailed: "Nous avons envoyé un courriel à %{email}. Ouvrez son lien pour supprimer votre compte."
+      failure: "Ce n’est pas le mot de passe de ce compte."
+    show:
+      title: "Supprimer ce compte?"
+      whose_html: "Ceci supprime le compte Joffre de %{name} (%{email})."
+      submit: "Oui, le supprimer"
+      keep: "Non, le garder"
+    destroy:
+      success: "Votre compte est supprimé. Merci d’avoir joué!"
+  account_deletion_mailer:
+    confirmation:
+      subject: "Supprimer votre compte Joffre?"
+      intro: "Quelqu’un a demandé de supprimer le compte Joffre de %{name}. Si c’est vous, ouvrez cette page pour confirmer."
+      submit: "Ouvrir la page"
+      expires: "Le lien fonctionne pendant %{minutes} minutes."
+      ignore: "Si ce n’est pas vous, ignorez ce courriel et rien ne sera supprimé."
+  pages:
+    back: "Retour"
+    updated: "Dernière mise à jour : %{date}"
+    privacy:
+      title: "Politique de confidentialité"
+    terms:
+      title: "Conditions d’utilisation"
   accounts:
     edit:
+      delete_account: "Supprimer mon compte"
       title: "Votre compte"
       email: "Courriel"
       new_password: "Nouveau mot de passe"
@@ -308,6 +355,7 @@ fr:
       email: "Votre adresse courriel"
       submit: "M’envoyer un lien de connexion"
       new_here: "Nouveau sur Joffre? Le lien crée votre compte. Aucun mot de passe requis."
+      agree_html: "En continuant, vous acceptez les %{terms} et la %{privacy}."
     create:
       failure: "Vérifiez l’adresse courriel et réessayez."
       human_check: "Nous n’avons pas pu confirmer que vous n’êtes pas un robot. Veuillez réessayer."

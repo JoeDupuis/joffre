@@ -1,0 +1,5 @@
+<%# locals: (user:) -%>
+<p class="note -first"><%= t("account_deletions.about.gone") %></p>
+<p class="note"><%= user ? t("account_deletions.about.games", count: user.games.where(status: %i[ bidding playing ]).count) : t("account_deletions.about.any_games") %></p>
+<p class="note"><%= t("account_deletions.about.leftovers_html", privacy: link_to(t("pages.privacy.title"), privacy_path)) %></p>
+<p class="note"><strong><%= t("account_deletions.about.forever") %></strong></p>

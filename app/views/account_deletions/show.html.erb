@@ -1,0 +1,14 @@
+<% content_for :level, "3" %>
+<% content_for :head do %><meta name="robots" content="noindex"><% end %>
+<div class="container -narrow">
+  <h1><%= t(".title") %></h1>
+
+  <%= form_with url: account_deletion_path, method: :delete do |form| %>
+    <p class="note -first"><%= t(".whose_html", name: tag.strong(@deletion.user.name), email: tag.strong(@deletion.user.email_address)) %></p>
+    <%= render "account_deletions/about", user: @deletion.user %>
+    <%= form.hidden_field :token, value: params[:token] %>
+    <%= form.submit t(".submit") %>
+  <% end %>
+
+  <%= link_to t(".keep"), root_path, class: "button -secondary" %>
+</div>

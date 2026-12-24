@@ -74,8 +74,55 @@ en:
       empty: "No errors. All good."
     destroy:
       success: "Error report removed."
+  account_deletions:
+    invalid: "This link has expired or was already used."
+    about:
+      gone: "Your name, email, photo, friends, sign-ins and chat messages are deleted right away."
+      games:
+        zero: "In finished games, a bot's name replaces yours."
+        one: "A bot takes your seat in the game you're playing, so the others can go on. In finished games, a bot's name replaces yours."
+        other: "A bot takes your seat in the %{count} games you're playing, so the others can go on. In finished games, a bot's name replaces yours."
+      any_games: "A bot takes your seat in any game you're playing, so the others can go on. In finished games, a bot's name replaces yours."
+      leftovers_html: "Backup copies are gone within 14 days, and technical records within 30 days. More in the %{privacy}."
+      forever: "This can't be undone."
+    new:
+      title: "Delete your Joffre account"
+      sign_in: "Sign in to delete my account"
+      password: "Your password"
+      by_password: "Delete my account"
+      now: "Delete my account"
+      confirm: "Delete your account for good?"
+      email_hint_html: "To make sure it's you, we'll send a link to %{email}. Nothing is deleted until you open it and confirm."
+      by_email: "Email me the link"
+      by_email_instead: "Confirm by email instead"
+      keep: "Keep my account"
+    create:
+      emailed: "We sent an email to %{email}. Open its link to delete your account."
+      failure: "That's not the password for this account."
+    show:
+      title: "Delete this account?"
+      whose_html: "This deletes the Joffre account of %{name} (%{email})."
+      submit: "Yes, delete it"
+      keep: "No, keep it"
+    destroy:
+      success: "Your account is deleted. Thanks for playing!"
+  account_deletion_mailer:
+    confirmation:
+      subject: "Delete your Joffre account?"
+      intro: "Someone asked to delete the Joffre account of %{name}. If it was you, open this page to confirm."
+      submit: "Go to the page"
+      expires: "The link works for %{minutes} minutes."
+      ignore: "If it wasn't you, ignore this email and nothing will be deleted."
+  pages:
+    back: "Back"
+    updated: "Last updated: %{date}"
+    privacy:
+      title: "Privacy policy"
+    terms:
+      title: "Terms of use"
   accounts:
     edit:
+      delete_account: "Delete my account"
       title: "Your account"
       email: "Email"
       new_password: "New password"
@@ -312,6 +359,7 @@ en:
       email: "Your email address"
       submit: "Email me a sign-in link"
       new_here: "New to Joffre? The link creates your account. No password needed."
+      agree_html: "By continuing, you accept the %{terms} and the %{privacy}."
     create:
       failure: "Check that email address and try again."
       human_check: "We couldn't confirm that you're not a robot. Please try again."

@@ -53,6 +53,12 @@ Put them in the Rails credentials (`bin/rails credentials:edit`) under `vapid: p
 
 Merging to `main` deploys with Kamal once CI passes. See `.github/workflows/deploy.yml` and `config/deploy.yml`.
 
+## Deleting an account
+
+Players delete their own account at `/account/deletion/new`, which also opens signed out for the app stores. `AccountDeletion` removes the `users` row and everything tied to it. A bot takes the seat in games with other people, and games with nobody else are deleted. A new table that points at `users` must say what happens to its rows; a test checks it.
+
+`/privacy` and `/terms` are in `app/views/pages`, one file per language. Update them, and their date, when the app records something new, keeps it longer or uses another service.
+
 ## Backups
 
 Every night the app writes a checked copy of the database to `storage/backups` and keeps the last 14. They are on the same server as the app, so they protect against mistakes, not against losing the server.
