@@ -31,6 +31,7 @@ export default class extends Controller {
         await navigator.share(this.shareData)
         return
       } catch (error) {
+        window.problems?.happened?.("share ended", { error })
         if (error.name === "AbortError") return
       }
     }
@@ -40,7 +41,8 @@ export default class extends Controller {
   async copy() {
     try {
       await navigator.clipboard.writeText(this.urlValue)
-    } catch {
+    } catch (error) {
+      window.problems?.happened?.("copy failed", { error })
       this.select()
       return
     }

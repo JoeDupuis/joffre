@@ -14,6 +14,8 @@ export default class extends Controller {
     if (!this.element.isConnected) return
     this.buttonTarget.hidden = !usable
     if (usable) return this.suggest()
+
+    window.problems?.happened?.("passkey unavailable")
     if (!this.optionalValue) this.explain(this.unavailableValue)
   }
 
@@ -35,10 +37,12 @@ export default class extends Controller {
       if (!await PublicKeyCredential.isConditionalMediationAvailable?.() || signal.aborted) return
       this.readyOptions = await this.post(this.optionsUrlValue, {}, signal)
       const credential = await this.ask(this.readyOptions, { mediation: "conditional", signal })
+      window.problems?.happened?.("passkey picked from suggestions")
       this.readyOptions = null
       const { location } = await this.post(this.urlValue, { credential })
       this.leave(location)
     } catch (error) {
+      if (!signal.aborted) window.problems?.happened?.("passkey suggestion ended", { error })
       if (!signal.aborted && error instanceof Refusal && error.message) this.explain(error.message)
     }
   }
@@ -85,12 +89,15 @@ export default class extends Controller {
       const options = this.readyOptions || await this.post(this.optionsUrlValue)
       this.readyOptions = null
       askedAt = Date.now()
+      window.problems?.happened?.("passkey asked")
       const credential = await ceremony(options)
+      window.problems?.happened?.("passkey given", { ms: Date.now() - askedAt })
       const { location } = await this.post(this.urlValue, { credential })
       this.leave(location)
     } catch (error) {
       if (error.location) return this.leave(error.location)
       this.buttonTarget.disabled = false
+      window.problems?.happened?.("passkey not used", { error, ms: askedAt && Date.now() - askedAt })
       this.report(error, Date.now() - askedAt)
       this.explain(this.reason(error))
     }

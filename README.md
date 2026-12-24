@@ -79,9 +79,9 @@ An admin can make a read-only key on the errors screen. With it, `GET /error_rep
 
 ## Traces
 
-In production every request, background job, live connection and browser timing leaves one line of JSON, so a slow tap can be followed from the phone to the database. Lines go to `storage/traces`, one file per 5 minutes. `ShipTracesJob` compresses finished files and moves them to the private R2 bucket `joffre-traces`, under `raw/<day>/`, where the bucket deletes them after 30 days. The app's bucket key comes from `TRACES_R2_ACCOUNT_ID`, `TRACES_R2_ACCESS_KEY_ID` and `TRACES_R2_SECRET_ACCESS_KEY`. Without them, files stay on the server for 30 days, or until they pass 500 MB.
+In production every request, background job, live connection and browser event leaves one line of JSON, so a tap can be followed from the phone to the database. Browsers send timings, taps, console messages, errors (also the ones too small to report), messages shown on screen and quiet endings such as a cancelled passkey or a refused microphone, before sign-in too. Lines go to `storage/traces`, one file per 5 minutes. `ShipTracesJob` compresses finished files and moves them to the private R2 bucket `joffre-traces`, under `raw/<day>/`, where the bucket deletes them after 30 days. The app's bucket key comes from `TRACES_R2_ACCOUNT_ID`, `TRACES_R2_ACCESS_KEY_ID` and `TRACES_R2_SECRET_ACCESS_KEY`. Without them, files stay on the server for 30 days, or until they pass 500 MB.
 
-What may be recorded is a fixed list, `Tracing::Trace::FIELDS`; anything else is dropped. Players and games are ids. Chat, typed text, emails, tokens, sign-in codes, invite codes and values inside queries are never kept. The table's "still here" pings, the minute by minute bot check, health checks and the trace uploads themselves are skipped. Only signed-in browsers can send timings. If tracing fails, the page carries on.
+What may be recorded is a fixed list, `Tracing::Trace::FIELDS`; anything else is dropped. Players and games are ids. Chat, typed text, emails, tokens, sign-in codes, invite codes and values inside queries are never kept. The table's "still here" pings, the minute by minute bot check, health checks and the trace uploads themselves are skipped. Console and error text is shortened and cleaned: emails, addresses, codes and quoted words are hidden, and objects are named by their type. A message shown on screen is saved as its translation key. A visit without a player is kept in the browser, and sent only once something fails, a form is sent, a passkey is tried or the person signs in; known bots are left out. Those rows have tighter limits and their own files (`-visitors`), so they can't crowd out players. A random `visit` number, kept until the tab closes, ties together what one tab did before and after sign-in. If tracing fails, the page carries on.
 
 The app only writes to the bucket and never serves traces. To query them, install [DuckDB](https://duckdb.org) and use a separate read-only key for that bucket:
 
@@ -105,8 +105,17 @@ FROM trips WHERE name = 'Games::PlaysController#create' GROUP BY device;
 SELECT * EXCLUDE spans FROM traces
 WHERE "user" = 12 AND time BETWEEN '2026-12-24 20:40-08' AND '2026-12-24 20:45-08' ORDER BY time;
 
+-- one visit from start to end, sign-in included
+SELECT time, name, error, detail, message, tap, path, ms FROM traces WHERE visit = '<visit>' ORDER BY time;
+
+-- quiet endings and errors in browsers
+SELECT name, error, detail, message, device, count(*) FROM traces
+WHERE kind = 'browser' AND (error IS NOT NULL OR message IS NOT NULL OR level IN ('warn', 'error')) GROUP BY ALL ORDER BY count(*) DESC;
+
 -- the timeline inside one request
 SELECT * FROM spans WHERE id = '<id>' ORDER BY "at";
 ```
+
+To record something new in the browser, call `window.problems?.happened("name", { error, detail, ms })` and add the name to `BrowserTrace::EVENTS`.
 
 To record in development, start the app with `TRACES=1`.

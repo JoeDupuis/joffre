@@ -56,6 +56,18 @@ class ShipTracesJobTest < ActiveJob::TestCase
     end
   end
 
+  test "visitors' files never push out the others" do
+    with_traces(**KEYS) do
+      write(20.minutes.ago, "server")
+      write(10.minutes.ago, "older visitor", visitor: true)
+      write(5.minutes.ago, "visitor", visitor: true)
+      files = TraceFile.all.each { |file| file.define_singleton_method(:size) { 60.megabytes } }
+      replacing(TraceFile, :all, -> { files }) { TraceFile.prune }
+      assert_equal %w[ server visitor ], TraceFile.all.map { |file| file.path.read }
+      assert_match(/\/\d{4}-visitors\.jsonl\.gz\z/, TraceFile.all.last.key)
+    end
+  end
+
   test "signs what it sends" do
     with_traces(**KEYS) do
       asked = []
@@ -79,7 +91,7 @@ class ShipTracesJobTest < ActiveJob::TestCase
 
   private
 
-  def write(time, text = "{}")
-    Tracing.directory.join(Tracing::Log.name_at(time)).write(text)
+  def write(time, text = "{}", **options)
+    Tracing.directory.join(Tracing::Log.name_at(time, **options)).write(text)
   end
 end
