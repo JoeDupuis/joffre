@@ -110,6 +110,55 @@ class SignInRequestsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_path
   end
 
+  test "a link opened where it was asked for signs in by itself" do
+    perform_enqueued_jobs { ask_for_link(@user.email_address) }
+    get emailed_link
+    assert_select "form[data-passkey-support-submit-value=true]"
+    assert_select ".big-code", 0
+  end
+
+  test "a link opened elsewhere offers to sign in there, or shows the code to type where it was asked for" do
+    perform_enqueued_jobs { ask_for_link(@user.email_address) }
+    link, code = emailed_link, emailed_code
+
+    open_session do |elsewhere|
+      elsewhere.get link
+      assert_equal "Sign in here", elsewhere.css_select("input[type=submit]").first["value"]
+      assert_equal code, elsewhere.css_select(".big-code").text
+      assert_empty elsewhere.css_select("form[data-passkey-support-submit-value=true]")
+    end
+
+    patch sign_in_request_path, params: { code: }
+    follow_redirect!
+    assert_select ".big-code", 0
+    post sign_in_path, params: { token: css_select("input[name=token]").first["value"] }
+    assert_equal 1, @user.sessions.count
+  end
+
+  test "a new address opened where it was asked for still waits for a name" do
+    perform_enqueued_jobs { ask_for_link("new@example.com") }
+    get emailed_link
+    assert_select "form[data-passkey-support-submit-value=true]", 0
+  end
+
+  test "a code that can no longer be typed isn't shown" do
+    perform_enqueued_jobs { ask_for_link(@user.email_address) }
+    SignInLink.last.update!(code_attempts: SignInLink::CODE_ATTEMPTS)
+    reset!
+    get emailed_link
+    assert_select ".big-code", 0
+
+    get sign_in_path(token: SignInLink.issue(@user))
+    assert_response :success
+    assert_select ".big-code", 0
+  end
+
+  test "opening the real browser keeps the page someone came for" do
+    get join_game_path("ABC123")
+    follow_redirect!
+    assert_select "a[hidden][data-controller=real-browser][href^='intent://www.example.com/join/ABC123#Intent;scheme=http;']"
+  end
+
   test "a used code says so" do
     perform_enqueued_jobs { ask_for_link(@user.email_address) }
     patch sign_in_request_path, params: { code: emailed_code }
