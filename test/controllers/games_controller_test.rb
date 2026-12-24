@@ -741,10 +741,10 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
 
     get game_url(game)
 
-    faces = css_select(".hand .playing-card > .face").map { |face| face["src"][%r{cards/(\w+-\d(?:-\w\w)?)-}, 1] }
-    expected = game.players.find_by!(user: users(:stranger_one)).cards.in_hand.map { |card| card.rank.zero? ? "#{card.suite}-0-en" : "#{card.suite}-#{card.rank}" }
+    faces = css_select(".hand .playing-card > .face").map { |face| face["src"][%r{cards/(.+)-\h+\.svg}, 1] }
+    expected = game.players.find_by!(user: users(:stranger_one)).cards.in_hand.map { |card| card.rank.zero? ? "#{ApplicationController.helpers.card_portrait(card.suite)}-en" : "#{card.suite}-#{card.rank}" }
     assert_equal expected.sort, faces.sort
-    assert_includes faces, "red-0-en"
+    assert_includes faces, "red-0-glasses-en"
   end
 
   test "names the countries on the zero cards in French for a French-speaking user" do
@@ -754,7 +754,20 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
 
     get game_url(game)
 
-    assert_select ".hand .playing-card.-red > .face[src*='cards/red-0-fr']"
+    assert_select ".hand .playing-card.-red > .face[src*='cards/red-0-glasses-fr']"
+  end
+
+  test "goes back to the first portraits when no others are chosen" do
+    portraits = Rails.configuration.x.portraits
+    Rails.configuration.x.portraits = {}
+
+    %w[brown red].product(I18n.available_locales).each do |suite, locale|
+      face = I18n.with_locale(locale) { ApplicationController.helpers.card_face(Card.new(suite:, rank: 0)) }
+      assert_equal "cards/#{suite}-0-#{locale}.svg", face
+      assert Rails.application.assets.load_path.find(face), "missing #{face}"
+    end
+  ensure
+    Rails.configuration.x.portraits = portraits
   end
 
   test "has a face for every card in both languages" do

@@ -18,7 +18,7 @@ export default class HeroCard {
     this.index = index
     this.stage = stage
     this.suit = slot.dataset.suit
-    this.portrait = PORTRAITS[this.suit]
+    this.portrait = PORTRAITS[slot.dataset.portrait]
     this.angle = Number(slot.dataset.angle)
     this.phase = index * 1.7
     this.rest()

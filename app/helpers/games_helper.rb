@@ -39,7 +39,11 @@ module GamesHelper
   end
 
   def card_face(card)
-    card.rank.zero? ? "cards/#{card.suite}-0-#{I18n.locale}.svg" : "cards/#{card.suite}-#{card.rank}.svg"
+    card.rank.zero? ? "cards/#{card_portrait(card.suite)}-#{I18n.locale}.svg" : "cards/#{card.suite}-#{card.rank}.svg"
+  end
+
+  def card_portrait(suite)
+    Rails.configuration.x.portraits.fetch(suite, "#{suite}-0")
   end
 
   def card_face_urls

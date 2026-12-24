@@ -68,7 +68,7 @@ export default class extends Controller {
     try {
       const cards = this.slotTargets.map((slot, i) => new HeroCard(slot, i, this))
       await Promise.all(cards.map(async (card) => {
-        await card.build(await layersFor(card.suit, card.slot.querySelector(".face").src))
+        await card.build(await layersFor(card.slot.dataset.portrait, card.slot.querySelector(".face").src))
       }))
       if (life.signal.aborted) return false
 
@@ -238,7 +238,10 @@ export default class extends Controller {
     const current = this.slotTargets.map((slot) => slot.querySelector(".playing-card > .face"))
     if (faces.length !== current.length || current.every((image, i) => image.src === faces[i].src)) return
 
-    current.forEach((image, i) => image.src = faces[i].src)
+    current.forEach((image, i) => {
+      image.src = faces[i].src
+      this.slotTargets[i].dataset.portrait = faces[i].closest(".slot").dataset.portrait
+    })
     this.disconnect()
     this.connect()
   }
