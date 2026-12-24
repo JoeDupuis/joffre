@@ -1,0 +1,15 @@
+<% usual = Game.new %>
+<% content_for :level, "2" %>
+<%= turbo_stream_from :public_tables %>
+<div class="container ways-in">
+  <h1><%= t("games.public.ways_in") %></h1>
+  <p class="hint"><%= t("games.public.anyone") %></p>
+  <p class="rules"><%= t("games.public.rules", score: usual.max_score, bid: usual.minimum_bid) %></p>
+  <div class="choices">
+    <% Matchmaking.all.each do |matchmaking| %>
+      <%= render "games/public/way_in", matchmaking: %>
+    <% end %>
+  </div>
+
+  <%= link_to t("games.public.back"), root_path, class: "button -secondary" %>
+</div>

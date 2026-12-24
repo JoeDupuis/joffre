@@ -238,6 +238,10 @@ body:has(> .hero) {
     & > .button {
       min-height: 60px;
       padding-inline: var(--space-sm);
+
+      &:first-child {
+        grid-column: 1 / -1;
+      }
     }
   }
 

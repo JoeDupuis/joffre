@@ -28,6 +28,10 @@ module ApplicationHelper
     end
   end
 
+  def presents?
+    Feature.on?(:christmas_presents, Current.user)
+  end
+
   def count_badge(count)
     tag.span(count, class: "count-badge") if count.positive?
   end

@@ -37,7 +37,9 @@ en:
       slow:
         name: "Game at your own pace"
         title: "Play at my own pace"
-      ways_in: "Play with anyone"
+      ways_in: "Find a Game"
+      anyone: "Play with other Joffre players, even if you don't know them."
+      back: "Back to Dashboard"
       rules: "The usual rules: the first team to %{score} wins, bids start at %{bid}."
       turn: "%{time} per turn."
       nobody: "Nobody is waiting right now. You can start with bots."

@@ -3,14 +3,20 @@ require "test_helper"
 class PublicSeatsControllerTest < ActionDispatch::IntegrationTest
   setup { sign_in_as(users(:one)) }
 
-  test "home says when nobody waits and counts those who do" do
+  test "home only has a button that leads to the two ways in" do
     get root_path
+    assert_select ".way-in", count: 0
+    assert_select ".home-nav a.-secondary[href=?]", new_public_seat_path, text: "Find a Game"
+  end
+
+  test "finding a game says when nobody waits and counts those who do" do
+    get new_public_seat_path
     assert_select ".way-in", count: 2
     assert_select "#way-in-quick .count", text: "Nobody is waiting right now. You can start with bots."
     assert_select "#way-in-quick button", text: "Open a table"
 
     Matchmaking.new("quick").seat!(users(:two))
-    get root_path
+    get new_public_seat_path
     assert_select "#way-in-quick .count.-on", text: "1 person is waiting"
     assert_select "#way-in-quick button", text: "Sit down"
     assert_select "#way-in-slow button", text: "Open a table"
@@ -27,13 +33,13 @@ class PublicSeatsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".write", count: 0
     assert_select ".voice-box", count: 0
     assert_select ".phrases button", text: "Hello!"
-    get root_path
+    get new_public_seat_path
     assert_select "#way-in-slow a", text: "Back to my table"
   end
 
   test "an unknown pace is refused" do
     assert_no_difference("Game.count") { post public_seats_path, params: { pace: "unlimited" } }
-    assert_redirected_to root_path
+    assert_redirected_to new_public_seat_path
   end
 
   test "asking, answering and giving up a seat" do
@@ -105,7 +111,8 @@ class PublicSeatsControllerTest < ActionDispatch::IntegrationTest
     get game_path(table)
     assert_select "#waiting-card .title", text: "User Two veut commencer maintenant avec des bots"
     patch game_bot_proposal_path(table), params: { agreed: true }
-    get root_path
+    get new_public_seat_path
+    assert_select "h1", text: "Trouver une partie"
     assert_select "#way-in-quick .title", text: "Jouer en simultané"
     assert_select "#way-in-slow .turn", text: "1 jour par tour."
   end
