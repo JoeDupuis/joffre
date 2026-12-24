@@ -7,7 +7,7 @@
   <% if Current.user.nil? %>
     <section class="settings-panel">
       <%= render "account_deletions/about", user: nil %>
-      <%= link_to t(".sign_in"), new_session_path, class: "button" %>
+      <%= link_to t(".sign_in"), new_account_deletion_path(sign_in: 1), class: "button", data: { turbo_prefetch: false } %>
     </section>
   <% else %>
     <%= form_with url: account_deletion_path do |form| %>

@@ -5,7 +5,7 @@ class AccountDeletionsController < ApplicationController
   before_action :set_deletion, only: %i[ show destroy ]
 
   def new
-    session[:return_to_after_authenticating] = request.url unless authenticated?
+    request_authentication if params[:sign_in] && !authenticated?
   end
 
   def create

@@ -92,10 +92,14 @@ class AccountDeletionsControllerTest < ActionDispatch::IntegrationTest
     get new_account_deletion_path
     assert_response :success
     assert_select "h1", /Joffre/
-    assert_select "a.button[href='#{new_session_path}']"
-
     post session_path, params: { email_address: @user.email_address, password: "password" }
-    assert_redirected_to new_account_deletion_url
+    assert_redirected_to root_url
+    delete session_path
+
+    get new_account_deletion_path(sign_in: 1)
+    assert_redirected_to new_session_path
+    post session_path, params: { email_address: @user.email_address, password: "password" }
+    assert_redirected_to new_account_deletion_url(sign_in: 1)
 
     delete session_path
     post account_deletion_path
