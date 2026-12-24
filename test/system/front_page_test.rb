@@ -37,6 +37,21 @@ class FrontPageTest < ApplicationSystemTestCase
     end
   end
 
+  test "the cards arrive wrapped and open by themselves or with a tap" do
+    Feature.named("christmas_presents").switch(true)
+    visit password_session_path
+    assert_selector ".gift-wrap", count: 4, visible: :all
+
+    execute_script("document.querySelector('.slot[data-suit=red] .gift-wrap').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))")
+    assert_no_selector ".slot[data-suit=red] .gift-wrap", visible: :all
+    assert_no_selector ".gift-wrap", visible: :all, wait: 10
+    assert_selector ".hero .mover", count: 4
+
+    visit password_session_path
+    assert_selector ".hero.-alive"
+    assert_no_selector ".gift-wrap", visible: :all
+  end
+
   test "the sign spills the deck" do
     open_front_page
 
