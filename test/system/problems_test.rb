@@ -1,0 +1,102 @@
+require "application_system_test_case"
+
+class ProblemsTest < ApplicationSystemTestCase
+  setup do
+    @game = games(:playing_game)
+    @you = players(:playing_game_player_one)
+    @you.user.update!(password: "password", locale: "en")
+    visit password_session_path
+    fill_in "email_address", with: @you.user.email_address
+    fill_in "password", with: "password"
+    find("input[type=submit]").click
+    assert_selector ".settings-link"
+    visit game_path(@game)
+    assert_selector "#game-stream[connected]", visible: :all
+  end
+
+  test "crashes and broken promises in the app's own code are saved with a readable stack" do
+    run_on_page <<~JS
+      const stack = (name) => `TypeError: ${name}\\n    at broken (${location.origin}/assets/controllers/hand_controller-0a1b2c3d.js:12:3)`
+      const failure = (name, frames) => Object.assign(new TypeError(name), { stack: frames || stack(name) })
+      setTimeout(() => { throw failure("thrown") })
+      Promise.reject(failure("rejected"))
+      console.error("Error connecting controller", failure("logged"))
+      Promise.reject(failure("extension", "TypeError: extension\\n at x (chrome-extension://abc/x.js:1:1)"))
+      Promise.reject(new TypeError("Failed to fetch"))
+      Promise.reject(new DOMException("stopped", "AbortError"))
+    JS
+
+    wait_for_reports(3)
+    assert_equal %w[ logged rejected thrown ], ErrorReport.pluck(:message).sort
+    report = ErrorReport.last
+    assert_match "at broken (controllers/hand_controller.js:12:3)", report.backtrace
+    assert_equal [ @you.user, @game ], [ report.latest_event.user, report.latest_event.game ]
+    assert_includes report.latest_event.steps.map(&:last), "page /games/#{@game.id}"
+  end
+
+  test "a move that never arrives is saved with the taps before it" do
+    execute_script <<~JS
+      const send = window.fetch
+      window.fetch = (...args) => String(args[0]).endsWith("/plays") ? Promise.reject(new TypeError("Failed to fetch")) : send(...args)
+    JS
+    first(".hand .slot.-playable").click
+
+    wait_for_reports(1)
+    report = ErrorReport.last
+    assert_equal "Move not sent", report.error_class
+    assert report.latest_event.steps.any? { |_, step| step.start_with?("tap button.slot") }, report.latest_event.steps.inspect
+  end
+
+  test "a refused request is saved once with its address" do
+    execute_script "fetch('/nowhere/1?token=abc'); fetch('/nowhere/1?token=abc')"
+
+    wait_for_reports(1)
+    assert_equal [ "Request answered 404", "GET /nowhere/1", 1 ], ErrorReport.last.then { |report| [ report.error_class, report.message, report.occurrences ] }
+  end
+
+  test "a problem that could not be sent goes out on the next page" do
+    execute_script <<~JS
+      localStorage.setItem("joffre:problems", JSON.stringify([ { at: Date.now() - 90000, name: "Move not sent", message: "/plays", page: "/games/#{@game.id}" } ]))
+    JS
+    visit settings_path
+
+    wait_for_reports(1)
+    assert_operator ErrorReport.last.latest_event.created_at, :<, 80.seconds.ago
+    assert_nil evaluate_script("localStorage.getItem('joffre:problems')")
+  end
+
+  test "a player says what went wrong from the table" do
+    find(".topbar [data-action='table#openMenu']").click
+    click_on "Something wrong?"
+    fill_in "message", with: "The cards jumped"
+    click_on "Send"
+
+    assert_text "Thank you! We got it."
+    assert_selector "#table-felt"
+    report = ErrorReport.sole
+    assert_equal "The cards jumped", report.message
+    assert report.latest_event.steps.any? { |_, step| step.include?("table#openMenu") }
+  end
+
+  test "a refreshed page still knows its live connection is up" do
+    visit game_path(games(:one))
+    assert_selector "#game-stream[connected]", visible: :all
+    execute_script "document.addEventListener('turbo:render', () => { window.refreshed = true }); Turbo.session.refresh(location.href)"
+    30.times { evaluate_script("window.refreshed") ? break : sleep(0.1) }
+
+    assert evaluate_script("window.refreshed")
+    assert_selector "#game-stream[connected]", visible: :all, wait: 0
+  end
+
+  private
+
+  def run_on_page(code)
+    execute_script "document.body.append(Object.assign(document.createElement('script'), { textContent: arguments[0] }))", code
+  end
+
+  def wait_for_reports(count)
+    30.times { ErrorReport.count >= count ? break : sleep(0.1) }
+    sleep 0.3
+    assert_equal count, ErrorReport.count, ErrorReport.pluck(:error_class, :message).inspect
+  end
+end

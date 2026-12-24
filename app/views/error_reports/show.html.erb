@@ -1,0 +1,33 @@
+<% content_for :level, "3" %>
+<div class="container">
+  <h1><%= error_title(@error_report) %></h1>
+
+  <div class="info-panel error-detail">
+    <p><strong><%= error_message(@error_report) %></strong></p>
+    <p><%= t("error_reports.index.occurrences", count: @error_report.occurrences) %> · <%= l(@error_report.last_occurred_at, format: :long) %></p>
+    <% if @error_report.backtrace.present? %>
+      <pre class="stack"><%= @error_report.backtrace %></pre>
+    <% end %>
+  </div>
+
+  <% @events.each do |event| %>
+    <div class="info-panel error-detail">
+      <h2 class="title"><%= l(event.created_at, format: :long) %></h2>
+      <p><%= safe_join(error_facts(@error_report, event), tag.br) %></p>
+      <% if event.message != @error_report.message %><p><%= event.message %></p><% end %>
+      <% if event.steps.any? %>
+        <details>
+          <summary><%= t(".steps") %></summary>
+          <ol class="steps">
+            <% event.steps.each do |ago, text| %>
+              <li><span class="ago"><%= t(".ago", seconds: ago) %></span> <%= text %></li>
+            <% end %>
+          </ol>
+        </details>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%= button_to t("error_reports.index.remove"), error_report_path(@error_report), method: :delete, class: "text-button" %>
+  <%= link_to t(".back"), error_reports_path, class: "button -secondary" %>
+</div>

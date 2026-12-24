@@ -19,6 +19,10 @@
   </section>
 
   <section class="settings-panel">
+    <%= link_to t("problems.new.title"), new_problem_path, class: "button -secondary" %>
+  </section>
+
+  <section class="settings-panel">
     <h2 class="title"><%= t(".account") %></h2>
     <p class="hint"><%= t(".signed_in_as", email: Current.user.email_address) %></p>
     <%= link_to t(".edit_account"), edit_account_path, class: "button -secondary" %>

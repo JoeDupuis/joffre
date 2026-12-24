@@ -153,7 +153,7 @@ export async function join() {
     signal(room, "ask")
   } catch (error) {
     asking.then(giveBack, () => {})
-    if (attempt === mine) fail(room, [ "NotAllowedError", "SecurityError" ].includes(error.name) ? "refused" : "failed")
+    if (attempt === mine) fail(room, [ "NotAllowedError", "SecurityError" ].includes(error.name) ? "refused" : "failed", error)
   } finally {
     if (attempt === mine) attempt = null
     tidy()
@@ -186,7 +186,8 @@ function leaveEverything() {
   else tidy()
 }
 
-function fail(room, problem) {
+function fail(room, problem, error) {
+  if (problem !== "refused") window.problems?.report("Call failed", { message: `${problem}: ${error}` })
   room.problem = problem
   if (room !== onScreen) lost = { game: room.game, name: room.name, page: room.page, problem }
 }
@@ -238,9 +239,9 @@ async function takeMicrophoneBack() {
     use(stream)
     const [ track ] = stream.getAudioTracks()
     call.people.forEach(({ link }) => link?.pc.getSenders().forEach((sender) => sender.replaceTrack(track)))
-  } catch {
+  } catch (error) {
     if (microphone !== silent) return
-    fail(call, "lost")
+    fail(call, "lost", error)
     hangUp()
   }
 }
@@ -304,6 +305,7 @@ function remove(room, user) {
 function askForCall(person) {
   if ((person.link && !isStuck(person.link)) || call.id > person.id || Date.now() - (person.askedAt || 0) < ASK_AGAIN_AFTER) return
 
+  if (person.link && !person.link.worked) window.problems?.report("Call did not connect", { message: `Still ${person.link.pc.connectionState}`, steadily: true })
   person.askedAt = Date.now()
   signal(call, "hello", { to: person.id })
 }
@@ -393,7 +395,9 @@ function makeLink(person, id) {
   })
   pc.addEventListener("connectionstatechange", () => {
     if (person.link !== link) return
+    if (pc.connectionState === "connected") link.worked = true
     if (pc.connectionState === "failed") {
+      if (!link.worked) window.problems?.report("Call did not connect", { message: "The connection failed" })
       unlink(person)
       askForCall(person)
     }

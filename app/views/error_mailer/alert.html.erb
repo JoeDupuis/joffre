@@ -1,0 +1,11 @@
+<div style="max-width: 560px; font-family: Futura, 'Century Gothic', sans-serif; font-size: 17px; line-height: 1.5; color: #17282b;">
+  <% if @error_report.feedback? %>
+    <p><strong><%= @error_report.message.presence || t("error_reports.no_words") %></strong></p>
+  <% else %>
+    <p><strong><%= @error_report.error_class %></strong><br><%= @error_report.message %></p>
+  <% end %>
+  <p><%= safe_join(error_facts(@error_report, @event), tag.br) %></p>
+  <p>
+    <%= link_to t(".open"), error_report_url(@error_report), style: "display: inline-block; padding: 12px 24px; border-radius: 12px; background: #b4232f; color: #fff6df; font-weight: bold; text-decoration: none;" %>
+  </p>
+</div>

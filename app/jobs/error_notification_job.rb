@@ -3,6 +3,6 @@ class ErrorNotificationJob < ApplicationJob
   discard_on ActiveJob::DeserializationError
 
   def perform(error_report)
-    error_report.notify_admins if PushSubscription.enabled?
+    error_report.notify_admins
   end
 end

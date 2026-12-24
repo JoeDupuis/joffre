@@ -178,7 +178,8 @@ export default class extends Controller {
       const page = await response.text()
       if (this.listening && list === this.listTarget) this.receive(page)
       this.retryDelay = null
-    } catch {
+    } catch (error) {
+      window.problems?.caught(error)
       if (this.listening) this.retry()
     } finally {
       this.syncing = false
@@ -288,6 +289,8 @@ export default class extends Controller {
   }
 
   showCount() {
+    if (!this.hasListTarget) return
+
     const count = this.messages.filter((message) => !this.isYours(message) && this.idOf(message) > this.read).length
     this.countTargets.forEach((badge) => {
       badge.hidden = count === 0
@@ -356,7 +359,8 @@ export default class extends Controller {
 
       const page = await response.text()
       if (this.listening && list === this.listTarget) this.receive(page)
-    } catch {
+    } catch (error) {
+      window.problems?.report("Message not sent", { message: String(error) })
       return this.problemTarget.dataset.offline
     }
   }

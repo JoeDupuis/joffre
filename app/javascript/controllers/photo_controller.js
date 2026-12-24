@@ -135,7 +135,8 @@ export default class extends Controller {
       this.show(blob)
       this.dialogTarget.close()
       if (this.submitValue) this.fieldTarget.form.requestSubmit()
-    } catch {
+    } catch (error) {
+      window.problems?.report("Photo not used", { error })
       this.dialogTarget.close()
       this.complain(this.unreadableValue)
     } finally {

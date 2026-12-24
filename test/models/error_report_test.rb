@@ -67,6 +67,28 @@ class ErrorReportTest < ActiveSupport::TestCase
     assert_not_empty pushes
   end
 
+  test "spreads alerts out when many different errors come at once" do
+    travel_to Time.current do
+      12.times { |number| ErrorReport.record_from_browser(name: "Error#{("a".ord + number).chr}") }
+
+      waits = enqueued_jobs.select { |job| job["job_class"] == "ErrorNotificationJob" }.map { |job| job[:at].to_i }
+      assert_equal 10, waits.count { |at| at <= Time.current.to_i }
+      assert_equal 2, waits.count { |at| at > Time.current.to_i }
+    end
+  end
+
+  test "keeps only the newest events" do
+    55.times { ErrorReport.record_from_browser(name: "Again") }
+    assert_equal 50, ErrorReport.last.events.count
+    assert_equal 55, ErrorReport.last.occurrences
+  end
+
+  test "outlives the player and the game" do
+    report = ErrorReport.record_from_browser(name: "Gone", user: users(:no_friends))
+    users(:no_friends).destroy!
+    assert_nil report.latest_event.user
+  end
+
   private
 
   def failure

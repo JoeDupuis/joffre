@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_080000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_090000) do
   create_table "bids", force: :cascade do |t|
     t.integer "amount"
     t.datetime "created_at", null: false
@@ -38,6 +38,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_080000) do
     t.index ["trick_id"], name: "index_cards_on_trick_id"
   end
 
+  create_table "error_events", force: :cascade do |t|
+    t.integer "error_report_id", null: false
+    t.integer "user_id"
+    t.integer "game_id"
+    t.text "message"
+    t.text "backtrace"
+    t.string "page"
+    t.string "user_agent"
+    t.string "screen"
+    t.string "release"
+    t.string "request_id"
+    t.json "steps", default: [], null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["error_report_id"], name: "index_error_events_on_error_report_id"
+    t.index ["game_id"], name: "index_error_events_on_game_id"
+    t.index ["request_id"], name: "index_error_events_on_request_id"
+    t.index ["user_id"], name: "index_error_events_on_user_id"
+  end
+
   create_table "error_reports", force: :cascade do |t|
     t.string "fingerprint", null: false
     t.string "error_class", null: false
@@ -48,6 +68,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_080000) do
     t.datetime "last_occurred_at", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "kind", default: 0, null: false
+    t.datetime "alerted_at"
     t.index ["fingerprint"], name: "index_error_reports_on_fingerprint", unique: true
   end
 
@@ -243,7 +265,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_080000) do
     t.boolean "bot", default: false, null: false
     t.string "passkey_handle"
     t.string "photo_key"
+    t.string "error_key_digest"
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
+    t.index ["error_key_digest"], name: "index_users_on_error_key_digest", unique: true
     t.index ["passkey_handle"], name: "index_users_on_passkey_handle", unique: true
     t.index ["photo_key"], name: "index_users_on_photo_key", unique: true
     t.index ["user_code"], name: "index_users_on_user_code", unique: true
@@ -254,6 +278,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_080000) do
   add_foreign_key "cards", "games"
   add_foreign_key "cards", "players"
   add_foreign_key "cards", "tricks"
+  add_foreign_key "error_events", "error_reports", on_delete: :cascade
+  add_foreign_key "error_events", "games", on_delete: :nullify
+  add_foreign_key "error_events", "users", on_delete: :nullify
   add_foreign_key "friendships", "users"
   add_foreign_key "friendships", "users", column: "friend_id"
   add_foreign_key "games", "games", column: "rematch_id", on_delete: :nullify

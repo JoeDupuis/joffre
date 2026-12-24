@@ -15,6 +15,7 @@ form {
   & input[type="password"],
   & input[type="text"],
   & input[type="number"],
+  & textarea,
   & select {
     display: block;
     width: 100%;

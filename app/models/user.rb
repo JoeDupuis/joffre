@@ -50,6 +50,14 @@ class User < ApplicationRecord
     passkey_handle || with_lock { passkey_handle || WebAuthn.generate_user_handle.tap { |handle| update_columns(passkey_handle: handle) } }
   end
 
+  def self.with_error_key(key)
+    find_by(admin: true, error_key_digest: Digest::SHA256.hexdigest(key)) if key.present?
+  end
+
+  def new_error_key!
+    SecureRandom.base58(40).tap { |key| update!(error_key_digest: Digest::SHA256.hexdigest(key)) }
+  end
+
   def gone?
     (last_active_at || created_at) < GONE_AFTER.ago
   end

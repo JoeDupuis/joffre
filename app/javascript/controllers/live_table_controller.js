@@ -10,6 +10,7 @@ const OPENING_HOLD = 900
 const CATCH_UP_EXTRA = 1000
 const REQUEST_TIMEOUT = 15000
 const LONGEST_RETRY = 15000
+const WORRYING_RETRY = 8000
 const COLLECT_TIME = 620
 const THROW_TIME = 300
 const FASTEST_THROW = 130
@@ -178,8 +179,9 @@ export default class extends Controller {
       this.retryDelay = null
       this.queue = Array.from(page.content.children).filter((element) => element instanceof HTMLTemplateElement)
       this.advance()
-    } catch {
-      if (epoch === this.epoch) this.retry()
+    } catch (error) {
+      window.problems?.caught(error)
+      if (epoch === this.epoch) this.retry(error)
     } finally {
       if (epoch === this.epoch) {
         this.fetching = null
@@ -188,8 +190,9 @@ export default class extends Controller {
     }
   }
 
-  retry() {
+  retry(error) {
     this.retryDelay = Math.min((this.retryDelay || 1000) * 2, LONGEST_RETRY)
+    if (this.retryDelay === WORRYING_RETRY) window.problems?.report("Table not updating", { message: String(error), steadily: true })
     this.retryTimer = setTimeout(() => this.sync(), this.retryDelay)
   }
 
@@ -485,8 +488,10 @@ export default class extends Controller {
 
       const template = document.createElement("template")
       template.innerHTML = (await response.json()).message
+      window.problems?.report("Move refused", { message: `${new URL(url, document.baseURI).pathname}: ${template.content.textContent.trim()}` })
       return template.content
-    } catch {
+    } catch (error) {
+      window.problems?.report("Move not sent", { message: `${new URL(url, document.baseURI).pathname}: ${error}` })
       return this.offlineTarget.content.cloneNode(true)
     }
   }

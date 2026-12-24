@@ -2,6 +2,10 @@ module ApplicationCable
   class Connection < ActionCable::Connection::Base
     identified_by :current_user
 
+    rescue_from StandardError do |error|
+      Rails.error.report(error, handled: true, source: "ActionCable", context: { user: current_user })
+    end
+
     def connect
       set_current_user || reject_unauthorized_connection
     end
