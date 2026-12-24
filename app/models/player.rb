@@ -9,6 +9,7 @@ class Player < ApplicationRecord
   has_many :bid_round_scores, class_name: "RoundScore", foreign_key: :bidder_id, dependent: :nullify
 
   PRESENCE_WINDOW = 20.seconds
+  AWAY_AFTER = 2
 
   validates :user_id, uniqueness: { scope: :game_id, message: :already_joined }
   validates :game, presence: { message: :invalid_code }
@@ -35,6 +36,10 @@ class Player < ApplicationRecord
 
   def watching?
     last_seen_at.present? && last_seen_at > PRESENCE_WINDOW.ago
+  end
+
+  def away?
+    missed_turns >= AWAY_AFTER
   end
 
   def seen!

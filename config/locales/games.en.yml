@@ -29,6 +29,20 @@ en:
         still_there: "Still there?"
         one_minute: "One minute"
         good_game: "Good game!"
+    turn_limits:
+      title: "Time per turn"
+      help: "When time runs out, a bot plays that turn. The player stays in the game."
+      none: "No limit"
+      minutes:
+        one: "1 minute"
+        other: "%{count} minutes"
+      days:
+        one: "1 day"
+        other: "%{count} days"
+      rule: "Each turn has a limit of %{time}. When time runs out, a bot plays that turn. After two missed turns in a row, the bot keeps playing until the player comes back. If everyone is away, the game waits."
+    returns:
+      create:
+        failure: "You're not in that game anymore."
     house_rules:
       insult_penalty:
         name: "Insult"
@@ -111,6 +125,13 @@ en:
         full: "This game already has 4 players."
         failure: "No game matches that link. Check the code with whoever sent it."
     table:
+      time_left: "Time left"
+      ten_seconds: "10 seconds left"
+      waits_for_you: "The game is waiting for you"
+      bot_plays_for_you: "A bot is playing for you"
+      bot_plays_for: "A bot is playing for %{name}"
+      bot_played_for_you: "A bot played for you"
+      back: "I'm back"
       cannot_outbid: "Only the dealer can match a bid of %{max}"
       insult_us: "Insult! Your team loses 5"
       insult_them: "Insult! They lose 5"
@@ -164,6 +185,12 @@ en:
         red: "Red"
         blue: "Blue"
     replay:
+      bid_bot: "A bot bids %{amount} for %{name}"
+      bid_bot_you: "A bot bids %{amount} for you"
+      pass_bot: "A bot passes for %{name}"
+      pass_bot_you: "A bot passes for you"
+      card_bot: "A bot plays %{card} for %{name}."
+      card_bot_you: "A bot plays %{card} for you."
       away: "While you were away"
       skip: "Skip"
       again: "Watch the last moves again"

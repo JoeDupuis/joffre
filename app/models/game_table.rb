@@ -5,6 +5,7 @@ class GameTable
   TRICK_SLOTS = { left: "W", partner: "N", right: "E", you: "S" }.freeze
   TRICKS_PER_HAND = 8
   MAX_BID = Game::MAXIMUM_BID
+  HURRY = 60_000
 
   attr_reader :game, :you
 
@@ -110,7 +111,27 @@ class GameTable
   end
 
   def your_turn?
-    active_player == you
+    active_player == you && !you.away?
+  end
+
+  def turn_left
+    return if past? || game.turn_ends_at.nil? || active_player.nil?
+
+    ((game.turn_ends_at - Time.current) * 1000).round
+  end
+
+  def urgent?
+    return false if past? || over?
+
+    you.away? || (your_turn? && turn_left.present? && turn_left < HURRY)
+  end
+
+  def bot_played_for_you?
+    you.missed_turns.positive? && !you.away?
+  end
+
+  def result_time
+    Move::RESULT_HOLD if game.quick?
   end
 
   def hand
