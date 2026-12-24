@@ -1,7 +1,7 @@
 class Move < ApplicationRecord
   KEPT = 80
   HOLDS = { deal: 1000, redeal: 1800, bid: 850, contract: 1000, card: 750, over: 0 }.freeze
-  TRICK_HOLD = 1700
+  TRICK_HOLD = 2000
   LAST_TRICK_HOLD = 2600
 
   belongs_to :game
