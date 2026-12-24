@@ -33,7 +33,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     get new_passkey_path
     assert_select "a.button[href='#{root_path}']"
 
-    @user.passkeys.create!(external_id: "mine", public_key: "key")
+    @user.passkeys.create!(external_id: "mine", public_key: "key", host: "www.example.com")
     delete session_path
     post session_path, params: params
     assert_redirected_to root_path

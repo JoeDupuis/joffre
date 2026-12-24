@@ -31,6 +31,15 @@ class PushSubscriptionsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "new", subscription.p256dh_key
   end
 
+  test "a device that turns alerts on again keeps only the new subscription" do
+    sign_in_as(users(:one))
+    [ ENDPOINT, "#{ENDPOINT}-moved" ].each do |endpoint|
+      post push_subscription_url, params: { push_subscription: { endpoint:, p256dh_key: "key", auth_key: "auth" } }, as: :json
+    end
+
+    assert_equal [ "#{ENDPOINT}-moved" ], users(:one).sessions.sole.push_subscriptions.pluck(:endpoint)
+  end
+
   test "rejects endpoints outside known push services" do
     sign_in_as(users(:one))
 

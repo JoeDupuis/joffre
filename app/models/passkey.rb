@@ -4,7 +4,9 @@ class Passkey < ApplicationRecord
   belongs_to :user
 
   validates :external_id, presence: true, uniqueness: true
-  validates :public_key, presence: true
+  validates :public_key, :host, presence: true
+
+  scope :at, ->(host) { where(host:) }
 
   class << self
     def device_name(user_agent)
@@ -26,7 +28,7 @@ class Passkey < ApplicationRecord
 
     def register(user, credential, challenge:, relying_party:, user_agent: nil)
       verified = relying_party.verify_registration(credential, challenge, user_verification: true)
-      user.passkeys.create(external_id: verified.id, public_key: verified.public_key, sign_count: verified.sign_count, user_agent:)
+      user.passkeys.create(external_id: verified.id, public_key: verified.public_key, sign_count: verified.sign_count, host: relying_party.id, user_agent:)
     end
 
     def authenticate(credential, challenge:, relying_party:)
