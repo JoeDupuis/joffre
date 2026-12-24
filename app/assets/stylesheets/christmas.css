@@ -21,12 +21,27 @@ body[data-look~="presents"] {
     mask: radial-gradient(60% 46% at 50% 56%, rgba(0, 0, 0, 0.16) 55%, #000 100%);
   }
 
-  & .hero .settings-link {
-    background: var(--wall);
+  & .hero .settings-link,
+  & .hero .segmented {
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    box-shadow: 0 3px 0 var(--ink);
   }
 
-  & .seat > .fan > .back {
-    background: linear-gradient(90deg, transparent 40%, #f2c14b 40% 60%, transparent 60%), linear-gradient(transparent 42%, #f2c14b 42% 56%, transparent 56%), var(--weave);
+  & .hero > .wordmark {
+    text-shadow: 0 0 3px var(--wall), 0 0 6px var(--wall), 0 0 10px var(--wall), 0 0 16px var(--wall);
+  }
+
+  & .bid-button {
+    border: 2px solid var(--ink);
+  }
+
+  & .bid-panel > .bid-foot {
+    align-self: center;
+    padding: 3px 14px 4px;
+    color: var(--cream);
+    background: var(--ink);
+    border-radius: 999px;
   }
 
   & .hand::before {
