@@ -75,8 +75,9 @@ body:has(> .table-app) {
   height: var(--stage-h);
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-  background: var(--wall);
+  isolation: isolate;
+  overflow: clip;
+  background: radial-gradient(70% 60% at 50% 45%, rgba(255, 255, 255, 0.12), transparent), var(--table-bg);
 }
 
 @container table (max-height: 459.98px) {
@@ -113,28 +114,18 @@ body:has(> .table-app) {
   overflow-clip-margin: border-box;
   container: felt / size;
   color: var(--on-table);
-  background: radial-gradient(70% 60% at 50% 45%, rgba(255, 255, 255, 0.12), transparent), var(--table-bg);
   border-block: 12px solid transparent;
 
-  &::before,
-  &::after {
+  &::before {
     content: "";
     position: absolute;
+    top: -12px;
     left: 0;
     right: 0;
     z-index: 6;
     height: 12px;
     background: var(--edge);
-  }
-
-  &::before {
-    top: -12px;
     box-shadow: 0 3px 8px rgba(4, 41, 44, 0.45);
-  }
-
-  &::after {
-    bottom: -12px;
-    box-shadow: 0 -3px 8px rgba(4, 41, 44, 0.3);
   }
 }
 

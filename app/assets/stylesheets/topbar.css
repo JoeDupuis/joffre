@@ -16,6 +16,7 @@
   align-items: center;
   gap: 10px;
   padding: calc(5px + env(safe-area-inset-top)) var(--pad) 5px;
+  background: var(--wall);
 
   & > .back-link {
     flex: 0 0 auto;

@@ -13,6 +13,8 @@
 }
 
 .replay-bar {
+  --focus: var(--on-table);
+
   position: absolute;
   inset: 0 var(--pad) auto;
   z-index: 20;
@@ -21,8 +23,7 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  color: var(--wall-fg);
-  background: var(--wall);
+  color: var(--on-table);
 
   & > .caption {
     min-width: 0;
