@@ -50,4 +50,16 @@ class FeatureTest < ActiveSupport::TestCase
       assert_nil @hats.ends_on
     end
   end
+
+  test "a new date or player does not bring an ended switch back for everyone" do
+    [ -> { @hats.end_on("2028-01-06") }, -> { @hats.add([ users(:one) ]) } ].each do |change|
+      @hats.update!(everyone: true, ends_on: "2027-01-06")
+
+      travel_to Time.utc(2027, 12, 1) do
+        change.call
+        assert_not Feature.on?(:christmas_hats)
+      end
+    end
+    travel_to(Time.utc(2027, 12, 1)) { assert Feature.on?(:christmas_hats, users(:one)) }
+  end
 end

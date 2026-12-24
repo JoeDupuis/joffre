@@ -31,9 +31,13 @@ class Feature < ApplicationRecord
     update!(everyone: on, ends_on: on && over? ? nil : ends_on)
   end
 
+  def end_on(date)
+    update!(ends_on: date, everyone: everyone? && !over?)
+  end
+
   def add(people)
     transaction do
-      update!(ends_on: nil) if over?
+      end_on(nil) if over?
       people.count { |user| memberships.create_or_find_by!(user:).previously_new_record? }
     end
   end
