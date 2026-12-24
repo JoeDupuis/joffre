@@ -10,7 +10,7 @@ class CollectTrickTest < ApplicationSystemTestCase
 
   setup do
     @pace = Rails.configuration.x.table_pace
-    Rails.configuration.x.table_pace = 0.4
+    Rails.configuration.x.table_pace = 1
     @game = games(:playing_game)
   end
 
@@ -38,7 +38,66 @@ class CollectTrickTest < ApplicationSystemTestCase
 
     find(".replay-button").click
     assert_selector ".trick > .slot.-filled", count: 4, wait: 5
-    assert_selector ".trick > .collect"
+    assert_collected
+    assert_no_selector ".replay-bar"
+  end
+
+  test "a trick you won leaves by itself and stays away" do
+    3.times { @game.play_card!(@game.reload.active_player.playable_cards.min_by(&:rank)) }
+    you = @game.reload.active_player
+    last_card = @game.cards.find_by!(suite: @game.trump_suit, rank: 7)
+    you.playable_cards.first.update!(player: last_card.player)
+    last_card.update!(player: you)
+    open_table_as(you)
+    find(".hand .slot[value='#{last_card.id}']").click
+    assert_selector ".trick > .slot.-S.-winner"
+
+    assert_collected
+    assert_equal [ 4 ], evaluate_script("window.slides")
+    assert_equal 4, @game.cards.played.count
+
+    visit current_path
+    assert_selector ".table-app"
+    assert_collected
+    sleep 0.5
+    assert_operator @game.players.maximum(:cleared_move), :>=, 4
+  end
+
+  test "somebody else's trick leaves by itself before they lead" do
+    play(4)
+    open_table_as(@game.players.where.not(team: winner.team).first)
+    assert_selector ".trick > .slot.-filled", count: 4
+
+    assert_no_selector ".trick > .slot.-filled"
+    assert_selector ".team.-them .round", exact_text: signed(1)
+    assert_equal [ 4 ], evaluate_script("window.slides")
+
+    play(1)
+    assert_selector ".trick > .slot.-filled", count: 1
+    assert_equal [ 4 ], evaluate_script("window.slides")
+  end
+
+  test "a trick leaves by itself without a connection" do
+    play(4)
+    open_table_as(winner)
+    execute_script <<~JS
+      window.fetch = () => Promise.reject(new TypeError("offline"))
+      for (const hidden of [true, false]) {
+        Object.defineProperty(document, "hidden", { configurable: true, value: hidden })
+        document.dispatchEvent(new Event("visibilitychange"))
+      }
+    JS
+    assert_selector ".trick > .slot.-filled", count: 4
+
+    assert_collected
+  end
+
+  test "each missed trick leaves by itself when you come back" do
+    play(9)
+    open_table_as(@game.players.first, seen: 3)
+
+    assert_selector "[data-live-table-move-value='9']", wait: 30
+    assert_equal [ 4, 4 ], evaluate_script("window.slides")
   end
 
   test "playing your next card takes the trick away by itself" do
@@ -117,9 +176,9 @@ class CollectTrickTest < ApplicationSystemTestCase
     count.times { @game.play_card!(@game.reload.active_player.playable_cards.first) }
   end
 
-  def open_table_as(player)
+  def open_table_as(player, seen: @game.moves.maximum(:number))
     player.user.update!(password: "password")
-    @game.players.update_all(seen_move: @game.moves.maximum(:number))
+    @game.players.update_all(seen_move: seen)
     visit new_session_path
     fill_in "email_address", with: player.user.email_address
     fill_in "password", with: "password"
