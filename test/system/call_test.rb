@@ -62,7 +62,6 @@ class CallTest < ApplicationSystemTestCase
     [ @you, @left ].each do |player|
       on(player) do
         open_game(player)
-        click_on "Table talk"
         click_on "Join"
         assert_button "Leave"
       end
@@ -76,6 +75,120 @@ class CallTest < ApplicationSystemTestCase
       sleep 3.5
       assert_hears 1
       assert_selector ".seat.-left[data-call]"
+    end
+  end
+
+  test "a call goes on in the games list and can be muted and left there" do
+    [ @you, @left ].each do |player|
+      on(player) do
+        open_game(player)
+        join_call
+      end
+    end
+
+    on(@you) do
+      assert_no_selector ".call-bar"
+      go_to_games
+      within ".call-bar" do
+        assert_text @game.name
+        assert_text "In the call: #{@left.user.name}"
+      end
+      sleep 3.5
+      assert_hears 1
+      click_on "Friends"
+      assert_current_path friendships_path
+      assert_hears 1
+      find(".call-bar .mute").click
+      assert_selector ".call-bar .mute.-off"
+    end
+    on(@left) { assert_selector ".seat.-right[data-call=off]" }
+
+    on(@you) do
+      find(".call-bar .back").click
+      assert_selector ".table-app.-in-call .mic-button.-off"
+      assert_no_selector ".call-bar"
+      assert_hears 1
+      go_to_games
+      within(".call-bar") { find(".leave").click }
+      assert_no_selector ".call-bar"
+    end
+    on(@left) { assert_no_selector ".seat[data-call]" }
+  end
+
+  test "a call goes on at another table until the player joins the call there" do
+    other = create_game(@you.user, "Other table")
+    [ @you, @left ].each do |player|
+      on(player) do
+        open_game(player)
+        join_call
+      end
+    end
+
+    on(@you) do
+      go_to_games
+      click_on other.name
+      assert_selector ".voice-box"
+      assert_selector ".call-bar", text: @game.name
+      assert_hears 1
+      click_on "Join"
+      assert_no_selector ".call-bar"
+      assert_selector ".game-page.-in-call"
+      assert_text "Waiting for the others to join"
+    end
+    on(@left) { assert_no_selector ".seat[data-call]" }
+  end
+
+  test "signing out ends the call" do
+    on(@you) do
+      open_game(@you)
+      join_call
+      go_to_games
+      assert_selector ".call-bar"
+      execute_script <<~JS
+        const form = document.createElement("form")
+        form.method = "post"
+        form.action = "/session"
+        form.innerHTML = '<input name="_method" value="delete">'
+        document.body.append(form)
+        form.requestSubmit()
+      JS
+      assert_current_path new_session_path
+      assert_not evaluate_async_script("import('call').then(({ state }) => arguments[0](state().inCall))")
+    end
+  end
+
+  test "a new game can start with a call" do
+    on(@you) do
+      open_game(@you)
+      visit new_game_path
+      fill_in "Name", with: "Family night"
+      check "Start a voice call"
+      click_on "Create Game"
+      assert_selector ".game-page.-in-call"
+      assert_text "Waiting for the others to join"
+    end
+    game = Game.find_by!(name: "Family night")
+    game.players.create!(user: @left.user)
+
+    on(@left) do
+      @game = game
+      open_game(@left)
+      assert_text "In the call: #{@you.user.name}"
+      click_on "Join"
+      assert_hears 1
+    end
+    on(@you) { assert_hears 1 }
+  end
+
+  test "a new game starts without a call unless asked" do
+    on(@you) do
+      open_game(@you)
+      visit new_game_path
+      fill_in "Name", with: "Quiet night"
+      click_on "Create Game"
+      assert_selector ".game-page .voice-box"
+      assert_button "Join"
+      assert_no_selector ".-in-call"
     end
   end
 
@@ -163,6 +276,19 @@ class CallTest < ApplicationSystemTestCase
   end
 
   private
+
+  def go_to_games
+    execute_script "import('@hotwired/turbo-rails').then(({ Turbo }) => Turbo.visit('#{games_path}'))"
+    assert_selector "h1", text: "My Games"
+  end
+
+  def create_game(user, name)
+    Game.with_usual_rules(user).tap do |game|
+      game.name = name
+      game.players.build(user:, owner: true, dealer: true)
+      game.save!
+    end
+  end
 
   def on(player, &)
     using_session(player.id, &)

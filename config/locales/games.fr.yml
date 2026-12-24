@@ -294,6 +294,8 @@ fr:
       back: "Retour à l’accueil"
     new:
       house_rules: "Règles maison"
+      call: "Démarrer un appel vocal"
+      call_help: "Votre micro s’active dès que la partie est créée. Vos invités pourront se joindre à l’appel une fois dans la partie."
       remembered: "La prochaine fois, ce formulaire reprendra les règles choisies ici."
       title: "Nouvelle partie"
       name_placeholder: "Nom de la partie"

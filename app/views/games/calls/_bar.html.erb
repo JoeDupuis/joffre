@@ -1,0 +1,11 @@
+<div id="call-bar" class="call-bar" role="region" aria-label="<%= t("games.call.title") %>" data-controller="call-bar" hidden>
+  <a class="back" data-call-bar-target="back">
+    <b class="name" dir="auto" data-call-bar-target="name"></b>
+    <span class="who" data-call-bar-target="status" data-alone="<%= t("games.call.alone") %>" data-names="<%= t("games.call.names", names: "NAMES") %>"></span>
+  </a>
+  <button type="button" class="mute" data-call-bar-target="mute" data-action="call-bar#mute" data-muted="<%= t("games.call.muted") %>" data-open="<%= t("games.call.open") %>">
+    <%= render "games/calls/mic" %>
+    <span class="label"></span>
+  </button>
+  <button type="button" class="leave" data-action="call-bar#leave"><%= t("games.call.leave") %></button>
+</div>

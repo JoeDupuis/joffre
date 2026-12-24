@@ -2,7 +2,7 @@
 <div class="container -narrow">
   <h1><%= t(".title") %></h1>
 
-  <%= form_with model: @game do |form| %>
+  <%= form_with model: @game, data: { controller: "call-start", action: "turbo:submit-end->call-start#created" } do |form| %>
     <%= form_errors(@game) %>
 
     <div class="form-field">
@@ -45,6 +45,13 @@
     </fieldset>
 
     <p class="form-note"><%= t(".remembered") %></p>
+
+    <fieldset class="rule-options" data-call-start-target="option" aria-label="<%= t("games.call.title") %>" hidden>
+      <label class="option">
+        <%= check_box_tag :call, 1, params[:call].present?, data: { call_start_target: "choice" } %>
+        <span class="text"><b><%= t(".call") %></b> <%= t(".call_help") %></span>
+      </label>
+    </fieldset>
 
     <div>
       <%= form.submit t(".submit") %>

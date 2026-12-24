@@ -16,6 +16,8 @@ const tab = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
 const people = new Map()
 const early = new Map()
 let room = null
+let onScreen = null
+let joinsNext = false
 let microphone = null
 let iceServers = null
 let muted = false
@@ -27,22 +29,46 @@ let leavingTimer = null
 
 export const supported = Boolean(window.RTCPeerConnection && navigator.mediaDevices?.getUserMedia)
 
-export function state() {
+export function state(game = room?.game) {
+  if (room?.game !== game) return { inCall: false, joining, muted: false, problem, people: [] }
+
   return { inCall: Boolean(microphone), joining, muted, problem, people: others().map(({ player, name, muted, talking, link }) => ({ player, name, muted, talking, connected: link?.pc.connectionState === "connected" })) }
+}
+
+export function elsewhere() {
+  return microphone && onScreen?.game !== room.game ? room : null
 }
 
 function others() {
   return [ ...people.values() ].filter(({ user }) => user !== room?.user)
 }
 
-export function watch(game, url, user) {
+export function watch(table) {
   clearTimeout(leavingTimer)
-  if (room?.game === game) return
-  if (room) unwatch()
+  onScreen = room?.game === table.game ? Object.assign(room, table) : table
+  settle()
+  if (joinsNext) join()
+  joinsNext = false
+  changed()
+  return onScreen
+}
 
-  const mine = { game, url, user, id: `${user}.${tab}` }
+export function stopWatching(table) {
+  if (onScreen !== table) return
+
+  onScreen = null
+  clearTimeout(leavingTimer)
+  leavingTimer = setTimeout(() => {
+    settle()
+    changed()
+  }, LEFT_BEHIND)
+  changed()
+}
+
+function enter(mine) {
   room = mine
-  mine.subscribing = cable.subscribeTo({ channel: "CallChannel", game_id: game, tab }, {
+  mine.id = `${mine.user}.${tab}`
+  mine.subscribing = cable.subscribeTo({ channel: "CallChannel", game_id: mine.game, tab }, {
     connected: () => room === mine && reconnected(),
     received: (message) => room === mine && receive(message)
   })
@@ -53,13 +79,10 @@ export function watch(game, url, user) {
   timers.push(setInterval(forgetTheGone, HEARTBEAT))
 }
 
-export function stopWatching(game) {
-  clearTimeout(leavingTimer)
-  leavingTimer = setTimeout(() => room?.game === game && unwatch(), LEFT_BEHIND)
-}
-
 export async function join() {
-  if (microphone || joining || !room) return
+  if (joining || !onScreen) return
+  if (room !== onScreen) leave()
+  if (microphone) return
 
   const mine = room
   joining = true
@@ -83,8 +106,13 @@ export async function join() {
     problem = [ "NotAllowedError", "SecurityError" ].includes(error.name) ? "refused" : "failed"
   } finally {
     joining = false
+    settle()
     changed()
   }
+}
+
+export function joinNext() {
+  joinsNext = true
 }
 
 export function leave() {
@@ -92,6 +120,7 @@ export function leave() {
 
   signal("leave")
   hangUp()
+  settle()
   changed()
 }
 
@@ -104,8 +133,14 @@ export function toggleMute() {
   changed()
 }
 
+function settle() {
+  if (microphone || joining || room === onScreen) return
+
+  if (room) unwatch()
+  if (onScreen) enter(onScreen)
+}
+
 function unwatch() {
-  leave()
   timers.forEach(clearInterval)
   timers = []
   room.subscribing.then((subscription) => subscription.unsubscribe())
@@ -188,7 +223,7 @@ function receive(message) {
 
   if (kind === "hello") callUp(message)
   else if (kind === "offer") answer(message)
-  else if (kind === "answer") settle(message)
+  else if (kind === "answer") accept(message)
   else if (kind === "candidate") addCandidate(message)
 }
 
@@ -251,7 +286,7 @@ async function answer({ from, player, user, name, link: id, description }) {
   }
 }
 
-async function settle({ from, link: id, description }) {
+async function accept({ from, link: id, description }) {
   const link = people.get(from)?.link
   if (link?.id !== id || link.pc.signalingState !== "have-local-offer") return
 
@@ -350,4 +385,5 @@ document.addEventListener("visibilitychange", () => {
   takeMicrophoneBack()
   if (!document.hidden && microphone) people.forEach(({ link }) => link?.audio.play().catch(() => {}))
 })
+document.addEventListener("turbo:render", () => document.getElementById("call-bar") || leave())
 window.addEventListener("pagehide", (event) => !event.persisted && leave())

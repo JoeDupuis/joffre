@@ -1,0 +1,13 @@
+<div class="voice-box" data-call-target="box" hidden>
+  <div class="about">
+    <b class="title"><%= t("games.call.title") %></b>
+    <span data-call-target="status" data-nobody="<%= t("games.call.nobody") %>" data-alone="<%= t("games.call.alone") %>" data-names="<%= t("games.call.names", names: "NAMES") %>"></span>
+    <span class="problem" role="alert" hidden data-call-target="problem" data-refused="<%= t("games.call.refused") %>" data-failed="<%= t("games.call.failed") %>"></span>
+  </div>
+  <button type="button" class="mute" data-call-target="mute" data-action="call#mute" hidden>
+    <%= render "games/calls/mic" %>
+    <span class="label"></span>
+  </button>
+  <button type="button" class="go" data-call-target="join" data-action="call#join"><%= t("games.call.join") %></button>
+  <button type="button" class="go -leave" data-call-target="leave" data-action="call#leave" hidden><%= t("games.call.leave") %></button>
+</div>

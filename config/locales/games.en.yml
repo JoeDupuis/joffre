@@ -294,6 +294,8 @@ en:
       back: "Back to Dashboard"
     new:
       house_rules: "House rules"
+      call: "Start a voice call"
+      call_help: "Your microphone turns on as soon as the game is created. The people you invite can join the call once they're in the game."
       remembered: "Next time, this form starts with the rules you pick here."
       title: "New Game"
       name_placeholder: "Enter game name"
