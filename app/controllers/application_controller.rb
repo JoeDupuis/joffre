@@ -13,13 +13,18 @@ class ApplicationController < ActionController::Base
   end
 
   def requested_locale
-    saved_user_locale || accept_language_locale || I18n.default_locale
+    saved_user_locale || device_locale || accept_language_locale || I18n.default_locale
   end
 
   def saved_user_locale
     return unless authenticated?
 
     locale = Current.user.locale
+    locale if I18n.locale_available?(locale)
+  end
+
+  def device_locale
+    locale = cookies[:locale]
     locale if I18n.locale_available?(locale)
   end
 

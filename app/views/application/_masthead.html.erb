@@ -9,5 +9,7 @@
         <%= t("friendships.index.title") %> <%= count_badge(Current.user.received_friend_requests.count) %>
       <% end %>
     </nav>
+  <% else %>
+    <%= render "locales/buttons" %>
   <% end %>
 </header>

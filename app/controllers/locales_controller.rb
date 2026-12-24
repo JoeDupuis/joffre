@@ -1,9 +1,21 @@
 class LocalesController < ApplicationController
+  allow_unauthenticated_access
+
   def update
-    if Current.user.update(locale: params[:locale].to_s)
+    if save_locale(params[:locale].to_s)
       redirect_back_or_to root_path
     else
       redirect_back_or_to root_path, alert: failure_message
     end
+  end
+
+  private
+
+  def save_locale(locale)
+    return false unless I18n.locale_available?(locale)
+    return false if authenticated? && !Current.user.update(locale:)
+
+    session[:picked_locale] = locale unless authenticated?
+    cookies.permanent[:locale] = { value: locale, httponly: true, same_site: :lax }
   end
 end
