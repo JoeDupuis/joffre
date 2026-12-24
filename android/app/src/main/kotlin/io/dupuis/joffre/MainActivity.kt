@@ -132,7 +132,7 @@ class MainActivity : AppCompatActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         val link = intent.data?.takeIf(::ours) ?: return
-        visit(listOfNotNull(link.encodedPath, link.encodedQuery).joinToString("?"))
+        visit(placeOf(link))
     }
 
     override fun onResume() {
@@ -204,13 +204,14 @@ class MainActivity : AppCompatActivity() {
     private fun visit(path: String, action: String = "advance") {
         if (!pageReady) return load(BuildConfig.SITE + path)
 
-        val current = address.toUri()
-        if (current.path == path.substringBefore("?") && action == "advance") {
+        if (placeOf(address.toUri()) == path && action == "advance") {
             page?.evaluateJavascript("window.scrollTo({ top: 0, behavior: 'smooth' })", null)
         } else {
             page?.evaluateJavascript("Turbo.visit(${JSONObject.quote(path)}, { action: '$action' })", null)
         }
     }
+
+    private fun placeOf(link: Uri) = listOfNotNull(link.encodedPath, link.encodedQuery).joinToString("?")
 
     private fun goBack() {
         val history = page?.copyBackForwardList()
