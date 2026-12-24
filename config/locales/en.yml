@@ -28,6 +28,78 @@
 #       enabled: "ON"
 
 en:
+  people:
+    show:
+      about: "About %{name}"
+      at_the_table: "Players at this table"
+      at_the_table_hint: "Choose someone to mute, block or report them."
+      muted: "Muted: you don't see their messages or hear them in calls."
+      blocked: "Blocked: you don't see their messages or hear them in calls, and we won't seat you together in new games."
+      mute: "Mute"
+      mute_hint: "You won't see their messages or hear them in calls. They aren't told."
+      unmute: "Unmute"
+      block: "Block"
+      block_hint: "You won't see their messages or hear them, you'll no longer be friends, and we won't seat you together in new games. A game you're both in goes on. They aren't told."
+      block_confirm: "Block %{name}?"
+      unblock: "Unblock"
+      report: "Report"
+      report_hint: "Tell us about insults, threats, an offensive name or photo, or unfair play."
+      back_to_game: "Back to the game"
+      back_to_friends: "Back to friends"
+    silenced:
+      muted: "Muted"
+      blocked: "Blocked"
+    mutes:
+      create:
+        success: "%{name} is muted."
+      destroy:
+        success: "%{name} is no longer muted."
+    blocks:
+      create:
+        success: "%{name} is blocked."
+      destroy:
+        success: "%{name} is no longer blocked."
+    reports:
+      new:
+        title: "Report %{name}"
+        reason: "What is it about?"
+        details: "What happened? (optional)"
+        sent_along: "Table talk from your game together is sent with your report, so we can see what was said. We keep reports for 90 days. %{name} isn't told."
+        block_too: "Also block %{name}"
+        submit: "Send the report"
+        back: "Cancel"
+      create:
+        success: "Thank you. We got your report and we'll look into it."
+  player_reports:
+    reasons:
+      messages: "Hurtful or threatening messages"
+      voice: "Hurtful words in a call"
+      name_or_photo: "Offensive name or photo"
+      unfair_play: "Cheating or spoiling the game"
+      something_else: "Something else"
+    index:
+      title: "Reported players"
+      empty: "No reports."
+      by: "Reported by %{name}, %{time}"
+      game: "Game: %{name}"
+      email: "Email: %{email}"
+      no_account: "This account no longer exists."
+      no_messages: "No messages in that game."
+      messages: "Table talk (%{count})"
+      handled: "Handled"
+      mark_handled: "Mark as handled"
+      reopen: "Reopen"
+    update:
+      success: "Report updated."
+  player_report_mailer:
+    alert:
+      by: "Reported by %{name}"
+      open: "Open the reports"
+  word_filters:
+    label: "Hide bad words"
+    hint: "Puts stars over them in messages, for you only."
+    "on": "On"
+    "off": "Off"
   problems:
     new:
       title: "Feedback"
@@ -78,8 +150,55 @@ en:
       empty: "No errors. All good."
     destroy:
       success: "Error report removed."
+  account_deletions:
+    invalid: "This link has expired or was already used."
+    about:
+      gone: "Your name, email, photo, friends, sign-ins and chat messages are deleted right away."
+      games:
+        zero: "In finished games, a bot's name replaces yours."
+        one: "A bot takes your seat in the game you're playing, so the others can go on. In finished games, a bot's name replaces yours."
+        other: "A bot takes your seat in the %{count} games you're playing, so the others can go on. In finished games, a bot's name replaces yours."
+      any_games: "A bot takes your seat in any game you're playing, so the others can go on. In finished games, a bot's name replaces yours."
+      leftovers_html: "Backup copies are gone within 14 days, and technical records within 30 days. More in the %{privacy}."
+      forever: "This can't be undone."
+    new:
+      title: "Delete your Joffre account"
+      sign_in: "Sign in to delete my account"
+      password: "Your password"
+      by_password: "Delete my account"
+      now: "Delete my account"
+      confirm: "Delete your account for good?"
+      email_hint_html: "To make sure it's you, we'll send a link to %{email}. Nothing is deleted until you open it and confirm."
+      by_email: "Email me the link"
+      by_email_instead: "Confirm by email instead"
+      keep: "Keep my account"
+    create:
+      emailed: "We sent an email to %{email}. Open its link to delete your account."
+      failure: "That's not the password for this account."
+    show:
+      title: "Delete this account?"
+      whose_html: "This deletes the Joffre account of %{name} (%{email})."
+      submit: "Yes, delete it"
+      keep: "No, keep it"
+    destroy:
+      success: "Your account is deleted. Thanks for playing!"
+  account_deletion_mailer:
+    confirmation:
+      subject: "Delete your Joffre account?"
+      intro: "Someone asked to delete the Joffre account of %{name}. If it was you, open this page to confirm."
+      submit: "Go to the page"
+      expires: "The link works for %{minutes} minutes."
+      ignore: "If it wasn't you, ignore this email and nothing will be deleted."
+  pages:
+    back: "Back"
+    updated: "Last updated: %{date}"
+    privacy:
+      title: "Privacy policy"
+    terms:
+      title: "Terms of use"
   accounts:
     edit:
+      delete_account: "Delete my account"
       title: "Your account"
       email: "Email"
       new_password: "New password"
@@ -168,6 +287,8 @@ en:
       models:
         user:
           attributes:
+            name:
+              bad_words: "can't include offensive words"
             base:
               current_password: "Your current password is needed to change your email or password"
               sign_in_again: "For safety, sign out and sign in again, then make this change right away"
@@ -181,6 +302,7 @@ en:
               invalid_code: "invalid game code"
               full: "is full"
               started: "has already started"
+              closed_to_you: "isn't open to you. Ask the person who invited you."
         friendship:
           attributes:
             friend_id:
@@ -215,6 +337,19 @@ en:
     update:
       failure: "Your language could not be changed."
   notifications:
+    player_report:
+      title: "%{name} was reported"
+    reminder:
+      title: "%{game}: your turn"
+      body:
+        one: "1 hour left. After that, a bot plays this turn for you."
+        other: "%{count} hours left. After that, a bot plays this turn for you."
+    away:
+      title: "%{game}: a bot is playing for you"
+      body: "Open the game and tap “I'm back” to take over again."
+    waiting:
+      title: "%{game}: the game is waiting for you"
+      body: "Everyone is away. Open the game and tap “I'm back” to go on."
     error:
       title: "Something broke in Joffre"
       feedback: "%{name} says something is wrong"
@@ -230,6 +365,7 @@ en:
       bid: "Time to make your bid."
       play: "Time to play a card."
       new_hand: "New hand dealt. You bid first."
+      time: "You have %{time}."
       messages:
         one: "1 new message."
         other: "%{count} new messages."
@@ -285,6 +421,7 @@ en:
       unreadable: "We couldn't open that photo. Please try another one."
   settings:
     show:
+      silenced: "Muted and blocked players"
       title: "Settings"
       account: "Account"
       signed_in_as: "You are logged in as %{email}"
@@ -317,6 +454,7 @@ en:
       email: "Your email address"
       submit: "Email me a sign-in link"
       new_here: "New to Joffre? The link creates your account. No password needed."
+      agree_html: "By continuing, you accept the %{terms} and the %{privacy}."
     create:
       failure: "Check that email address and try again."
       human_check: "We couldn't confirm that you're not a robot. Please try again."
@@ -413,6 +551,7 @@ en:
     create:
       now_friends: "You are now friends with %{name}"
       not_played_with: "That person can't be added. You may already be friends, or have a request waiting."
+      blocked: "You blocked %{name}. Unblock them first to send a friend request."
       rate_limited: "Too many invitations sent. Please wait before sending more."
       blank: "Please enter an email address or friend code"
       not_found: "User not found with that email or friend code"

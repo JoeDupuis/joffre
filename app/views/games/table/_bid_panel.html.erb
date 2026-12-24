@@ -2,8 +2,13 @@
 <% your_bid = table.bid_for(table.you) %>
 <div class="bid-panel">
   <div class="you-strip <%= "-active" if your_turn %>">
-    <% if your_turn %>
+    <% if table.you.away? %>
+      <%= render "games/table/away", table: %>
+    <% elsif your_turn %>
       <span class="turn-flag"><%= t("games.table.your_turn_bid") %></span>
+      <%= render "games/table/clock" if table.turn_left %>
+    <% elsif table.bot_played_for_you? %>
+      <span class="hint"><%= t("games.table.bot_played_for_you") %></span>
     <% elsif your_bid %>
       <span class="hint"><%= your_bid.amount ? t("games.table.you_bid", amount: your_bid.amount) : t("games.table.you_passed") %></span>
     <% elsif table.active_player && table.active_player != table.you %>

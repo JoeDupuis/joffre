@@ -1,0 +1,26 @@
+<% content_for :level, "2" %>
+<div class="container -narrow">
+  <h1><%= t(".title", name: @person.name) %></h1>
+
+  <%= form_with model: @report, url: person_reports_path(@person, game_id: @game&.id) do |form| %>
+    <%= form_errors(@report) %>
+    <div class="form-field">
+      <%= form.label :reason, t(".reason") %>
+      <%= form.select :reason, PlayerReport.reasons.keys.map { |reason| [ t("player_reports.reasons.#{reason}"), reason ] } %>
+    </div>
+    <div class="form-field">
+      <%= form.label :details, t(".details") %>
+      <%= form.text_area :details, rows: 4, maxlength: PlayerReport::DETAILS_LIMIT %>
+    </div>
+    <div class="rule-options">
+      <label class="option">
+        <%= check_box_tag :block, "1", params[:block] == "1", id: nil %>
+        <span><%= t(".block_too", name: @person.name) %></span>
+      </label>
+    </div>
+    <p class="note"><%= t(".sent_along", name: @person.name) %></p>
+    <%= form.submit t(".submit") %>
+  <% end %>
+
+  <%= link_to t(".back"), back_to_person, class: "button -secondary" %>
+</div>

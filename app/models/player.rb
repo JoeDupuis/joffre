@@ -9,6 +9,7 @@ class Player < ApplicationRecord
   has_many :bid_round_scores, class_name: "RoundScore", foreign_key: :bidder_id, dependent: :nullify
 
   PRESENCE_WINDOW = 20.seconds
+  AWAY_AFTER = 2
 
   validates :user_id, uniqueness: { scope: :game_id, message: :already_joined }
   validates :game, presence: { message: :invalid_code }
@@ -16,6 +17,7 @@ class Player < ApplicationRecord
   validates :dealer, uniqueness: { scope: :game_id, if: :dealer?, message: :dealer_taken }
   validate :game_not_full, on: :create
   validate :game_not_started, on: :create
+  validate :not_blocked_at_the_table, on: :create
 
   before_create :assign_team
   after_create :use_up_invitation
@@ -35,6 +37,10 @@ class Player < ApplicationRecord
 
   def watching?
     last_seen_at.present? && last_seen_at > PRESENCE_WINDOW.ago
+  end
+
+  def away?
+    missed_turns >= AWAY_AFTER
   end
 
   def seen!
@@ -108,6 +114,12 @@ class Player < ApplicationRecord
     return unless game
 
     errors.add(:game, :full) if game.players.count >= 4
+  end
+
+  def not_blocked_at_the_table
+    return unless game && user
+
+    errors.add(:game, :closed_to_you) if Silence.blocked.exists?(user_id: game.players.select(:user_id), other_id: user_id)
   end
 
   def game_not_started

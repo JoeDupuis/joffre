@@ -1,4 +1,4 @@
-<section id="chat-<%= game.id %>-<%= I18n.locale %>" class="chat" aria-labelledby="chat-title" tabindex="-1" hidden data-turbo-permanent data-chat-target="panel" data-action="keydown.esc->chat#escape">
+<section id="chat-<%= game.id %>-<%= I18n.locale %><%= "-hiding" if Current.user.hide_bad_words? %>" class="chat" aria-labelledby="chat-title" tabindex="-1" hidden data-turbo-permanent data-chat-target="panel" data-action="keydown.esc->chat#escape">
   <header class="head">
     <div>
       <h2 class="title" id="chat-title"><%= t("games.messages.title") %></h2>

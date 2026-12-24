@@ -22,7 +22,19 @@ Rails.application.routes.draw do
   resources :traces, only: :create
   resource :problem, only: %i[new create]
   resource :account, only: [ :edit, :update ]
+  resource :account_deletion, path: "account/deletion", only: %i[new create show destroy]
+  get "privacy" => "pages#privacy"
+  get "terms" => "pages#terms"
   resource :settings, only: :show
+  resource :word_filter, only: :update
+  resources :people, only: :show do
+    scope module: :people do
+      resource :mute, only: %i[create destroy]
+      resource :block, only: %i[create destroy]
+      resources :reports, only: %i[new create]
+    end
+  end
+  resources :player_reports, only: %i[index update]
   resource :photo, only: %i[create destroy]
   get "photos/:key" => "photos#show", as: :player_photo
   resource :push_subscription, only: %i[create destroy]
@@ -36,6 +48,7 @@ Rails.application.routes.draw do
       resources :messages, only: [ :index, :create ]
       resource :message_reading, only: [ :create ]
       resource :call, only: [ :show ]
+      resource :return, only: [ :create ]
       resource :end_vote, only: [ :create, :destroy ]
       resource :rematch, only: [ :create ]
       resource :hiding, only: [ :create ]

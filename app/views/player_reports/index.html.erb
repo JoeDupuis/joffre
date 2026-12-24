@@ -1,0 +1,44 @@
+<% content_for :level, "2" %>
+<% content_for :head do %><meta name="turbo-cache-control" content="no-cache"><% end %>
+<div class="container">
+  <h1><%= t(".title") %></h1>
+
+  <% if @player_reports.any? %>
+    <div class="games-list">
+      <% @player_reports.each do |report| %>
+        <div class="game-item player-report">
+          <h3 class="title" dir="auto"><%= report.reported_name %></h3>
+          <p class="info"><strong><%= t("player_reports.reasons.#{report.reason}") %></strong></p>
+          <% if report.details.present? %>
+            <p class="info"><%= report.details %></p>
+          <% end %>
+          <p class="info"><%= t(".by", name: report.reporter_name, time: l(report.created_at, format: :long)) %></p>
+          <p class="info"><%= report.reported ? t(".email", email: report.reported.email_address) : t(".no_account") %></p>
+          <% if report.game %>
+            <p class="info"><%= t(".game", name: report.game.name) %></p>
+          <% end %>
+          <% if report.messages.any? %>
+            <details>
+              <summary><%= t(".messages", count: report.messages.size) %></summary>
+              <ol class="talk">
+                <% report.messages.each do |message| %>
+                  <li class="<%= "-theirs" if message["user_id"] == report.reported_id %>"><b dir="auto"><%= message["name"] %></b> <span dir="auto"><%= message["text"] %></span></li>
+                <% end %>
+              </ol>
+            </details>
+          <% else %>
+            <p class="info"><%= t(".no_messages") %></p>
+          <% end %>
+          <% if report.handled_at %>
+            <span class="status-badge"><%= t(".handled") %></span>
+          <% end %>
+          <%= button_to t(report.handled_at ? ".reopen" : ".mark_handled"), player_report_path(report), method: :patch, params: { handled: !report.handled_at }, class: "text-button" %>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <p><%= t(".empty") %></p>
+  <% end %>
+
+  <%= link_to t("settings.show.back_here"), settings_path, class: "button -secondary" %>
+</div>

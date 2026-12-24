@@ -20,6 +20,7 @@ module Joffre
     config.i18n.default_locale = :en
     config.i18n.fallbacks = [ :en ]
 
+    config.x.booted_at = Time.now.floor
     config.x.table_pace = 1
     config.x.gravatar = false
     config.x.portraits = { "brown" => "brown-0-glasses", "red" => "red-0-glasses" }
@@ -32,5 +33,7 @@ module Joffre
     #
     # config.time_zone = "Central Time (US & Canada)"
     # config.eager_load_paths << Rails.root.join("extras")
+
+    config.x.contact_email = nil
   end
 end

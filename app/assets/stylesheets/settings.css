@@ -68,7 +68,7 @@
     text-align: center;
   }
 
-  & > .language-row > .label {
+  & .language-row > .label {
     font-weight: 600;
   }
 

@@ -4,7 +4,9 @@ class Game < ApplicationRecord
   MINIMUM_BIDS = [ 5, 6, 7 ].freeze
   MAXIMUM_BID = 12
   INSULT = 5
-  RULES = %w[ minimum_bid max_score all_players_pass_strategy insult_penalty dealer_can_match bidder_wins_double_finish ].freeze
+  include TurnClock
+
+  RULES = %w[ turn_limit minimum_bid max_score all_players_pass_strategy insult_penalty dealer_can_match bidder_wins_double_finish ].freeze
   NAME_LIMIT = 60
   CODE_CHARACTERS = [ *"A".."Z", *"2".."9" ].without("I", "L", "O").freeze
   enum :all_players_pass_strategy, { move_dealer: 0, dealer_must_bid: 1 }
@@ -42,6 +44,21 @@ class Game < ApplicationRecord
 
   def self.with_code(code)
     find_by(game_code: code.gsub(/\s/, "").upcase) if code.present?
+  end
+
+  scope :without_blocks_for, ->(user) {
+    blocked = Silence.blocked
+    where.not(id: Player.where(user_id: blocked.where(user:).select(:other_id)).or(Player.where(user_id: blocked.where(other: user).select(:user_id))).select(:game_id))
+  }
+
+  def kept_apart_from?(user)
+    seated = players.loaded? ? players.map(&:user_id) : players.select(:user_id)
+    Silence.blocked.between(user, seated).exists?
+  end
+
+  def reload(...)
+    forget_seats
+    super
   end
 
   def seating
@@ -106,31 +123,43 @@ class Game < ApplicationRecord
       return rejoin_rematch!(user) if rematch
 
       update!(rematch: Game.create!(slice(*RULES).merge(name: name.first(NAME_LIMIT))))
-      ordered_players(dealer).each_with_index do |player, index|
-        seat = rematch.players.create!(user: player.user, team: player.team, dealer: index.zero?, owner: player.user == user)
+      staying_together(ordered_players(dealer), user).each do |player|
+        seat = rematch.players.create!(user: player.user, team: player.team, dealer: player.dealer?, owner: player.user == user)
         GameInviteNotificationJob.perform_later(seat) unless seat.owner? || seat.user.bot?
       end
       rematch
     end
   end
 
-  def replacement_candidates
+  def replacement_candidates(leaving = nil)
     owner_user = owner
     return [] unless owner_user
 
-    owner_user.all_friends - users
+    friends = owner_user.all_friends - users
+    apart = Silence.blocked.between(users.to_a - [ leaving&.user ], friends).pluck(:user_id, :other_id).flatten
+    friends.reject { |friend| apart.include?(friend.id) }
   end
 
   def replace_player!(player, user)
     with_lock do
       raise ArgumentError, "Game is not in progress" unless in_progress?
       raise ArgumentError, "Player is not in this game" unless player.game_id == id
-      raise ArgumentError, "Not a friend of the owner" unless user&.bot? || replacement_candidates.include?(user)
+      raise ArgumentError, "Not a friend of the owner" unless user&.bot? || replacement_candidates(player).include?(user)
 
       hand_over_ownership!(player) if user.bot? && player.owner?
-      players.update_all(voted_to_end: false) if user.bot?
-      player.update!(user:, voted_to_end: false, last_seen_at: nil, cleared_move: 0, seen_move: moves.maximum(:number) || 0, read_message: messages.maximum(:id) || 0)
-      prompt(player) if turn_player == player
+      change_seat!(player, user)
+    end
+  end
+
+  def give_up_seat!(user)
+    with_lock do
+      player = seat_for!(user)
+      if other_humans(player).none?
+        destroy!
+      else
+        hand_over_ownership!(player) if player.owner?
+        pending? ? player.destroy! : change_seat!(player, Bot.free_for(self))
+      end
     end
   end
 
@@ -154,6 +183,7 @@ class Game < ApplicationRecord
       raise ArgumentError, "Not a player in this game" unless players.exists?(user: by)
       raise ArgumentError, "Not a friend of the inviter" unless by.all_friends.include?(friend)
       raise ArgumentError, "Already in this game" if players.exists?(user: friend)
+      raise ArgumentError, "Blocked by someone at the table" if kept_apart_from?(friend)
 
       invitation = invitations.find_or_initialize_by(user: friend)
       raise ArgumentError, "Already invited" if invitation.persisted? && invitation.pending?
@@ -233,17 +263,14 @@ class Game < ApplicationRecord
     end
   end
 
-  def notify_turn_player(except: nil)
-    player = turn_player
-    prompt(player) if player && (player != except || player.user.bot?)
-  end
-
-  def place_bid!(player:, amount:)
+  def place_bid!(player:, amount:, by_bot: false)
     bid = with_lock do
+      check_bot_may_play!(player) if by_bot
       bid = bids.build(player: player, amount: amount)
 
       if bid.save
-        Move.record!(self, :bid, player:)
+        count_turn!(player, by_bot:)
+        Move.record!(self, :bid, player:, by_bot:)
         if all_players_passed?
           handle_all_players_passed!
           Move.record!(self, :redeal)
@@ -251,7 +278,7 @@ class Game < ApplicationRecord
           update!(status: :playing)
           Move.record!(self, :contract)
         end
-        notify_turn_player(except: (player unless playing?))
+        start_turn!(except: (player unless playing? || by_bot))
       end
 
       bid
@@ -311,9 +338,10 @@ class Game < ApplicationRecord
     order[cards_played]
   end
 
-  def play_card!(card)
+  def play_card!(card, by_bot: false)
     with_lock do
       card.reload
+      check_bot_may_play!(card.player) if by_bot
       raise ArgumentError, I18n.t("games.plays.not_your_turn") unless active_player == card.player
       raise ArgumentError, I18n.t("games.plays.not_in_hand") unless card.trick_id.nil?
 
@@ -325,10 +353,11 @@ class Game < ApplicationRecord
       end
 
       trick.add_card(card)
-      Move.record!(self, :card, player: card.player)
+      count_turn!(card.player, by_bot:)
+      Move.record!(self, :card, player: card.player, by_bot:)
 
       check_round_complete!
-      notify_turn_player(except: (card.player if playing?))
+      start_turn!(except: (card.player if playing? && !by_bot))
     end
 
     announce_move
@@ -427,12 +456,16 @@ class Game < ApplicationRecord
 
   private
 
-  def prompt(player)
-    player.user.bot? ? BotTurnJob.perform_later(self) : TurnNotificationJob.perform_later(player)
-  end
-
   def other_humans(player)
     players.where.not(id: player.id).joins(:user).merge(User.humans)
+  end
+
+  def change_seat!(player, user)
+    waiting = in_progress? && everyone_away?
+    players.update_all(voted_to_end: false) if user.bot?
+    player.update!(user:, missed_turns: 0, voted_to_end: false, last_seen_at: nil, cleared_move: 0, seen_move: moves.maximum(:number) || 0, read_message: messages.maximum(:id) || 0)
+    forget_seats
+    start_turn! if waiting || turn_player == player
   end
 
   def hand_over_ownership!(player)
@@ -467,8 +500,18 @@ class Game < ApplicationRecord
     highest_bid&.amount == MAXIMUM_BID && !dealer_can_match?
   end
 
+  def staying_together(seats, host)
+    kept = seats.sort_by { |player| player.user == host ? 0 : 1 }.each_with_object([]) do |player, seated|
+      seated << player unless Silence.blocked.between(player.user, seated.map(&:user_id)).exists?
+    end
+    seats & kept
+  end
+
   def rejoin_rematch!(user)
-    rematch.players.create!(user:) unless rematch.players.exists?(user:)
+    return rematch if rematch.players.exists?(user:)
+    raise ArgumentError, "Blocked by or blocking someone at the table" if rematch.kept_apart_from?(user)
+
+    rematch.players.create!(user:)
     rematch
   end
 
@@ -485,7 +528,7 @@ class Game < ApplicationRecord
     assign_player_orders!
     deal_cards!
     Move.record!(self, :deal)
-    notify_turn_player
+    start_turn!
   end
 
   def assign_player_orders!

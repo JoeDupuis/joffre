@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static values = { key: String, read: Boolean }
+  static values = { key: String, read: Boolean, time: Number }
 
   connect() {
     this.preserve = this.preserve.bind(this)
@@ -11,6 +11,17 @@ export default class extends Controller {
 
   disconnect() {
     document.removeEventListener("turbo:before-morph-element", this.preserve)
+    clearTimeout(this.timer)
+  }
+
+  keyValueChanged() {
+    clearTimeout(this.timer)
+    if (this.timeValue > 0) this.timer = setTimeout(() => this.timeUp(), this.timeValue)
+  }
+
+  timeUp() {
+    if (document.hidden) return this.keyValueChanged()
+    if (!this.element.hidden) this.dismiss()
   }
 
   dismiss() {

@@ -4,4 +4,5 @@
   <%= render "sign_in_requests/human_check" if HumanCheck.enabled? %>
   <%= form.submit t("sign_in_requests.form.submit") %>
   <p class="note"><%= t("sign_in_requests.form.new_here") %></p>
+  <p class="note"><%= t("sign_in_requests.form.agree_html", terms: link_to(t("pages.terms.title"), terms_path), privacy: link_to(t("pages.privacy.title"), privacy_path)) %></p>
 <% end %>

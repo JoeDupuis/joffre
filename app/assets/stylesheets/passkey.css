@@ -126,6 +126,10 @@
   }
 }
 
+.container.-narrow > form > .note + .form-field {
+  margin-top: var(--space-md);
+}
+
 form input[type="text"].sign-in-code {
   font-size: 1.75rem;
   font-weight: 700;
