@@ -1,4 +1,5 @@
 class ProblemsController < ApplicationController
+  allow_suspended_access
   before_action :set_game
   rate_limit to: 5, within: 10.minutes, by: -> { Current.user.id }, only: :create, with: -> { redirect_to place, alert: t("rate_limited") }
 

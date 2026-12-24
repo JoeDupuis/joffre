@@ -60,8 +60,33 @@ fr:
       handled: "Traité"
       mark_handled: "Marquer comme traité"
       reopen: "Rouvrir"
+      suspended: "Suspendu"
+      suspended_accounts: "Comptes suspendus"
+      suspended_since: "Suspendu le %{time}"
     update:
       success: "Signalement mis à jour."
+    suspension:
+      start: "Suspendre le compte"
+      start_person: "Suspendre le compte de %{name}"
+      confirm_start: "Suspendre %{name}? Cette personne ne pourra plus jouer ni écrire, et un bot prendra sa place dans ses parties avec d’autres joueurs. Vous pourrez lever la suspension plus tard, mais elle ne retrouvera pas ces places."
+      lift: "Lever la suspension"
+      lift_person: "Lever la suspension de %{name}"
+      confirm_lift: "Laisser %{name} jouer de nouveau?"
+  suspensions:
+    create:
+      success: "Le compte de %{name} est suspendu."
+      failure: "Ce compte ne peut pas être suspendu."
+    destroy:
+      success: "%{name} peut jouer de nouveau."
+  suspended_accounts:
+    show:
+      title: "Votre compte est suspendu"
+      why_html: "Vous ne pouvez plus jouer ni écrire aux autres joueurs, parce que les %{terms} n’ont pas été respectées."
+      terms: "conditions d’utilisation"
+      mistake_html: "Si vous croyez que c’est une erreur, %{contact}."
+      contact: "écrivez-nous"
+      sign_out: "Me déconnecter"
+      delete_account: "Supprimer mon compte"
   player_report_mailer:
     alert:
       by: "Signalé par %{name}"

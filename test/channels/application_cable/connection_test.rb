@@ -22,6 +22,12 @@ class ApplicationCable::ConnectionTest < ActionCable::Connection::TestCase
     connection.instance_variable_set(:@subscriptions, subscriptions)
   end
 
+  test "a suspended player can't connect" do
+    Suspension.new(users(:two)).start
+    cookies.signed[:session_id] = users(:two).sessions.create!.id
+    assert_reject_connection { connect }
+  end
+
   test "leaving a stream that is already gone is not an error" do
     assert_no_error_reported { command("unsubscribe") }
   end
