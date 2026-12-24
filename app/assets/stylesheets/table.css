@@ -60,7 +60,7 @@ body:has(> .table-app) {
 }
 
 .stage {
-  --stage-w: min(100cqw, 1400px);
+  --stage-w: 100cqw;
   --stage-h: 100cqh;
   --pad: clamp(10px, var(--stage-w) * 0.024, 22px);
   --inner: calc(var(--stage-w) - var(--pad) * 2);
@@ -93,16 +93,13 @@ body:has(> .table-app) {
   }
 }
 
-@container table (min-width: 1401px) {
-  .stage {
-    box-shadow: 0 0 0 100vmax var(--wall-edge), 0 0 60px rgba(23, 40, 43, 0.35);
-  }
-}
-
 @container table (min-width: 1900px) and (min-height: 1100px) {
   .stage {
-    --stage-h: 74cqh;
-    scale: 1.35;
+    --zoom: 1.35;
+    --stage-w: calc(100cqw / var(--zoom));
+    --stage-h: calc(100cqh / var(--zoom));
+    flex: none;
+    scale: var(--zoom);
   }
 }
 
