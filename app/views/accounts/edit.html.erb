@@ -1,3 +1,4 @@
+<% content_for :level, "2" %>
 <div class="container -narrow">
   <h1><%= t(".title") %></h1>
 
@@ -37,5 +38,5 @@
 
   <%= render "passkeys/list", passkeys: @user.passkeys.order(:created_at) %>
 
-  <%= link_to t(".back"), root_path, class: "button -secondary" %>
+  <%= link_to t("settings.show.back_here"), settings_path, class: "button -secondary" %>
 </div>

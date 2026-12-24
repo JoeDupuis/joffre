@@ -26,7 +26,7 @@
     }
   }
 
-  & > .language {
+  & > .corner {
     position: relative;
     z-index: var(--z-base);
     display: flex;

@@ -19,7 +19,11 @@ class ScreenTransitionsTest < ApplicationSystemTestCase
     go("fade") { within(".masthead") { click_on "My Games" } }
     go("forward") { click_on "Friday night" }
     go("back") { page.go_back }
+    go("fade") { within(".masthead") { click_on "Settings" } }
+    go("forward") { click_on "Edit account" }
+    go("back") { click_on "Back to Settings" }
     go("back") { within(".masthead") { click_on "Joffre" } }
+    go("forward") { within(".hero") { click_on "Settings" } }
   end
 
   test "the table rises when the game starts and sinks when leaving it" do

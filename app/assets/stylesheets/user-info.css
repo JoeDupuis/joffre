@@ -19,38 +19,4 @@
       font-size: 1.25rem;
     }
   }
-
-  & > .language-row {
-    margin: var(--space-sm) 0;
-    padding: var(--space-sm) 0;
-    border-block: 1px solid var(--line);
-
-    & + .language-row {
-      margin-top: calc(-1 * var(--space-sm));
-      border-top: none;
-    }
-  }
-
-  & > .account {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0 var(--space-md);
-    color: var(--fg-dim);
-    font-size: 0.9375rem;
-
-    & > p {
-      flex-basis: 100%;
-    }
-
-    & > .text-button {
-      margin-inline: 0;
-      padding-inline: 0;
-    }
-
-    & > form {
-      margin: 0 0 0 auto;
-    }
-  }
 }

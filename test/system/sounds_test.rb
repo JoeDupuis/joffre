@@ -58,10 +58,10 @@ class SoundsTest < ApplicationSystemTestCase
     click_on "Close"
     assert_played "button", "button"
 
-    visit root_path
-    assert_selector ".user-info .segment.-on", text: "Off"
-    within(".user-info .language-row", text: "Sounds") { click_on "On" }
-    assert_selector ".user-info .segment.-on", text: "On"
+    visit settings_path
+    assert_selector ".settings-panel .segment.-on", text: "Off"
+    within(".settings-panel .language-row", text: "Sounds") { click_on "On" }
+    assert_selector ".settings-panel .segment.-on", text: "On"
   end
 
   test "sounds can be turned off when the browser keeps no storage" do

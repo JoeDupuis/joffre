@@ -74,7 +74,7 @@ class FrontPageTest < ApplicationSystemTestCase
 
   test "the cards change language with the page" do
     open_front_page
-    within(".hero .language") { click_on "FR" }
+    within(".hero .corner") { click_on "FR" }
     assert_selector "h1", text: "Connexion"
     assert_selector ".hero.-alive .slot.-alive > .mover", count: 4
     assert evaluate_script("document.querySelector('.slot[data-suit=blue] .playing-card > .face').src").include?("blue-0-fr")

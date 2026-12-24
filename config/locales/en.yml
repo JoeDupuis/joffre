@@ -39,7 +39,6 @@ en:
       backtrace: "Details"
       remove: "Remove"
       empty: "No errors. All good."
-      back: "Back to Dashboard"
     destroy:
       success: "Error report removed."
   accounts:
@@ -53,7 +52,6 @@ en:
       current_password: "Current password"
       current_password_help: "Only needed to change your email or password."
       submit: "Save"
-      back: "Back to Dashboard"
     update:
       success: "Your account was updated."
   passkeys:
@@ -212,17 +210,23 @@ en:
   rate_limited: "Try again later."
   dashboard:
     index:
-      error_reports: "Errors"
-      edit_account: "Edit account"
       title: "Welcome to Joffre"
       waiting_on_you: "Waiting on you"
-      signed_in_as: "You are logged in as %{email}"
       friend_code: "Your friend code:"
       my_games: "My Games"
       new_game: "New Game"
       join_game: "Join Game"
       friends: "Friends"
+  settings:
+    show:
+      title: "Settings"
+      account: "Account"
+      signed_in_as: "You are logged in as %{email}"
+      edit_account: "Edit account"
+      error_reports: "Errors"
       sign_out: "Sign out"
+      back: "Back to Dashboard"
+      back_here: "Back to Settings"
   sessions:
     new:
       title: "Sign in"

@@ -26,14 +26,5 @@
 
   <div class="user-info">
     <p class="friend-code"><%= t(".friend_code") %> <strong class="code"><%= Current.session.user.user_code %></strong></p>
-    <%= render "sounds/switch" %>
-    <div class="account">
-      <p><%= t(".signed_in_as", email: Current.session.user.email_address) %></p>
-      <% if Current.user.admin? %>
-        <%= link_to t(".error_reports"), error_reports_path, class: "text-button" %>
-      <% end %>
-      <%= link_to t(".edit_account"), edit_account_path, class: "text-button" %>
-      <%= button_to t(".sign_out"), session_path, method: :delete, class: "text-button" %>
-    </div>
   </div>
 </div>

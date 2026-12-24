@@ -69,3 +69,27 @@
     }
   }
 }
+
+@media (max-width: 359px) {
+  .masthead {
+    gap: var(--space-xs);
+    padding-inline: 10px;
+
+    & > .wordmark {
+      padding-right: 4px;
+      font-size: 2rem;
+    }
+
+    & > .links {
+      gap: 0;
+    }
+
+    & .link {
+      padding: 0 6px;
+    }
+
+    & .settings-link {
+      padding: 0 6px;
+    }
+  }
+}

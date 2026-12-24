@@ -18,7 +18,7 @@ class ErrorReportsControllerTest < ActionDispatch::IntegrationTest
   test "admins see and clear error reports" do
     users(:one).update!(admin: true)
 
-    get root_url
+    get settings_url
     assert_select "a[href='#{error_reports_path}']"
     get error_reports_url
     assert_select ".game-item .info", text: "<b>boom</b>"
