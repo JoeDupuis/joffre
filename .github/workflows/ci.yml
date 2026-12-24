@@ -38,6 +38,9 @@ jobs:
       - name: Scan for security vulnerabilities in JavaScript dependencies
         run: bin/importmap audit
 
+      - name: Test the maintenance page
+        run: node --test cloudflare/maintenance/worker.test.js
+
   lint:
     runs-on: ubuntu-latest
     steps:
