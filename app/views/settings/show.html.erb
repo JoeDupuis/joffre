@@ -18,9 +18,11 @@
     <%= render "push_subscriptions/toggle", place: "settings" %>
   </section>
 
-  <section class="settings-panel">
-    <%= link_to t("problems.new.title"), new_problem_path, class: "button -secondary" %>
-  </section>
+  <% if I18n.locale == :en %>
+    <section class="settings-panel">
+      <%= link_to t("problems.new.title"), new_problem_path, class: "button -secondary" %>
+    </section>
+  <% end %>
 
   <section class="settings-panel">
     <h2 class="title"><%= t(".account") %></h2>

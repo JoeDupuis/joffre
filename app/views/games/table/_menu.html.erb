@@ -20,7 +20,7 @@
       <span><%= t(Current.user.photo_key ? "photos.picker.change" : "photos.picker.add") %></span>
     <% end %>
 
-    <%= link_to t("problems.new.title"), new_problem_path(game_id: table.game.id), class: "overlay-button -ghost" %>
+    <%= link_to t("problems.new.title"), new_problem_path(game_id: table.game.id), class: "overlay-button -ghost" if I18n.locale == :en %>
 
     <%= render "games/table/stuck", table: %>
 
