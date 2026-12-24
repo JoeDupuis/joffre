@@ -89,6 +89,8 @@ class SignUpTest < ApplicationSystemTestCase
       open_sign_in(visit_first: false)
       assert_equal "compact", rendered.last["size"]
     end
+  ensure
+    page.current_window.resize_to(1400, 1400)
   end
 
   private
