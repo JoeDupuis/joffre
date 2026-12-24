@@ -10,43 +10,60 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "io.dupuis.joffre.trial"
+        applicationId = "ca.joffre.app"
         minSdk = 28
         targetSdk = 36
-        versionCode = 3
-        versionName = "trial-3"
+        versionCode = 4
+        versionName = "1.0"
     }
 
     signingConfigs {
-        create("trial") {
-            storeFile = file(providers.environmentVariable("JOFFRE_KEYSTORE").getOrElse("trial.jks"))
-            storePassword = providers.environmentVariable("JOFFRE_KEYSTORE_PASSWORD").orNull
-            keyAlias = "trial"
-            keyPassword = providers.environmentVariable("JOFFRE_KEYSTORE_PASSWORD").orNull
+        listOf("play", "trial").forEach { name ->
+            create(name) {
+                storeFile = file(providers.environmentVariable("JOFFRE_KEYSTORE").getOrElse("$name.jks"))
+                storePassword = providers.environmentVariable("JOFFRE_KEYSTORE_PASSWORD").orNull
+                keyAlias = name
+                keyPassword = providers.environmentVariable("JOFFRE_KEYSTORE_PASSWORD").orNull
+            }
         }
     }
 
     buildTypes {
         debug {
             applicationIdSuffix = ".dev"
-            signingConfig = signingConfigs.getByName("trial")
+            resValue("string", "app_name", "Joffre dev")
             buildConfigField("String", "SITE", "\"http://localhost:3000\"")
             manifestPlaceholders["cleartext"] = "true"
         }
         release {
-            signingConfig = signingConfigs.getByName("trial")
-            buildConfigField("String", "SITE", "\"https://joffre.dupuis.io\"")
+            signingConfig = signingConfigs.getByName("play")
+            resValue("string", "app_name", "Joffre")
+            buildConfigField("String", "SITE", "\"https://joffre.ca\"")
             manifestPlaceholders["cleartext"] = "false"
+        }
+        create("trial") {
+            initWith(getByName("release"))
+            versionNameSuffix = "-trial"
+            signingConfig = signingConfigs.getByName("trial")
+            resValue("string", "app_name", "Joffre trial")
+            matchingFallbacks += "release"
         }
     }
 
     buildFeatures {
         buildConfig = true
+        resValues = true
     }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+androidComponents {
+    onVariants(selector().withBuildType("trial")) { variant ->
+        variant.applicationId.set("io.dupuis.joffre.trial")
     }
 }
 

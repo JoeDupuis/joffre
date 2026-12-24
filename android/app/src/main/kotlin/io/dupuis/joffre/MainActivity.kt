@@ -130,7 +130,7 @@ class MainActivity : AppCompatActivity() {
 
         val reopened = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
         address = savedInstanceState?.getString(ADDRESS)
-            ?: intent.data?.takeIf { ours(it) && !reopened }?.toString()
+            ?: intent.data?.takeIf { !reopened }?.let(::pageFor)
             ?: address
         openPage()
     }
@@ -138,8 +138,8 @@ class MainActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        val link = intent.data?.takeIf(::ours) ?: return
-        visit(placeOf(link))
+        val link = intent.data ?: return
+        if (pageFor(link) != null) visit(placeOf(link))
     }
 
     override fun onResume() {
@@ -240,6 +240,9 @@ class MainActivity : AppCompatActivity() {
     private fun signsIn(place: Uri) =
         listOf("/session", "/sign", "/passkeys").any { place.path.orEmpty().startsWith(it) }
 
+    private fun pageFor(link: Uri) =
+        if (ours(link) || link.scheme == "https" && link.authority == FORMER_HOST) BuildConfig.SITE + placeOf(link) else null
+
     private fun ours(place: Uri) = place.scheme == site.scheme && place.authority == site.authority
 
     private fun hear(message: JSONObject) {
@@ -324,6 +327,10 @@ class MainActivity : AppCompatActivity() {
     private inner class PageClient : WebViewClient() {
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
             if (!request.isForMainFrame || ours(request.url)) return false
+            pageFor(request.url)?.let {
+                load(it)
+                return true
+            }
 
             try {
                 startActivity(Intent(Intent.ACTION_VIEW, request.url).addCategory(Intent.CATEGORY_BROWSABLE))
@@ -358,7 +365,10 @@ class MainActivity : AppCompatActivity() {
         }
 
         override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, response: WebResourceResponse) {
-            if (request.isForMainFrame && response.statusCode >= 500) showProblem()
+            if (!request.isForMainFrame || response.statusCode < 500) return
+
+            val maintenance = response.responseHeaders.orEmpty().keys.any { it.equals("X-Joffre-Maintenance", ignoreCase = true) }
+            if (maintenance) showScreen("", false) else showProblem()
         }
 
         override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
@@ -405,6 +415,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     companion object {
+        private const val FORMER_HOST = "joffre.dupuis.io"
         private const val ADDRESS = "address"
         private const val CRASHED_SOON = 20_000L
         private const val TABS_MOVE = 220L
