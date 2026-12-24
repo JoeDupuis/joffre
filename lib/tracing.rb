@@ -1,0 +1,51 @@
+require "tracing/trace"
+require "tracing/log"
+require "tracing/requests"
+require "tracing/jobs"
+require "tracing/outside_calls"
+require "tracing/spans"
+
+module Tracing
+  class << self
+    attr_writer :directory
+
+    def directory
+      @directory ||= Rails.root.join("storage/traces")
+    end
+
+    def on?
+      Rails.configuration.x.traces.on
+    end
+
+    def current
+      ActiveSupport::IsolatedExecutionState[:trace]
+    end
+
+    def record(kind, name = nil, **fields)
+      return yield(nil) unless on?
+
+      outer = current
+      trace = ActiveSupport::IsolatedExecutionState[:trace] = Trace.new(kind:, name:, **fields)
+      begin
+        yield trace
+      rescue Exception => error
+        trace[:error] ||= error.class.name
+        raise
+      ensure
+        ActiveSupport::IsolatedExecutionState[:trace] = outer
+        safely { Log.write(trace.finish) }
+      end
+    end
+
+    def note(kind, name, **fields)
+      safely { Log.write(Trace.new(kind:, name:, **fields).row) } if on?
+    end
+
+    def safely
+      yield
+    rescue StandardError => error
+      Rails.logger.error("Could not trace: #{error.class} #{error.message}")
+      nil
+    end
+  end
+end

@@ -35,19 +35,24 @@ class ErrorEvent < ApplicationRecord
   end
 
   def device
-    return if user_agent.blank?
-
-    [ Passkey.device_name(user_agent), browser ].compact.join(", ").presence || user_agent
+    self.class.device_from(user_agent)
   end
-
-  private
 
   BROWSERS = { "Samsung Internet" => %r{SamsungBrowser/(\d+)}, "Edge" => %r{Edg\w*/(\d+)}, "Firefox" => %r{(?:Firefox|FxiOS)/(\d+)}, "Chrome" => %r{(?:Chrome|CriOS)/(\d+)}, "Safari" => %r{Version/([\d.]+).*Safari} }.freeze
 
-  def browser
+  def self.device_from(user_agent)
+    return if user_agent.blank?
+
+    [ Passkey.device_name(user_agent), browser_from(user_agent) ].compact.join(", ").presence || user_agent
+  end
+
+  def self.browser_from(user_agent)
     BROWSERS.each { |name, pattern| return "#{name} #{$1}" if user_agent =~ pattern }
     nil
   end
+  private_class_method :browser_from
+
+  private
 
   def drop_oldest
     newest = error_report.events.recent.limit(KEPT).pluck(:id)

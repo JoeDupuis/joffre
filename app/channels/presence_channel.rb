@@ -1,4 +1,6 @@
 class PresenceChannel < ApplicationCable::Channel
+  self.traced = false
+
   def subscribed
     reject unless player
   end

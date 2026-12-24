@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+days="${1:-1}"
+site="${JOFFRE_URL:-https://joffre.dupuis.io}"
+folder=tmp/traces
+
+ask() {
+  curl --silent --show-error --fail -H @<(printf '%s' "${JOFFRE_KEY:+Authorization: Bearer $JOFFRE_KEY}") "$@"
+}
+
+mkdir -p "$folder"
+rm -f "$folder"/*.jsonl "$folder"/*.partial
+
+links="$(ask "$site/traces?days=$days")"
+if [ -z "$links" ]; then
+  echo "No traces for the last $days day(s), or the key is missing. Make one at $site/error_reports and set JOFFRE_KEY."
+  exit 1
+fi
+
+while read -r link; do
+  path="${link%%\?*}"
+  case "$path" in
+    *.gz)
+      name="$(basename "$(dirname "$path")")T$(basename "$path")"
+      [ -f "$folder/$name" ] || printf '%s\t%s\n' "$link" "$folder/$name"
+      ;;
+    *) ask -o "$folder/$(basename "$path")" "$link" || true ;;
+  esac
+done <<< "$links" | xargs -P 8 -n 2 sh -c '[ -z "$1" ] || { curl --silent --show-error --fail -o "$2.partial" "$1" && mv "$2.partial" "$2"; }' _
+
+for waiting in "$folder"/*.jsonl; do
+  if [ -f "$waiting.gz" ]; then rm "$waiting"; fi
+done
+
+echo "$(ls "$folder" | wc -l | tr -d ' ') files in $folder"
+if command -v duckdb > /dev/null; then
+  if [ -t 0 ]; then exec duckdb -init docs/traces.sql; fi
+else
+  echo "Install DuckDB, then run: duckdb -init docs/traces.sql"
+fi

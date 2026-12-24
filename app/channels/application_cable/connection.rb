@@ -8,9 +8,20 @@ module ApplicationCable
 
     def connect
       set_current_user || reject_unauthorized_connection
+      @connected_at = Time.current
+      trace("connect")
+    end
+
+    def disconnect
+      trace("disconnect", ms: ((Time.current - @connected_at) * 1000).round) if @connected_at
     end
 
     private
+      def trace(name, **fields)
+        @trace_id ||= SecureRandom.uuid
+        Tracing.note("cable", name, id: @trace_id, user: current_user.id, device: ErrorEvent.device_from(request.user_agent)&.truncate(100), **fields)
+      end
+
       def set_current_user
         if session = Session.find_by(id: cookies.signed[:session_id])
           self.current_user = session.user
