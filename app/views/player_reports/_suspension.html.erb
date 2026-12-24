@@ -1,0 +1,6 @@
+<%# locals: (person:) -%>
+<% if person.suspended? %>
+  <%= button_to t(".lift"), suspension_path(person), method: :delete, class: "text-button", aria: { label: t(".lift_person", name: person.name) }, data: { turbo_confirm: t(".confirm_lift", name: person.name) } %>
+<% elsif !person.admin? %>
+  <%= button_to t(".start"), suspensions_path, params: { user_id: person.id }, class: "text-button", aria: { label: t(".start_person", name: person.name) }, data: { turbo_confirm: t(".confirm_start", name: person.name) } %>
+<% end %>

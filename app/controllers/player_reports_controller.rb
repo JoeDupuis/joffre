@@ -3,6 +3,7 @@ class PlayerReportsController < ApplicationController
 
   def index
     @player_reports = PlayerReport.waiting_first.includes(:reported, :game).limit(100)
+    @suspended = User.suspended.order(suspended_at: :desc)
   end
 
   def update

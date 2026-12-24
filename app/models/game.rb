@@ -508,6 +508,8 @@ class Game < ApplicationRecord
 
   def staying_together(seats, host)
     kept = seats.sort_by { |player| player.user == host ? 0 : 1 }.each_with_object([]) do |player, seated|
+      next if player.user.suspended?
+
       seated << player unless Silence.blocked.between(player.user, seated.map(&:user_id)).exists?
     end
     seats & kept

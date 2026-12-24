@@ -29,15 +29,32 @@
           <% else %>
             <p class="info"><%= t(".no_messages") %></p>
           <% end %>
-          <% if report.handled_at %>
+          <% if report.reported&.suspended? %>
+            <span class="status-badge"><%= t(".suspended") %></span>
+          <% elsif report.handled_at %>
             <span class="status-badge"><%= t(".handled") %></span>
           <% end %>
           <%= button_to t(report.handled_at ? ".reopen" : ".mark_handled"), player_report_path(report), method: :patch, params: { handled: !report.handled_at }, class: "text-button" %>
+          <%= render "player_reports/suspension", person: report.reported if report.reported %>
         </div>
       <% end %>
     </div>
   <% else %>
     <p><%= t(".empty") %></p>
+  <% end %>
+
+  <% if @suspended.any? %>
+    <h2><%= t(".suspended_accounts") %></h2>
+    <div class="games-list">
+      <% @suspended.each do |person| %>
+        <div class="game-item player-report">
+          <h3 class="title" dir="auto"><%= person.name %></h3>
+          <p class="info"><%= t(".email", email: person.email_address) %></p>
+          <p class="info"><%= t(".suspended_since", time: l(person.suspended_at, format: :long)) %></p>
+          <%= render "player_reports/suspension", person: %>
+        </div>
+      <% end %>
+    </div>
   <% end %>
 
   <%= link_to t("settings.show.back_here"), settings_path, class: "button -secondary" %>

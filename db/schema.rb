@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_130200) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_140000) do
   create_table "bids", force: :cascade do |t|
     t.integer "amount"
     t.datetime "created_at", null: false
@@ -303,6 +303,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_130200) do
     t.string "photo_key"
     t.string "error_key_digest"
     t.boolean "hide_bad_words", default: true, null: false
+    t.datetime "suspended_at"
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.index ["error_key_digest"], name: "index_users_on_error_key_digest", unique: true
     t.index ["passkey_handle"], name: "index_users_on_passkey_handle", unique: true

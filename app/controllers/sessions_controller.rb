@@ -1,5 +1,6 @@
 class SessionsController < ApplicationController
   allow_unauthenticated_access only: %i[ new password create ]
+  allow_suspended_access only: :destroy
   rate_limit to: 10, within: 3.minutes, only: :create, with: -> { redirect_to password_session_url, alert: t("rate_limited") }
 
   def new

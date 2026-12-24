@@ -1,0 +1,11 @@
+<% content_for :level, "2" %>
+<% content_for :title, t(".title") %>
+<div class="container -narrow">
+  <h1><%= t(".title") %></h1>
+  <p><%= t(".why_html", terms: link_to(t(".terms"), terms_path)) %></p>
+  <p><%= t(".mistake_html", contact: contact_link(t(".contact"))) %></p>
+  <div class="link-list -small">
+    <%= button_to t(".sign_out"), session_path, method: :delete, class: "text-button" %>
+    <%= link_to t(".delete_account"), new_account_deletion_path %>
+  </div>
+</div>

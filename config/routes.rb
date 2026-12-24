@@ -35,6 +35,8 @@ Rails.application.routes.draw do
     end
   end
   resources :player_reports, only: %i[index update]
+  resources :suspensions, only: %i[create destroy]
+  resource :suspended_account, path: "suspended", only: :show
   resource :photo, only: %i[create destroy]
   get "photos/:key" => "photos#show", as: :player_photo
   resource :push_subscription, only: %i[create destroy]
