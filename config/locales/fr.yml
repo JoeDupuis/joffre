@@ -208,6 +208,9 @@ fr:
       remove_confirm: "Retirer cette clé d’accès? Vous ne pourrez plus l’utiliser pour vous connecter."
       add: "Ajouter une clé d’accès sur cet appareil"
       link: "Se connecter sur un autre appareil"
+  public_seats:
+    create:
+      failure: "Cette place vient d’être prise. Réessayez."
   passkey_sessions:
     button:
       submit: "Déverrouillage biométrique"
@@ -353,6 +356,13 @@ fr:
     invite:
       title: "%{game} : vous êtes dans la partie"
       body: "%{owner} vous a ajouté à la partie."
+    public_table:
+      arrival:
+        title: "%{name} est à votre table"
+        body: "%{game} : venez dire bonjour."
+      proposal:
+        title: "%{name} veut commencer avec des bots"
+        body: "%{game} : dites oui, ou continuez d’attendre."
     invitation:
       title: "%{inviter} vous invite à jouer"
       body: "Rejoignez ou refusez : %{game}"

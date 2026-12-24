@@ -1,0 +1,127 @@
+module Game::PublicTable
+  extend ActiveSupport::Concern
+
+  COUNTDOWN = 10.seconds
+  ANSWER_TIME = { "quick" => 30.seconds, "slow" => 1.hour }.freeze
+
+  included do
+    scope :for_everyone, -> { where(public: true) }
+    scope :among_friends, -> { where(public: false) }
+
+    after_update_commit :refresh_public_tables, if: -> { public? && saved_change_to_status? }
+  end
+
+  def name
+    public? ? I18n.t("games.public.#{turn_limit}.name") : super
+  end
+
+  def asking?
+    starts_at.present? && proposer.present?
+  end
+
+  def proposer
+    players.proposed.first
+  end
+
+  def sit_down!(user, known: [], **presence)
+    with_lock do
+      raise ArgumentError, "Not an open table" unless public? && pending?
+
+      player = players.create!(user:, waiting_at: Time.current, **presence)
+      if players.count == Game::SEATS
+        players.update_all(bots_answer: nil)
+        schedule_start(COUNTDOWN)
+      elsif asking?
+        schedule_start(ANSWER_TIME.fetch(turn_limit))
+      end
+      alert_others(player, :arrival, except: known)
+      player
+    end
+  end
+
+  def propose_bots!(user)
+    with_lock do
+      raise ArgumentError, "Not an open table" unless public? && pending? && starts_at.nil?
+
+      player = seat_for!(user)
+      player.proposed!
+      if players.one?
+        start_public_game!
+      else
+        schedule_start(ANSWER_TIME.fetch(turn_limit))
+        alert_others(player, :proposal)
+      end
+    end
+  end
+
+  def agree_to_bots!(user)
+    with_lock do
+      player_asked!(user).agreed!
+      start_public_game! if players.unanswered.none?
+    end
+  end
+
+  def decline_bots!(user)
+    with_lock { leave_waiting_table!(player_asked!(user)) }
+  end
+
+  def start_if_due!
+    with_lock do
+      next unless public? && pending? && starts_at && starts_at <= Time.current
+
+      start_public_game!
+    end
+  end
+
+  def take_bot_seat!(user)
+    with_lock do
+      raise ArgumentError, "Not a public game" unless public? && in_progress?
+
+      seat = players.joins(:user).merge(User.bots).order(:id).first
+      raise ArgumentError, "No bot to replace" unless seat
+
+      change_seat!(seat, user)
+      seat
+    end
+  end
+
+  private
+
+  def schedule_start(wait)
+    update!(starts_at: wait.from_now)
+    StartPublicGameJob.set(wait_until: starts_at).perform_later(self)
+  end
+
+  def player_asked!(user)
+    raise ArgumentError, "Nothing to answer" unless pending? && asking?
+
+    seat_for!(user).tap { |player| raise ArgumentError, "Already answered" if player.bots_answer }
+  end
+
+  def start_public_game!
+    players.unanswered.each { |player| player.update!(missed_turns: Player::AWAY_AFTER) } if asking? && quick?
+    seat_bots!(Game::SEATS) unless seating.full?
+    players.reload.sample.update!(dealer: true)
+    update!(status: :bidding, starts_at: nil)
+  end
+
+  def leave_waiting_table!(player)
+    called_off = player.proposed? || (starts_at && !asking?)
+    player.destroy!
+
+    if called_off
+      players.each { |other| other.update!(bots_answer: nil) }
+      update!(starts_at: nil)
+    elsif asking? && players.unanswered.none?
+      start_public_game!
+    end
+  end
+
+  def alert_others(player, kind, except: [])
+    players.where.not(user: [ player.user, *except ]).each { |other| PublicTableAlertJob.perform_later(other, kind.to_s, player.user) }
+  end
+
+  def refresh_public_tables
+    broadcast_refresh_later_to(:public_tables)
+  end
+end

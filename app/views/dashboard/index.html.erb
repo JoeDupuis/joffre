@@ -1,6 +1,7 @@
 <% content_for :level, "0" %>
 <% content_for :hero, render("application/hero") %>
 <%= render "games/live_list", games: @games %>
+<%= turbo_stream_from :public_tables %>
 <div class="dashboard">
   <h1><%= t(".title") %></h1>
 
@@ -14,6 +15,8 @@
       <% end %>
     </section>
   <% end %>
+
+  <%= render "games/public/ways_in" %>
 
   <nav class="home-nav">
     <%= link_to t(".my_games"), games_path, class: "button" %>

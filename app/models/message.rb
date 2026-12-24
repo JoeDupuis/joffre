@@ -1,5 +1,5 @@
 class Message < ApplicationRecord
-  PHRASES = %w[ nice oops thanks still_there one_minute good_game ].freeze
+  PHRASES = %w[ hello nice oops thanks still_there one_minute good_game ].freeze
   BODY_LIMIT = 300
   SHOWN = 200
   FRESH_FOR = 1.minute
@@ -12,6 +12,7 @@ class Message < ApplicationRecord
   validates :body, length: { maximum: BODY_LIMIT }
   validates :body, presence: true, unless: :phrase
   validates :body, absence: true, if: :phrase
+  validates :body, absence: true, if: -> { game&.public? }
   validates :phrase, inclusion: { in: PHRASES }, allow_nil: true
 
   before_create :remember_hand

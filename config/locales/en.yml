@@ -237,6 +237,9 @@ en:
       remove_confirm: "Remove this passkey? You won't be able to sign in with it anymore."
       add: "Add a passkey on this device"
       link: "Sign in on another device"
+  public_seats:
+    create:
+      failure: "That seat was just taken. Try again."
   passkey_sessions:
     button:
       submit: "Biometric unlock"
@@ -357,6 +360,13 @@ en:
     invite:
       title: "%{game}: you're in"
       body: "%{owner} added you to the game."
+    public_table:
+      arrival:
+        title: "%{name} sat down at your table"
+        body: "%{game}: come say hello."
+      proposal:
+        title: "%{name} wants to start now with bots"
+        body: "%{game}: say yes, or keep waiting."
     invitation:
       title: "%{inviter} invited you to play"
       body: "Join or decline: %{game}"

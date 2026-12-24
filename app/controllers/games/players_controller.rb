@@ -1,5 +1,7 @@
 module Games
   class PlayersController < ApplicationController
+    REMEMBERED_GAMES = 10
+
     before_action :require_authentication
     before_action :set_player, only: [ :update, :destroy ]
     before_action :ensure_owner, only: [ :update ]
@@ -35,6 +37,8 @@ module Games
     end
 
     def destroy
+      return give_up_public_seat if @player.game.public?
+
       unless @player.game.pending?
         head :unprocessable_entity
         return
@@ -53,6 +57,16 @@ module Games
     end
 
     private
+
+    def give_up_public_seat
+      return head :not_found unless @player.user == Current.user
+
+      session[:left_games] = [ *session[:left_games], @player.game_id ].last(REMEMBERED_GAMES)
+      Matchmaking.new(@player.game.turn_limit).give_up_seat!(@player.game, Current.user)
+      redirect_to root_path, notice: t(".gave_up_seat")
+    rescue ArgumentError, ActiveRecord::RecordInvalid
+      redirect_to games_path, alert: failure_message
+    end
 
     def set_player
       @player = Player.find(params[:id])

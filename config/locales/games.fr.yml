@@ -23,12 +23,61 @@ fr:
         one: "1 nouveau message"
         other: "%{count} nouveaux messages"
       phrases:
+        hello: "Bonjour!"
         nice: "Bien joué!"
         oops: "Oups!"
         thanks: "Merci!"
         still_there: "Encore là?"
         one_minute: "Une minute"
         good_game: "Belle partie!"
+    public:
+      quick:
+        name: "Partie en simultané"
+        title: "Jouer en simultané"
+      slow:
+        name: "Partie à votre rythme"
+        title: "Jouer à mon rythme"
+      ways_in: "Trouver du monde"
+      rules: "Les règles habituelles : la première équipe à %{score} gagne, les mises commencent à %{bid}."
+      turn: "%{time} par tour."
+      nobody: "Personne n’attend en ce moment. Vous pouvez commencer avec des bots."
+      waiting:
+        one: "1 personne attend"
+        other: "%{count} personnes attendent"
+      bot_seat: "Une partie est en cours, et vous pouvez prendre la place d’un bot."
+      sit_down: "M’asseoir"
+      open_table: "Ouvrir une table"
+      seated: "Vous avez une place à cette table."
+      back_to_table: "Revenir à ma table"
+      play_again: "Jouer encore"
+      give_up_confirm: "Laisser votre place? Un bot la prend et la partie continue."
+      table:
+        seats: "%{count} sur 4"
+        you: "Vous"
+        free: "Place libre"
+        no_answer: "Pas de réponse"
+        agreed: "D’accord"
+        alone: "Personne d’autre pour l’instant"
+        alone_quick: "Commencez tout de suite avec des bots, ou attendez. Les gens qui arrivent peuvent prendre la place d’un bot."
+        alone_slow: "Commencez tout de suite avec des bots, ou attendez. Vous pouvez fermer Joffre et revenir plus tard."
+        together: "On attend d’autres joueurs"
+        together_hint: "Pas envie d’attendre? Proposez aux autres de commencer avec des bots."
+        start_with_bots: "Commencer avec des bots"
+        starting: "Tout le monde est là!"
+        starting_hint: "La partie va commencer."
+        you_asked: "Vous proposez de commencer avec des bots"
+        you_agreed: "Vous avez dit oui"
+        waiting_for: "On attend %{names}."
+        no_answer_quick: "Si quelqu’un ne répond pas à temps, un bot joue à sa place jusqu’à son retour."
+        no_answer_slow: "Sans réponse, la partie commence quand même."
+        asks: "%{name} veut commencer maintenant avec des bots"
+        asks_hint: "Des bots prennent les places libres en attendant du monde."
+        asks_quick: "Sans réponse, la partie commence et un bot joue pour vous."
+        go: "On commence"
+        wait: "J’aime mieux attendre"
+    bot_proposals:
+      update:
+        declined: "D’accord, vous continuez d’attendre à cette table."
     turn_limits:
       title: "Temps par tour"
       help: "Quand le temps est écoulé, un bot joue ce tour. Le joueur reste dans la partie."
@@ -112,6 +161,7 @@ fr:
       update:
         success: "Joueur déplacé."
       destroy:
+        gave_up_seat: "Vous n’avez plus de place à cette table."
         success: "Joueur retiré."
       new:
         blocked_here: "Vous avez bloqué quelqu’un à cette table : %{names}"

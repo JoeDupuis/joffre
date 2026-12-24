@@ -76,6 +76,10 @@ class User < ApplicationRecord
     (friends + inverse_friends).uniq
   end
 
+  def public_game(pace)
+    games.for_everyone.where(turn_limit: pace, status: [ :pending, :bidding, :playing ]).order("players.id").last
+  end
+
   def received_friend_requests
     Friendship.pending.where(friend: self).where.not(user_id: blocked_ids)
   end

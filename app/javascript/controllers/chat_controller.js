@@ -108,7 +108,7 @@ export default class extends Controller {
     this.removeBubbles()
     this.waiting = []
     this.scrollToEnd()
-    if (this.docked.matches) this.fieldTarget.focus()
+    if (this.docked.matches && this.hasFieldTarget) this.fieldTarget.focus()
     else this.panelTarget.focus({ preventScroll: true })
     this.markRead()
   }
@@ -349,7 +349,7 @@ export default class extends Controller {
     event.preventDefault()
     if (this.sending) return
 
-    const written = event.target.contains(this.fieldTarget) ? this.fieldTarget.value : null
+    const written = this.hasFieldTarget && event.target.contains(this.fieldTarget) ? this.fieldTarget.value : null
     if (written !== null && !written.trim()) return
 
     const body = new FormData(event.target, event.submitter)
