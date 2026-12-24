@@ -198,7 +198,7 @@ class BotTest < ActiveSupport::TestCase
   test "every bot has a style and every style works" do
     assert_equal Bot::NAMES, Bot::STYLES.keys
     Bot::STYLES.each_value { |style| assert_equal style, Bot::Style[style].name }
-    assert Bot::Level[Bot::LEVEL]
+    assert Bot::Level[Bot.level]
   end
 
   test "bots cannot be found as friends" do

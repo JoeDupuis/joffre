@@ -79,7 +79,7 @@ Every hand is kept in `played_hands`, with its deal, dealer, rules, scores befor
 
 - `Bot::Belief` favours the hidden hands that fit what others bid and the trump they named.
 - `Bot::Habits` is how the bots imagine the rest of a hand: quick choices learned from what they worked out slowly in their own games, kept in `config/bots/habits.json`. `Bot::Instinct` is the simpler, hand-written version.
-- `Bot::Level` is how hard a bot thinks: `easy`, `medium`, `strong` or `best`. `Bot::LEVEL` is the one used in games.
+- `Bot::Level` is how hard a bot thinks: `easy`, `medium`, `strong` or `best`. `config.x.bot_level` in `config/application.rb` is the one used in games; tests use `easy` to stay fast.
 - `Bot::Style` is how a bot likes to play: how eager it is to bid, how far it raises, what it likes to open with. `Bot::STYLES` gives each bot its own. A bot also varies between moves that are about as good, so it can't be learned by heart.
 
 To see if a change makes bots better, play two of them against each other. Each deal is played twice with the seats swapped, so luck cancels out:
