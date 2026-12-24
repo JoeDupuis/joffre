@@ -11,6 +11,7 @@
 
     <color name="cream">#fbf3df</color>
     <color name="yellow">#f4cd62</color>
+    <color name="quiet">#5a5348</color>
     <color name="teal">#1d6b70</color>
 
     <style name="Joffre" parent="Theme.Material3.Light.NoActionBar">

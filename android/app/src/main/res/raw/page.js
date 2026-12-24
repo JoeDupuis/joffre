@@ -5,8 +5,13 @@
   const show = (body) => {
     if (!body?.dataset.level) return
 
+    const colors = getComputedStyle(document.documentElement)
     tell({
       kind: "screen",
+      language: document.documentElement.lang,
+      wall: colors.getPropertyValue("--wall").trim(),
+      felt: colors.getPropertyValue("--table").trim(),
+      mark: colors.getPropertyValue("--hi").trim(),
       path: window.location.pathname,
       tabs: Boolean(body.dataset.player) && Number(body.dataset.level) < 2 && !body.classList.contains("-immersive"),
       table: body.classList.contains("-immersive")

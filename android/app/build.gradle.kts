@@ -13,7 +13,7 @@ android {
         applicationId = "ca.joffre.app"
         minSdk = 28
         targetSdk = 36
-        versionCode = 4
+        versionCode = 5
         versionName = "1.0"
     }
 
@@ -53,6 +53,12 @@ android {
     buildFeatures {
         buildConfig = true
         resValues = true
+    }
+
+    bundle {
+        language {
+            enableSplit = false
+        }
     }
 
     compileOptions {
