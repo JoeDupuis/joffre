@@ -28,6 +28,7 @@ export default class extends Controller {
     if (!this.supported) return this.show("unsupported")
 
     const permission = await Notification.requestPermission()
+    window.problems?.happened?.(`notifications ${permission}`)
     if (permission !== "granted") return this.show(permission === "denied" ? "denied" : "off")
 
     try {

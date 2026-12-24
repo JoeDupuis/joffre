@@ -1,40 +1,125 @@
 (() => {
-  if (window.traces || !window.problems?.describe) return
+  if (window.traces || !window.problems?.listen) return
 
   const SEND_EVERY = 30000
-  const MOST_ROWS = 50
+  const MOST_ROWS = 25
+  const MOST_KEPT = 200
   const MOST_TAPS = 5
   const TAP_COUNTS_FOR = 1000
   const SLOW_FILE = 500
   const SLOW_TAP = 200
   const SLOW_WORK = 200
+  const MOST_SAID = 30
+  const SAID_AGAIN_AFTER = 10000
+  const MINUTE = 60000
+  const LONGEST_DETAIL = 300
+  const VISIT = "joffre:visit"
+  const KEPT = "joffre:visit:kept"
+  const PLAYER = "joffre:visit:player"
+  const WAITING = "joffre:visit:waiting"
+  const REPEATING = [ "console", "error", "request failed" ]
+  const WORTH_KEEPING = [ "error", "request failed", "form sent", "passkey asked", "passkey picked from suggestions" ]
+  const MESSAGES = "[role=alert], [role=status], .error-display li"
   const FILE = /\.\w+$/
   const { url, release } = document.currentScript.dataset
-  const { describe, pathOf } = window.problems
+  const { describe, pathOf, listen } = window.problems
+  let visitor = visitId()
+  const said = new Map()
+  const shown = new WeakMap()
   const taps = []
   const slowTaps = new Set()
   let rows = []
   let visit = null
+  let kept = Boolean(recall(KEPT))
 
+  takeBack()
+  checkPlayer()
   window.traces = { flush }
 
+  function visitId() {
+    const id = recall(VISIT) || crypto.randomUUID?.()
+    remember(VISIT, id)
+    return id
+  }
+
+  function player() {
+    return Number(document.body.dataset.player) || undefined
+  }
+
+  function checkPlayer() {
+    const now = String(player() || "")
+    const before = recall(PLAYER)
+    if (before && before !== now) {
+      flush()
+      rows = []
+      kept = false
+      remember(KEPT, null)
+      remember(VISIT, null)
+      visitor = visitId()
+    }
+    remember(PLAYER, now)
+    if (now) keepVisit()
+  }
+
   function add(name, startTime, fields) {
-    rows.push({ name, startTime, ...fields })
+    const by = player()
+    rows.push({ name, at: Date.now() - performance.now() + startTime, player: by, ...fields })
+    if (rows.length > MOST_KEPT) rows.shift()
+    if (by || WORTH_KEEPING.includes(name)) keepVisit()
     if (rows.length >= MOST_ROWS) flush()
   }
 
-  function flush() {
-    if (rows.length === 0) return
+  function keepVisit() {
+    if (kept) return
 
-    const now = performance.now()
-    const body = {
-      release,
-      screen: `${window.innerWidth}x${window.innerHeight}${matchMedia("(display-mode: standalone)").matches || navigator.standalone ? " installed" : ""}`,
-      network: navigator.connection?.effectiveType,
-      rows: rows.map(({ startTime, ...row }) => ({ ...row, ago: now - startTime }))
+    kept = true
+    remember(KEPT, "1")
+  }
+
+  function flush() {
+    if (!kept || !navigator.onLine) return
+
+    while (rows.length > 0) {
+      const now = Date.now()
+      const batch = rows.slice(0, MOST_ROWS)
+      const body = {
+        release,
+        visit: visitor,
+        screen: `${window.innerWidth}x${window.innerHeight}${matchMedia("(display-mode: standalone)").matches || navigator.standalone ? " installed" : ""}`,
+        network: navigator.connection?.effectiveType,
+        rows: batch.map(({ at, ...row }) => ({ ...row, ago: now - at }))
+      }
+      if (!navigator.sendBeacon?.(url, new Blob([ JSON.stringify(body) ], { type: "application/json" }))) return
+      rows = rows.slice(batch.length)
     }
-    rows = []
-    navigator.sendBeacon(url, new Blob([ JSON.stringify(body) ], { type: "application/json" }))
+    remember(WAITING, null)
+  }
+
+  function recall(key) {
+    try {
+      return sessionStorage.getItem(key)
+    } catch {
+      return null
+    }
+  }
+
+  function remember(key, value) {
+    try {
+      if (value) sessionStorage.setItem(key, value)
+      else sessionStorage.removeItem(key)
+    } catch {}
+  }
+
+  function takeBack() {
+    try {
+      rows = [ ...JSON.parse(recall(WAITING)) || [], ...rows ].slice(-MOST_KEPT)
+    } catch {}
+    remember(WAITING, null)
+  }
+
+  function leave() {
+    flush()
+    remember(WAITING, rows.length > 0 ? JSON.stringify(rows) : null)
   }
 
   function watch(type, options, record) {
@@ -63,15 +148,15 @@
 
   function worthTelling({ name, duration }) {
     const path = pathOf(name)
-    if (path === url) return false
+    if (path === url || path.startsWith("/cdn-cgi/")) return false
     return duration >= SLOW_FILE || (path.startsWith("/") && !FILE.test(path) && !path.startsWith("/photos/"))
   }
 
   watch("navigation", {}, (entry) => {
     if (!entry.loadEventEnd) return
 
-    const shown = performance.getEntriesByName("first-contentful-paint")[0]?.startTime
-    add("page", entry.startTime, { ...loading(entry), ready_ms: entry.domContentLoadedEventEnd, shown_ms: shown })
+    const painted = performance.getEntriesByName("first-contentful-paint")[0]?.startTime
+    add("page", entry.startTime, { ...loading(entry), ready_ms: entry.domContentLoadedEventEnd, shown_ms: painted })
   })
 
   watch("resource", {}, (entry) => {
@@ -82,7 +167,7 @@
     if (!interactionId || slowTaps.has(interactionId) || !/^(pointer|click|key)/.test(name)) return
 
     slowTaps.add(interactionId)
-    add("tap", startTime, { ms: duration, wait_ms: processingStart - startTime, tap: target instanceof Element ? describe(target) : undefined, path: location.pathname })
+    add("slow tap", startTime, { ms: duration, wait_ms: processingStart - startTime, tap: target instanceof Element ? describe(target) : undefined, path: location.pathname })
   })
 
   watch("longtask", {}, ({ startTime, duration }) => {
@@ -103,18 +188,85 @@
     visit = document.hidden ? null : { startTime: performance.now(), path: pathOf(detail.url) }
   })
 
+  document.addEventListener("submit", ({ target }) => {
+    const path = pathOf(target.action)
+    if (path !== "/locale") say("form sent", { path })
+  }, { capture: true })
+
   document.addEventListener("turbo:load", () => {
-    const shown = visit
+    checkPlayer()
+    const ended = visit
     visit = null
-    if (shown) requestAnimationFrame(() => add("visit", shown.startTime, { path: shown.path, ms: performance.now() - shown.startTime, ...tapBefore(shown.startTime) }))
+    if (ended) requestAnimationFrame(() => add("visit", ended.startTime, { path: ended.path, ms: performance.now() - ended.startTime, ...tapBefore(ended.startTime) }))
   })
+
+  function saidEnough(name, text) {
+    const now = Date.now()
+    const before = (said.get(name) || []).filter(({ at }) => now - at < MINUTE)
+    said.set(name, before)
+    if (before.length >= MOST_SAID || before.some((one) => one.text === text && now - one.at < SAID_AGAIN_AFTER)) return true
+
+    before.push({ at: now, text })
+    return false
+  }
+
+  function say(name, fields) {
+    const detail = fields.detail && String(fields.detail).slice(0, LONGEST_DETAIL).replace(/\p{Surrogate}/gu, "")
+    const row = { path: location.pathname, ...fields, detail }
+    if (REPEATING.includes(name) && saidEnough(name, [ row.level, row.error, row.path, row.place, detail ].join(" "))) return
+    add(name, performance.now(), row)
+  }
+
+  function inWords(value) {
+    if (typeof value === "string") return value
+    if (value === null || typeof value !== "object") return typeof value === "function" ? "function" : String(value)
+    return value instanceof Element ? describe(value) : value.constructor?.name || "Object"
+  }
+
+  function listenToConsole(level) {
+    const speak = console[level]
+    console[level] = function(...details) {
+      speak.apply(console, details)
+      try {
+        if (level !== "error" || !details.some((detail) => detail instanceof Error || detail instanceof DOMException)) say("console", { level, detail: details.map(inWords).join(" ") })
+      } catch {}
+    }
+  }
+
+  function lookForMessages() {
+    if (document.documentElement.hasAttribute("data-turbo-preview")) return
+
+    document.querySelectorAll(MESSAGES).forEach((element) => {
+      const words = [ ...element.childNodes ].filter(({ nodeType }) => nodeType === Node.TEXT_NODE).map(({ data }) => data).join("").trim()
+      const showing = words && element.getClientRects().length > 0 ? words : ""
+      if (showing === (shown.get(element) || "")) return
+
+      shown.set(element, showing)
+      if (showing) say("message", { detail: showing })
+    })
+  }
+
+  listen(say)
+  ;[ "debug", "log", "info", "warn", "error" ].forEach(listenToConsole)
+  new MutationObserver(lookForMessages).observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributeFilter: [ "hidden", "data-turbo-preview" ] })
+  lookForMessages()
 
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) return
+    if (!document.hidden) return remember(WAITING, null)
 
     visit = null
-    flush()
+    leave()
   })
-  window.addEventListener("pagehide", flush)
+  window.addEventListener("pagehide", leave)
+  window.addEventListener("pageshow", ({ persisted }) => {
+    if (!persisted) return
+
+    rows = []
+    takeBack()
+    kept = Boolean(recall(KEPT))
+    visitor = visitId()
+    checkPlayer()
+  })
+  window.addEventListener("online", flush)
   setInterval(flush, SEND_EVERY)
 })()

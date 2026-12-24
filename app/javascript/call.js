@@ -147,6 +147,7 @@ export async function join() {
       muted = false
       use(stream)
     }
+    window.problems?.happened?.("call joined")
     timers = [ setInterval(announce, HEARTBEAT), setInterval(listen, LISTEN_EVERY) ]
     announce()
     signal(room, "ask")
@@ -187,7 +188,8 @@ function leaveEverything() {
 }
 
 function fail(room, problem, error) {
-  if (problem !== "refused") window.problems?.report("Call failed", { message: `${problem}: ${error}` })
+  if (problem === "refused") window.problems?.happened?.("microphone refused", { error })
+  else window.problems?.report("Call failed", { message: `${problem}: ${error}` })
   room.problem = problem
   if (room !== onScreen) lost = { game: room.game, name: room.name, page: room.page, problem }
 }
@@ -199,6 +201,7 @@ function lose(room) {
 }
 
 function hangUp() {
+  window.problems?.happened?.("call ended")
   endCall()
   const stream = microphone
   microphone = null
@@ -332,6 +335,7 @@ async function offer(person, options) {
     await link.pc.setLocalDescription(await link.pc.createOffer(options))
     if (person.link === link) signal(call, "offer", { to: person.id, link: link.id, description: link.pc.localDescription })
   } catch (error) {
+    window.problems?.happened?.("voice setup failed", { error })
     if (person.link === link) unlink(person)
   }
 }
@@ -349,7 +353,8 @@ async function answer({ from, player, user, name, link: id, description }) {
 
     signal(call, "answer", { to: from, link: id, description: link.pc.localDescription })
     await addWaitingCandidates(link)
-  } catch {
+  } catch (error) {
+    window.problems?.happened?.("voice setup failed", { error })
     if (person.link === link) unlink(person)
   }
 }
@@ -362,7 +367,8 @@ async function accept({ from, link: id, description }) {
   try {
     await link.pc.setRemoteDescription(description)
     await addWaitingCandidates(link)
-  } catch {
+  } catch (error) {
+    window.problems?.happened?.("voice setup failed", { error })
     if (person.link === link) unlink(person)
   }
 }
@@ -396,10 +402,11 @@ function makeLink(person, id) {
   pc.addEventListener("icecandidate", ({ candidate }) => candidate && person.link === link && signal(call, "candidate", { to: person.id, link: id, candidate }))
   pc.addEventListener("track", ({ track, streams }) => {
     link.audio.srcObject = streams[0] || new MediaStream([ track ])
-    link.audio.play().catch(() => {})
+    link.audio.play().catch((error) => error.name !== "AbortError" && window.problems?.happened?.("voice blocked", { error }))
   })
   pc.addEventListener("connectionstatechange", () => {
     if (person.link !== link) return
+    if ([ "connected", "disconnected", "failed" ].includes(pc.connectionState)) window.problems?.happened?.(`voice ${pc.connectionState}`)
     if (pc.connectionState === "connected") link.worked = true
     if (pc.connectionState === "failed") {
       if (!link.worked) window.problems?.report("Call did not connect", { message: "The connection failed" })

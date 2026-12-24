@@ -3,7 +3,8 @@ module Tracing
     MOST_SPANS = 300
     FIELDS = %i[
       time release kind name id parent turbo ms status method path format prefetch user game device screen network error
-      sql_ms sql_count view_ms attempt wait_ms connect_ms download_ms redirect_ms ready_ms shown_ms bytes tap tap_ms spans spans_dropped
+      sql_ms sql_count view_ms attempt wait_ms connect_ms download_ms redirect_ms ready_ms shown_ms bytes tap tap_ms
+      visit level detail message place spans spans_dropped
     ].freeze
 
     def self.clock
