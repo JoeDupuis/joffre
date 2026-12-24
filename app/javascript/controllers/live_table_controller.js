@@ -72,18 +72,19 @@ export default class extends Controller {
     this.shownAt = Date.now()
     this.returning = this.behindValue
     this.replaying = false
+    this.restoreCollected()
     this.hold = this.openingHold(this.holdValue)
     this.current = !this.behindValue
     this.hideBar()
-    this.restoreCollected()
     this.stayAwake()
     this.report()
     if (this.current) this.settle()
+    this.advance()
     this.sync()
   }
 
   openingHold(hold) {
-    return Math.min(hold, OPENING_HOLD) + this.catchUpExtra
+    return (this.uncollectedTrick ? hold : Math.min(hold, OPENING_HOLD)) + this.catchUpExtra
   }
 
   loadFaces() {
@@ -116,10 +117,6 @@ export default class extends Controller {
       result.hidden = true
       this.advance()
     }
-    if (cleared >= this.shown && this.uncollectedTrick) {
-      this.collectTrick()
-      this.pauseForCollect()
-    }
     if (move > this.shown) this.sync()
   }
 
@@ -149,8 +146,9 @@ export default class extends Controller {
     }
     this.hiddenAt = null
     this.shownAt = Date.now()
-    this.hold = this.openingHold(this.hold)
+    this.hold = this.openingHold(this.holdValue)
     this.stayAwake()
+    if (this.queue.length === 0) this.advance()
     this.sync()
   }
 
@@ -200,29 +198,33 @@ export default class extends Controller {
 
   advance() {
     clearTimeout(this.timer)
+    if (document.hidden) return
+
     const next = this.queue[0]
-    if (!next || document.hidden) return
+    if (next && (Number(next.dataset.move) === this.shown || next.dataset.seen === "true")) return this.showNext()
+    if (!next && !this.uncollectedTrick) return
+    if (next && this.returning) this.showBar()
 
-    const repeats = Number(next.dataset.move) === this.shown
-    const seen = next.dataset.seen === "true"
-    const wait = repeats || seen ? 0 : this.shownAt + this.hold * this.paceValue - Date.now()
-    if (this.returning && !repeats && !seen) this.showBar()
-
+    const wait = this.shownAt + this.hold * this.paceValue - Date.now()
     if (wait > 0) {
       this.timer = setTimeout(() => this.advance(), wait)
       return
     }
 
-    if (!repeats && !seen && this.readingResult) return
+    if (this.readingResult) return
 
-    if (!repeats && !seen && this.uncollectedTrick && !this.element.querySelector(".hand .slot")) {
+    if (this.uncollectedTrick && (this.hold > 0 || !next)) {
       this.collectTrick()
+      if (this.current) this.report(this.shown)
       return this.pauseForCollect()
     }
 
-    this.queue.shift()
-    this.show(next)
-    if (this.queue.length > 0) this.advance()
+    this.showNext()
+  }
+
+  showNext() {
+    this.show(this.queue.shift())
+    this.advance()
   }
 
   show(template) {
@@ -237,16 +239,18 @@ export default class extends Controller {
     if (isNew) {
       if (sound && !this.tappedAt && !jumped) play(sound)
       if (template.content.querySelector("#game-over .column.-us.-win")) play("win")
-      this.shownAt = this.tappedAt || Date.now()
       this.announcerTarget.textContent = caption || ""
       this.stayAwake()
     }
     if (caption && isNew) this.captionTarget.textContent = caption
-    this.tappedAt = null
     this.shown = Number(move)
     if (!this.replaying) this.keepCleared(Math.max(this.cleared, Number(cleared)))
     this.markCollected()
-    if (isNew) this.hold = jumped ? this.openingHold(Number(hold)) : Number(hold) + this.catchUpExtra
+    if (isNew || (this.uncollectedTrick && this.hold === 0)) {
+      this.shownAt = (!this.uncollectedTrick && this.tappedAt) || Date.now()
+      this.hold = jumped ? this.openingHold(Number(hold)) : Number(hold) + this.catchUpExtra
+    }
+    this.tappedAt = null
     this.current = past !== "true"
     this.moveValue = this.shown
     this.holdValue = Number(hold)
@@ -284,6 +288,7 @@ export default class extends Controller {
     if (this.sending) return
 
     this.epoch++
+    clearTimeout(this.timer)
     this.returning = true
     this.replaying = true
     this.hold = 0
