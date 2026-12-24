@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_010100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_020000) do
   create_table "bids", force: :cascade do |t|
     t.integer "amount"
     t.datetime "created_at", null: false
@@ -70,7 +70,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_010100) do
     t.integer "max_score", default: 41, null: false
     t.integer "minimum_bid", default: 6, null: false
     t.string "name"
-    t.string "password_digest"
     t.integer "status", default: 0, null: false
     t.datetime "updated_at", null: false
     t.json "last_hand_trick"
