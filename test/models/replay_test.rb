@@ -47,9 +47,10 @@ class ReplayTest < ActiveSupport::TestCase
     Friendship.create!(user: @game.owner, friend:, pending: false)
     play(3)
     seat = players(:playing_game_player_four)
+    seat.update_columns(cleared_move: 3)
     @game.replace_player!(seat, friend)
 
-    assert_equal 3, seat.reload.seen_move
+    assert_equal [ 3, 0 ], [ seat.reload.seen_move, seat.cleared_move ]
   end
 
   test "a past table matches what the table showed at the time" do

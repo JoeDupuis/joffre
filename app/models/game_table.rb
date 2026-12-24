@@ -191,8 +191,11 @@ class GameTable
   end
 
   def last_round_read?
-    deal = game.moves.deal.where(number: ..move&.number.to_i).maximum(:number)
-    deal.present? && you.cleared_move >= deal
+    deal_number.positive? && you.cleared_move >= deal_number
+  end
+
+  def deal_number
+    @deal_number ||= game.moves.deal.where(number: ..move&.number.to_i).maximum(:number).to_i
   end
 
   def seen?

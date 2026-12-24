@@ -99,6 +99,24 @@ class TwoScreensTest < ApplicationSystemTestCase
     end
   end
 
+  test "a hand result closed while the phone was offline closes on the computer later" do
+    play(32)
+    see_everything
+    on(:computer) do
+      open_table
+      assert_selector "#round-result"
+    end
+    on(:phone) do
+      open_table
+      execute_script "window.send = window.fetch; window.fetch = (...args) => String(args[0]).endsWith('/sighting') ? Promise.reject(new TypeError('offline')) : window.send(...args)"
+      click_on "Next hand"
+      sleep 0.5
+    end
+    on(:computer) { assert_selector "#round-result" }
+    on(:phone) { execute_script "window.fetch = window.send; window.dispatchEvent(new Event('online'))" }
+    on(:computer) { assert_no_selector "#round-result" }
+  end
+
   private
 
   def on(screen, &)

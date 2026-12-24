@@ -128,7 +128,7 @@ class Game < ApplicationRecord
 
       hand_over_ownership!(player) if user.bot? && player.owner?
       players.update_all(voted_to_end: false) if user.bot?
-      player.update!(user:, voted_to_end: false, last_seen_at: nil, seen_move: moves.maximum(:number) || 0)
+      player.update!(user:, voted_to_end: false, last_seen_at: nil, cleared_move: 0, seen_move: moves.maximum(:number) || 0)
       prompt(player) if turn_player == player
     end
   end

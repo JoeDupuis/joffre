@@ -32,6 +32,7 @@ export default class extends Controller {
     this.epoch = 0
     this.queue = []
     this.reported = 0
+    this.unsentCleared = 0
     this.sending = false
     this.hiddenAt = document.hidden ? Date.now() : null
 
@@ -44,10 +45,10 @@ export default class extends Controller {
     window.addEventListener("online", () => this.sync(), { signal })
     this.element.addEventListener("pointerdown", (event) => this.touched(event), { signal })
 
-    const stream = document.getElementById("game-stream")
-    this.connectionLost = !stream?.hasAttribute("connected")
-    this.observer = new MutationObserver(() => this.connectionChanged(stream))
-    if (stream) this.observer.observe(stream, { attributes: true, attributeFilter: ["connected"] })
+    this.streams = ["game-stream", "sightings-stream"].map((id) => document.getElementById(id)).filter(Boolean)
+    this.connectionLost = !this.connected
+    this.observer = new MutationObserver(() => this.connectionChanged())
+    this.streams.forEach((stream) => this.observer.observe(stream, { attributes: true, attributeFilter: ["connected"] }))
 
     this.loadFaces()
     this.adopt()
@@ -104,22 +105,30 @@ export default class extends Controller {
   }
 
   seenElsewhere(move, cleared) {
-    if (this.replaying || document.hidden) return
-    if (move > this.shown) return this.sync()
-    if (cleared < this.shown || this.cleared >= this.shown) return
+    if (document.hidden) return
+    if (this.replaying) {
+      this.missedSighting = true
+      return
+    }
 
-    this.readingResult?.setAttribute("hidden", "")
-    if (this.uncollectedTrick) {
-      this.collectTrick()
-      this.pauseForCollect()
-    } else {
-      this.keepCleared(cleared)
+    const result = this.readingResult
+    if (result && cleared >= Number(result.dataset.deal)) {
+      result.hidden = true
       this.advance()
     }
+    if (cleared >= this.shown && this.uncollectedTrick) {
+      this.collectTrick()
+      this.pauseForCollect()
+    }
+    if (move > this.shown) this.sync()
   }
 
-  connectionChanged(stream) {
-    if (!stream.hasAttribute("connected")) {
+  get connected() {
+    return this.streams.every((stream) => stream.hasAttribute("connected"))
+  }
+
+  connectionChanged() {
+    if (!this.connected) {
       this.connectionLost = true
     } else if (this.connectionLost) {
       this.connectionLost = false
@@ -267,6 +276,8 @@ export default class extends Controller {
     this.returning = false
     this.replaying = false
     this.clearNotifications()
+    if (this.missedSighting) this.sync()
+    this.missedSighting = false
   }
 
   replay() {
@@ -537,15 +548,22 @@ export default class extends Controller {
     ], { duration, easing: "cubic-bezier(0.2, 0.7, 0.3, 1)", fill: "forwards" }).finished.catch(() => {}).then(() => layer.remove())
   }
 
-  report(cleared = 0) {
+  async report(cleared = 0) {
+    this.unsentCleared = Math.max(this.unsentCleared, cleared)
     if (document.hidden || (this.shown <= this.reported && !cleared)) return
 
     this.reported = Math.max(this.reported, this.shown)
     const body = new FormData()
     body.set("move", this.shown)
-    body.set("cleared", cleared)
-    fetch(this.sightingUrlValue, { method: "POST", body, keepalive: true, headers: { "X-CSRF-Token": document.querySelector("meta[name='csrf-token']")?.content || "" } })
-      .catch(() => { this.reported = 0 })
+    const sent = this.unsentCleared
+    body.set("cleared", sent)
+    try {
+      const response = await fetch(this.sightingUrlValue, { method: "POST", body, keepalive: true, headers: { "X-CSRF-Token": document.querySelector("meta[name='csrf-token']")?.content || "" } })
+      if (!response.ok) throw new Error(`Sighting failed with ${response.status}`)
+      if (this.unsentCleared === sent) this.unsentCleared = 0
+    } catch {
+      this.reported = 0
+    }
   }
 
   async clearNotifications() {
