@@ -95,9 +95,11 @@ fr:
     names:
       glasses_cards: "Les zéros avec des lunettes"
       christmas_hats: "La tuque de Noël sur le zéro rouge"
+      christmas_presents: "L’allure de Noël avec des cadeaux"
     hints:
       glasses_cards: "Le zéro brun et le zéro rouge portent des lunettes. Sans cela, les joueurs voient les dessins d’origine."
       christmas_hats: "S’ajoute au zéro rouge que voit le joueur."
+      christmas_presents: "Du rouge et du vert, des cartes emballées à l’accueil et une boucle sur chaque levée."
     index:
       title: "Interrupteurs"
       intro: "Le changement paraît à la prochaine page ouverte. « Tout le monde » comprend aussi les visiteurs qui ne sont pas connectés."
@@ -516,6 +518,7 @@ fr:
     destroy:
       success: "Vous êtes déconnecté."
   sign_in_requests:
+    expired: "Ce code a déjà servi ou a expiré. Demandez un nouveau courriel."
     human_check:
       waiting: "Vérification que vous n’êtes pas un robot…"
       failed: "La vérification anti-robot n’a pas pu se charger. Vérifiez votre connexion ou votre bloqueur de publicités, puis réessayez."

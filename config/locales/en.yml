@@ -124,9 +124,11 @@ en:
     names:
       glasses_cards: "Zero cards with glasses"
       christmas_hats: "Christmas hat on the red zero"
+      christmas_presents: "Christmas presents look"
     hints:
       glasses_cards: "The brown and red zeros wear glasses. Without this, players see the original drawings."
       christmas_hats: "Goes on whichever red zero the player sees."
+      christmas_presents: "Red and green colours, wrapped cards on the front page, and a bow on each trick."
     index:
       title: "Switches"
       intro: "Changes show the next time a page opens. “Everyone” includes visitors who are signed out."
@@ -520,6 +522,7 @@ en:
     destroy:
       success: "You have been logged out successfully."
   sign_in_requests:
+    expired: "That code was already used or has expired. Ask for a new email."
     human_check:
       waiting: "Checking that you're not a robot…"
       failed: "The robot check didn't load. Check your connection or ad blocker, then try again."
