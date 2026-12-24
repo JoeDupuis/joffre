@@ -66,7 +66,7 @@ Rails.application.routes.draw do
     resources :players
   end
   get "join/:game_code" => "games/players#new", as: :join_game
-  resources :public_seats, only: :create
+  resources :public_seats, only: %i[new create]
   resources :friendships, only: [ :index, :new, :create, :update, :destroy ]
 
   mount LetterOpenerWeb::Engine, at: "/letter_opener" if Rails.env.development?

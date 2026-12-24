@@ -432,6 +432,7 @@ en:
       my_games: "My Games"
       new_game: "New Game"
       join_game: "Join Game"
+      find_game: "Find a Game"
       friends: "Friends"
   photos:
     create:
