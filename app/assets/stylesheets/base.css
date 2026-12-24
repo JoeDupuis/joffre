@@ -70,6 +70,10 @@ a {
   }
 }
 
+.screen {
+  padding-inline: var(--side);
+}
+
 .container,
 .dashboard {
   max-width: var(--max-width-container);

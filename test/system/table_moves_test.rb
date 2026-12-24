@@ -58,6 +58,26 @@ class TableMovesTest < ApplicationSystemTestCase
     end
   end
 
+  test "sideways on a phone, the table reaches the edges and everything on it stays clear of the notch" do
+    page.driver.browser.execute_cdp("Emulation.setSafeAreaInsetsOverride", insets: { left: 59, right: 59, bottom: 21 })
+    open_table
+    page.current_window.resize_to(852, 393)
+
+    edges, content = evaluate_script(<<~JS)
+      (() => {
+        const gaps = (element) => { const box = element.getBoundingClientRect(); return [ box.left, innerWidth - box.right ] }
+        const inside = [ ...document.querySelectorAll(".topbar > *, .seating, .hand .playing-card, .chat-button, .mic-button") ]
+        return [ gaps(document.querySelector(".stage")), inside.filter((element) => element.checkVisibility()).map(gaps) ]
+      })()
+    JS
+
+    edges.each { |gap| assert_in_delta 0, gap, 1 }
+    assert_operator content.size, :>, 8
+    content.each { |gaps| gaps.each { |gap| assert_operator gap, :>=, 50 } }
+  ensure
+    page.driver.browser.execute_cdp("Emulation.setSafeAreaInsetsOverride", insets: {})
+  end
+
   test "a card that could not be sent goes back to the hand" do
     open_table
     execute_script <<~JS

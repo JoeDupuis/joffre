@@ -12,7 +12,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-md);
-  padding: calc(6px + env(safe-area-inset-top)) max(var(--space-md), (100vw - 1200px) / 2) 16px;
+  padding: calc(6px + env(safe-area-inset-top)) max(var(--space-md), (100vw - 1200px) / 2, var(--side)) 16px;
   color: var(--wall-fg);
   background: var(--wall);
 
