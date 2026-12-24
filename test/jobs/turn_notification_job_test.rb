@@ -26,6 +26,14 @@ class TurnNotificationJobTest < ActiveJob::TestCase
     assert_equal "Full Game : à vous de jouer", JSON.parse(pushes.first[:message])["title"]
   end
 
+  test "mentions messages the player hasn't read" do
+    2.times { @game.messages.create!(user: @game.players.where.not(id: @bidder.id).first.user, phrase: "still_there") }
+
+    pushes = with_vapid_keys { capture_web_pushes { TurnNotificationJob.perform_now(@bidder) } }
+
+    assert_equal "Time to make your bid. 2 new messages.", JSON.parse(pushes.first[:message]).dig("options", "body")
+  end
+
   test "skips players whose turn has already passed" do
     @game.place_bid!(player: @bidder, amount: 7)
 

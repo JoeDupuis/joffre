@@ -1,5 +1,22 @@
 fr:
   games:
+    messages:
+      title: "La table"
+      everyone: "Tout le monde à la table lit ceci"
+      empty: "Aucun message. Dites bonjour !"
+      placeholder: "Écrire à la table…"
+      send: "Envoyer"
+      offline: "Votre message n’est pas parti. Vérifiez votre connexion et réessayez."
+      unread:
+        one: "1 nouveau message"
+        other: "%{count} nouveaux messages"
+      phrases:
+        nice: "Beau coup !"
+        oops: "Oups !"
+        thanks: "Merci !"
+        still_there: "Encore là ?"
+        one_minute: "Une minute"
+        good_game: "Bonne partie !"
     house_rules:
       insult_penalty:
         name: "L’insulte"

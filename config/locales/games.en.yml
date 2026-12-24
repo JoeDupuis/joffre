@@ -1,5 +1,22 @@
 en:
   games:
+    messages:
+      title: "Table talk"
+      everyone: "Everyone at the table sees this"
+      empty: "No messages yet. Say hello!"
+      placeholder: "Write to the table…"
+      send: "Send"
+      offline: "Your message wasn't sent. Check your connection and try again."
+      unread:
+        one: "1 new message"
+        other: "%{count} new messages"
+      phrases:
+        nice: "Nice one!"
+        oops: "Oops!"
+        thanks: "Thanks!"
+        still_there: "Still there?"
+        one_minute: "One minute"
+        good_game: "Good game!"
     house_rules:
       insult_penalty:
         name: "Insult"

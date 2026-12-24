@@ -53,6 +53,19 @@
     gap: 4px 0;
   }
 
+  & > .unread {
+    margin: 4px 0 0;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 700;
+
+    & > .chat-icon {
+      width: 22px;
+      height: 22px;
+    }
+  }
+
   & > .game-score {
     grid-area: 1 / 2 / 3 / 3;
     align-self: start;

@@ -21,6 +21,7 @@ class Player < ApplicationRecord
   after_create :use_up_invitation
   after_destroy :withdraw_sent_invitations
   after_commit :refresh_game_lists, if: -> { destroyed? || saved_change_to_user_id? }
+  after_update_commit :refresh_chat, if: :saved_change_to_user_id?
 
   scope :owner, -> { where(owner: true) }
   scope :dealer, -> { where(dealer: true) }
@@ -48,6 +49,15 @@ class Player < ApplicationRecord
     tell_your_screens if changed.positive?
   end
 
+  def read_messages!(id)
+    id = [ id, game.messages.maximum(:id).to_i ].min
+    changed = self.class.where(id: self.id, read_message: ...id).update_all(read_message: id)
+    return unless changed.positive?
+
+    Turbo::StreamsChannel.broadcast_action_to(self, :sightings, action: :talk)
+    broadcast_refresh_later_to(user, :games)
+  end
+
   def active?
     game.active_player == self
   end
@@ -64,6 +74,10 @@ class Player < ApplicationRecord
   def tell_your_screens
     reload
     Turbo::StreamsChannel.broadcast_action_to(self, :sightings, action: :seen, attributes: { move: seen_move, cleared: cleared_move })
+  end
+
+  def refresh_chat
+    Turbo::StreamsChannel.broadcast_action_to(game, action: :talk)
   end
 
   def refresh_game_lists

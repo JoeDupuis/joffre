@@ -1,0 +1,26 @@
+<section id="chat-<%= game.id %>-<%= I18n.locale %>" class="chat" aria-labelledby="chat-title" tabindex="-1" hidden data-turbo-permanent data-chat-target="panel" data-action="keydown.esc->chat#escape">
+  <header class="head">
+    <div>
+      <h2 class="title" id="chat-title"><%= t("games.messages.title") %></h2>
+      <p class="sub"><%= t("games.messages.everyone") %></p>
+    </div>
+    <button type="button" class="close" aria-label="<%= t("games.table.close") %>" data-action="chat#close">✕</button>
+  </header>
+  <div class="log" data-chat-target="log">
+    <p class="empty" data-chat-target="empty"><%= t("games.messages.empty") %></p>
+    <ol class="messages" role="log" data-chat-target="list"></ol>
+  </div>
+  <p class="problem" role="alert" hidden data-chat-target="problem" data-offline="<%= t("games.messages.offline") %>"></p>
+  <%= form_with url: game_messages_path(game), class: "phrases", data: { action: "chat#send" } do %>
+    <% Message::PHRASES.each do |phrase| %>
+      <%= button_tag t("games.messages.phrases.#{phrase}"), name: "message[phrase]", value: phrase, class: "phrase" %>
+    <% end %>
+  <% end %>
+  <%= form_with url: game_messages_path(game), class: "write", data: { action: "chat#send" } do %>
+    <%= text_field_tag "message[body]", nil, id: nil, class: "field", required: true, maxlength: Message::BODY_LIMIT, autocomplete: "off", enterkeyhint: "send", placeholder: t("games.messages.placeholder"), aria: { label: t("games.messages.placeholder") }, data: { chat_target: "field" } %>
+    <%= button_tag class: "send", aria: { label: t("games.messages.send") } do %>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5.5l6.5 6.5-6.5 6.5" /></svg>
+    <% end %>
+  <% end %>
+</section>
+<div class="chat-shade" data-action="click->chat#close"></div>

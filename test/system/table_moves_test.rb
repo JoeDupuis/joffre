@@ -79,7 +79,7 @@ class TableMovesTest < ApplicationSystemTestCase
     assert_selector ".table-app"
     wait_until { evaluate_script("window.asked.some((url) => url.includes('/moves'))") }
 
-    asked = evaluate_script("window.asked.filter((url) => url.includes('after='))")
+    asked = evaluate_script("window.asked.filter((url) => url.includes('/moves?after='))")
     assert_equal [ @game.moves.maximum(:number).to_s ], asked.map { |url| url[/after=(\d+)/, 1] }.uniq
   end
 

@@ -125,6 +125,9 @@ en:
       bid: "Time to make your bid."
       play: "Time to play a card."
       new_hand: "New hand dealt. You bid first."
+      messages:
+        one: "1 new message."
+        other: "%{count} new messages."
   sounds:
     label: "Sounds"
     "on": "On"

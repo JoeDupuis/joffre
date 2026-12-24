@@ -16,6 +16,7 @@ class Game < ApplicationRecord
   belongs_to :rematch, class_name: "Game", optional: true
   has_one :original, class_name: "Game", foreign_key: :rematch_id, dependent: :nullify
   has_many :moves, dependent: :delete_all
+  has_many :messages, dependent: :delete_all
   has_many :invitations, dependent: :destroy
   has_many :players, dependent: :destroy
   has_many :users, through: :players
@@ -128,7 +129,7 @@ class Game < ApplicationRecord
 
       hand_over_ownership!(player) if user.bot? && player.owner?
       players.update_all(voted_to_end: false) if user.bot?
-      player.update!(user:, voted_to_end: false, last_seen_at: nil, cleared_move: 0, seen_move: moves.maximum(:number) || 0)
+      player.update!(user:, voted_to_end: false, last_seen_at: nil, cleared_move: 0, seen_move: moves.maximum(:number) || 0, read_message: messages.maximum(:id) || 0)
       prompt(player) if turn_player == player
     end
   end
