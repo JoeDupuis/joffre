@@ -74,8 +74,8 @@ class User < ApplicationRecord
     (friends + inverse_friends).uniq
   end
 
-  def waiting_table
-    games.for_everyone.pending.order(:id).last
+  def public_game(pace)
+    games.for_everyone.where(turn_limit: pace, status: [ :pending, :bidding, :playing ]).order("players.id").last
   end
 
   def invitations_to_answer

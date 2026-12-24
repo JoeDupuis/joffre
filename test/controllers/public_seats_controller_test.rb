@@ -45,7 +45,7 @@ class PublicSeatsControllerTest < ActionDispatch::IntegrationTest
     get game_path(table)
     assert_select "#waiting-card .title", text: "User Two wants to start now with bots"
     patch game_bot_proposal_path(table), params: { agreed: false }
-    other = users(:one).waiting_table
+    other = users(:one).public_game("quick")
     assert_redirected_to other
     assert_not_equal table, other
 
@@ -58,7 +58,7 @@ class PublicSeatsControllerTest < ActionDispatch::IntegrationTest
 
   test "a seat given up during the game is not offered again" do
     post public_seats_path, params: { pace: "quick" }
-    game = users(:one).waiting_table
+    game = users(:one).public_game("quick")
     post game_bot_proposal_path(game)
     get game_path(game)
     assert_select ".overlay-button.-danger", text: "Give up my seat"
@@ -70,7 +70,7 @@ class PublicSeatsControllerTest < ActionDispatch::IntegrationTest
     post public_seats_path, params: { pace: "quick" }
 
     assert_not_includes game.reload.users, users(:one)
-    assert_not_nil users(:one).waiting_table
+    assert_not_nil users(:one).public_game("quick")
   end
 
   test "nobody else can give up your seat or answer for your table" do
@@ -88,7 +88,7 @@ class PublicSeatsControllerTest < ActionDispatch::IntegrationTest
 
   test "a finished public game offers another one" do
     post public_seats_path, params: { pace: "quick" }
-    game = users(:one).waiting_table
+    game = users(:one).public_game("quick")
     post game_bot_proposal_path(game)
     game.reload.update_columns(status: Game.statuses[:done])
 

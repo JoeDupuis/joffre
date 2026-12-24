@@ -23,18 +23,18 @@ module Game::PublicTable
     players.proposed.first
   end
 
-  def sit_down!(user)
+  def sit_down!(user, known: [], **presence)
     with_lock do
       raise ArgumentError, "Not an open table" unless public? && pending?
 
-      player = players.create!(user:, waiting_at: Time.current)
+      player = players.create!(user:, waiting_at: Time.current, **presence)
       if players.count == Game::SEATS
         players.update_all(bots_answer: nil)
         schedule_start(COUNTDOWN)
       elsif asking?
         schedule_start(ANSWER_TIME.fetch(turn_limit))
       end
-      alert_others(player, :arrival)
+      alert_others(player, :arrival, except: known)
       player
     end
   end
@@ -46,7 +46,7 @@ module Game::PublicTable
       player = seat_for!(user)
       player.proposed!
       if players.one?
-        settle_proposal!
+        start_public_game!
       else
         schedule_start(ANSWER_TIME.fetch(turn_limit))
         alert_others(player, :proposal)
@@ -54,23 +54,22 @@ module Game::PublicTable
     end
   end
 
-  def answer_proposal!(user, agreed)
+  def agree_to_bots!(user)
     with_lock do
-      raise ArgumentError, "Nothing to answer" unless pending? && asking?
-
-      player = seat_for!(user)
-      raise ArgumentError, "Already answered" if player.bots_answer
-
-      player.update!(bots_answer: agreed ? :agreed : :declined)
-      settle_proposal! if players.unanswered.none?
+      player_asked!(user).agreed!
+      start_public_game! if players.unanswered.none?
     end
+  end
+
+  def decline_bots!(user)
+    with_lock { leave_waiting_table!(player_asked!(user)) }
   end
 
   def start_if_due!
     with_lock do
       next unless public? && pending? && starts_at && starts_at <= Time.current
 
-      asking? ? settle_proposal! : start_public_game!
+      start_public_game!
     end
   end
 
@@ -106,13 +105,10 @@ module Game::PublicTable
     StartPublicGameJob.set(wait_until: starts_at).perform_later(self)
   end
 
-  def settle_proposal!
-    decliners = players.declined.includes(:user).order(:id).to_a
-    if decliners.any?
-      table = Game.create!(public: true, **slice(*Game::RULES))
-      decliners.each { |player| player.move_to!(table) }
-    end
-    start_public_game!
+  def player_asked!(user)
+    raise ArgumentError, "Nothing to answer" unless pending? && asking?
+
+    seat_for!(user).tap { |player| raise ArgumentError, "Already answered" if player.bots_answer }
   end
 
   def start_public_game!
@@ -131,7 +127,7 @@ module Game::PublicTable
       players.each { |other| other.update!(bots_answer: nil) }
       update!(starts_at: nil)
     elsif asking? && players.unanswered.none?
-      settle_proposal!
+      start_public_game!
     end
   end
 
@@ -146,8 +142,8 @@ module Game::PublicTable
     end
   end
 
-  def alert_others(player, kind)
-    players.where.not(id: player.id).each { |other| PublicTableAlertJob.perform_later(other, kind.to_s, player.user) }
+  def alert_others(player, kind, except: [])
+    players.where.not(user: [ player.user, *except ]).each { |other| PublicTableAlertJob.perform_later(other, kind.to_s, player.user) }
   end
 
   def refresh_public_tables

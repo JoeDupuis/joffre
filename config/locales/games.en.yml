@@ -77,7 +77,7 @@ en:
         wait: "I'd rather wait"
     bot_proposals:
       update:
-        declined: "OK, you keep waiting. The others started without you."
+        declined: "OK, you keep waiting at this table."
     turn_limits:
       title: "Time per turn"
       help: "When time runs out, a bot plays that turn. The player stays in the game."

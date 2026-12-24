@@ -14,13 +14,25 @@ export default class extends Controller {
   connect() {
     document.addEventListener("visibilitychange", this.report)
     this.timer = setInterval(this.report, HEARTBEAT)
-    this.subscribing = cable.subscribeTo({ channel: "PresenceChannel", game_id: this.gameValue }, { connected: this.report })
-    this.subscribing.then((subscription) => { this.subscription = subscription })
+  }
+
+  gameValueChanged() {
+    this.unsubscribe()
+    const subscribing = cable.subscribeTo({ channel: "PresenceChannel", game_id: this.gameValue }, { connected: this.report })
+    this.subscribing = subscribing
+    subscribing.then((subscription) => {
+      if (this.subscribing === subscribing) this.subscription = subscription
+    })
+  }
+
+  unsubscribe() {
+    this.subscribing?.then((subscription) => subscription.unsubscribe())
+    this.subscribing = this.subscription = null
   }
 
   disconnect() {
     document.removeEventListener("visibilitychange", this.report)
     clearInterval(this.timer)
-    this.subscribing.then((subscription) => subscription.unsubscribe())
+    this.unsubscribe()
   }
 }

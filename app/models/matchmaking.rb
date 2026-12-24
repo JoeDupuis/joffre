@@ -4,6 +4,8 @@ class Matchmaking
   WAITING_WITH_ALERTS = 30.minutes
   STILL_PLAYING = 2.minutes
 
+  EMPTY_TABLE_KEPT = 1.hour
+
   attr_reader :pace
 
   def self.all
@@ -20,8 +22,8 @@ class Matchmaking
     open_tables.select { |table| welcomes?(table, user) }.sum { |table| table.players.count { |player| here?(player) } }
   end
 
-  def bot_seat_for?(user)
-    game_with_bot_seat(user).present?
+  def bot_seat_for?(user, avoiding: [])
+    game_with_bot_seat(user, avoiding:).present?
   end
 
   def table_of(user)
@@ -34,10 +36,11 @@ class Matchmaking
       table = table_of(user)
       next table if table
 
-      table = open_tables.find { |open_table| welcomes?(open_table, user) } || game_with_bot_seat(user, avoiding:)
-      next table.tap { table.take_bot_seat!(user) } if table&.in_progress?
+      open, unattended = open_tables.select { |open_table| welcomes?(open_table, user) }.partition { |open_table| attended?(open_table) }
+      game = game_with_bot_seat(user, avoiding:) if open.none?
+      next game.tap { game.take_bot_seat!(user) } if game
 
-      (table || Game.create!(public: true, turn_limit: pace)).tap { |open_table| open_table.sit_down!(user) }
+      sit_down_at!(open.first || unattended.first, user)
     end
   end
 
@@ -50,7 +53,10 @@ class Matchmaking
 
   def answer!(game, user, agreed)
     Game.transaction do
-      game.answer_proposal!(user, agreed)
+      next game.agree_to_bots!(user) if agreed
+
+      game.decline_bots!(user)
+      sit_down_at!(open_tables.find { |table| table.starts_at.nil? && welcomes?(table, user) }, user)
       bring_tables_together!
     end
   end
@@ -60,10 +66,23 @@ class Matchmaking
       release_empty_chairs!
       waiting_tables.each(&:start_if_due!)
       bring_tables_together!
+      abandoned_tables.destroy_all
     end
   end
 
   private
+
+  def sit_down_at!(table, user)
+    (table || Game.create!(public: true, turn_limit: pace)).tap { |open_table| open_table.sit_down!(user) }
+  end
+
+  def attended?(table)
+    table.players.any? { |player| here?(player) }
+  end
+
+  def abandoned_tables
+    Game.for_everyone.ended.where(turn_limit: pace, updated_at: ..EMPTY_TABLE_KEPT.ago).where.missing(:players)
+  end
 
   def waiting_tables
     Game.for_everyone.pending.where(turn_limit: pace).includes(players: :user).order(:id).to_a
@@ -92,7 +111,7 @@ class Matchmaking
   end
 
   def still_playing?(player)
-    return false if player.user.bot?
+    return false if player.user.bot? || player.away?
 
     pace == "slow" ? !player.user.gone? : player.last_seen_at.present? && player.last_seen_at > STILL_PLAYING.ago
   end
@@ -112,8 +131,11 @@ class Matchmaking
       movers = smallest.players.sort_by(&:id)
       break unless movers.all? { |player| welcomes?(biggest, player.user) }
 
-      movers.each { |player| player.move_to!(biggest) }
-      smallest.reload.destroy!
+      movers.each do |player|
+        player.destroy!
+        biggest.sit_down!(player.user, known: movers.map(&:user), **player.slice(:waiting_at, :last_seen_at).symbolize_keys)
+      end
+      smallest.reload.update!(status: :ended)
     end
   end
 end

@@ -92,6 +92,7 @@ class Game < ApplicationRecord
 
   def vote_to_end!(user)
     with_lock do
+      raise ArgumentError, "Public games end when everyone has left" if public?
       raise ArgumentError, "Game is not in progress" unless in_progress?
 
       seat_for!(user).update!(voted_to_end: true)

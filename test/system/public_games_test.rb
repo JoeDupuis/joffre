@@ -74,6 +74,24 @@ class PublicGamesTest < ApplicationSystemTestCase
     end
   end
 
+  test "someone moved to a fuller table follows along and still counts as there" do
+    quick = Matchmaking.new("quick")
+    full = [ @ana, @bo, users(:one), users(:two) ].map { |user| quick.seat!(user) }.last
+    as(@cy) do
+      within("#way-in-quick") { click_on "Open a table" }
+      assert_text "You're the first one here"
+      quick.give_up_seat!(full, users(:one))
+
+      assert_text "Everyone is here!"
+      assert_current_path game_path(full)
+      seat = full.players.find_by!(user: @cy)
+      seat.update_columns(waiting_at: 1.minute.ago)
+      page.execute_script("document.dispatchEvent(new Event('visibilitychange'))")
+      assert_selector ".seat-row", text: "Ana"
+      Timeout.timeout(5) { sleep 0.1 until seat.reload.waiting_at > 30.seconds.ago }
+    end
+  end
+
   private
 
   def as(user, &)

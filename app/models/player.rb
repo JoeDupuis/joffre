@@ -26,7 +26,7 @@ class Player < ApplicationRecord
   after_commit :leave_call, on: %i[ update destroy ], if: -> { destroyed? || saved_change_to_user_id? }
   after_update_commit :refresh_chat, if: :saved_change_to_user_id?
 
-  enum :bots_answer, { proposed: 0, agreed: 1, declined: 2 }
+  enum :bots_answer, { proposed: 0, agreed: 1 }
 
   scope :unanswered, -> { where(bots_answer: nil) }
   scope :owner, -> { where(owner: true) }
@@ -52,12 +52,6 @@ class Player < ApplicationRecord
 
   def still_waiting!
     update_columns(waiting_at: Time.current)
-  end
-
-  def move_to!(table)
-    waiting_at = self.waiting_at
-    destroy!
-    table.sit_down!(user).tap { |player| player.update_columns(waiting_at:) if waiting_at }
   end
 
   def saw!(move:, cleared: 0)

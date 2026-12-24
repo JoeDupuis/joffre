@@ -77,7 +77,7 @@ fr:
         wait: "J’aime mieux attendre"
     bot_proposals:
       update:
-        declined: "D’accord, vous continuez d’attendre. Les autres ont commencé sans vous."
+        declined: "D’accord, vous continuez d’attendre à cette table."
     turn_limits:
       title: "Temps par tour"
       help: "Quand le temps est écoulé, un bot joue ce tour. Le joueur reste dans la partie."
