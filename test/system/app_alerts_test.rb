@@ -41,7 +41,7 @@ class AppAlertsTest < ApplicationSystemTestCase
       open_settings_in_app(permission: "granted", subscription: SUBSCRIPTION)
       assert_text "On for this device"
 
-      execute_script "window.answers.state.permission = 'default'; window.dispatchEvent(new Event('joffre:alerts'))"
+      execute_script "window.answers.state.permission = 'default'; document.dispatchEvent(new Event('visibilitychange'))"
       assert_button "Notify me"
       assert_empty @user.push_subscriptions.reload
     end
