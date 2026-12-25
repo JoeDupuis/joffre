@@ -367,6 +367,9 @@ en:
       not_your_turn: "It's not your turn."
       not_in_hand: "That card is not in your hand."
       must_follow_suit: "You must follow suit."
+    finished:
+      title: "Finished games (%{count})"
+      more: "Show more"
     index:
       hide: "Remove from my list"
       title: "My Games"
@@ -375,6 +378,7 @@ en:
       owner: "Owner"
       delete: "Delete"
       empty: "You haven't joined any games yet."
+      none_in_progress: "You have no games going right now."
       new_game: "Create New Game"
       join_game: "Join Game"
       back: "Back to Dashboard"

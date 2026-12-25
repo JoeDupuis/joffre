@@ -36,6 +36,7 @@ class FullGameTest < ApplicationSystemTestCase
           assert_text winners.include?(seat) ? "Your team wins" : "Opponents win"
         end
         click_on "Back to My Games"
+        click_on "Finished games (1)"
         assert_selector ".game-item", text: "Friday night"
       end
     end

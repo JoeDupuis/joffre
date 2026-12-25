@@ -364,7 +364,7 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     finished.round_scores.create!(number: 1, team: 1, score: 42)
     finished.round_scores.create!(number: 1, team: 2, score: 12)
 
-    get games_url
+    get games_url(finished: 20)
 
     assert_select ".game-item", text: /Game One.*Waiting for players \(2\/4\)/m
     assert_select ".game-item", text: /Bidding Game.*Bidding: Team 1 0 – Team 2 0/m
@@ -374,11 +374,73 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
   test "index offers delete for pending games and removal for finished ones" do
     games(:playing_game).update_column(:status, Game.statuses[:done])
 
-    get games_url
+    get games_url(finished: 20)
 
     assert_select "form[action='#{game_path(games(:one))}'] button[data-turbo-confirm]", text: "Delete"
     assert_select "form[action='#{game_hiding_path(games(:playing_game))}'] button", text: "Remove from my list"
     assert_select "form[action='#{game_path(games(:bidding_game))}']", 0
+  end
+
+  test "finished games stay in a closed section at the bottom" do
+    game = games(:playing_game)
+    game.update_column(:status, Game.statuses[:done])
+
+    get games_url
+
+    assert_select ".game-item .title", text: game.name, count: 0
+    assert_select ".finished-games .toggle[aria-expanded=false][href=?]", games_path(finished: 20), text: "Finished games (1)"
+
+    get games_url(finished: 20)
+
+    assert_select ".finished-games .game-item .title", text: game.name, count: 1
+    assert_select ".finished-games .toggle[aria-expanded=true][href=?]", games_path
+    assert_select ".finished-games input[name=finished][value='20']"
+  end
+
+  test "there is no finished section without finished games" do
+    get games_url
+
+    assert_select ".finished-games", 0
+  end
+
+  test "finished games come a page at a time, latest first" do
+    user = User.create!(name: "Collector", email_address: "collector@joffre.test", password: "password")
+    25.times do |number|
+      game = Game.create!(name: "Old #{number}", players: [ Player.new(user:, owner: true, dealer: true) ])
+      game.update_columns(status: Game.statuses[:ended], updated_at: number.days.ago)
+    end
+    sign_in_as(user)
+
+    get games_url
+    assert_select ".game-item", 0
+    assert_select "p", text: "You have no games going right now."
+
+    get games_url(finished: 20)
+    assert_select ".finished-games .game-item", 20
+    assert_select ".finished-games .game-item:first-child .title", text: "Old 0"
+    assert_select ".finished-games a[href=?]", games_path(finished: 40), text: "Show more"
+
+    get games_url(finished: 40)
+    assert_select ".finished-games .game-item", 25
+    assert_select ".finished-games a", text: "Show more", count: 0
+
+    get games_url(finished: "-3")
+    assert_select ".game-item", 0
+
+    get games_url(finished: { a: 1 })
+    assert_select ".game-item", 0
+  end
+
+  test "the closed section tells how many messages are unread in it" do
+    game = games(:playing_game)
+    game.update_column(:status, Game.statuses[:done])
+    author = game.players.where.not(user: users(:two)).first.user
+    game.messages.create!(user: author, body: "Good game")
+    sign_in_as(users(:two))
+
+    get games_url
+
+    assert_select ".finished-games .toggle .unread", text: /1/
   end
 
   test "index and dashboard refresh when games change" do
@@ -431,7 +493,7 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     finished.round_scores.create!(number: 1, team: 1, score: -18)
     finished.round_scores.create!(number: 1, team: 2, score: 48)
 
-    get games_url
+    get games_url(finished: 20)
 
     assert_select ".game-item", text: /Finished: Team 2 won 48 to −18/
   end

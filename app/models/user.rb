@@ -80,6 +80,10 @@ class User < ApplicationRecord
     games.merge(Player.where(hidden: false)).includes(:round_scores, players: :user).order(created_at: :desc)
   end
 
+  def finished_games
+    listed_games.finished.reorder(updated_at: :desc, id: :desc)
+  end
+
   def all_friends
     (friends + inverse_friends).uniq.reject(&:suspended?)
   end
