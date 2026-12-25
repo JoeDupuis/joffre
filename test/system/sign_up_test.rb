@@ -3,6 +3,22 @@ require "application_system_test_case"
 class SignUpTest < ApplicationSystemTestCase
   include ActionMailer::TestHelper
 
+  FAKE_TURNSTILE = <<~JS
+    window.rendered = []
+    window.turnstile = {
+      render(element, options) {
+        window.rendered.push({ sitekey: options.sitekey, language: options.language, size: options.size })
+        window.turnstileOptions = options
+        window.turnstileField = document.createElement("input")
+        window.turnstileField.type = "hidden"
+        window.turnstileField.name = options["response-field-name"]
+        element.append(window.turnstileField)
+        return "widget"
+      },
+      remove() {}
+    }
+  JS
+
   test "an email address is all it takes to get an account" do
     open_sign_in(bot_check: false)
     ask_for_link
@@ -122,6 +138,28 @@ class SignUpTest < ApplicationSystemTestCase
     end
   end
 
+  test "the bot check lets the cards open first, unless someone starts typing" do
+    Feature.named("christmas_presents").switch(true)
+
+    with_turnstile do
+      with_early_turnstile do
+        visit new_session_path
+        assert_selector ".gift-wrap", count: 4, visible: :all
+        assert_empty rendered
+        assert_selector ".hero.-rested", wait: 12
+        wait_for_renders 1
+
+        execute_script("sessionStorage.clear()")
+        visit new_session_path
+        assert_selector ".gift-wrap", count: 4, visible: :all
+        assert_empty rendered
+        fill_in "email_address", with: "n"
+        wait_for_renders 1
+        assert_no_selector ".hero.-rested"
+      end
+    end
+  end
+
   test "the bot check fits a small phone" do
     with_turnstile do
       page.current_window.resize_to(500, 700)
@@ -188,24 +226,18 @@ class SignUpTest < ApplicationSystemTestCase
 
   def open_sign_in(visit_first: true, bot_check: true)
     visit password_session_path if visit_first
-    page.execute_script(<<~JS)
-      window.rendered = []
-      window.turnstile = {
-        render(element, options) {
-          window.rendered.push({ sitekey: options.sitekey, language: options.language, size: options.size })
-          window.turnstileOptions = options
-          window.turnstileField = document.createElement("input")
-          window.turnstileField.type = "hidden"
-          window.turnstileField.name = options["response-field-name"]
-          element.append(window.turnstileField)
-          return "widget"
-        },
-        remove() {}
-      }
-    JS
+    page.execute_script(FAKE_TURNSTILE)
     click_on "Sign in without a password"
     assert_button "Continue with email"
     wait_for_renders 1 if bot_check
+  end
+
+  def with_early_turnstile
+    browser = page.driver.browser
+    script = browser.execute_cdp("Page.addScriptToEvaluateOnNewDocument", source: FAKE_TURNSTILE)
+    yield
+  ensure
+    browser.execute_cdp("Page.removeScriptToEvaluateOnNewDocument", identifier: script["identifier"]) if script
   end
 
   def emailed_link

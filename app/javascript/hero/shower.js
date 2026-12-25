@@ -1,5 +1,5 @@
 import { play } from "sounds"
-import { random } from "hero/motion"
+import { loadPicture, random } from "hero/motion"
 
 const WIDTH = 200
 const HEIGHT = 300
@@ -178,7 +178,7 @@ export default class Shower {
 }
 
 function drawFace(src) {
-  return drawn[src] ||= loadImage(src).then((image) => {
+  return drawn[src] ||= loadPicture(src).then((image) => {
     const { canvas, pen } = blankCard()
     pen.drawImage(image, 0, 0, WIDTH, HEIGHT)
     return canvas
@@ -186,7 +186,7 @@ function drawFace(src) {
 }
 
 function drawBack(src) {
-  return drawn[src] ||= loadImage(src).then((image) => {
+  return drawn[src] ||= loadPicture(src).then((image) => {
     const { canvas, pen } = blankCard()
     pen.beginPath()
     pen.roundRect(0, 0, WIDTH, HEIGHT, 13)
@@ -210,11 +210,4 @@ function blankCard() {
   canvas.width = WIDTH
   canvas.height = HEIGHT
   return { canvas, pen: canvas.getContext("2d") }
-}
-
-async function loadImage(src) {
-  const image = new Image()
-  image.src = src
-  await image.decode()
-  return image
 }
