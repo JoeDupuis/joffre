@@ -1,8 +1,13 @@
 module PasskeyCeremony
   extend ActiveSupport::Concern
 
+  DEVICE_PASSKEYS = 5
   RESPONSE_FIELDS = %i[ clientDataJSON attestationObject authenticatorData signature userHandle ].freeze
   INVALID_CREDENTIAL = [ WebAuthn::Error, OpenSSL::OpenSSLError, JSON::ParserError, ArgumentError, TypeError, EOFError ].freeze
+
+  included do
+    helper_method :passkeys_on_this_device
+  end
 
   private
 
@@ -31,8 +36,19 @@ module PasskeyCeremony
     end
   end
 
-  def remember_passkey_device
-    cookies.permanent[:passkey_device] = { value: "1", httponly: true, same_site: :lax }
+  def passkeys_on_this_device
+    @passkeys_on_this_device ||= Passkey.at(request.host).where(external_id: remembered_passkeys).pluck(:external_id)
+  end
+
+  def remembered_passkeys
+    cookies[:passkey_device].to_s.split
+  end
+
+  def remember_passkey_device(passkey)
+    return if params.dig(:credential, :authenticatorAttachment) == "cross-platform"
+
+    remembered = [ passkey.external_id, *remembered_passkeys ].uniq.first(DEVICE_PASSKEYS)
+    cookies.permanent[:passkey_device] = { value: remembered.join(" "), httponly: true, same_site: :lax }
   end
 
   def forget_passkey_device

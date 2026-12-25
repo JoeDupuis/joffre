@@ -47,5 +47,5 @@
     </span>
   </div>
 <% end %>
-<% previous_trick = table.previous_trick || uncollected %>
+<% previous_trick = table.previous_trick || uncollected unless table.game.hide_last_trick? %>
 <%= render "games/table/previous_trick", table:, trick: previous_trick, uncollected: uncollected.present? if previous_trick %>

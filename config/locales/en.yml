@@ -171,6 +171,7 @@ en:
       sent_along: "We'll also get the page you were on, your device and your last few taps."
       submit: "Send"
       back_to_game: "Back to the game"
+      back: "Back"
     create:
       success: "Thank you! We got it."
   error_mailer:
@@ -304,7 +305,7 @@ en:
   passkey_sessions:
     button:
       submit: "Biometric unlock"
-      already_on: "Already turned on biometric unlock?"
+      elsewhere: "Use a passkey from another device"
       failed: "That didn't work. Use your email this time."
     create:
       failure: "That passkey doesn't work here. Use your email instead."

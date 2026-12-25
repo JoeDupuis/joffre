@@ -71,11 +71,11 @@ class PastTable < GameTable
   end
 
   def last_trick
-    @last_trick ||= TrickSummary.from_snapshot(game, state["last_trick"])
+    @last_trick ||= TrickSummary.from_snapshot(game, state["last_trick"]) unless last_trick_hidden?
   end
 
   def previous_trick
-    @previous_trick ||= TrickSummary.from_snapshot(game, state["previous_trick"])
+    @previous_trick ||= TrickSummary.from_snapshot(game, state["previous_trick"]) unless game.hide_last_trick?
   end
 
   def trick_number

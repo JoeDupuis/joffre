@@ -43,6 +43,8 @@
       <main class="screen"><%= yield %></main>
     <% end %>
 
+    <%= render "problems/corner" if feedback_corner? %>
+
     <% if Rails.env.development? %>
       <% if authenticated? %>
         <%= button_to "Signout", session_path, method: :delete, class: "dev-signout-button", form_class: "dev-signout-form" %>

@@ -390,7 +390,7 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "new game form starts with the rules used last time" do
-    post games_url, params: { game: { name: "House", minimum_bid: 5, max_score: 52, insult_penalty: "1", dealer_can_match: "1", bidder_wins_double_finish: "0", all_players_pass_strategy: "move_dealer" } }
+    post games_url, params: { game: { name: "House", minimum_bid: 5, max_score: 52, insult_penalty: "1", dealer_can_match: "1", bidder_wins_double_finish: "0", hide_last_trick: "1", all_players_pass_strategy: "move_dealer" } }
 
     get new_game_url
 
@@ -398,18 +398,20 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[name='game[max_score]'][value='52']"
     assert_select "input[type=checkbox][name='game[insult_penalty]'][checked]"
     assert_select "input[type=checkbox][name='game[dealer_can_match]'][checked]"
+    assert_select "input[type=checkbox][name='game[hide_last_trick]'][checked]"
     assert_select "input[type=checkbox][name='game[bidder_wins_double_finish]'][checked]", 0
     assert_select "input[name='game[name]'][value='House']", 0
   end
 
   test "lobby shows the house rules and the full rules" do
-    games(:one).update!(insult_penalty: true, dealer_can_match: true)
+    games(:one).update!(insult_penalty: true, dealer_can_match: true, hide_last_trick: true)
 
     get game_url(games(:one))
 
-    assert_select ".item .value", text: "Insult, Dealer can match"
+    assert_select ".item .value", text: "Insult, Dealer can match, Hide the previous trick"
     assert_select ".rules-panel .rules", text: /loses 5 points/
     assert_select ".rules-panel .rules", text: /by matching the high bid/
+    assert_select ".rules-panel .rules", text: /nobody can look at it again/
   end
 
   test "index only lets non owners quit pending games" do
@@ -523,6 +525,28 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
       end
     end
     assert_equal before, game.tricks.order(:id).map(&:attributes)
+  end
+
+  test "a hidden last trick is nowhere on the page once it is picked up" do
+    game = games(:playing_game)
+    game.update!(hide_last_trick: true)
+    4.times { game.play_card!(game.reload.active_player.playable_cards.first) }
+    catch_up(game)
+
+    get game_url(game)
+    assert_select ".trick.-last > .slot.-filled", 4
+    assert_select ".previous-trick", 0
+
+    game.players.update_all(cleared_move: game.moves.maximum(:number))
+    get game_url(game)
+    assert_select ".trick > .tag", text: /Trick\s*2 \/ 8/
+    assert_select ".trick .playing-card, .won-flash, .previous-trick, .replay-button", 0
+
+    game.play_card!(game.reload.active_player.playable_cards.first)
+    catch_up(game)
+    get game_url(game)
+    assert_select ".trick .playing-card", 1
+    assert_select ".previous-trick", 0
   end
 
   test "hides the last trick once the next trick is led" do

@@ -6,7 +6,7 @@ Rails.application.routes.draw do
   end
   resource :sign_in_request, only: %i[show create update]
   resource :email_change, path: "email-change", only: %i[show create]
-  resource :passkey_session, only: :create do
+  resource :passkey_session, only: %i[create destroy] do
     post :options
   end
   resources :passkeys, only: %i[new create destroy] do

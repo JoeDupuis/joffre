@@ -67,6 +67,57 @@ class CollectTrickTest < ApplicationSystemTestCase
     assert_no_selector ".replay-bar"
   end
 
+  test "a hidden last trick leaves nothing behind once it is collected" do
+    @game.update!(hide_last_trick: true)
+    play(4)
+    open_table_as(winner)
+    assert_selector ".trick > .slot.-filled", count: 4
+    assert_no_selector ".previous-trick", visible: :all
+
+    find(".trick > .collect").click
+
+    assert_collected
+    assert_equal [ 4 ], evaluate_script("window.slides")
+    assert_no_selector ".collected-cards"
+    assert_selector ".trick > .tag", text: "2 / 8"
+    assert_no_selector ".trick .playing-card, .won-flash, .previous-trick", visible: :all
+    assert_no_selector ".replay-button"
+
+    find(".hand .slot.-playable", match: :first).click
+    assert_selector ".trick > .slot.-filled", count: 1
+    assert_text "is playing…"
+    assert_no_selector ".previous-trick", visible: :all
+  end
+
+  test "a hidden trick you led over stays gone after a reload even if your card was not sent" do
+    @game.update!(hide_last_trick: true)
+    play(4)
+    open_table_as(winner)
+    execute_script <<~JS
+      const send = window.fetch
+      window.fetch = (...args) => String(args[0]).endsWith("/plays") ? Promise.reject(new TypeError("offline")) : send(...args)
+    JS
+    find(".hand .slot.-playable", match: :first).click
+    assert_text "Your move didn't go through"
+    Timeout.timeout(5) { sleep 0.1 until winner.cleared_move == 4 }
+
+    visit current_path
+    assert_selector ".table-app"
+    assert_no_selector ".trick .playing-card", visible: :all
+  end
+
+  test "with the last trick hidden, each missed trick is shown once when you come back" do
+    @game.update!(hide_last_trick: true)
+    play(9)
+    you = @game.players.first
+    open_table_as(you, seen: 3)
+
+    assert_selector "[data-live-table-move-value='9']", wait: 30
+    assert_equal [ 4, 4 ], evaluate_script("window.slides")
+    Timeout.timeout(5) { sleep 0.1 until you.reload.cleared_move == 8 }
+    assert_no_selector ".previous-trick", visible: :all
+  end
+
   test "with the presents look a trick is tied with a bow on its way to the winner" do
     Feature.named("christmas_presents").switch(true)
     play(4)

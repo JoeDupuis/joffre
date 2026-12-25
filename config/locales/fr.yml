@@ -142,6 +142,7 @@ fr:
       sent_along: "Nous recevrons aussi la page où vous étiez, votre appareil et vos derniers gestes."
       submit: "Envoyer"
       back_to_game: "Retour à la partie"
+      back: "Retour"
     create:
       success: "Merci! C’est bien reçu."
   error_mailer:
@@ -275,7 +276,7 @@ fr:
   passkey_sessions:
     button:
       submit: "Déverrouillage biométrique"
-      already_on: "Déverrouillage biométrique déjà activé?"
+      elsewhere: "Utiliser une clé d’accès d’un autre appareil"
       failed: "Ça n’a pas fonctionné. Utilisez votre courriel cette fois-ci."
     create:
       failure: "Cette clé d’accès ne fonctionne pas ici. Utilisez plutôt votre courriel."

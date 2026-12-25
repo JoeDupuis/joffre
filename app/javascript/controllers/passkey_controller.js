@@ -7,12 +7,12 @@ const LONGEST_WAIT = 500
 
 export default class extends Controller {
   static targets = ["button", "problem", "email"]
-  static values = { optionsUrl: String, url: String, canceled: String, failed: String, suggest: Boolean, already: String, unavailable: String, optional: Boolean }
+  static values = { optionsUrl: String, url: String, canceled: String, failed: String, suggest: Boolean, already: String, unavailable: String, optional: Boolean, known: Array }
 
   async connect() {
     const usable = await canUsePasskeys()
     if (!this.element.isConnected) return
-    this.buttonTarget.hidden = !usable
+    this.buttonTargets.forEach((button) => { button.hidden = !usable })
     if (usable) return this.suggest()
 
     window.problems?.happened?.("passkey unavailable")
@@ -35,8 +35,8 @@ export default class extends Controller {
 
     try {
       if (!await PublicKeyCredential.isConditionalMediationAvailable?.() || signal.aborted) return
-      this.readyOptions = await this.post(this.optionsUrlValue, {}, signal)
-      const credential = await this.ask(this.readyOptions, { mediation: "conditional", signal })
+      this.readyOptions = await this.post(this.optionsUrlValue, {}, { signal })
+      const credential = await this.ask({ ...this.readyOptions, hints: [ "client-device" ] }, { mediation: "conditional", signal })
       window.problems?.happened?.("passkey picked from suggestions")
       this.readyOptions = null
       const { location } = await this.post(this.urlValue, { credential })
@@ -50,7 +50,13 @@ export default class extends Controller {
   async signIn() {
     this.suggestion?.abort()
     await Promise.race([ this.suggesting, new Promise((resolve) => setTimeout(resolve, LONGEST_WAIT)) ])
-    await this.run((options) => this.ask(options))
+    const allowCredentials = this.knownValue.map((id) => ({ id: decode(id), type: "public-key", transports: [ "internal" ] }))
+    const signedIn = await this.run((options) => this.ask({ ...options, allowCredentials }))
+    if (!signedIn) this.post(this.urlValue, {}, { method: "DELETE" }).catch(() => {})
+  }
+
+  signInFromElsewhere() {
+    return this.run((options) => this.ask({ ...options, hints: [ "hybrid" ] }))
   }
 
   async ask(options, request = {}) {
@@ -94,6 +100,7 @@ export default class extends Controller {
       window.problems?.happened?.("passkey given", { ms: Date.now() - askedAt })
       const { location } = await this.post(this.urlValue, { credential })
       this.leave(location)
+      return true
     } catch (error) {
       if (error.location) return this.leave(error.location)
       this.buttonTarget.disabled = false
@@ -135,9 +142,9 @@ export default class extends Controller {
     this.emailTarget.focus()
   }
 
-  async post(url, body = {}, signal = undefined) {
+  async post(url, body = {}, { method = "POST", signal } = {}) {
     const response = await fetch(url, {
-      method: "POST",
+      method,
       signal,
       headers: {
         "Accept": "application/json",

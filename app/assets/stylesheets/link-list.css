@@ -10,15 +10,16 @@
     align-items: center;
     min-height: 44px;
   }
+
+  & > .text-button {
+    padding: 0;
+    color: var(--accent);
+    font-size: inherit;
+    font-weight: inherit;
+  }
 }
 
 .link-list.-small {
   align-items: center;
   font-size: 0.9375rem;
-
-  & > .text-button {
-    color: var(--accent);
-    font-size: inherit;
-    font-weight: inherit;
-  }
 }
