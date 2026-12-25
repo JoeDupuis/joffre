@@ -36,7 +36,7 @@
 
     <div class="form-field">
       <%= form.label :turn_limit, t("games.turn_limits.title") %>
-      <%= form.select :turn_limit, Game.turn_limits.keys.map { |limit| [turn_limit_name(limit), limit] } %>
+      <%= form.select :turn_limit, Game.turn_limits.keys.without(Game::PUBLIC_TURN_LIMIT).map { |limit| [turn_limit_name(limit), limit] } %>
       <small class="help"><%= t("games.turn_limits.help") %></small>
     </div>
 

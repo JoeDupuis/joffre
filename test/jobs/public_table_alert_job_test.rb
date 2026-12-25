@@ -2,8 +2,8 @@ require "test_helper"
 
 class PublicTableAlertJobTest < ActiveJob::TestCase
   setup do
-    @table = Matchmaking.new("quick").seat!(users(:one))
-    Matchmaking.new("quick").seat!(users(:two))
+    @table = Matchmaking.new.seat!(users(:one))
+    Matchmaking.new.seat!(users(:two))
     @table.reload.propose_bots!(users(:two))
     @player = @table.players.find_by(user: users(:one))
   end

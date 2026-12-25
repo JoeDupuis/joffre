@@ -69,7 +69,7 @@ class GamesController < ApplicationController
 
   def redirect_outsider
     game = Game.find_by(id: params[:id])
-    table = Current.user.public_game(game.turn_limit) if game&.public?
+    table = Current.user.public_game if game&.public?
     return redirect_to table if table
     return redirect_to root_path, notice: t("games.players.destroy.gave_up_seat") if game&.public?
 

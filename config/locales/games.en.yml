@@ -34,13 +34,7 @@ en:
         all_in: "ALL IN!"
         hurry: "HURRY UP!"
     public:
-      quick:
-        name: "Live game"
-        title: "Play together live"
-      slow:
-        name: "Game at your own pace"
-        title: "Play at my own pace"
-      ways_in: "Public Game"
+      name: "Public Game"
       anyone: "Play with other Joffre players, even if you don't know them."
       back: "Back to Dashboard"
       rules: "The usual rules: the first team to %{score} wins, bids start at %{bid}."
@@ -63,8 +57,7 @@ en:
         no_answer: "No answer yet"
         agreed: "Says yes"
         alone: "You're the first one here"
-        alone_quick: "Start with bots now, or wait. When people arrive, they can take a bot's seat."
-        alone_slow: "Start with bots now, or wait. You can close Joffre and come back later."
+        alone_hint: "Start with bots now, or wait. When people arrive, they can take a bot's seat."
         together: "Waiting for more players"
         together_hint: "Don't want to wait? Ask the others to start now with bots."
         start_with_bots: "Start with bots"
@@ -73,11 +66,10 @@ en:
         you_asked: "You asked to start with bots"
         you_agreed: "You said yes"
         waiting_for: "Waiting for %{names}."
-        no_answer_quick: "If someone doesn't answer in time, a bot plays for them until they're back."
-        no_answer_slow: "With no answer, the game starts anyway."
+        no_answer_yet: "If someone doesn't answer in time, a bot plays for them until they're back."
         asks: "%{name} wants to start now with bots"
         asks_hint: "Bots take the free seats until people arrive."
-        asks_quick: "With no answer, the game starts and a bot plays for you."
+        asks_no_answer: "With no answer, the game starts and a bot plays for you."
         go: "Let's go"
         wait: "I'd rather wait"
     bot_proposals:

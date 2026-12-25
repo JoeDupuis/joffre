@@ -8,7 +8,7 @@ class PublicSeatsController < ApplicationController
   end
 
   def create
-    redirect_to Matchmaking.new(params[:pace]).seat!(Current.user, avoiding: session[:left_games])
+    redirect_to Matchmaking.new.seat!(Current.user, avoiding: session[:left_games])
   rescue ArgumentError, ActiveRecord::RecordInvalid
     redirect_to new_public_seat_path, alert: failure_message
   end

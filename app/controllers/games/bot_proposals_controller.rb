@@ -13,7 +13,7 @@ module Games
 
     def update
       agreed = params[:agreed] == "true"
-      matchmaking = Matchmaking.new(@game.turn_limit)
+      matchmaking = Matchmaking.new
       matchmaking.answer!(@game, Current.user, agreed)
       return redirect_to @game if agreed || Current.player
 

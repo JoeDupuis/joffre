@@ -1,22 +1,9 @@
 class Matchmaking
-  PACES = Game::TURN_TIMES.keys.freeze
   STILL_WAITING = 3.minutes
   WAITING_WITH_ALERTS = 30.minutes
   STILL_PLAYING = 2.minutes
 
   EMPTY_TABLE_KEPT = 1.hour
-
-  attr_reader :pace
-
-  def self.all
-    PACES.map { |pace| new(pace) }
-  end
-
-  def initialize(pace)
-    raise ArgumentError, "Unknown pace" unless PACES.include?(pace)
-
-    @pace = pace
-  end
 
   def waiting_for(user)
     open_tables.select { |table| welcomes?(table, user) }.sum { |table| table.players.count { |player| here?(player) } }
@@ -75,7 +62,7 @@ class Matchmaking
   private
 
   def sit_down_at!(table, user)
-    (table || Game.create!(public: true, turn_limit: pace)).tap { |open_table| open_table.sit_down!(user) }
+    (table || Game.create!(public: true, turn_limit: Game::PUBLIC_TURN_LIMIT)).tap { |open_table| open_table.sit_down!(user) }
   end
 
   def attended?(table)
@@ -83,11 +70,11 @@ class Matchmaking
   end
 
   def abandoned_tables
-    Game.for_everyone.ended.where(turn_limit: pace, updated_at: ..EMPTY_TABLE_KEPT.ago).where.missing(:players)
+    Game.for_everyone.ended.where(updated_at: ..EMPTY_TABLE_KEPT.ago).where.missing(:players)
   end
 
   def waiting_tables
-    Game.for_everyone.pending.where(turn_limit: pace).includes(players: :user).order(:id).to_a
+    Game.for_everyone.pending.includes(players: :user).order(:id).to_a
   end
 
   def open_tables
@@ -95,7 +82,7 @@ class Matchmaking
   end
 
   def game_with_bot_seat(user, avoiding: [])
-    Game.for_everyone.where(turn_limit: pace, status: [ :bidding, :playing ]).where.not(id: avoiding).includes(players: :user).order(id: :desc).find do |game|
+    Game.for_everyone.where(turn_limit: Game::PUBLIC_TURN_LIMIT, status: [ :bidding, :playing ]).where.not(id: avoiding).includes(players: :user).order(id: :desc).find do |game|
       game.players.any? { |player| player.user.bot? } && welcomes?(game, user) && game.players.any? { |player| still_playing?(player) }
     end
   end
@@ -105,7 +92,7 @@ class Matchmaking
   end
 
   def here?(player)
-    pace == "slow" ? !player.user.gone? : player.waiting_at.present? && player.waiting_at > STILL_WAITING.ago
+    player.waiting_at.present? && player.waiting_at > STILL_WAITING.ago
   end
 
   def coming_back?(player)
@@ -115,7 +102,7 @@ class Matchmaking
   def still_playing?(player)
     return false if player.user.bot? || player.away?
 
-    pace == "slow" ? !player.user.gone? : player.last_seen_at.present? && player.last_seen_at > STILL_PLAYING.ago
+    player.last_seen_at.present? && player.last_seen_at > STILL_PLAYING.ago
   end
 
   def release_empty_chairs!

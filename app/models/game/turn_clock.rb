@@ -1,18 +1,22 @@
 module Game::TurnClock
   extend ActiveSupport::Concern
 
-  TURN_TIMES = { "quick" => 5.minutes, "slow" => 1.day }.freeze
+  TURN_TIMES = { "quick" => 5.minutes, "relaxed" => 10.minutes, "slow" => 1.day }.freeze
   RESTART_GRACE = 1.minute
   REMINDER = 3.hours
 
   class TooLate < ArgumentError; end
 
   included do
-    enum :turn_limit, { unlimited: 0, quick: 1, slow: 2 }, validate: true
+    enum :turn_limit, { unlimited: 0, quick: 1, slow: 2, relaxed: 3 }, validate: true
   end
 
   def turn_time
     TURN_TIMES[turn_limit]
+  end
+
+  def short_turns?
+    quick? || relaxed?
   end
 
   def bot_turn?
