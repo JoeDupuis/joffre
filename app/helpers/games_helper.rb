@@ -27,7 +27,7 @@ module GamesHelper
 
   def name_tightness(text)
     longest = text.split(/[\s\-]/).map { |part| part.grapheme_clusters.size }.max.to_i
-    "-tight" if longest > 9
+    "-tight" if longest > 7
   end
 
   def suit_name(suite)
