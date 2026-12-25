@@ -38,7 +38,7 @@
       <p class="hint"><%= t("games.public.table.starting_hint") %></p>
     <% else %>
       <h2 class="title"><%= t(players.one? ? "games.public.table.alone" : "games.public.table.together") %></h2>
-      <p class="hint"><%= t(players.one? ? "games.public.table.alone_#{game.turn_limit}" : "games.public.table.together_hint") %></p>
+      <p class="hint"><%= t(players.one? ? "games.public.table.alone_hint" : "games.public.table.together_hint") %></p>
       <%= button_to t("games.public.table.start_with_bots"), game_bot_proposal_path(game), class: "button", form_class: "form" %>
     <% end %>
   </section>

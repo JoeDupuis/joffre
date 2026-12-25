@@ -2,7 +2,8 @@ module Game::PublicTable
   extend ActiveSupport::Concern
 
   COUNTDOWN = 10.seconds
-  ANSWER_TIME = { "quick" => 30.seconds, "slow" => 1.hour }.freeze
+  ANSWER_TIME = 30.seconds
+  PUBLIC_TURN_LIMIT = "relaxed"
 
   included do
     scope :for_everyone, -> { where(public: true) }
@@ -12,7 +13,7 @@ module Game::PublicTable
   end
 
   def name
-    public? ? I18n.t("games.public.#{turn_limit}.name") : super
+    public? ? I18n.t("games.public.name") : super
   end
 
   def asking?
@@ -32,7 +33,7 @@ module Game::PublicTable
         players.update_all(bots_answer: nil)
         schedule_start(COUNTDOWN)
       elsif asking?
-        schedule_start(ANSWER_TIME.fetch(turn_limit))
+        schedule_start(ANSWER_TIME)
       end
       alert_others(player, :arrival, except: known)
       player
@@ -48,7 +49,7 @@ module Game::PublicTable
       if players.one?
         start_public_game!
       else
-        schedule_start(ANSWER_TIME.fetch(turn_limit))
+        schedule_start(ANSWER_TIME)
         alert_others(player, :proposal)
       end
     end
@@ -99,7 +100,7 @@ module Game::PublicTable
   end
 
   def start_public_game!
-    players.unanswered.each { |player| player.update!(missed_turns: Player::AWAY_AFTER) } if asking? && quick?
+    players.unanswered.each { |player| player.update!(missed_turns: Player::AWAY_AFTER) } if asking?
     seat_bots!(Game::SEATS) unless seating.full?
     players.reload.sample.update!(dealer: true)
     update!(status: :bidding, starts_at: nil)

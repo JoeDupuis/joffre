@@ -62,7 +62,7 @@ module Games
       return head :not_found unless @player.user == Current.user
 
       session[:left_games] = [ *session[:left_games], @player.game_id ].last(REMEMBERED_GAMES)
-      Matchmaking.new(@player.game.turn_limit).give_up_seat!(@player.game, Current.user)
+      Matchmaking.new.give_up_seat!(@player.game, Current.user)
       redirect_to root_path, notice: t(".gave_up_seat")
     rescue ArgumentError, ActiveRecord::RecordInvalid
       redirect_to games_path, alert: failure_message

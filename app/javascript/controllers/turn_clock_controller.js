@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-const SHOWN_UNDER = { quick: 60 * 1000, slow: 6 * 60 * 60 * 1000 }
+const SHOWN_UNDER = { quick: 60 * 1000, relaxed: 60 * 1000, slow: 6 * 60 * 60 * 1000 }
 const MINUTE = 60 * 1000
 const HOUR = 60 * MINUTE
 const WARNING = 10
@@ -38,7 +38,7 @@ export default class extends Controller {
     const left = this.deadline == null ? Infinity : Math.max(0, this.deadline - Date.now())
     const limit = SHOWN_UNDER[this.limitValue]
     const showing = left <= limit
-    this.element.classList.toggle("-running-out", showing && this.limitValue === "quick")
+    this.element.classList.toggle("-running-out", showing && this.limitValue !== "slow")
     if (showing) this.element.style.setProperty("--time-left", (left / limit).toFixed(3))
 
     this.faceTargets.forEach((face) => {

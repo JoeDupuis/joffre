@@ -3,7 +3,7 @@ require "test_helper"
 class PublicSeatsControllerTest < ActionDispatch::IntegrationTest
   setup { sign_in_as(users(:one)) }
 
-  test "the ways in stay connected to the news of the tables while they refresh" do
+  test "the public game screen stays connected to the news of the tables while it refreshes" do
     sign_in_as(users(:stranger_one))
     get new_public_seat_url
 
@@ -11,7 +11,7 @@ class PublicSeatsControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-cable-stream-source[data-controller='live-refresh']"
   end
 
-  test "home only has a button that leads to the two ways in" do
+  test "home only has a button that leads to the public game screen" do
     get root_path
     assert_select ".way-in", count: 0
     assert_select ".home-nav a.-secondary[href=?]", new_public_seat_path, text: "Public Game"
@@ -19,47 +19,53 @@ class PublicSeatsControllerTest < ActionDispatch::IntegrationTest
 
   test "the public game screen says when nobody waits and counts those who do" do
     get new_public_seat_path
-    assert_select ".way-in", count: 2
-    assert_select "#way-in-quick .count", text: "Nobody is waiting right now. You can start with bots."
-    assert_select "#way-in-quick button", text: "Open a table"
+    assert_select ".way-in", count: 1
+    assert_select "#way-in .count", text: "Nobody is waiting right now. You can start with bots."
+    assert_select "#way-in button", text: "Open a table"
 
-    Matchmaking.new("quick").seat!(users(:two))
+    Matchmaking.new.seat!(users(:two))
     get new_public_seat_path
-    assert_select "#way-in-quick .count.-on", text: "1 person is waiting"
-    assert_select "#way-in-quick button", text: "Sit down"
-    assert_select "#way-in-slow button", text: "Open a table"
+    assert_select "#way-in .count.-on", text: "1 person is waiting"
+    assert_select "#way-in button", text: "Sit down"
+    assert_select "#way-in .rules", text: /10 minutes per turn/
   end
 
   test "sitting down leads to the waiting table" do
-    post public_seats_path, params: { pace: "slow" }
+    post public_seats_path
     follow_redirect!
 
     assert_response :success
-    assert_select "h1", text: "Game at your own pace"
+    assert_select "h1", text: "Public Game"
     assert_select ".seat-row", count: 4
     assert_select ".seat-row.-free", count: 3
     assert_select ".write", count: 0
     assert_select ".voice-box", count: 0
     assert_select ".phrases button", text: "Hello!"
     get new_public_seat_path
-    assert_select "#way-in-slow a", text: "Back to my table"
+    assert_select "#way-in a", text: "Back to my table"
   end
 
-  test "an unknown pace is refused" do
-    assert_no_difference("Game.count") { post public_seats_path, params: { pace: "unlimited" } }
-    assert_redirected_to new_public_seat_path
+  test "a page from before the two kinds became one still finds a seat" do
+    post public_seats_path, params: { pace: "slow" }
+    assert_redirected_to users(:one).public_game
+    assert_predicate users(:one).public_game, :relaxed?
+  end
+
+  test "friends' games keep their own choices of time" do
+    get new_game_path
+    assert_equal %w[unlimited quick slow], css_select("select[name='game[turn_limit]'] option").map { |option| option[:value] }
   end
 
   test "asking, answering and giving up a seat" do
-    table = Matchmaking.new("quick").seat!(users(:two))
-    post public_seats_path, params: { pace: "quick" }
+    table = Matchmaking.new.seat!(users(:two))
+    post public_seats_path
     assert_redirected_to table
     table.reload.propose_bots!(users(:two))
 
     get game_path(table)
     assert_select "#waiting-card .title", text: "User Two wants to start now with bots"
     patch game_bot_proposal_path(table), params: { agreed: false }
-    other = users(:one).public_game("quick")
+    other = users(:one).public_game
     assert_redirected_to other
     assert_not_equal table, other
 
@@ -71,24 +77,24 @@ class PublicSeatsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a seat given up during the game is not offered again" do
-    post public_seats_path, params: { pace: "quick" }
-    game = users(:one).public_game("quick")
+    post public_seats_path
+    game = users(:one).public_game
     post game_bot_proposal_path(game)
     get game_path(game)
     assert_select ".overlay-button.-danger", text: "Give up my seat"
     assert_select ".stuck", count: 0
-    Matchmaking.new("quick").tap { |matchmaking| game.players.find_by(user: users(:one)).seen!; matchmaking.seat!(users(:two)) }
+    Matchmaking.new.tap { |matchmaking| game.players.find_by(user: users(:one)).seen!; matchmaking.seat!(users(:two)) }
     game.players.find_by(user: users(:two)).seen!
 
     delete games_player_path(game.players.find_by(user: users(:one)))
-    post public_seats_path, params: { pace: "quick" }
+    post public_seats_path
 
     assert_not_includes game.reload.users, users(:one)
-    assert_not_nil users(:one).public_game("quick")
+    assert_not_nil users(:one).public_game
   end
 
   test "nobody else can give up your seat or answer for your table" do
-    table = Matchmaking.new("quick").seat!(users(:two))
+    table = Matchmaking.new.seat!(users(:two))
 
     delete games_player_path(table.players.sole)
     assert_response :not_found
@@ -101,8 +107,8 @@ class PublicSeatsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a finished public game offers another one" do
-    post public_seats_path, params: { pace: "quick" }
-    game = users(:one).public_game("quick")
+    post public_seats_path
+    game = users(:one).public_game
     post game_bot_proposal_path(game)
     game.reload.update_columns(status: Game.statuses[:done])
 
@@ -113,15 +119,14 @@ class PublicSeatsControllerTest < ActionDispatch::IntegrationTest
 
   test "every state of the waiting table reads in French" do
     users(:one).update!(locale: "fr")
-    table = Matchmaking.new("quick").seat!(users(:two))
-    post public_seats_path, params: { pace: "quick" }
+    table = Matchmaking.new.seat!(users(:two))
+    post public_seats_path
     table.reload.propose_bots!(users(:two))
     get game_path(table)
     assert_select "#waiting-card .title", text: "User Two veut commencer maintenant avec des bots"
     patch game_bot_proposal_path(table), params: { agreed: true }
     get new_public_seat_path
     assert_select "h1", text: "Partie publique"
-    assert_select "#way-in-quick .title", text: "Jouer en simultané"
-    assert_select "#way-in-slow .turn", text: "1 jour par tour."
+    assert_select "#way-in .rules", text: /10 minutes par tour/
   end
 end

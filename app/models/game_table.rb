@@ -131,7 +131,7 @@ class GameTable
   end
 
   def result_time
-    Move::RESULT_HOLD if game.quick?
+    Move::RESULT_HOLD if game.short_turns?
   end
 
   def hand

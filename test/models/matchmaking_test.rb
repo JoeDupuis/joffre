@@ -4,26 +4,18 @@ class MatchmakingTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
 
   setup do
-    @quick = Matchmaking.new("quick")
-    @slow = Matchmaking.new("slow")
+    @matchmaking = Matchmaking.new
     @ana, @bo, @cy, @di, @ed = users(:one, :two, :no_friends, :stranger_one, :stranger_two)
   end
 
   test "the first person opens a table and the next ones sit there" do
-    table = @quick.seat!(@ana)
+    table = @matchmaking.seat!(@ana)
 
     assert_predicate table, :public?
-    assert_predicate table, :quick?
-    assert_equal table, @quick.seat!(@bo)
-    assert_equal table, @quick.seat!(@bo)
-    assert_equal 2, @quick.waiting_for(@ed)
-    assert_equal 0, @slow.waiting_for(@ed)
-    assert_not_equal table, @slow.seat!(@cy)
-  end
-
-  test "unknown paces are refused" do
-    assert_raises(ArgumentError) { Matchmaking.new("unlimited") }
-    assert_raises(ArgumentError) { Matchmaking.new(nil) }
+    assert_predicate table, :relaxed?
+    assert_equal table, @matchmaking.seat!(@bo)
+    assert_equal table, @matchmaking.seat!(@bo)
+    assert_equal 2, @matchmaking.waiting_for(@ed)
   end
 
   test "four people start after a short countdown" do
@@ -42,17 +34,17 @@ class MatchmakingTest < ActiveSupport::TestCase
 
   test "someone who gives up their seat during the countdown calls it off" do
     table = fill(@ana, @bo, @cy, @di)
-    @quick.give_up_seat!(table, @bo)
+    @matchmaking.give_up_seat!(table, @bo)
 
     assert_nil table.reload.starts_at
     travel(1.minute) { table.start_if_due! }
     assert_predicate table.reload, :pending?
-    assert_equal table, @quick.seat!(@ed)
+    assert_equal table, @matchmaking.seat!(@ed)
     assert_not_nil table.reload.starts_at
   end
 
   test "alone, starting with bots starts at once" do
-    table = @quick.seat!(@ana)
+    table = @matchmaking.seat!(@ana)
     table.propose_bots!(@ana)
 
     assert_predicate table.reload, :bidding?
@@ -62,9 +54,9 @@ class MatchmakingTest < ActiveSupport::TestCase
   test "the game starts as soon as everyone says yes" do
     table = fill(@ana, @bo, @cy)
     table.propose_bots!(@ana)
-    @quick.answer!(table, @bo, true)
+    @matchmaking.answer!(table, @bo, true)
     assert_predicate table.reload, :pending?
-    @quick.answer!(table, @cy, true)
+    @matchmaking.answer!(table, @cy, true)
 
     assert_predicate table.reload, :bidding?
     assert_equal 1, table.users.bots.count
@@ -74,13 +66,13 @@ class MatchmakingTest < ActiveSupport::TestCase
   test "someone who would rather wait keeps waiting at another table" do
     table = fill(@ana, @bo)
     table.propose_bots!(@ana)
-    @quick.answer!(table, @bo, false)
+    @matchmaking.answer!(table, @bo, false)
 
     assert_predicate table.reload, :bidding?
     assert_equal 3, table.users.bots.count
     assert_not_includes table.users, @bo
-    assert_equal [ @bo ], @quick.table_of(@bo).users.to_a
-    assert_equal 1, @quick.waiting_for(@ed)
+    assert_equal [ @bo ], @matchmaking.table_of(@bo).users.to_a
+    assert_equal 1, @matchmaking.waiting_for(@ed)
   end
 
   test "with no answer at a live table a bot plays for the silent one" do
@@ -93,22 +85,10 @@ class MatchmakingTest < ActiveSupport::TestCase
     assert_not_predicate table.players.find_by(user: @ana), :away?
   end
 
-  test "with no answer at a slow table the silent one just takes their turns" do
-    table = @slow.seat!(@ana)
-    @slow.seat!(@bo)
-    table.reload.propose_bots!(@ana)
-    travel(31.minutes) { table.start_if_due! }
-    assert_predicate table.reload, :pending?
-    travel(61.minutes) { table.start_if_due! }
-
-    assert_predicate table.reload, :bidding?
-    assert_not_predicate table.players.find_by(user: @bo), :away?
-  end
-
   test "a fourth person ends the question and starts the countdown" do
     table = fill(@ana, @bo, @cy)
     table.propose_bots!(@ana)
-    @quick.seat!(@di)
+    @matchmaking.seat!(@di)
 
     assert_not_predicate table.reload, :asking?
     assert_in_delta 10.seconds.from_now, table.starts_at, 2
@@ -118,7 +98,7 @@ class MatchmakingTest < ActiveSupport::TestCase
     table = fill(@ana, @bo)
     table.propose_bots!(@ana)
     travel 25.seconds
-    @quick.seat!(@cy)
+    @matchmaking.seat!(@cy)
 
     travel 10.seconds
     table.start_if_due!
@@ -128,8 +108,8 @@ class MatchmakingTest < ActiveSupport::TestCase
   test "the question goes away with the one who asked" do
     table = fill(@ana, @bo, @cy)
     table.propose_bots!(@ana)
-    @quick.answer!(table, @bo, true)
-    @quick.give_up_seat!(table, @ana)
+    @matchmaking.answer!(table, @bo, true)
+    @matchmaking.give_up_seat!(table, @ana)
 
     assert_nil table.reload.starts_at
     assert table.players.none?(&:bots_answer)
@@ -147,8 +127,8 @@ class MatchmakingTest < ActiveSupport::TestCase
   end
 
   test "the last person to give up their seat closes the table" do
-    table = @quick.seat!(@ana)
-    @quick.give_up_seat!(table, @ana)
+    table = @matchmaking.seat!(@ana)
+    @matchmaking.give_up_seat!(table, @ana)
 
     assert_not Game.exists?(table.id)
   end
@@ -158,107 +138,97 @@ class MatchmakingTest < ActiveSupport::TestCase
     travel 4.minutes
     table.players.find_by(user: @cy).still_waiting!
 
-    assert_equal 1, @quick.waiting_for(@ed)
-    @quick.tidy!
+    assert_equal 1, @matchmaking.waiting_for(@ed)
+    @matchmaking.tidy!
     assert_equal [ @cy ], table.reload.users.to_a
   end
 
   test "someone with alerts keeps their live seat longer but is not counted" do
-    table = @quick.seat!(@ana)
+    table = @matchmaking.seat!(@ana)
     travel 10.minutes
 
-    assert_equal 0, @quick.waiting_for(@ed)
-    assert_equal table, @quick.seat!(@di)
+    assert_equal 0, @matchmaking.waiting_for(@ed)
+    assert_equal table, @matchmaking.seat!(@di)
     travel 25.minutes
-    @quick.tidy!
+    @matchmaking.tidy!
     assert_not Game.exists?(table.id)
-  end
-
-  test "a slow seat waits without the page" do
-    @slow.seat!(@ana)
-    @ana.update!(last_active_at: Time.current)
-    travel 2.days
-    @slow.tidy!
-
-    assert_equal 1, @slow.waiting_for(@ed)
   end
 
   test "half empty tables come together" do
     full = fill(@ana, @bo, @cy, @di)
-    other = @quick.seat!(@ed)
+    other = @matchmaking.seat!(@ed)
     assert_not_equal full, other
-    @quick.give_up_seat!(full, @ana)
+    @matchmaking.give_up_seat!(full, @ana)
 
     assert_predicate other.reload, :ended?
-    assert_equal full, @quick.table_of(@ed)
-    assert_equal full, @ed.public_game("quick")
+    assert_equal full, @matchmaking.table_of(@ed)
+    assert_equal full, @ed.public_game
     assert_not_nil full.reload.starts_at
 
     travel 2.hours
-    @quick.tidy!
+    @matchmaking.tidy!
     assert_not Game.exists?(other.id)
   end
 
   test "a new person takes a bot's seat when nobody is waiting" do
     game = bot_game
-    assert @quick.bot_seat_for?(@bo)
+    assert @matchmaking.bot_seat_for?(@bo)
 
-    assert_equal game, @quick.seat!(@bo)
+    assert_equal game, @matchmaking.seat!(@bo)
     assert_equal 2, game.reload.users.bots.count
     assert_equal 8, game.players.find_by(user: @bo).cards.count
   end
 
   test "waiting people come before bots' seats" do
     game = bot_game
-    table = Game.create!(public: true, turn_limit: :quick)
+    table = Game.create!(public: true, turn_limit: :relaxed)
     table.sit_down!(@bo)
 
-    assert_equal table, @quick.seat!(@cy)
+    assert_equal table, @matchmaking.seat!(@cy)
     assert_equal 3, game.users.bots.count
   end
 
   test "a bot's seat in a live game comes before a table nobody is looking at" do
-    abandoned = @quick.seat!(@bo)
+    abandoned = @matchmaking.seat!(@bo)
     travel 10.minutes
-    game = Game.create!(public: true, turn_limit: :quick)
+    game = Game.create!(public: true, turn_limit: :relaxed)
     game.sit_down!(@ana)
     game.propose_bots!(@ana)
     game.players.find_by(user: @ana).seen!
 
-    assert_equal 0, @quick.waiting_for(@di)
-    assert_equal game, @quick.seat!(@di)
+    assert_equal 0, @matchmaking.waiting_for(@di)
+    assert_equal game, @matchmaking.seat!(@di)
     assert_equal [ @bo ], abandoned.reload.users.to_a
   end
 
-  test "a slow game its last person stopped playing takes nobody new" do
-    game = @slow.seat!(@ana)
-    game.propose_bots!(@ana)
-    assert @slow.bot_seat_for?(@bo)
+  test "a game its last person stopped playing takes nobody new" do
+    game = bot_game
+    assert @matchmaking.bot_seat_for?(@bo)
     game.players.find_by(user: @ana).update!(missed_turns: Player::AWAY_AFTER)
 
-    assert_not @slow.bot_seat_for?(@bo)
+    assert_not @matchmaking.bot_seat_for?(@bo)
   end
 
   test "two people who would rather wait keep waiting together" do
     table = fill(@ana, @bo, @cy)
     table.propose_bots!(@ana)
-    @quick.answer!(table, @bo, false)
+    @matchmaking.answer!(table, @bo, false)
     assert_predicate table.reload, :asking?
-    @quick.answer!(table, @cy, false)
+    @matchmaking.answer!(table, @cy, false)
 
     assert_predicate table.reload, :bidding?
-    assert_equal [ @bo, @cy ], @quick.table_of(@cy).players.order(:id).map(&:user)
+    assert_equal [ @bo, @cy ], @matchmaking.table_of(@cy).players.order(:id).map(&:user)
   end
 
   test "people moved to another table are not alerted about each other" do
     full = fill(@ana, @bo, @cy, @di)
     late = User.create!(name: "Late", email_address: "late@example.com")
-    other = @quick.seat!(@ed)
-    @quick.seat!(late)
-    @quick.give_up_seat!(full, @ana)
+    other = @matchmaking.seat!(@ed)
+    @matchmaking.seat!(late)
+    @matchmaking.give_up_seat!(full, @ana)
     assert_predicate other.reload, :pending?
 
-    assert_enqueued_jobs(4, only: PublicTableAlertJob) { @quick.give_up_seat!(full, @bo) }
+    assert_enqueued_jobs(4, only: PublicTableAlertJob) { @matchmaking.give_up_seat!(full, @bo) }
     assert_equal 4, full.reload.players.count
   end
 
@@ -266,21 +236,21 @@ class MatchmakingTest < ActiveSupport::TestCase
     bot_game
     travel 5.minutes
 
-    assert_not @quick.bot_seat_for?(@bo)
-    assert_predicate @quick.seat!(@bo), :pending?
+    assert_not @matchmaking.bot_seat_for?(@bo)
+    assert_predicate @matchmaking.seat!(@bo), :pending?
   end
 
   test "a game someone gave up is not offered to them again" do
     game = bot_game
-    @quick.seat!(@bo)
-    @quick.give_up_seat!(game, @bo)
+    @matchmaking.seat!(@bo)
+    @matchmaking.give_up_seat!(game, @bo)
 
-    assert_not_equal game, @quick.seat!(@bo, avoiding: [ game.id ])
+    assert_not_equal game, @matchmaking.seat!(@bo, avoiding: [ game.id ])
   end
 
   test "giving up a seat during the game leaves it to a bot" do
     game = bot_game
-    @quick.seat!(@bo)
+    @matchmaking.seat!(@bo)
     game.reload.give_up_seat!(@ana)
 
     assert_not_includes game.reload.users, @ana
@@ -295,18 +265,28 @@ class MatchmakingTest < ActiveSupport::TestCase
     assert_not Game.exists?(game.id)
   end
 
+  test "a public game from when there were two kinds plays on but takes nobody new" do
+    game = bot_game
+    game.update!(turn_limit: :slow)
+
+    assert_not @matchmaking.bot_seat_for?(@bo)
+    assert_equal 1.day, game.turn_time
+    @matchmaking.give_up_seat!(game, @ana)
+    assert_not Game.exists?(game.id)
+  end
+
   test "friends' games never take strangers" do
     friends_game = games(:one)
     friends_game.update!(turn_limit: :quick)
 
-    assert_equal 0, @quick.waiting_for(@ed)
-    assert_not_equal friends_game, @quick.seat!(@ed)
+    assert_equal 0, @matchmaking.waiting_for(@ed)
+    assert_not_equal friends_game, @matchmaking.seat!(@ed)
     assert_raises(ArgumentError) { friends_game.sit_down!(@ed) }
     assert_raises(ArgumentError) { friends_game.propose_bots!(@ana) }
   end
 
   test "strangers' tables have no code, invites or rematch" do
-    table = @quick.seat!(@ana)
+    table = @matchmaking.seat!(@ana)
 
     assert_nil Game.with_code(table.game_code)
     assert_raises(ArgumentError) { table.invite!(@bo, by: @ana) }
@@ -316,29 +296,29 @@ class MatchmakingTest < ActiveSupport::TestCase
 
   test "one stranger can't end the game for the others" do
     game = bot_game
-    @quick.seat!(@bo)
+    @matchmaking.seat!(@bo)
 
     assert_raises(ArgumentError) { game.reload.vote_to_end!(@bo) }
   end
 
   test "people kept apart by a block never share a table" do
-    table = @quick.seat!(@ana)
+    table = @matchmaking.seat!(@ana)
     @bo.silence!(@ana, blocked: true)
 
-    assert_equal 0, @quick.waiting_for(@bo)
-    other = @quick.seat!(@bo)
+    assert_equal 0, @matchmaking.waiting_for(@bo)
+    other = @matchmaking.seat!(@bo)
     assert_not_equal table, other
-    @quick.tidy!
+    @matchmaking.tidy!
     assert_predicate other.reload, :pending?
 
     table.reload.propose_bots!(@ana)
     table.players.find_by(user: @ana).seen!
-    assert_not @quick.bot_seat_for?(@bo)
-    assert @quick.bot_seat_for?(@cy)
+    assert_not @matchmaking.bot_seat_for?(@bo)
+    assert @matchmaking.bot_seat_for?(@cy)
   end
 
   test "strangers talk with ready-made phrases only" do
-    table = @quick.seat!(@ana)
+    table = @matchmaking.seat!(@ana)
 
     assert_predicate table.messages.new(user: @ana, phrase: "hello"), :valid?
     assert_not_predicate table.messages.new(user: @ana, body: "Call me"), :valid?
@@ -347,11 +327,11 @@ class MatchmakingTest < ActiveSupport::TestCase
   private
 
   def fill(*users)
-    users.map { |user| @quick.seat!(user) }.last.reload
+    users.map { |user| @matchmaking.seat!(user) }.last.reload
   end
 
   def bot_game
-    game = @quick.seat!(@ana)
+    game = @matchmaking.seat!(@ana)
     game.propose_bots!(@ana)
     game.players.find_by(user: @ana).seen!
     game.reload

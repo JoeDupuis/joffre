@@ -2,10 +2,10 @@
 <% if you.bots_answer %>
   <% missing = players.reject(&:bots_answer).map { |player| names.label(player.user) } %>
   <h2 class="title"><%= t(you.proposed? ? "games.public.table.you_asked" : "games.public.table.you_agreed") %></h2>
-  <p class="hint"><%= t("games.public.table.waiting_for", names: missing.to_sentence) %> <%= t("games.public.table.no_answer_#{game.turn_limit}") %></p>
+  <p class="hint"><%= t("games.public.table.waiting_for", names: missing.to_sentence) %> <%= t("games.public.table.no_answer_yet") %></p>
 <% else %>
   <h2 class="title"><%= t("games.public.table.asks", name: names.label(players.find(&:proposed?).user)) %></h2>
-  <p class="hint"><%= t("games.public.table.asks_hint") %> <%= t(game.quick? ? "games.public.table.asks_quick" : "games.public.table.no_answer_slow") %></p>
+  <p class="hint"><%= t("games.public.table.asks_hint") %> <%= t("games.public.table.asks_no_answer") %></p>
   <div class="answers">
     <%= button_to t("games.public.table.go"), game_bot_proposal_path(game), method: :patch, params: { agreed: true }, class: "button", form_class: "form" %>
     <%= button_to t("games.public.table.wait"), game_bot_proposal_path(game), method: :patch, params: { agreed: false }, class: "button -secondary", form_class: "form" %>
