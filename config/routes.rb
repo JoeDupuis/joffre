@@ -28,6 +28,7 @@ Rails.application.routes.draw do
   get "terms" => "pages#terms"
   resource :settings, only: :show
   resource :word_filter, only: :update
+  resource :early_notice, only: :destroy
   resources :people, only: :show do
     scope module: :people do
       resource :mute, only: %i[create destroy]

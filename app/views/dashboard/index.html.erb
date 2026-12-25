@@ -15,7 +15,9 @@
     </section>
   <% end %>
 
-  <% if (card = android_card) %>
+  <% if early_notice? %>
+    <%= render "application/early_notice" %>
+  <% elsif (card = android_card) %>
     <%= render "android_tests/card", state: card %>
   <% end %>
 
