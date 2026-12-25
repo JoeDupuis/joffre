@@ -110,7 +110,7 @@ class Bot::Experience
     hand = @view.hand & ~(1 << card)
     points = @view.points
     winner = winner(trick, leader, trump)
-    played = @view.played.dup
+    played = @view.remembered.dup
     played[seat] |= 1 << card
     led = @view.led.dup
     led[seat] |= 1 << card if trick.one?
@@ -141,7 +141,7 @@ class Bot::Experience
     side = (declarer ^ seat) & 1
     inputs << WINNER + ((winner - seat) & 3)
     inputs << FINISHED if trick.size == 4
-    inputs << TRICK + ((played.sum { |cards| cards.digits(2).sum } - 1) / 4)
+    inputs << TRICK + (@view.played.sum { |cards| cards.digits(2).sum } / 4)
     4.times { |turn| inputs << BIDS + (turn * 8) + step(bid_of((seat + turn) & 3), 7) }
     inputs << DEALER + ((@view.dealer - seat) & 3)
     inputs << CONTRACT + (side * 8) + [ 7, @view.bid - @view.minimum ].min

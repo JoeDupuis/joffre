@@ -31,8 +31,8 @@ class Bot::Belief
   end
 
   def likelihood(hands)
-    chance = @clues.reduce(1.0) { |product, (seat, amount, minimum)| product * bid_chance(hands[seat] | @view.played[seat], amount, minimum) }
-    chance *= trump_chance(hands[trump_leader] | @view.played[trump_leader]) if trump_leader
+    chance = @clues.reduce(1.0) { |product, (seat, amount, minimum)| product * bid_chance(hands[seat] | @view.remembered[seat], amount, minimum) }
+    chance *= trump_chance(hands[trump_leader] | @view.remembered[trump_leader]) if trump_leader
     chance
   end
 
