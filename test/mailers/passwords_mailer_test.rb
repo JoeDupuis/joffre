@@ -7,9 +7,9 @@ class PasswordsMailerTest < ActionMailer::TestCase
 
     mail = I18n.with_locale(:en) { PasswordsMailer.reset(user) }
 
-    assert_equal "Réinitialiser votre mot de passe", mail.subject
-    assert_match "15 prochaines minutes", mail.text_part.body.to_s
-    assert_match "cette page de réinitialisation", mail.html_part.body.to_s
+    assert_equal "Changer votre mot de passe Joffre", mail.subject
+    assert_match "15 minutes", mail.text_part.body.to_s
+    assert_match "Vous avez 15 minutes", mail.html_part.body.to_s
   end
 
   test "reset falls back to the current language" do
