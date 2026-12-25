@@ -61,8 +61,7 @@ class Replay
     return 0 unless game.hide_last_trick?
 
     @first_visible_number ||= begin
-      gone = [ player.seen_move - 1, player.cleared_move ].max
-      cards = game.moves.card.where(number: ..gone).order(number: :desc).limit(Game::SEATS)
+      cards = game.moves.card.where(number: ..player.cleared_move).order(number: :desc).limit(Game::SEATS)
       cards.find(&:takes_trick?)&.number.to_i + 1
     end
   end

@@ -368,6 +368,7 @@ export default class extends Controller {
     play("sweep")
     this.keepCleared(this.shown)
     this.markCollected()
+    if (this.forgetfulValue) this.report(this.shown)
   }
 
   slideToScore(trick) {
@@ -442,6 +443,7 @@ export default class extends Controller {
     const trick = this.element.querySelector(".trick[data-taken-by]")
     if (collected && trick && this.forgetfulValue) {
       this.emptyTrick(trick)
+      this.element.querySelector(".replay-button")?.remove()
       this.announcerTarget.textContent = ""
     }
   }

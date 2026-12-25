@@ -106,6 +106,17 @@ class ReplayTest < ActiveSupport::TestCase
     assert_empty tables.filter_map(&:previous_trick)
   end
 
+  test "with the last trick hidden, a trick you jumped over can still be watched" do
+    @game.update!(hide_last_trick: true)
+    play(6)
+    @you.saw!(move: 6)
+
+    assert_includes replay.tables_since_your_move.map { |past| past.move.number }, 4
+
+    @you.saw!(move: 6, cleared: 4)
+    assert_equal [ 5 ], replay.tables_since_your_move.map { |past| past.move.number }
+  end
+
   test "with the last trick hidden, the hand result doesn't show the final trick" do
     @game.update!(hide_last_trick: true)
     play(32)
