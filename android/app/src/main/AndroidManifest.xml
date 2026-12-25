@@ -37,6 +37,7 @@
                 <data android:host="joffre.ca" />
                 <data android:host="joffre.dupuis.io" />
                 <data android:pathPrefix="/join/" />
+                <data android:pathPrefix="/games/" />
                 <data android:path="/sign-in" />
                 <data android:path="/email-change" />
                 <data android:pathPrefix="/passwords/" />

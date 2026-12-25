@@ -4,5 +4,10 @@
 <dict>
 	<key>aps-environment</key>
 	<string>production</string>
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>applinks:joffre.ca</string>
+		<string>applinks:joffre.dupuis.io</string>
+	</array>
 </dict>
 </plist>

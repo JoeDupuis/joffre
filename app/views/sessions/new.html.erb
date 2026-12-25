@@ -14,6 +14,8 @@
     } do %>
   <h1><%= t("sessions.new.title") %></h1>
 
+  <%= render "application/real_browser", url: session[:return_to_after_authenticating] || new_session_url %>
+
   <% if remembered %>
     <button type="button" class="button -large" data-passkey-target="button" data-action="passkey#signIn"><%= t("passkey_sessions.button.submit") %></button>
   <% end %>
@@ -28,8 +30,6 @@
   <% else %>
     <%= render "sign_in_requests/form", autofocus: true %>
   <% end %>
-
-  <%= render "application/real_browser", url: session[:return_to_after_authenticating] || new_session_url %>
 
   <div class="link-list -small">
     <%= link_to t("sessions.new.use_password"), password_session_path %>

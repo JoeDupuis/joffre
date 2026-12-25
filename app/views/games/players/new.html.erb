@@ -11,6 +11,8 @@
     <h1><%= t(".title") %></h1>
   <% end %>
 
+  <%= render "application/real_browser", url: join_game_url(@game.game_code) if @game %>
+
   <% if @blocked.present? %>
     <p class="join-hint"><strong><%= t(".blocked_here", names: @blocked.map(&:name).to_sentence) %></strong></p>
   <% end %>

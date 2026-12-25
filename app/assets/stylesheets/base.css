@@ -94,6 +94,10 @@ a {
   & > .button[hidden] {
     display: none;
   }
+
+  & > .open-app {
+    margin-bottom: var(--space-lg);
+  }
 }
 
 .dashboard {
