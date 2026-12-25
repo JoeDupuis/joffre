@@ -52,6 +52,16 @@ class FrontPageTest < ApplicationSystemTestCase
     assert_no_selector ".gift-wrap", visible: :all
   end
 
+  test "once open, the cards move without the page's help until someone does something" do
+    open_front_page
+    assert_selector ".hero.-rested"
+    assert_eventually { movers_animating == 4 }
+
+    fill_in "email_address", with: "a"
+    assert_eventually { movers_animating.zero? }
+    assert cards_home?
+  end
+
   test "the sign spills the deck" do
     open_front_page
 
@@ -156,6 +166,10 @@ class FrontPageTest < ApplicationSystemTestCase
           return Math.abs(card.left - home.left) < 15 && Math.abs(card.top - home.top) < 30
         })
       JS
+    end
+
+    def movers_animating
+      evaluate_script("[...document.querySelectorAll('.hero .mover')].filter((mover) => mover.getAnimations().length).length")
     end
 
     def card(suit)
