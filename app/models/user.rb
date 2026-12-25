@@ -66,6 +66,10 @@ class User < ApplicationRecord
     SecureRandom.base58(40).tap { |key| update!(error_key_digest: Digest::SHA256.hexdigest(key)) }
   end
 
+  def devices
+    [ *sessions, *passkeys, *push_subscriptions ].sort_by(&:updated_at).reverse.filter_map { |sign_in| Passkey.device_name(sign_in.user_agent) }.uniq
+  end
+
   def suspended?
     suspended_at.present?
   end
