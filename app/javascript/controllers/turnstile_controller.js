@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
-import { introOver } from "hero/intro"
+import { cardsLeftAlone, formUsed } from "hero/intro"
 
 const SCRIPT = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
 const FULL_WIDTH = 300
@@ -39,7 +39,7 @@ export default class extends Controller {
     this.form.addEventListener("submit", this.hold, { capture: true })
     this.form.addEventListener("turbo:submit-end", this.sent)
     this.reset()
-    await introOver(this.form, signal)
+    await Promise.race([formUsed(this.form, signal), cardsLeftAlone(signal)])
     if (!signal.aborted && !this.attempt) this.start()
   }
 
@@ -89,7 +89,8 @@ export default class extends Controller {
         callback: (token) => this.passed(token),
         "before-interactive-callback": () => this.interact(true),
         "after-interactive-callback": () => this.interact(false),
-        "expired-callback": () => { this.token = null },
+        "refresh-expired": "never",
+        "expired-callback": () => this.expired(),
         "error-callback": (code) => {
           this.fail(code)
           return true
@@ -115,6 +116,14 @@ export default class extends Controller {
     this.sending = held
     this.refresh()
     if (held) this.form.requestSubmit(this.submitter)
+  }
+
+  async expired() {
+    this.token = null
+    this.attempt = null
+    const { signal } = this.life
+    await formUsed(this.form, signal)
+    if (!signal.aborted && !this.attempt) this.start()
   }
 
   fail(reason) {
