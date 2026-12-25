@@ -13,6 +13,10 @@
       <%= t("games.menu.back") %>
     <% end %>
     <p class="seat-kept"><%= t("games.menu.seat_kept") %></p>
+    <%= link_to new_problem_path(game_id: table.game.id), class: "overlay-button -feedback" do %>
+      <%= render "problems/icon" %>
+      <%= t("problems.new.title") %>
+    <% end %>
 
     <h3 class="section-title"><%= t("settings.show.title") %></h3>
     <%= render "locales/switcher" %>
@@ -23,8 +27,6 @@
       <%= avatar(Current.user) %>
       <span><%= t(Current.user.photo_key ? "photos.picker.change" : "photos.picker.add") %></span>
     <% end %>
-
-    <%= link_to t("problems.new.title"), new_problem_path(game_id: table.game.id), class: "overlay-button -ghost" %>
 
     <% people = table.seats.map(&:player).reject { |player| player.user.bot? } %>
     <% if people.any? %>

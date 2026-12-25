@@ -1,9 +1,20 @@
+.feedback-icon {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .feedback-corner {
   position: fixed;
-  left: 16px;
-  bottom: 16px;
+  right: calc(16px + var(--side));
+  bottom: calc(16px + env(safe-area-inset-bottom));
   z-index: var(--z-base);
-  display: none;
+  display: inline-flex;
   align-items: center;
   gap: 8px;
   min-height: 48px;
@@ -29,19 +40,16 @@
     box-shadow: 0 0 0 3px var(--cream);
   }
 
-  & > svg {
-    flex: none;
-    width: 26px;
-    height: 26px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+  @media (max-width: 999.98px), (max-height: 499.98px) {
+    .table-app ~ & {
+      display: none;
+    }
   }
 
   @media (min-width: 1000px) and (min-height: 500px) {
-    display: inline-flex;
+    body:has(.chat:not([hidden])) > & {
+      right: 370px;
+    }
   }
 
   .table-app:has(.overlay:not([hidden], .-game-over)) ~ & {
@@ -81,10 +89,17 @@
   }
 }
 
-@media (min-width: 1000px) and (min-height: 500px) {
-  body:has(> .feedback-corner):not(:has(> .table-app)) {
-    padding-bottom: 80px;
-  }
+body:has(> .feedback-corner):not(:has(> .table-app)) {
+  padding-bottom: calc(80px + env(safe-area-inset-bottom));
+}
+
+.overlay-button.-feedback {
+  gap: 8px;
+  margin-bottom: 20px;
+  font-weight: 700;
+  color: var(--cream);
+  background: var(--sash);
+  border-color: var(--ink);
 }
 
 html[data-transition] .feedback-corner {
