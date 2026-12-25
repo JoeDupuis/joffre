@@ -49,6 +49,17 @@ class AppAlertsTest < ApplicationSystemTestCase
     end
   end
 
+  test "alerts allowed while Joffre stays on screen turn on by themselves" do
+    with_vapid_keys do
+      open_settings_in_app(permission: "denied")
+      assert_text "Your phone is blocking alerts from Joffre."
+
+      execute_script "window.answers.enable = #{{ permission: "granted", subscription: SUBSCRIPTION }.to_json}; window.answers.state = { permission: 'granted', subscription: null }"
+      assert_text "On for this device"
+      assert_equal [ SUBSCRIPTION[:endpoint] ], @user.push_subscriptions.reload.pluck(:endpoint)
+    end
+  end
+
   test "alerts turned off in Joffre stay off" do
     with_vapid_keys do
       open_settings_in_app(permission: "granted", subscription: SUBSCRIPTION)
@@ -116,7 +127,7 @@ class AppAlertsTest < ApplicationSystemTestCase
       execute_script "window.fetch = async () => ({ ok: false }); window.answers.disable = null"
       click_on "Turn off"
       assert_text "On for this device"
-      assert_equal "on", evaluate_script("localStorage.getItem('joffre-turn-alerts')")
+      wait_until { evaluate_script("localStorage.getItem('joffre-turn-alerts')") == "on" }
       assert_equal 1, @user.push_subscriptions.reload.size
     end
   end
@@ -200,9 +211,13 @@ class AppAlertsTest < ApplicationSystemTestCase
   private
 
   def wait_for_enable
+    wait_until { enables == 1 }
+  end
+
+  def wait_until
     deadline = Time.current + 5
-    sleep 0.05 until enables == 1 || Time.current > deadline
-    assert_equal 1, enables
+    sleep 0.05 until yield || Time.current > deadline
+    assert yield
   end
 
   def enables
@@ -234,6 +249,7 @@ class AppAlertsTest < ApplicationSystemTestCase
         if (message.action === "enable") localStorage.setItem("enables", Number(localStorage.getItem("enables")) + 1)
         window.questions.push(message)
         const data = JSON.stringify({ id: message.id, ...window.answers[message.action] })
+        if (message.action === "enable" && window.answers.enable?.subscription) window.answers.state = window.answers.enable
         const answer = () => window.joffreApp.dispatchEvent(new MessageEvent("message", { data }))
         window.hold && message.action === "enable" ? window.held.push(answer) : setTimeout(answer)
       }

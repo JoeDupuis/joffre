@@ -1,12 +1,17 @@
 import { Controller } from "@hotwired/stimulus"
-import { change, check, inApp, openSettings, turnOff, turnOn } from "turn_alerts"
+import { allowed, change, check, inApp, openSettings, startOn, turnOff, turnOn } from "turn_alerts"
 
 export default class extends Controller {
   static targets = ["state"]
+  static values = { wait: { type: Number, default: 1500 } }
 
   connect() {
     this.latest = 0
     this.refresh()
+  }
+
+  disconnect() {
+    clearTimeout(this.watching)
   }
 
   async refresh() {
@@ -40,5 +45,21 @@ export default class extends Controller {
     this.stateTargets.forEach((element) => {
       element.hidden = element.dataset.state !== state
     })
+    clearTimeout(this.watching)
+    if (inApp() && [ "blocked", "denied" ].includes(state)) this.watch()
+  }
+
+  watch() {
+    this.watching = setTimeout(() => this.lookAgain(), this.waitValue)
+  }
+
+  async lookAgain() {
+    const turn = this.latest
+    const unblocked = !document.hidden && await allowed().catch(() => false)
+    if (turn !== this.latest || !this.element.isConnected) return
+    if (!unblocked) return this.watch()
+
+    await startOn()
+    this.refresh()
   }
 }
