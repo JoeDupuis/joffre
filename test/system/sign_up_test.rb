@@ -199,7 +199,34 @@ class SignUpTest < ApplicationSystemTestCase
     end
   end
 
+  test "the iPhone app gets a link and a code once it can open links" do
+    in_iphone_app("window.joffreAlerts = { openSettings() {} }") do
+      perform_enqueued_jobs { ask_for_user_one }
+      assert_text "Tap the button in it, or type its code here."
+      assert_match(/token=/, ActionMailer::Base.deliveries.last.text_part.decoded)
+      type_emailed_code
+      assert_text "Welcome to Joffre"
+    end
+  end
+
+  test "an older iPhone app gets only a code" do
+    in_iphone_app("window.joffreAlerts = {}") do
+      perform_enqueued_jobs { ask_for_user_one }
+      assert_text "Type the code from it here."
+      assert_no_match(/token=/, ActionMailer::Base.deliveries.last.text_part.decoded)
+    end
+  end
+
   private
+
+  def in_iphone_app(alerts)
+    browser = page.driver.browser
+    source = "window.webkit = { messageHandlers: { joffreApp: { postMessage() {} } } }; #{alerts}"
+    script = browser.execute_cdp("Page.addScriptToEvaluateOnNewDocument", source:)
+    yield
+  ensure
+    browser.execute_cdp("Page.removeScriptToEvaluateOnNewDocument", identifier: script["identifier"]) if script
+  end
 
   def in_android_app
     browser = page.driver.browser

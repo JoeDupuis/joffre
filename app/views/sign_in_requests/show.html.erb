@@ -2,8 +2,8 @@
   <h1><%= t(".title") %></h1>
 
   <%= form_with url: sign_in_request_path, method: :patch do |form| %>
-    <p class="note -first"><%= t(session[:sign_in_by_link] ? ".link_sent_html" : ".sent_html", email: tag.strong(@link.email_address)) %></p>
-    <% if session[:sign_in_by_link] %>
+    <p class="note -first"><%= t(".#{session[:sign_in_email] || "code"}_sent_html", email: tag.strong(@link.email_address)) %></p>
+    <% if session[:sign_in_email] == "link" %>
       <p class="note"><%= t(".opened_elsewhere") %></p>
     <% end %>
     <div class="form-field">
