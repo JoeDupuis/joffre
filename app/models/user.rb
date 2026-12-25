@@ -6,6 +6,7 @@ class User < ApplicationRecord
   has_many :passkeys, dependent: :destroy
   has_one :photo, dependent: :destroy
   has_one :sign_in_link, dependent: :destroy
+  has_one :android_tester, dependent: :destroy
   has_many :push_subscriptions, dependent: :destroy
   has_many :players, dependent: :destroy
   has_many :games, through: :players

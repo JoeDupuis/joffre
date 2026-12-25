@@ -556,6 +556,58 @@ en:
       join_game: "Join Game"
       public_game: "Public Game"
       friends: "Friends"
+  android_tests:
+    change: "Change the address"
+    get: "Get the app"
+    full: "All the places in the app test are taken for now."
+    create:
+      success: "Your address is saved."
+    card:
+      invitation:
+        title: "Try the Android app"
+        text_html: "Joffre is now an app. Help us test it before it comes out."
+        "yes": "I’d like to try it"
+        "no": "No thanks"
+      waiting:
+        title: "You’re on the list!"
+        text_html: "Within a day or so, you’ll get the link to the app at %{email}."
+      ready:
+        title: "Your app is ready"
+        text_html: "Install it with the account %{email}."
+    new:
+      title: "The Android app"
+      question: "Which Google account do you use on your phone?"
+      why: "The app is still being tested. Google only gives it to the addresses on our list."
+      email: "Your Google account email"
+      help: "Not sure? Open the Play Store and tap your picture at the top: the address is there."
+      submit: "Sign me up"
+      save: "Save"
+      use: "We give this address to Google to open the app to you, and we send you the link there."
+  android_testers:
+    index:
+      title: "Android app"
+      intro: "Places taken: %{count} of %{limit}. First add the address to the list “Joffre testers” in Play Console, then press the button: the welcome email leaves right away."
+      name: "Name"
+      email: "Google email"
+      asked: "Asked"
+      added: "Added"
+      opened: "Opened the app"
+      mark_added: "Added, send the email"
+      send_again: "Send the email again"
+      empty: "Nobody has asked yet."
+    update:
+      success: "The welcome email is on its way."
+      failure: "Nothing was sent: this address changed in the meantime."
+  android_tester_mailer:
+    welcome:
+      subject: "Your Joffre app is ready"
+      hello: "Hello %{name}!"
+      intro: "Welcome! You’re one of the first to try the Joffre app for Android."
+      on_phone: "Open this email on your phone, then:"
+      accept: "Tap the button and accept Google’s invitation."
+      install: "Install Joffre from the Play Store."
+      sign_in: "Sign in as usual. Your games are waiting for you."
+      unavailable_html: "Google says the app isn’t available? Your phone is probably using another account than %{email}."
   photos:
     create:
       success: "Your photo is saved."

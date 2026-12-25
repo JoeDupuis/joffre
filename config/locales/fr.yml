@@ -552,6 +552,58 @@ fr:
       join_game: "Rejoindre une partie"
       public_game: "Partie publique"
       friends: "Amis"
+  android_tests:
+    change: "Changer l’adresse"
+    get: "Obtenir l’application"
+    full: "Toutes les places pour tester l’application sont prises pour l’instant."
+    create:
+      success: "Votre adresse est enregistrée."
+    card:
+      invitation:
+        title: "Essayez l’application Android"
+        text_html: "Joffre a maintenant une application. Aidez-nous à la tester avant sa sortie."
+        "yes": "Je veux l’essayer"
+        "no": "Non merci"
+      waiting:
+        title: "Vous êtes sur la liste!"
+        text_html: "D’ici un jour environ, vous recevrez le lien de l’application à %{email}."
+      ready:
+        title: "Votre application est prête"
+        text_html: "Installez-la avec le compte %{email}."
+    new:
+      title: "L’application Android"
+      question: "Quel compte Google utilisez-vous sur votre téléphone?"
+      why: "L’application est encore en test. Google la donne seulement aux adresses inscrites sur notre liste."
+      email: "Courriel de votre compte Google"
+      help: "Pas certain? Ouvrez le Play Store et touchez votre photo en haut : l’adresse est là."
+      submit: "M’inscrire"
+      save: "Enregistrer"
+      use: "Nous donnons cette adresse à Google pour vous ouvrir l’application, et nous vous y envoyons le lien."
+  android_testers:
+    index:
+      title: "Application Android"
+      intro: "Places prises : %{count} sur %{limit}. Ajoutez d’abord l’adresse à la liste « Joffre testers » dans Play Console, puis touchez le bouton : le courriel de bienvenue part tout de suite."
+      name: "Nom"
+      email: "Courriel Google"
+      asked: "Demandé"
+      added: "Ajouté"
+      opened: "Application ouverte"
+      mark_added: "Ajouté, envoyer le courriel"
+      send_again: "Renvoyer le courriel"
+      empty: "Personne n’a encore demandé."
+    update:
+      success: "Le courriel de bienvenue est parti."
+      failure: "Rien n’a été envoyé : cette adresse a changé entre-temps."
+  android_tester_mailer:
+    welcome:
+      subject: "Votre application Joffre est prête"
+      hello: "Bonjour %{name}!"
+      intro: "Bienvenue parmi les premiers à essayer l’application Joffre pour Android."
+      on_phone: "Ouvrez ce courriel sur votre téléphone, puis :"
+      accept: "Touchez le bouton et acceptez l’invitation de Google."
+      install: "Installez Joffre à partir du Play Store."
+      sign_in: "Connectez-vous comme d’habitude. Vos parties vous attendent."
+      unavailable_html: "Google dit que l’application n’est pas offerte? Votre téléphone utilise sûrement un autre compte que %{email}."
   photos:
     create:
       success: "Votre photo est enregistrée."

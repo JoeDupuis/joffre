@@ -32,6 +32,7 @@
     <!--email_off-->
     <%= render "games/calls/bar" if Current.user %>
     <%= render "push_subscriptions/start" if Current.user && PushSubscription.enabled? %>
+    <%= tag.div hidden: true, data: { controller: "android-visit", android_visit_url_value: android_visit_path } if Current.user && awaiting_android_app? %>
     <%= render "application/masthead" unless content_for?(:immersive) || content_for?(:hero) %>
     <%= yield :hero %>
     <div id="flash-messages" data-controller="flash">
