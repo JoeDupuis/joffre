@@ -7,6 +7,7 @@ final class MainViewController: UIViewController {
 
     private lazy var page = makePage()
     private let topStrip = UIView()
+    private let wall = UIView(frame: CGRect(x: 0, y: -1000, width: 0, height: 1000))
     private let tabs = UITabBar()
     private let cover = CoverView()
     private lazy var offline = OfflineView { [weak self] in self?.retry() }
@@ -18,7 +19,7 @@ final class MainViewController: UIViewController {
     private var crashes = 0
     private var openedAt = Date.distantPast
 
-    override var preferredStatusBarStyle: UIStatusBarStyle { .darkContent }
+    override var preferredStatusBarStyle: UIStatusBarStyle { topStrip.backgroundColor?.isLight == false ? .lightContent : .darkContent }
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -91,7 +92,6 @@ final class MainViewController: UIViewController {
         page.allowsBackForwardNavigationGestures = true
         page.allowsLinkPreview = false
 
-        let wall = UIView(frame: CGRect(x: 0, y: -1000, width: page.scrollView.bounds.width, height: 1000))
         wall.backgroundColor = .wall
         wall.autoresizingMask = .flexibleWidth
         page.scrollView.insertSubview(wall, at: 0)
@@ -142,7 +142,26 @@ final class MainViewController: UIViewController {
             tabs.selectedItem = tabs.items?[tab.rawValue]
         }
         page.allowsBackForwardNavigationGestures = !table
+        page.scrollView.bounces = !table
         moveTabs(shown: showTabs)
+    }
+
+    private func paint(wall wallColor: UIColor?, felt: UIColor?) {
+        let (wallColor, felt) = (wallColor ?? .wall, felt ?? .teal)
+        topStrip.backgroundColor = wallColor
+        wall.backgroundColor = wallColor
+        view.backgroundColor = felt
+        page.backgroundColor = felt
+        page.underPageBackgroundColor = felt
+        tabs.tintColor = felt
+        setNeedsStatusBarAppearanceUpdate()
+    }
+
+    private func speak(_ language: String) {
+        guard Words.speak(language) else { return }
+
+        zip(Tab.allCases, tabs.items ?? []).forEach { $1.title = $0.title }
+        offline.speak()
     }
 
     private func moveTabs(shown: Bool) {
@@ -195,6 +214,8 @@ extension MainViewController: WKScriptMessageHandler {
 
         pageReady = true
         if let current = page.url, ours(current) { address = current }
+        speak(screen["language"] as? String ?? "")
+        paint(wall: UIColor(hex: screen["wall"] as? String), felt: UIColor(hex: screen["felt"] as? String))
         uncover()
         showScreen(path: path, showTabs: screen["tabs"] as? Bool ?? false, table: screen["table"] as? Bool ?? false)
     }
@@ -261,11 +282,11 @@ extension MainViewController: WKUIDelegate {
     }
 
     func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo) async {
-        _ = await ask(message, choices: [(String(localized: "OK"), .default)])
+        _ = await ask(message, choices: [(Words.say("OK"), .default)])
     }
 
     func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo) async -> Bool {
-        await ask(message, choices: [(String(localized: "Cancel"), .cancel), (String(localized: "OK"), .default)]) == 1
+        await ask(message, choices: [(Words.say("Cancel"), .cancel), (Words.say("OK"), .default)]) == 1
     }
 
     private func ask(_ message: String, choices: [(title: String, style: UIAlertAction.Style)]) async -> Int {
