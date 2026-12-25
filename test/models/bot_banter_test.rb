@@ -35,7 +35,11 @@ class BotBanterTest < ActiveSupport::TestCase
     assert_not_includes @game.rematch!(users(:two)).users.map(&:name), Bot::ALL_IN
 
     @game.update!(rematch: nil)
-    @game.players.find { |player| player.user.name == Bot::ALL_IN }.update!(user: Bot.free_for(Game.new(public: true)))
+    Feature.named("all_in_bot").memberships.destroy_all
+    Bot.recast(@game)
+    assert_not_includes bots.map(&:name), Bot::ALL_IN
+
+    Feature.named("all_in_bot").add([ @me ])
     mine = Game.find(@game.id).rematch!(@me)
     assert_includes mine.users.map(&:name), Bot::ALL_IN
     assert_equal 4, mine.users.distinct.count
