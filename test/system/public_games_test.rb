@@ -10,19 +10,19 @@ class PublicGamesTest < ApplicationSystemTestCase
 
   test "strangers meet at a live table and start with bots" do
     as(@ana) do
-      within("#way-in-quick") { click_on "Open a table" }
+      within("#way-in") { click_on "Open a table" }
       assert_text "You're the first one here"
     end
 
     as(@bo) do
-      within("#way-in-quick") do
+      within("#way-in") do
         assert_text "1 person is waiting"
         click_on "Sit down"
       end
       assert_selector ".seat-row .name", text: "Ana"
     end
 
-    as(@cy) { within("#way-in-quick") { assert_text "2 people are waiting" } }
+    as(@cy) { within("#way-in") { assert_text "2 people are waiting" } }
 
     as(@ana) do
       assert_selector ".seat-row .name", text: "Bo"
@@ -40,7 +40,7 @@ class PublicGamesTest < ApplicationSystemTestCase
     as(@ana) { assert_selector ".seat .name", text: "Bo" }
 
     as(@cy) do
-      within("#way-in-quick") do
+      within("#way-in") do
         assert_text "you can take a bot's seat"
         click_on "Sit down"
       end
@@ -56,10 +56,10 @@ class PublicGamesTest < ApplicationSystemTestCase
 
   test "the chat works after coming back to a waiting table" do
     as(@ana) do
-      within("#way-in-quick") { click_on "Open a table" }
+      within("#way-in") { click_on "Open a table" }
       assert_text "You're the first one here"
     end
-    as(@bo) { within("#way-in-quick") { click_on "Sit down" } }
+    as(@bo) { within("#way-in") { click_on "Sit down" } }
 
     as(@ana) do
       assert_selector ".seat-row .name", text: "Bo"
@@ -80,9 +80,9 @@ class PublicGamesTest < ApplicationSystemTestCase
   end
 
   test "someone who would rather wait ends up at their own table" do
-    as(@ana) { within("#way-in-slow") { click_on "Open a table" } }
+    as(@ana) { within("#way-in") { click_on "Open a table" } }
     as(@bo) do
-      within("#way-in-slow") { click_on "Sit down" }
+      within("#way-in") { click_on "Sit down" }
       assert_selector ".seat-row .name", text: "Ana"
     end
     as(@ana) do
@@ -100,10 +100,10 @@ class PublicGamesTest < ApplicationSystemTestCase
   end
 
   test "someone moved to a fuller table follows along and still counts as there" do
-    quick = Matchmaking.new("quick")
+    quick = Matchmaking.new
     full = [ @ana, @bo, users(:one), users(:two) ].map { |user| quick.seat!(user) }.last
     as(@cy) do
-      within("#way-in-quick") { click_on "Open a table" }
+      within("#way-in") { click_on "Open a table" }
       assert_text "You're the first one here"
       quick.give_up_seat!(full, users(:one))
 
@@ -130,6 +130,6 @@ class PublicGamesTest < ApplicationSystemTestCase
     click_on "Sign in"
     assert_text "Welcome to Joffre"
     click_on "Public Game"
-    assert_selector ".way-in", count: 2
+    assert_selector ".way-in", count: 1
   end
 end

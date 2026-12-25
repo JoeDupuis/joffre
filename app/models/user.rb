@@ -90,8 +90,8 @@ class User < ApplicationRecord
     (friends + inverse_friends).uniq.reject(&:suspended?)
   end
 
-  def public_game(pace)
-    games.for_everyone.where(turn_limit: pace, status: [ :pending, :bidding, :playing ]).order("players.id").last
+  def public_game
+    games.for_everyone.where(status: [ :pending, :bidding, :playing ]).order("players.id").last
   end
 
   def received_friend_requests

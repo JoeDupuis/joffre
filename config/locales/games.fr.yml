@@ -34,13 +34,7 @@ fr:
         all_in: "ALL IN!"
         hurry: "DÉPÊCHE!"
     public:
-      quick:
-        name: "Partie en simultané"
-        title: "Jouer en simultané"
-      slow:
-        name: "Partie à votre rythme"
-        title: "Jouer à mon rythme"
-      ways_in: "Partie publique"
+      name: "Partie publique"
       anyone: "Jouez avec d’autres joueurs de Joffre, même sans les connaître."
       back: "Retour à l’accueil"
       rules: "Les règles habituelles : la première équipe à %{score} gagne, les mises commencent à %{bid}."
@@ -63,8 +57,7 @@ fr:
         no_answer: "Pas de réponse"
         agreed: "D’accord"
         alone: "Personne d’autre pour l’instant"
-        alone_quick: "Commencez tout de suite avec des bots, ou attendez. Les gens qui arrivent peuvent prendre la place d’un bot."
-        alone_slow: "Commencez tout de suite avec des bots, ou attendez. Vous pouvez fermer Joffre et revenir plus tard."
+        alone_hint: "Commencez tout de suite avec des bots, ou attendez. Les gens qui arrivent peuvent prendre la place d’un bot."
         together: "On attend d’autres joueurs"
         together_hint: "Pas envie d’attendre? Proposez aux autres de commencer avec des bots."
         start_with_bots: "Commencer avec des bots"
@@ -73,11 +66,10 @@ fr:
         you_asked: "Vous proposez de commencer avec des bots"
         you_agreed: "Vous avez dit oui"
         waiting_for: "On attend %{names}."
-        no_answer_quick: "Si quelqu’un ne répond pas à temps, un bot joue à sa place jusqu’à son retour."
-        no_answer_slow: "Sans réponse, la partie commence quand même."
+        no_answer_yet: "Si quelqu’un ne répond pas à temps, un bot joue à sa place jusqu’à son retour."
         asks: "%{name} veut commencer maintenant avec des bots"
         asks_hint: "Des bots prennent les places libres en attendant du monde."
-        asks_quick: "Sans réponse, la partie commence et un bot joue pour vous."
+        asks_no_answer: "Sans réponse, la partie commence et un bot joue pour vous."
         go: "On commence"
         wait: "J’aime mieux attendre"
     bot_proposals:

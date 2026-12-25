@@ -1,16 +1,9 @@
-<% usual = Game.new %>
 <% content_for :level, "2" %>
 <% turbo_refreshes_with method: :morph, scroll: :preserve %>
 <%= turbo_stream_from :public_tables, data: { controller: "live-refresh" } %>
 <div class="container ways-in">
-  <h1><%= t("games.public.ways_in") %></h1>
+  <h1><%= t("games.public.name") %></h1>
   <p class="hint"><%= t("games.public.anyone") %></p>
-  <p class="rules"><%= t("games.public.rules", score: usual.max_score, bid: usual.minimum_bid) %></p>
-  <div class="choices">
-    <% Matchmaking.all.each do |matchmaking| %>
-      <%= render "games/public/way_in", matchmaking: %>
-    <% end %>
-  </div>
-
+  <%= render "games/public/way_in", matchmaking: Matchmaking.new %>
   <%= link_to t("games.public.back"), root_path, class: "button -secondary" %>
 </div>

@@ -4,6 +4,6 @@ class TidyPublicTablesJob < ApplicationJob
   queue_as :default
 
   def perform
-    Matchmaking.all.each(&:tidy!)
+    Matchmaking.new.tidy!
   end
 end
