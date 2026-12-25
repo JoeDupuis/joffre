@@ -363,21 +363,22 @@ export default class extends Controller {
     const trick = this.uncollectedTrick
     if (!trick) return
 
-    this.slideToScore(trick)
+    this.slideToWinner(trick)
     play("sweep")
     this.keepCleared(this.shown)
     this.markCollected()
   }
 
-  slideToScore(trick) {
+  slideToWinner(trick) {
     const stage = this.element.querySelector(".stage")
     const score = stage.querySelector(`.score-pill .team.-${trick.dataset.takenBy}`)
+    const winner = stage.querySelector(`.seat[data-player="${trick.dataset.winner}"] .avatar`)
     if (!score || document.hidden || this.calm) return
 
     const middle = (element) => this.middleOf(element.getBoundingClientRect())
     const cards = Array.from(trick.querySelectorAll(":scope > .slot .playing-card"))
     const pile = middle(trick)
-    const goal = middle(score)
+    const goal = middle(winner || stage.querySelector(".handbar"))
     const layer = document.createElement("div")
     layer.className = "collected-cards"
     layer.ariaHidden = "true"
@@ -406,7 +407,9 @@ export default class extends Controller {
     })
 
     Promise.allSettled(slides).then(() => layer.remove())
-    score.animate([ { scale: 1 }, { scale: 1.16 }, { scale: 1 } ], { duration: 260, delay: this.collectTime * 0.86, easing: "ease-out" })
+    for (const element of [score, winner].filter(Boolean)) {
+      element.animate([ { scale: 1 }, { scale: 1.16 }, { scale: 1 } ], { duration: 260, delay: this.collectTime * 0.86, easing: "ease-out" })
+    }
   }
 
   get collectTime() {

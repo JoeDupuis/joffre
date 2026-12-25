@@ -8,6 +8,31 @@ class CollectTrickTest < ApplicationSystemTestCase
     }))).observe(document.querySelector(".stage"), { childList: true })
   JS
 
+  WATCH_LANDING = <<~JS
+    const middle = (element) => {
+      const box = element.getBoundingClientRect()
+      return [ box.left + box.width / 2, box.top + box.height / 2 ]
+    }
+    const animate = Element.prototype.animate
+    Element.prototype.animate = function (...args) {
+      const animation = animate.apply(this, args)
+      if (this.closest(".collected-cards")) {
+        const { currentTime } = animation
+        animation.currentTime = animation.effect.getComputedTiming().duration * 0.94
+        window.landed = middle(this)
+        animation.currentTime = currentTime
+      }
+      return animation
+    }
+    window.landing = (places) => places.filter((place) => document.querySelector(place)).sort((a, b) => {
+      const [ first, second ] = [ a, b ].map((place) => {
+        const [ x, y ] = middle(document.querySelector(place))
+        return Math.hypot(x - window.landed[0], y - window.landed[1])
+      })
+      return first - second
+    })[0]
+  JS
+
   setup do
     @pace = Rails.configuration.x.table_pace
     Rails.configuration.x.table_pace = 1
@@ -16,7 +41,7 @@ class CollectTrickTest < ApplicationSystemTestCase
 
   teardown { Rails.configuration.x.table_pace = @pace }
 
-  test "tapping a trick you won slides it into your score and it stays there" do
+  test "tapping a trick you won slides it toward you and it stays there" do
     play(4)
     open_table_as(winner)
     assert_selector ".trick > .slot.-filled", count: 4
@@ -42,7 +67,7 @@ class CollectTrickTest < ApplicationSystemTestCase
     assert_no_selector ".replay-bar"
   end
 
-  test "with the presents look a trick is tied with a bow on its way to the score" do
+  test "with the presents look a trick is tied with a bow on its way to the winner" do
     Feature.named("christmas_presents").switch(true)
     play(4)
     open_table_as(winner)
@@ -89,6 +114,20 @@ class CollectTrickTest < ApplicationSystemTestCase
     play(1)
     assert_selector ".trick > .slot.-filled", count: 1
     assert_equal [ 4 ], evaluate_script("window.slides")
+  end
+
+  test "a trick slides toward the player who won it" do
+    play(4)
+    @game.players.each do |player|
+      using_session("player #{player.id}") do
+        open_table_as(player)
+        execute_script WATCH_LANDING
+        assert_no_selector ".trick > .slot.-filled"
+
+        goal = player == winner ? ".handbar" : ".seat[data-player='#{winner.id}'] .avatar"
+        assert_equal goal, evaluate_script("window.landing(#{[ ".handbar", *@game.players.map { |other| ".seat[data-player='#{other.id}'] .avatar" } ].to_json})")
+      end
+    end
   end
 
   test "a trick leaves by itself without a connection" do
