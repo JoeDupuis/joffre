@@ -4,7 +4,7 @@ module Bot
   NAMES = STYLES.keys.freeze
 
   def self.level_of(player)
-    Level[Rails.configuration.x.bot_level || Style[style_of(player)].level]
+    Level[Rails.configuration.x.bot_level.presence || Style[style_of(player)].level]
   end
 
   def self.free_for(game)

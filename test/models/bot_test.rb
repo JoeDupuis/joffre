@@ -246,8 +246,10 @@ class BotTest < ActiveSupport::TestCase
     bots = @game.players.select { |player| player.user.bot? }
     assert_equal [ :easy ], bots.map { |bot| Bot.level_of(bot).name }.uniq
 
-    Rails.configuration.x.bot_level = nil
-    bots.each { |bot| assert_equal Bot::Style[Bot.style_of(bot)].level, Bot.level_of(bot).name }
+    [ nil, Rails.configuration.x.never_set ].each do |unset|
+      Rails.configuration.x.bot_level = unset
+      bots.each { |bot| assert_equal Bot::Style[Bot.style_of(bot)].level, Bot.level_of(bot).name }
+    end
     assert_equal 4, Bot::STYLES.values.map { |style| Bot::Style[style].level }.uniq.size
   ensure
     Rails.configuration.x.bot_level = :easy
