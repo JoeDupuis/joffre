@@ -16,6 +16,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.provider.MediaStore
+import android.provider.Settings
 import android.view.HapticFeedbackConstants
 import android.view.View
 import android.webkit.CookieManager
@@ -304,6 +305,7 @@ class MainActivity : AppCompatActivity() {
                 showScreen(message.getString("path"), message.getBoolean("tabs"), message.getBoolean("table"))
             }
             "share" -> share(message.optString("title"), listOf(message.optString("text"), message.optString("url")).filter(String::isNotBlank).joinToString("\n"))
+            "alert settings" -> openAlertSettings()
             "seen" -> Alerts.clear(this, message.getString("tag"))
             "alerts" -> answerAlerts(message.getString("action"), message.getString("key")) { permission, subscription ->
                 reply.postMessage(
@@ -347,7 +349,15 @@ class MainActivity : AppCompatActivity() {
         if (!asking) askForAlerts.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 
-    private fun alertsAllowed() = NotificationManagerCompat.from(this).areNotificationsEnabled()
+    private fun openAlertSettings() {
+        try {
+            startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+        } catch (_: ActivityNotFoundException) {
+            startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:$packageName".toUri()))
+        }
+    }
+
+    private fun alertsAllowed() = NotificationManagerCompat.from(this).areNotificationsEnabled() && !Alerts.silenced(this)
 
     private fun alertsPermission() = if (alertsAllowed()) "granted" else "default"
 

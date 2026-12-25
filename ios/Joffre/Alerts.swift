@@ -110,6 +110,10 @@ extension Alerts: WKScriptMessageHandlerWithReply {
             if let tag = request["tag"] as? String { await clear(tag) }
             return (nil, nil)
         }
+        if action == "settings" {
+            if let settings = URL(string: UIApplication.openNotificationSettingsURLString) { await UIApplication.shared.open(settings) }
+            return (nil, nil)
+        }
         return (await answer(action), nil)
     }
 }

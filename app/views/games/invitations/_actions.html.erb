@@ -1,2 +1,2 @@
-<%= button_to t("games.invitations.join"), game_invitation_path(invitation.game, invitation), method: :patch, class: "link-button" %>
+<%= button_to t("games.invitations.join"), game_invitation_path(invitation.game, invitation), method: :patch, class: "link-button", form: { data: { starts_playing: true } } %>
 <%= button_to t("games.invitations.decline"), game_invitation_path(invitation.game, invitation), method: :delete, class: "link-button -small" %>

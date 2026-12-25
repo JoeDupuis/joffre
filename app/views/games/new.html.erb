@@ -2,7 +2,7 @@
 <div class="container -narrow">
   <h1><%= t(".title") %></h1>
 
-  <%= form_with model: @game, data: { controller: "call-start", action: "turbo:submit-end->call-start#created" } do |form| %>
+  <%= form_with model: @game, data: { starts_playing: true, controller: "call-start", action: "turbo:submit-end->call-start#created" } do |form| %>
     <%= form_errors(@game) %>
 
     <div class="form-field">
