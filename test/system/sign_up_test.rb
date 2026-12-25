@@ -160,6 +160,38 @@ class SignUpTest < ApplicationSystemTestCase
     end
   end
 
+  test "the bot check stays out of the way while someone plays with the cards" do
+    with_turnstile do
+      with_early_turnstile do
+        visit new_session_path
+        assert_selector ".hero.-rested", wait: 12
+        execute_script("document.querySelector('.slot[data-suit=red] .mover').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 9, button: 1 }))")
+        sleep 4
+        assert_empty rendered
+
+        fill_in "email_address", with: "n"
+        wait_for_renders 1
+      end
+    end
+  end
+
+  test "an expired bot check is only renewed for someone signing in" do
+    with_turnstile do |tokens|
+      open_sign_in
+      answer "old"
+      page.execute_script("window.turnstileOptions['expired-callback']()")
+      sleep 0.5
+      assert_equal 1, rendered.size
+
+      ask_for_link
+      assert_text "Checking that you're not a robot"
+      assert_equal 2, rendered.size
+      answer "new"
+      assert_text "Check your email"
+      assert_equal [ "new" ], tokens
+    end
+  end
+
   test "the bot check fits a small phone" do
     with_turnstile do
       page.current_window.resize_to(500, 700)

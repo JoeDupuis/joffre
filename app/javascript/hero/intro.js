@@ -1,21 +1,36 @@
 const LONGEST = 12000
-const TOUCHES = ["input", "pointerdown"]
+const UNTOUCHED = 3000
+const FORM_USED = ["input", "pointerdown"]
 
 export function finishIntro(hero) {
   hero.classList.add("-rested")
   hero.dispatchEvent(new CustomEvent("hero:rested", { bubbles: true }))
 }
 
-export function introOver(form, signal) {
-  if (!document.querySelector(".hero:not(.-rested)")) return Promise.resolve()
+export function formUsed(form, signal) {
+  return new Promise((resolve) => {
+    FORM_USED.forEach((name) => form.addEventListener(name, resolve, { signal, once: true, capture: true, passive: true }))
+  })
+}
+
+export function cardsLeftAlone(signal) {
+  const hero = document.querySelector(".hero")
+  if (!hero) return Promise.resolve()
 
   return new Promise((resolve) => {
-    const timer = setTimeout(resolve, LONGEST)
-    const over = () => {
+    const rested = hero.classList.contains("-rested")
+    let timer = setTimeout(resolve, rested ? UNTOUCHED : LONGEST)
+    let played = false
+
+    hero.addEventListener("pointerdown", () => {
+      played = true
       clearTimeout(timer)
-      resolve()
-    }
-    document.addEventListener("hero:rested", over, { signal, once: true })
-    TOUCHES.forEach((name) => form.addEventListener(name, over, { signal, once: true, capture: true, passive: true }))
+    }, { signal, capture: true, passive: true })
+    hero.addEventListener("hero:rested", () => {
+      if (played) return
+
+      clearTimeout(timer)
+      timer = setTimeout(resolve, UNTOUCHED)
+    }, { signal, once: true })
   })
 }
