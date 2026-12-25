@@ -1,7 +1,7 @@
 <% cards = table.trick_cards_by_position %>
 <% last_trick = table.last_trick %>
 <% uncollected = table.uncollected_trick %>
-<%= tag.div class: [ "trick", ("-last" if last_trick) ], data: { taken_by: (table.teammate?(uncollected.winner) ? "us" : "them" if uncollected) } do %>
+<%= tag.div class: [ "trick", ("-last" if last_trick) ], data: { taken_by: (table.teammate?(uncollected.winner) ? "us" : "them" if uncollected), winner: uncollected&.winner&.id } do %>
   <% GameTable::TRICK_SLOTS.each do |position, compass| %>
     <% card = cards[position] %>
     <% winner = last_trick && card && card.player == last_trick.winner %>
