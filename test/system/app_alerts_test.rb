@@ -20,6 +20,7 @@ class AppAlertsTest < ApplicationSystemTestCase
       assert_equal [ SUBSCRIPTION[:endpoint] ], @user.push_subscriptions.reload.pluck(:endpoint)
       assert_equal PushSubscription.vapid.public_key, evaluate_script("window.questions.at(-1).key")
 
+      execute_script "window.answers.state = #{{ permission: "granted", subscription: SUBSCRIPTION }.to_json}"
       click_on "Turn off"
       assert_button "Notify me"
       assert_empty @user.push_subscriptions.reload
@@ -33,6 +34,42 @@ class AppAlertsTest < ApplicationSystemTestCase
       assert_text "On for this device"
       assert_equal [ SUBSCRIPTION[:endpoint] ], @user.push_subscriptions.reload.pluck(:endpoint)
     end
+  end
+
+  test "alerts blocked in the phone's settings stop the server from sending them" do
+    with_vapid_keys do
+      open_settings_in_app(permission: "granted", subscription: SUBSCRIPTION)
+      assert_text "On for this device"
+
+      execute_script "window.answers.state.permission = 'default'; window.dispatchEvent(new Event('joffre:alerts'))"
+      assert_button "Notify me"
+      assert_empty @user.push_subscriptions.reload
+    end
+  end
+
+  test "a new address from the push service reaches the server" do
+    with_vapid_keys do
+      open_settings_in_app(permission: "granted", subscription: SUBSCRIPTION)
+      assert_text "On for this device"
+
+      execute_script "window.answers.state.subscription.endpoint += '-moved'; window.dispatchEvent(new Event('joffre:alerts'))"
+      deadline = Time.current + 5
+      sleep 0.05 until @user.push_subscriptions.exists?(endpoint: "#{SUBSCRIPTION[:endpoint]}-moved") || Time.current > deadline
+      assert_equal [ "#{SUBSCRIPTION[:endpoint]}-moved" ], @user.push_subscriptions.reload.pluck(:endpoint)
+    end
+  end
+
+  test "opening a table clears its alerts from the phone" do
+    game = games(:playing_game)
+    game.players.update_all(seen_move: game.moves.maximum(:number) || 0)
+    @user = game.players.first.user
+    @user.update!(password: "password")
+    open_settings_in_app(permission: "default")
+
+    visit game_path(game)
+    assert_selector "#game-stream[connected]", visible: :all
+    find(".topbar .hand-number")
+    assert_equal [ "game-#{game.id}" ], evaluate_script("window.seen").uniq
   end
 
   test "says so when the phone blocks alerts or can't reach the push service" do
@@ -50,13 +87,15 @@ class AppAlertsTest < ApplicationSystemTestCase
   private
 
   def open_settings_in_app(permission:, subscription: nil, enabled: nil)
-    answers = { state: { permission:, subscription: }, enable: enabled, disable: { permission: "granted", subscription: SUBSCRIPTION } }
+    answers = { state: { permission:, subscription: }, enable: enabled, disable: { permission: "granted", subscription: nil } }
     app = <<~JS
       window.answers = #{answers.to_json}
       window.questions = []
+      window.seen = []
       window.joffreApp = new EventTarget()
       window.joffreApp.postMessage = (text) => {
         const message = JSON.parse(text)
+        if (message.kind === "seen") window.seen.push(message.tag)
         if (message.kind !== "alerts") return
         window.questions.push(message)
         const data = JSON.stringify({ id: message.id, ...window.answers[message.action] })

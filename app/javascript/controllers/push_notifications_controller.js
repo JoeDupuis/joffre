@@ -5,7 +5,13 @@ export default class extends Controller {
   static values = { publicKey: String, url: String }
 
   connect() {
+    this.appChanged = () => this.refresh()
+    window.addEventListener("joffre:alerts", this.appChanged)
     this.refresh()
+  }
+
+  disconnect() {
+    window.removeEventListener("joffre:alerts", this.appChanged)
   }
 
   get supported() {
@@ -65,12 +71,13 @@ export default class extends Controller {
       const { permission, subscription } = await this.app.ask(action, this.publicKeyValue)
       if (action === "enable") window.problems?.happened?.(`app notifications ${permission}`)
 
-      if (permission === "denied") {
-        this.show("denied")
+      if (permission !== "granted") {
+        if (subscription) await this.request("DELETE", { endpoint: subscription.endpoint })
+        this.show(permission === "denied" ? "denied" : "off")
       } else if (subscription) {
         this.show((await this.subscribe(subscription)) ? "on" : "failed")
       } else {
-        this.show(action === "enable" && permission === "granted" ? "failed" : "off")
+        this.show(action === "enable" ? "failed" : "off")
       }
     } catch (error) {
       console.error(error)
@@ -80,12 +87,14 @@ export default class extends Controller {
 
   async disableInApp() {
     try {
-      const { subscription } = await this.app.ask("disable", this.publicKeyValue)
-      if (subscription) await this.request("DELETE", { endpoint: subscription.endpoint })
+      const { subscription } = await this.app.ask("state", this.publicKeyValue)
+      const response = subscription && await this.request("DELETE", { endpoint: subscription.endpoint })
+      if (response && !response.ok) return
+
+      await this.app.ask("disable", this.publicKeyValue)
       this.show("off")
     } catch (error) {
       console.error(error)
-      this.show("failed")
     }
   }
 

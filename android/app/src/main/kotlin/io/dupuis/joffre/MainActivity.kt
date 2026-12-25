@@ -106,8 +106,9 @@ class MainActivity : AppCompatActivity() {
     }
     private var pendingAlerts: (() -> Unit)? = null
     private val askForAlerts = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
-        pendingAlerts?.invoke()
+        val answered = pendingAlerts
         pendingAlerts = null
+        answered?.invoke()
     }
     private val takePhoto = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         answerFiles(photo?.takeIf { result.resultCode == Activity.RESULT_OK }?.let { arrayOf(it) })
@@ -164,6 +165,7 @@ class MainActivity : AppCompatActivity() {
         address = savedInstanceState?.getString(ADDRESS)
             ?: intent.data?.takeIf { !reopened }?.let(::pageFor)
             ?: address
+        Alerts.moved = { page?.evaluateJavascript("window.dispatchEvent(new Event('joffre:alerts'))", null) }
         Alerts.renew(this)
         openPage()
     }
@@ -204,6 +206,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        if (isFinishing) Alerts.moved = null
         dropPage()
         super.onDestroy()
     }
@@ -301,6 +304,7 @@ class MainActivity : AppCompatActivity() {
                 showScreen(message.getString("path"), message.getBoolean("tabs"), message.getBoolean("table"))
             }
             "share" -> share(message.optString("title"), listOf(message.optString("text"), message.optString("url")).filter(String::isNotBlank).joinToString("\n"))
+            "seen" -> Alerts.clear(this, message.getString("tag"))
             "alerts" -> answerAlerts(message.getString("action"), message.getString("key")) { permission, subscription ->
                 reply.postMessage(
                     JSONObject()
@@ -315,30 +319,39 @@ class MainActivity : AppCompatActivity() {
 
     private fun answerAlerts(action: String, key: String, answer: (String, JSONObject?) -> Unit) {
         when (action) {
-            "enable" -> allowAlerts {
+            "enable" -> allowAlerts { blocked ->
                 if (alertsAllowed()) {
                     Alerts.enable(this, key) { answer("granted", it) }
                 } else {
-                    answer(if (canAskForAlerts()) "default" else "denied", null)
+                    answer(if (blocked) "denied" else "default", null)
                 }
             }
-            "disable" -> answer(alertsPermission(), Alerts.disable(this))
-            else -> answer(alertsPermission(), if (alertsAllowed()) Alerts.subscription(this) else null)
+            "disable" -> {
+                Alerts.disable(this)
+                answer(alertsPermission(), null)
+            }
+            else -> answer(alertsPermission(), Alerts.subscription(this))
         }
     }
 
-    private fun allowAlerts(then: () -> Unit) {
-        if (alertsAllowed() || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return then()
+    private fun allowAlerts(then: (Boolean) -> Unit) {
+        if (alertsAllowed() || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return then(true)
 
-        pendingAlerts = then
-        askForAlerts.launch(Manifest.permission.POST_NOTIFICATIONS)
+        val asking = pendingAlerts != null
+        val refusedBefore = canExplainAlerts()
+        val askedAt = SystemClock.elapsedRealtime()
+        pendingAlerts = {
+            val noPrompt = SystemClock.elapsedRealtime() - askedAt < PROMPT_TAKES
+            then(noPrompt || refusedBefore && !canExplainAlerts())
+        }
+        if (!asking) askForAlerts.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 
     private fun alertsAllowed() = NotificationManagerCompat.from(this).areNotificationsEnabled()
 
     private fun alertsPermission() = if (alertsAllowed()) "granted" else "default"
 
-    private fun canAskForAlerts() =
+    private fun canExplainAlerts() =
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)
 
     private fun showScreen(path: String, showTabs: Boolean, table: Boolean = false) {
@@ -534,6 +547,7 @@ class MainActivity : AppCompatActivity() {
         private val HEX = Regex("#[0-9a-fA-F]{6}")
         private const val ADDRESS = "address"
         private const val CRASHED_SOON = 20_000L
+        private const val PROMPT_TAKES = 400L
         private const val TABS_MOVE = 220L
         private const val COVER_FADE = 180L
     }

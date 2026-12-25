@@ -28,6 +28,7 @@ object Alerts {
     private val main = Handler(Looper.getMainLooper())
     private var waiting: ((JSONObject?) -> Unit)? = null
     private val giveUp = Runnable { settle(null) }
+    var moved: (() -> Unit)? = null
 
     fun subscription(context: Context) = saved(context).getString(SUBSCRIPTION, null)?.let(::JSONObject)
 
@@ -39,12 +40,10 @@ object Alerts {
         register(context, key)
     }
 
-    fun disable(context: Context): JSONObject? {
-        val last = subscription(context)
+    fun disable(context: Context) {
         settle(null)
         saved(context).edit { clear() }
         UnifiedPush.unregister(context)
-        return last
     }
 
     fun renew(context: Context) {
@@ -56,8 +55,11 @@ object Alerts {
         if (keys == null || saved(context).getString(KEY, null) == null) return failed()
 
         val subscription = JSONObject().put("endpoint", endpoint.url).put("p256dh_key", keys.pubKey).put("auth_key", keys.auth)
+        val changed = saved(context).getString(SUBSCRIPTION, null) != subscription.toString()
         saved(context).edit { putString(SUBSCRIPTION, subscription.toString()) }
-        main.post { settle(subscription) }
+        main.post {
+            if (waiting != null) settle(subscription) else if (changed) moved?.invoke()
+        }
     }
 
     fun failed() {
@@ -94,6 +96,8 @@ object Alerts {
             .build()
         NotificationManagerCompat.from(context).notify(options.getString("tag"), 0, alert)
     }
+
+    fun clear(context: Context, tag: String) = NotificationManagerCompat.from(context).cancel(tag, 0)
 
     private fun register(context: Context, key: String) {
         try {
