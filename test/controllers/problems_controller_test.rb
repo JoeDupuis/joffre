@@ -15,7 +15,7 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     get settings_url
     assert_select "a[href='#{new_problem_path}']"
     get root_url
-    assert_select "a[href='#{new_problem_path(from: root_path)}']"
+    assert_select "a.feedback-corner[href='#{new_problem_path(from: root_path)}']"
   end
 
   test "a message is saved with its game, tells the admins and goes back to the game" do

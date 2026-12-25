@@ -91,7 +91,7 @@ class ProblemsTest < ApplicationSystemTestCase
     assert report.latest_event.steps.any? { |_, step| step.include?("table#openMenu") }
   end
 
-  test "the corner button opens the form from the table on a computer and leaves phones alone" do
+  test "the corner button opens the form from the table on a computer and stays off the table on phones" do
     page.driver.browser.manage.window.resize_to(500, 900)
     assert_no_selector ".feedback-corner"
     page.driver.browser.manage.window.resize_to(1400, 1400)
@@ -106,6 +106,25 @@ class ProblemsTest < ApplicationSystemTestCase
     assert_text "Thank you! We got it."
     assert_selector "#table-felt"
     assert_equal "Bigger cards", ErrorReport.sole.message
+  end
+
+  test "on a phone every screen scrolls clear of the corner button" do
+    page.driver.browser.manage.window.resize_to(500, 800)
+    [ root_path, games_path, friendships_path, settings_path ].each do |path|
+      visit path
+      assert_selector ".feedback-corner"
+      execute_script "window.scrollTo(0, document.documentElement.scrollHeight)"
+      covered = evaluate_script(<<~JS)
+        (() => {
+          const button = document.querySelector(".feedback-corner").getBoundingClientRect()
+          return [...document.querySelectorAll("main *")].filter((element) => {
+            const box = element.getBoundingClientRect()
+            return element.children.length === 0 && box.width > 0 && box.bottom > button.top && box.right > button.left
+          }).map((element) => element.outerHTML)
+        })()
+      JS
+      assert_empty covered, path
+    end
   end
 
   test "a refreshed page still knows its live connection is up" do
