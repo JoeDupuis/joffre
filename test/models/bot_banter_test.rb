@@ -47,36 +47,80 @@ class BotBanterTest < ActiveSupport::TestCase
     assert_includes options, 12
   end
 
-  test "a bot teases someone who passes" do
+  test "passing gets no line while the hand goes on" do
     start
-    lucky { pass(first_bidder) }
-
-    assert_equal [ "sitting" ], lines
-    assert_not_equal first_bidder.user, @game.messages.sole.user
-  end
-
-  test "a bot that already passed teases nobody" do
-    start
-    last = three_pass
-
-    line = lucky { Bot::Banter.after_bid(@game, @game.bids.build(player: last, amount: nil)) }
-    assert_includes [ nil, last.user ], line&.fetch(:user)
-  end
-
-  test "most passes go by in silence" do
-    start
-    pass(first_bidder, chance: false)
+    perform_enqueued_jobs(only: BanterJob) { @game.place_bid!(player: @game.current_bidder, amount: nil) }
 
     assert_empty lines
   end
 
-  test "taking it for the least as the last to bid always gets a line" do
+  test "an opponent teases someone who bid low and made a lot" do
     start
-    last = three_pass
-    line = lucky(false) { Bot::Banter.after_bid(@game, @game.bids.create!(player: last, amount: @game.minimum_bid)) }
+    taker = @game.current_bidder
+    @game.bids.create!(player: taker, amount: 7)
 
-    assert_equal "sitting", line[:phrase]
-    assert_not_equal last.user, line[:user]
+    assert_teased(taker) { 8 }
+    assert_nil line_after(7)
+    @game.bids.last.update_columns(amount: 8)
+    assert_nil line_after(10)
+  end
+
+  test "an opponent teases someone who passed with nearly all the high cards" do
+    start
+    passer = pass
+    @game.bids.create!(player: @game.current_bidder, amount: 9)
+    hold_high_cards(passer, 5)
+    assert_teased(passer) { 9 }
+
+    hold_high_cards(passer, 4)
+    assert_nil line_after(9)
+  end
+
+  test "passing over a partner's bid is not playing it safe" do
+    start
+    @game.bids.create!(player: @game.current_bidder, amount: 9)
+    @game = Game.find(@game.id)
+    pass
+    partner = pass
+    hold_high_cards(partner, 6)
+
+    assert_nil line_after(9)
+  end
+
+  test "the line belongs to the hand that just ended" do
+    start
+    @game.bids.create!(player: @game.current_bidder, amount: 6)
+    line = line_after(9)
+    @game.round_scores.create!(number: 1, team: 1, score: 9, points_taken: 9, bid_amount: 6, bidder: @game.highest_bid.player)
+
+    perform_enqueued_jobs(only: BanterJob) { Bot::Banter.say_soon(@game, line) }
+    assert_equal 1, @game.messages.from_bots.sole.hand_number
+  end
+
+  test "the last card of a hand sets the line off" do
+    start
+    @game.bids.create!(player: @game.current_bidder, amount: 6)
+    original = Bot::Banter.method(:played_sitting)
+    Bot::Banter.define_singleton_method(:played_sitting) { |game| game.players.find_by(user: User.humans) }
+    @game = Game.find(@game.id)
+    @game.place_bid!(player: @game.current_bidder, amount: nil) while Game.find(@game.id).bidding? && (@game = Game.find(@game.id))
+    32.times do
+      assert_no_enqueued_jobs(only: BanterJob)
+      @game = Game.find(@game.id)
+      @game.play_card!(@game.current_trick.playable_cards(@game.active_player).first)
+    end
+
+    assert_enqueued_jobs 1, only: BanterJob
+  ensure
+    Bot::Banter.define_singleton_method(:played_sitting, original)
+  end
+
+  test "playing it safe is called at most twice a game, with hands in between" do
+    start
+    call = ->(hand) { Bot::Banter.say(@game, { user: bots.first, phrase: "sitting", hand_number: hand }) }
+
+    [ 1, 2, 3, 4, 5, 9 ].each(&call)
+    assert_equal [ 1, 4 ], @game.messages.from_bots.pluck(:hand_number)
   end
 
   test "only the all-in bot announces its own big bid" do
@@ -91,7 +135,7 @@ class BotBanterTest < ActiveSupport::TestCase
 
   test "one line a hand and four a game" do
     start
-    line = { user: bots.first, phrase: :sitting }
+    line = { user: bots.first, phrase: :hurry }
     2.times { Bot::Banter.say(@game, line) }
     assert_equal 1, lines.size
 
@@ -167,27 +211,31 @@ class BotBanterTest < ActiveSupport::TestCase
     @game.messages.from_bots.pluck(:phrase)
   end
 
-  def first_bidder
-    @first_bidder ||= @game.current_bidder
-  end
-
-  def three_pass
-    3.times do
-      @game.bids.create!(player: @game.current_bidder, amount: nil)
-      @game = Game.find(@game.id)
-    end
-    @game.current_bidder
-  end
-
-  def pass(player, chance: true)
-    lucky(chance) { perform_enqueued_jobs(only: BanterJob) { @game.place_bid!(player:, amount: nil) } }
-  end
-
-  def lucky(answer = true)
-    original = Bot::Banter.method(:lucky?)
-    Bot::Banter.define_singleton_method(:lucky?) { answer }
-    yield
+  def line_after(points)
+    original = Game.instance_method(:team_round_points)
+    Game.define_method(:team_round_points) { |_| points }
+    Bot::Banter.after_hand(@game)
   ensure
-    Bot::Banter.define_singleton_method(:lucky?, original)
+    Game.define_method(:team_round_points, original)
+  end
+
+  def assert_teased(player)
+    line = line_after(yield)
+    assert_equal "sitting", line[:phrase]
+    assert_not_equal player.team, @game.players.find_by(user: line[:user]).team
+  end
+
+  def hold_high_cards(player, count)
+    other = @game.players.where(team: player.team).where.not(id: player.id).first
+    high = @game.cards.where(rank: [ 6, 7 ]).ids
+    @game.cards.where(id: high).update_all(player_id: other.id)
+    @game.cards.where(id: high.first(count)).update_all(player_id: player.id)
+  end
+
+  def pass
+    player = @game.current_bidder
+    @game.bids.create!(player:, amount: nil)
+    @game = Game.find(@game.id)
+    player
   end
 end

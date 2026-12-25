@@ -132,7 +132,7 @@ en:
       christmas_hats: "Goes on whichever red zero the player sees, and changes the icon in the browser tab."
       christmas_presents: "Red and green colours, wrapped cards on the front page, and a bow on each trick."
       all_in_bot: "In private games this player creates, Fernande takes the first bot seat and bids on almost anything. Everyone at the table plays with that bot."
-      bot_banter: "Now and then a bot teases someone who passes, and Fernande hurries slow players. Only these players see it."
+      bot_banter: "At the end of a hand, a bot teases an opponent who bid low or passed with a great hand, at most twice a game. Also, Fernande hurries slow players. Only these players see it."
     index:
       title: "Switches"
       intro: "Click a cell to turn a switch on or off. Changes show the next time a page opens. “Everyone” includes visitors who are signed out."

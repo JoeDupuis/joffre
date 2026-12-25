@@ -41,7 +41,7 @@ class Message < ApplicationRecord
   private
 
   def remember_hand
-    self.hand_number = game.current_round_number if game.in_progress?
+    self.hand_number ||= game.current_round_number if game.in_progress?
   end
 
   def tell_the_table
