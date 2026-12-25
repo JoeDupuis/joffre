@@ -67,6 +67,20 @@ class LiveTableTest < ApplicationSystemTestCase
     assert_selector ".flash-alert.-danger"
   end
 
+  test "a message from the waiting room leaves once the game starts" do
+    @game.update!(status: :pending)
+    sign_in(@viewer.user)
+    visit game_path(@game)
+    assert_text "Teams (4/4 players)"
+    assert_selector "turbo-cable-stream-source[connected]", visible: :all
+    show_messages
+    perform_enqueued_jobs { @game.update!(status: :bidding) }
+
+    assert_selector ".table-app"
+    assert_no_selector ".flash-alert.-success", wait: 8
+    assert_selector ".flash-alert.-danger"
+  end
+
   test "one tap plays a card" do
     player = open_table_on_your_turn
 
