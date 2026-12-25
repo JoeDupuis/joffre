@@ -597,6 +597,9 @@ en:
       mark_added: "Added, send the email"
       send_again: "Send the email again"
       empty: "Nobody has asked yet."
+      try_title: "Try the invitation yourself"
+      try_hint: "Open this page in the browser of an Android phone. The button takes you off this list, forgets that you opened the app and shows the invitation again in this browser."
+      try: "Start over as a new player"
     update:
       success: "The welcome email is on its way."
       failure: "Nothing was sent: this address changed in the meantime."
