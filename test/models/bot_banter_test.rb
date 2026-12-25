@@ -28,6 +28,24 @@ class BotBanterTest < ActiveSupport::TestCase
     assert_not Bot.all_in_for?(public_game)
   end
 
+  test "a rematch follows the switch of whoever starts it" do
+    @game.players.create!(user: users(:two))
+    @game.seat_bots!(2)
+    @game.update!(status: :done)
+    assert_not_includes @game.rematch!(users(:two)).users.map(&:name), Bot::ALL_IN
+
+    @game.update!(rematch: nil)
+    @game.players.find { |player| player.user.name == Bot::ALL_IN }.update!(user: Bot.free_for(Game.new(public: true)))
+    mine = Game.find(@game.id).rematch!(@me)
+    assert_includes mine.users.map(&:name), Bot::ALL_IN
+    assert_equal 4, mine.users.distinct.count
+  end
+
+  test "the all-in bot can go to 12 whatever the lowest bid" do
+    options = Bot::View.new(seat: 1, hand: 255, dealer: 0, dealer_must_bid: true, minimum: 5).bid_options(Bot::Style[:all_in].raises)
+    assert_includes options, 12
+  end
+
   test "a bot teases someone who passes" do
     start
     lucky { pass(first_bidder) }
@@ -56,7 +74,7 @@ class BotBanterTest < ActiveSupport::TestCase
     last = three_pass
     line = lucky(false) { Bot::Banter.after_bid(@game, @game.bids.create!(player: last, amount: @game.minimum_bid)) }
 
-    assert_equal :sitting, line[:phrase]
+    assert_equal "sitting", line[:phrase]
     assert_not_equal last.user, line[:user]
   end
 
@@ -65,7 +83,7 @@ class BotBanterTest < ActiveSupport::TestCase
     all_in = @game.players.find { |player| player.user.name == Bot::ALL_IN }
     line = ->(player, amount) { Bot::Banter.after_bid(@game, @game.bids.build(player:, amount:)) }
 
-    assert_equal({ user: all_in.user, phrase: :all_in }, line.(all_in, 9))
+    assert_equal({ user: all_in.user, phrase: "all_in" }, line.(all_in, 9))
     assert_nil line.(all_in, 8)
     assert_nil line.(@game.players.find_by(user: @me), 9)
   end
@@ -161,7 +179,7 @@ class BotBanterTest < ActiveSupport::TestCase
   end
 
   def pass(player, chance: true)
-    lucky(chance) { @game.place_bid!(player:, amount: nil) }
+    lucky(chance) { perform_enqueued_jobs(only: BanterJob) { @game.place_bid!(player:, amount: nil) } }
   end
 
   def lucky(answer = true)

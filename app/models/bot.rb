@@ -20,6 +20,15 @@ module Bot
     !game.public? && game.owner.present? && Feature.on?(ALL_IN_SWITCH, game.owner)
   end
 
+  def self.recast(game)
+    bots = game.players.includes(:user).select { |player| player.user.bot? }
+    all_in = bots.find { |player| player.user.name == ALL_IN }
+    return if all_in_for?(game) == all_in.present?
+
+    (all_in || bots.first)&.update!(user: free_for(game))
+    game.users.reset
+  end
+
   def self.style_of(player)
     player.user.bot? ? STYLES.fetch(player.user.name, :steady) : :steady
   end

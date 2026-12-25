@@ -38,6 +38,14 @@ module Bot::Banter
     say(game, pick(game, :hurry))
   end
 
+  def say_soon(game, line)
+    return unless line && heard?(game)
+
+    BanterJob.set(wait_until: [ Move.on_screen_at(game), Time.current ].max).perform_later(game, **line)
+  rescue StandardError => error
+    Rails.error.report(error, context: { game_id: game.id })
+  end
+
   def say(game, line)
     return unless line
 
@@ -52,7 +60,7 @@ module Bot::Banter
 
   def pick(game, phrase, except: [], only: nil)
     player = speakers(game, phrase).reject { |speaker| except.include?(speaker.id) || (only && speaker.id != only) }.sample
-    { user: player.user, phrase: } if player
+    { user: player.user, phrase: phrase.to_s } if player
   end
 
   def speakers(game, phrase)

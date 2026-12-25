@@ -135,6 +135,7 @@ class Game < ApplicationRecord
         seat = rematch.players.create!(user: player.user, team: player.team, dealer: player.dealer?, owner: player.user == user)
         GameInviteNotificationJob.perform_later(seat) unless seat.owner? || seat.user.bot?
       end
+      Bot.recast(rematch)
       rematch
     end
   end
@@ -301,7 +302,7 @@ class Game < ApplicationRecord
     end
 
     announce_move if bid.persisted?
-    Bot::Banter.say(self, line)
+    Bot::Banter.say_soon(self, line)
     bid
   end
 

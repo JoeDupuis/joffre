@@ -103,7 +103,7 @@ fr:
       christmas_hats: "S’ajoute au zéro rouge que voit le joueur et change l’icône dans l’onglet du navigateur."
       christmas_presents: "Du rouge et du vert, des cartes emballées à l’accueil et une boucle sur chaque levée."
       all_in_bot: "Dans les parties privées que ce joueur crée, Fernande prend le premier siège de bot et mise sur presque n’importe quoi. Toute la table joue avec ce bot."
-      bot_banter: "De temps en temps, un bot taquine la table quand quelqu’un passe, ou presse un joueur lent. Seuls ces joueurs le voient."
+      bot_banter: "De temps en temps, un bot taquine quelqu’un qui passe, et Fernande presse les joueurs lents. Seuls ces joueurs le voient."
     index:
       title: "Interrupteurs"
       intro: "Le changement paraît à la prochaine page ouverte. « Tout le monde » comprend aussi les visiteurs qui ne sont pas connectés."
