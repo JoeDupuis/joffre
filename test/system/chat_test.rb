@@ -38,8 +38,14 @@ class ChatTest < ApplicationSystemTestCase
     Feature.named("bot_banter").add([ @you.user ])
     seat = @others.first
     seat.update!(user: User.create!(name: Bot::ALL_IN, bot: true, email_address: "all-in@bots.invalid", password: SecureRandom.base58(32)))
-    on(:partner) { open_game(@partner) }
-    on(:you) { open_game(@you) }
+    hello = @game.messages.create!(user: @partner.user, body: "Hello")
+    @you.read_messages!(hello.id)
+    { partner: @partner, you: @you }.each do |screen, player|
+      on(screen) do
+        open_game(player)
+        assert_selector ".message", text: "Hello", visible: :all
+      end
+    end
 
     Bot::Banter.say(@game, { user: seat.user, phrase: :sitting })
 
