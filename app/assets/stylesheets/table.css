@@ -60,8 +60,9 @@ body:has(> .table-app) {
 }
 
 .stage {
-  --stage-w: 100cqw;
-  --stage-h: 100cqh;
+  --zoom: 1;
+  --stage-w: calc(100cqw / var(--zoom));
+  --stage-h: calc(100cqh / var(--zoom));
   --pad: max(clamp(10px, var(--stage-w) * 0.024, 22px), var(--side));
   --inner: calc(var(--stage-w) - var(--pad) * 2);
   --topbar-h: 60px;
@@ -71,8 +72,10 @@ body:has(> .table-app) {
   --hand-w: max(44px, min(var(--inner) / 3.6, 132px, (var(--hand-area-h) - var(--strip-h)) / 1.5));
 
   position: relative;
+  flex: none;
   width: var(--stage-w);
   height: var(--stage-h);
+  scale: var(--zoom);
   display: flex;
   flex-direction: column;
   isolation: isolate;
@@ -96,10 +99,20 @@ body:has(> .table-app) {
 @container table (min-width: 1900px) and (min-height: 1100px) {
   .stage {
     --zoom: 1.35;
-    --stage-w: calc(100cqw / var(--zoom));
-    --stage-h: calc(100cqh / var(--zoom));
-    flex: none;
-    scale: var(--zoom);
+  }
+}
+
+@media (pointer: coarse) {
+  @container table (min-width: 800px) and (min-height: 1080px) {
+    .stage {
+      --zoom: 1.14;
+    }
+  }
+
+  @container table (min-width: 1000px) and (min-height: 900px) {
+    .stage {
+      --zoom: 1.25;
+    }
   }
 }
 
