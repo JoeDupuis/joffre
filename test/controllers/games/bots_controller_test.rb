@@ -27,6 +27,20 @@ module Games
       assert_select "button:not([disabled])", text: "Start Game"
     end
 
+    test "a bot shows its picture, its first name and that it is a bot" do
+      sign_in_as(users(:one))
+      @game.players.where.not(user: users(:one)).destroy_all
+      3.times { post game_bots_url(@game) }
+      bots = @game.users.bots.to_a
+
+      get game_url(@game)
+      assert_bots bots, ".player", badge: ".status-badge"
+
+      @game.reload.update!(status: :bidding)
+      get game_url(@game)
+      assert_bots bots, ".seat", badge: ".table-announcer"
+    end
+
     test "a full table takes no more bots" do
       sign_in_as(users(:one))
       @game.seat_bots!(4)
@@ -106,6 +120,15 @@ module Games
       assert_equal users(:one), seat.reload.user
       get game_url(@game)
       assert_select "option[value=bot]", count: 0
+    end
+
+    private
+
+    def assert_bots(bots, place, badge:)
+      assert_equal 3, bots.size
+      assert_select "#{place} .avatar .photo", bots.size
+      bots.each { |bot| assert_select "#{place} .name", text: bot.name.delete_suffix(" Bot") }
+      assert_select "#{place} #{badge}", text: "Bot", count: bots.size
     end
   end
 end

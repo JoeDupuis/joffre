@@ -17,6 +17,9 @@
     <% end %>
     <span class="meta">
       <span class="name <%= name_tightness(seat_name(player, table)) %>" dir="auto" title="<%= player.user.name %>"><%= dev_clickable_player_name(player, game: table.game, label: seat_name(player, table)) %></span>
+      <% if player.user.bot? %>
+        <span class="table-announcer"><%= t("games.table.bot") %></span>
+      <% end %>
       <span class="role"><%= table.teammate?(player) ? t("games.table.your_team") : t("games.table.opponent") %></span>
       <% if player.away? %>
         <span class="table-announcer"><%= t("games.table.bot_plays_for", name: player.user.name) %></span>

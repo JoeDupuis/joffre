@@ -16,7 +16,7 @@ class BotsTest < ApplicationSystemTestCase
     click_on "Fill empty seats"
     assert_text "Bots added."
     click_on "Start Game"
-    assert_selector ".seat .name", text: "Bot", count: 3
+    assert_selector ".seat .avatar img[src*='/bots/']", count: 3
 
     game = Game.find_by!(name: "Solo")
     seat = game.players.find_by!(user: @user)

@@ -33,7 +33,7 @@ class TableTalk
   end
 
   def names
-    @names ||= PlayerNames.new(players.values.map(&:user) + User.where(id: game.messages.select(:user_id)) - [ you.user ])
+    @names ||= PlayerNames.new(players.values.map(&:user) + User.where(id: game.messages.select(:user_id)) - [ you.user ], faces: true)
   end
 
   private
