@@ -1,6 +1,8 @@
 require "test_helper"
 
 class FeaturesControllerTest < ActionDispatch::IntegrationTest
+  include ActionView::RecordIdentifier
+
   setup do
     users(:one).update!(admin: true)
     sign_in_as(users(:one))
@@ -13,7 +15,7 @@ class FeaturesControllerTest < ActionDispatch::IntegrationTest
     I18n.available_locales.each do |locale|
       users(:one).update!(locale:)
       get features_url
-      assert_select ".settings-panel", Feature::NAMES.size
+      assert_select "#switches tbody tr", Feature::NAMES.size
     end
   end
 
@@ -49,34 +51,43 @@ class FeaturesControllerTest < ActionDispatch::IntegrationTest
     patch feature_url("christmas_hats"), params: { ends_on: "2020-01-06" }
     assert_equal Date.new(2020, 1, 6), features(:christmas_hats).reload.ends_on
     follow_redirect!
-    assert_select ".settings-panel .hint strong", 1
+    assert_select "#switches .ended", 1
 
     patch feature_url("christmas_hats"), params: { ends_on: "" }
     assert_nil features(:christmas_hats).reload.ends_on
   end
 
-  test "players are added by email, friend code or number, and removed" do
-    three = User.create!(name: "Three", email_address: "three@example.com", password: "password")
-    people = "#{users(:one).id}, TWO@example.com\n#{three.user_code.downcase} nobody@example.com 999999"
-    post feature_members_url("christmas_hats"), params: { people: }
+  test "a switch goes on and off for a group" do
+    group = Group.create!(name: "Testers")
+    group.add([ users(:two) ])
 
-    assert_equal [ users(:one), users(:two), three ].sort_by(&:id), features(:christmas_hats).users.sort_by(&:id)
-    assert_equal "3 players added.", flash[:notice]
-    assert_match "nobody@example.com and 999999", flash[:alert]
-
+    2.times { post feature_groups_url("christmas_hats"), params: { group_id: group.id } }
+    assert_redirected_to features_path
+    assert Feature.on?(:christmas_hats, users(:two))
+    assert_not Feature.on?(:christmas_hats, users(:one))
     follow_redirect!
-    assert_select ".silenced-list .person", 3
+    assert_select "form[action='#{feature_group_path("christmas_hats", group)}'] button[aria-pressed=true]", 1
 
-    delete feature_member_url("christmas_hats", users(:two))
-    assert_not features(:christmas_hats).users.reload.include?(users(:two))
+    delete feature_group_url("christmas_hats", group)
+    assert_not Feature.on?(:christmas_hats, users(:two))
   end
 
-  test "nothing is added when nobody matches" do
-    assert_no_difference -> { FeatureMembership.count } do
-      post feature_members_url("christmas_hats"), params: { people: "nobody@example.com" }
-    end
-    assert_nil flash[:notice]
-    assert flash[:alert]
+  test "a switch that has ended can't be turned on for a group" do
+    group = Group.create!(name: "Testers")
+    features(:christmas_hats).end_on(Date.new(2020, 1, 6))
+    post feature_groups_url("christmas_hats"), params: { group_id: group.id }
+    assert_equal "This switch has ended. Change its last day first.", flash[:alert]
+    assert_empty features(:christmas_hats).groups
+  end
+
+  test "the page counts each chosen player once" do
+    group = Group.create!(name: "Testers")
+    group.add([ users(:one), users(:two) ])
+    features(:christmas_hats).groups << group
+    features(:christmas_hats).add([ users(:one) ])
+
+    get features_url
+    assert_select "##{dom_id(features(:christmas_hats))} a[href=?]", players_path(switch: "christmas_hats"), "2"
   end
 
   test "only admins get in, and only known switches exist" do
@@ -88,9 +99,11 @@ class FeaturesControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
     patch feature_url("christmas_hats"), params: { everyone: "true" }
     assert_response :not_found
-    post feature_members_url("christmas_hats"), params: { people: users(:one).email_address }
+    group = Group.create!(name: "Testers")
+    group.add([ users(:one) ])
+    post feature_groups_url("christmas_hats"), params: { group_id: group.id }
     assert_response :not_found
-    delete feature_member_url("christmas_hats", users(:one))
+    delete feature_group_url("christmas_hats", group)
     assert_response :not_found
     assert_not features(:christmas_hats).reload.on_for?(users(:one))
   end

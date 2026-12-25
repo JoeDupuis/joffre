@@ -1,0 +1,53 @@
+<% content_for :level, "2" %>
+<% content_for :title, t(".title") %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
+<div class="container">
+  <%= render "admin/nav" %>
+  <h1><%= t(".title") %></h1>
+  <p><%= t(".intro") %></p>
+
+  <%= form_with scope: :group, url: groups_path, class: "admin-bar" do |form| %>
+    <div class="field">
+      <%= form.label :name, t(".new"), for: "new_group" %>
+      <%= form.text_field :name, id: "new_group", required: true, maxlength: Group::NAME_LIMIT, autocomplete: "off" %>
+    </div>
+    <%= form.button t(".make"), class: "button -small" %>
+  <% end %>
+
+  <% if @groups.any? %>
+    <div class="admin-table">
+      <table class="grid">
+        <thead>
+          <tr>
+            <th scope="col"><%= t(".name") %></th>
+            <th scope="col"><%= t(".players") %></th>
+            <th scope="col"><%= t(".switches") %></th>
+            <td></td>
+          </tr>
+        </thead>
+        <tbody>
+          <% @groups.each do |group| %>
+            <tr id="<%= dom_id(group) %>">
+              <td>
+                <%= form_with model: group, class: "inline" do |form| %>
+                  <%= form.text_field :name, id: dom_id(group, :name), required: true, maxlength: Group::NAME_LIMIT, autocomplete: "off", dir: "auto", aria: { label: t(".name_of", name: group.name) } %>
+                  <%= form.button t(".rename"), class: "text-button" %>
+                <% end %>
+              </td>
+              <td class="number"><%= link_to group.memberships.size, players_path(group: group.id), aria: { label: "#{group.name}: #{t(".players")} (#{group.memberships.size})" } %></td>
+              <td class="wide">
+                <% group.features.sort_by { |feature| Feature::NAMES.index(feature.name) || Feature::NAMES.size }.each do |feature| %>
+                  <span class="chip"><%= t("features.names.#{feature.name}", default: feature.name) %></span>
+                <% end %>
+              </td>
+              <td class="actions">
+                <%= link_to t(".add_players"), players_path(to: "group-#{group.id}"), class: "text-button", aria: { label: t(".add_players_to", name: group.name) } %>
+                <%= button_to t(".delete"), group_path(group), method: :delete, class: "text-button", aria: { label: t(".delete_group", name: group.name) }, data: { turbo_confirm: t(".confirm", name: group.name) } %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</div>
