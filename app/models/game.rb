@@ -358,6 +358,7 @@ class Game < ApplicationRecord
   end
 
   def play_card!(card, by_bot: false)
+    line = nil
     with_lock do
       card.reload
       check_bot_may_play!(card.player) if by_bot
@@ -376,11 +377,13 @@ class Game < ApplicationRecord
       Move.record!(self, :card, player: card.player, by_bot:)
       PlayedHand.current(self)&.record!(:card, player: card.player, value: card.code, by_bot:)
 
+      line = Bot::Banter.after_hand(self) if all_cards_played?
       check_round_complete!
       start_turn!(except: (card.player if playing? && !by_bot))
     end
 
     announce_move
+    Bot::Banter.say_soon(self, line)
     card
   end
 
