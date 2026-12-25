@@ -75,6 +75,14 @@ To restore one, stop the app, copy the chosen file over `storage/production.sqli
 
 Every hand is kept in `played_hands`, with its deal, dealer, rules, scores before the hand, contract and points, and every bid and card in `played_moves`. They are there to tune the bots and, later, to match players with bots of their level. Seats go from 0 to 3 in playing order, so seats 0 and 2 are partners, and `scores` and `points` list their team first. A card is a number from 0 to 31: its colour (blue, green, brown, red) times 8, plus its rank. A bid without a value is a pass. `actor` tells a person from a bot or a bot standing in for someone who is away; leave stand-ins out when looking at how a person plays. Deleting an account leaves the hands but removes the player from them.
 
+The small number near the top of the table, such as `312-3-21`, says where a screenshot comes from: the game's id, the hand's number, and how many bids and cards were made in that hand. The last one made is the played move with that number:
+
+```ruby
+Game.find(312).played_hands.where(number: 3).last.moves.find_by(number: 21)
+```
+
+When everyone passes and the cards are dealt again, the hand keeps its number, so look at the cards to tell which `played_hands` row it was.
+
 ## The bots
 
 - `Bot::Belief` favours the hidden hands that fit what others bid and the trump they named.

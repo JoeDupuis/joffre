@@ -22,6 +22,10 @@ class GameTable
     replay.latest
   end
 
+  def reference
+    [ game.id, finished? ? hand_number - 1 : hand_number, moves_this_hand ].join("-")
+  end
+
   def replayable?
     replay.anything_since_your_move?
   end
@@ -234,6 +238,14 @@ class GameTable
   end
 
   private
+
+  def finished?
+    game.done?
+  end
+
+  def moves_this_hand
+    bids_by_player.size + (trick_number - 1) * Game::SEATS + current_trick_cards.size
+  end
 
   def replay
     @replay ||= Replay.new(game, you)
