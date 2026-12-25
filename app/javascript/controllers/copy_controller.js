@@ -27,6 +27,6 @@ export default class extends Controller {
 
   reset() {
     clearTimeout(this.resetTimer)
-    this.statusTarget.textContent = this.labelValue
+    if (this.hasStatusTarget) this.statusTarget.textContent = this.labelValue
   }
 }
