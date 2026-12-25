@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_040000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_080002) do
   create_table "bids", force: :cascade do |t|
     t.integer "amount"
     t.datetime "created_at", null: false
@@ -73,6 +73,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_040000) do
     t.index ["fingerprint"], name: "index_error_reports_on_fingerprint", unique: true
   end
 
+  create_table "feature_groups", force: :cascade do |t|
+    t.integer "feature_id", null: false
+    t.integer "group_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["feature_id", "group_id"], name: "index_feature_groups_on_feature_id_and_group_id", unique: true
+    t.index ["group_id"], name: "index_feature_groups_on_group_id"
+  end
+
   create_table "feature_memberships", force: :cascade do |t|
     t.integer "feature_id", null: false
     t.integer "user_id", null: false
@@ -125,6 +134,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_040000) do
     t.index ["game_code"], name: "index_games_on_game_code", unique: true
     t.index ["public", "status"], name: "index_games_on_public_and_status"
     t.index ["rematch_id"], name: "index_games_on_rematch_id"
+  end
+
+  create_table "group_memberships", force: :cascade do |t|
+    t.integer "group_id", null: false
+    t.integer "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["group_id", "user_id"], name: "index_group_memberships_on_group_id_and_user_id", unique: true
+    t.index ["user_id"], name: "index_group_memberships_on_user_id"
+  end
+
+  create_table "groups", force: :cascade do |t|
+    t.string "name", null: false, collation: "NOCASE"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_groups_on_name", unique: true
   end
 
   create_table "invitations", force: :cascade do |t|
@@ -371,11 +396,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_040000) do
   add_foreign_key "error_events", "error_reports", on_delete: :cascade
   add_foreign_key "error_events", "games", on_delete: :nullify
   add_foreign_key "error_events", "users", on_delete: :nullify
+  add_foreign_key "feature_groups", "features", on_delete: :cascade
+  add_foreign_key "feature_groups", "groups", on_delete: :cascade
   add_foreign_key "feature_memberships", "features", on_delete: :cascade
   add_foreign_key "feature_memberships", "users", on_delete: :cascade
   add_foreign_key "friendships", "users"
   add_foreign_key "friendships", "users", column: "friend_id"
   add_foreign_key "games", "games", column: "rematch_id", on_delete: :nullify
+  add_foreign_key "group_memberships", "groups", on_delete: :cascade
+  add_foreign_key "group_memberships", "users", on_delete: :cascade
   add_foreign_key "invitations", "games"
   add_foreign_key "invitations", "users"
   add_foreign_key "invitations", "users", column: "inviter_id"

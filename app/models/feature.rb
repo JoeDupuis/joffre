@@ -3,7 +3,9 @@ class Feature < ApplicationRecord
   TIME_ZONE = "America/Vancouver"
 
   has_many :memberships, class_name: "FeatureMembership", dependent: :destroy
-  has_many :users, through: :memberships
+  has_many :feature_groups, dependent: :destroy
+  has_many :groups, through: :feature_groups
+  include ChosenPlayers
 
   validates :name, inclusion: { in: NAMES }, uniqueness: true
 
@@ -17,10 +19,23 @@ class Feature < ApplicationRecord
     find_or_create_by!(name:)
   end
 
+  def self.every
+    (NAMES - pluck(:name)).each { |name| named(name) }
+    where(name: NAMES).includes(:memberships, groups: :memberships).sort_by { |feature| NAMES.index(feature.name) }
+  end
+
   def on_for?(user)
     return false if over?
 
-    everyone? || (user.present? && memberships.exists?(user:))
+    everyone? || (user.present? && (memberships.exists?(user:) || chosen_by_group.exists?(user:)))
+  end
+
+  def chosen_by_group
+    GroupMembership.where(group_id: feature_groups.select(:group_id))
+  end
+
+  def chosen_ids
+    [ self, *groups ].flat_map { |chosen| chosen.memberships.map(&:user_id) }.uniq
   end
 
   def over?
@@ -33,12 +48,5 @@ class Feature < ApplicationRecord
 
   def end_on(date)
     update!(ends_on: date, everyone: everyone? && !over?)
-  end
-
-  def add(people)
-    transaction do
-      end_on(nil) if over?
-      people.count { |user| memberships.create_or_find_by!(user:).previously_new_record? }
-    end
   end
 end

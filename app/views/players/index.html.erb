@@ -2,51 +2,94 @@
 <% content_for :title, t(".title") %>
 <% content_for :head do %><meta name="turbo-cache-control" content="no-cache"><% end %>
 <% turbo_refreshes_with method: :morph, scroll: :preserve %>
-<div class="container -narrow">
+<% group_choices = @groups.map { |group| [ group.name, group.id.to_s ] } %>
+<% switch_names = @features.to_h { |feature| [ feature, switch_name(feature) ] } %>
+<% switch_choices = switch_names.map { |feature, name| [ name, feature.name ] } %>
+<div class="container -wide" data-controller="player-table" data-action="turbo:render@document->player-table#restore">
+  <%= render "admin/nav" %>
   <h1><%= t(".title") %></h1>
   <p><%= t(".intro", count: @players.size) %></p>
 
-  <ul class="player-list">
-    <% @players.each do |player| %>
-      <li class="player" id="<%= dom_id(player) %>">
-        <h2 class="name" dir="auto"><%= player.name %></h2>
-        <dl class="facts">
-          <dt><%= t(".number") %></dt>
-          <dd><%= player.id %></dd>
-          <dt><%= t(".email") %></dt>
-          <dd><%= player.email_address %></dd>
-          <dt><%= t(".code") %></dt>
-          <dd><%= player.user_code %></dd>
-        </dl>
-        <% if player.suspended? %>
-          <span class="status-badge"><%= t("player_reports.index.suspended") %></span>
-        <% end %>
-        <details class="switches" <%= "open" if @features.any? { |feature| @chosen.include?([ feature.id, player.id ]) } %>>
-          <summary class="text-button"><%= t("features.index.title") %></summary>
-          <% @features.each do |feature| %>
-            <% chosen = @chosen.include?([ feature.id, player.id ]) %>
-            <% feature_name = t("features.names.#{feature.name}") %>
-            <div class="switch">
-              <span class="label">
-                <%= feature_name %>
-                <% if feature.over? %>
-                  <small class="note"><%= t("features.index.over", date: l(feature.ends_on, format: :long)) %></small>
-                <% elsif feature.everyone? %>
-                  <small class="note"><%= t(".on_for_everyone") %></small>
-                <% end %>
-              </span>
-              <% if chosen %>
-                <%= button_to t("features.index.remove"), feature_member_path(feature.name, player), method: :delete, class: "link-button -small", aria: { label: t(".remove_from", feature: feature_name) } %>
-              <% elsif !feature.over? %>
-                <%= button_to t("features.index.add_submit"), feature_members_path(feature.name), params: { people: player.id }, class: "link-button -small", aria: { label: t(".add_to", feature: feature_name) } %>
-              <% end %>
-            </div>
-          <% end %>
-        </details>
-      </li>
-    <% end %>
-  </ul>
+  <form class="admin-bar" data-action="submit->player-table#stay">
+    <div class="field -grow">
+      <%= label_tag :player_search, t(".search") %>
+      <%= text_field_tag :player_search, nil, name: nil, type: "text", inputmode: "search", placeholder: t(".search_hint"), autocomplete: "off", autocapitalize: "none", spellcheck: false, data: { turbo_permanent: true, player_table_target: "search", action: "input->player-table#filter" } %>
+    </div>
+    <div class="field">
+      <%= label_tag :group, t(".group") %>
+      <%= select_tag :group, options_for_select([ [ t(".any_group"), "" ], [ t(".no_group"), "none" ], *group_choices ], params[:group]), data: { player_table_target: "group", action: "player-table#filter" } %>
+    </div>
+    <div class="field">
+      <%= label_tag :switch, t(".switch") %>
+      <%= select_tag :switch, options_for_select([ [ t(".any_switch"), "" ], *switch_choices ], params[:switch]), data: { player_table_target: "switch", action: "player-table#filter" } %>
+    </div>
+  </form>
 
-  <%= link_to t("features.index.title"), features_path, class: "button -secondary" %>
-  <%= link_to t("settings.show.back_here"), settings_path, class: "button -secondary" %>
+  <%= form_with url: player_selection_path, id: "selection", class: "admin-bar -sticky" do |form| %>
+    <p class="count" aria-live="polite">
+      <strong><span data-player-table-target="count">0</span> <%= t(".chosen") %></strong>
+      <span data-player-table-target="hiddenNote" hidden>(<span data-player-table-target="hiddenCount">0</span> <%= t(".chosen_hidden") %>)</span>
+      <button type="button" class="text-button" data-player-table-target="clear" data-action="player-table#clear" hidden><%= t(".clear") %></button>
+    </p>
+    <div class="field">
+      <%= form.select :to, grouped_options_for_select({ t(".groups") => group_choices.map { |name, id| [ name, "group-#{id}" ] }, t(".switches") => switch_choices.map { |name, key| [ name, "switch-#{key}" ] } }, params[:to], prompt: t(".pick")), {}, id: "selection_to", aria: { label: t(".to") }, data: { player_table_target: "to", action: "player-table#remember" } %>
+    </div>
+    <%= form.button t(".add"), class: "button -small", data: { player_table_target: "submit" } %>
+    <%= form.button t(".remove"), name: "_method", value: "delete", class: "button -secondary -small", data: { player_table_target: "submit" } %>
+  <% end %>
+
+  <div class="admin-table">
+    <table class="grid -players">
+      <thead>
+        <tr>
+          <th scope="col" class="tick"><label><input type="checkbox" aria-label="<%= t(".choose_shown") %>" data-player-table-target="all" data-action="player-table#toggleAll"></label></th>
+          <% %w[name groups switches email code number games joined active].each do |column| %>
+            <th scope="col" data-player-table-target="heading" <%= tag.attributes(aria: { sort: "ascending" }) if column == "name" %>>
+              <% if column.in?(%w[groups switches]) %>
+                <%= t(".#{column}") %>
+              <% else %>
+                <button type="button" class="sort" data-action="player-table#sort"><%= t(".#{column}") %></button>
+              <% end %>
+            </th>
+          <% end %>
+        </tr>
+      </thead>
+      <tbody data-player-table-target="body">
+        <% @players.each do |player| %>
+          <% direct = @features.select { |feature| @chosen.include?([ feature.id, player.id ]) } %>
+          <% through = (@features - direct).filter_map { |feature| [ feature, (player.groups & feature.groups) ] if player.groups.intersect?(feature.groups) } %>
+          <tr id="<%= dom_id(player) %>" data-player-table-target="row" data-search="<%= [ player.name, player.email_address, player.user_code, player.id ].join(" ") %>" data-groups="<%= player.groups.map(&:id).join(" ") %>" data-switches="<%= [ *direct, *through.map(&:first) ].map(&:name).join(" ") %>">
+            <td class="tick"><label><input type="checkbox" name="user_ids[]" value="<%= player.id %>" form="selection" autocomplete="off" aria-label="<%= t(".choose", name: player.name) %>" data-player-table-target="tick" data-action="click->player-table#tick"></label></td>
+            <th scope="row" class="name" dir="auto" data-value="<%= player.name %>">
+              <%= player.name %>
+              <% if player.suspended? %>
+                <span class="status-badge"><%= t("player_reports.index.suspended") %></span>
+              <% end %>
+            </th>
+            <td class="wide">
+              <% player.groups.sort_by { |group| group.name.downcase }.each do |group| %>
+                <span class="chip" dir="auto"><%= group.name %></span>
+              <% end %>
+            </td>
+            <td class="wide switches">
+              <% direct.each do |feature| %>
+                <span class="chip"><%= switch_names[feature] %></span>
+              <% end %>
+              <% through.each do |feature, groups| %>
+                <span class="chip -through"><%= t(".through", feature: switch_names[feature], group: groups.map(&:name).to_sentence) %></span>
+              <% end %>
+            </td>
+            <td data-value="<%= player.email_address %>"><%= player.email_address %></td>
+            <td data-value="<%= player.user_code %>"><%= player.user_code %></td>
+            <td class="number" data-value="<%= player.id %>"><%= player.id %></td>
+            <td class="number" data-value="<%= @games.fetch(player.id, 0) %>"><%= @games.fetch(player.id, 0) %></td>
+            <% [ player.created_at, player.last_active_at ].each do |time| %>
+              <td class="date" data-value="<%= time.to_i %>"><%= tag.time(l(time.in_time_zone(Feature::TIME_ZONE).to_date), datetime: time.iso8601) if time %></td>
+            <% end %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <p class="nobody" data-player-table-target="nobody" hidden><%= t(".nobody") %></p>
+  </div>
 </div>

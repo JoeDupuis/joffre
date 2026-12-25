@@ -1,0 +1,5 @@
+<nav class="admin-nav">
+  <% { "players.index.title" => players_path, "groups.index.title" => groups_path, "features.index.title" => features_path, "settings.show.back_here" => settings_path }.each do |title, path| %>
+    <%= link_to t(title), path, class: "link", aria: { current: ("page" if current_page?(path)) } %>
+  <% end %>
+</nav>

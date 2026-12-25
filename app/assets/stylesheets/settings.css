@@ -79,37 +79,3 @@
     border: none;
   }
 }
-
-.settings-panel > .feature-form {
-  display: grid;
-  gap: 6px;
-  padding: 0;
-  background: none;
-  border: none;
-  box-shadow: none;
-  text-align: start;
-
-  & > .row {
-    display: flex;
-    align-items: stretch;
-    gap: var(--space-sm);
-
-    & > input {
-      margin: 0;
-    }
-
-    & > input:not([type="submit"]) {
-      flex: 1;
-      min-width: 0;
-    }
-
-    & > input[type="submit"] {
-      flex: none;
-      width: auto;
-    }
-  }
-
-  & > .help {
-    color: var(--fg-dim);
-  }
-}

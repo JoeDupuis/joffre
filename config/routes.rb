@@ -36,10 +36,12 @@ Rails.application.routes.draw do
     end
   end
   resources :players, only: :index
+  resource :player_selection, only: %i[create destroy]
+  resources :groups, only: %i[index create update destroy]
   resources :player_reports, only: %i[index update]
   resources :suspensions, only: %i[create destroy]
   resources :features, only: %i[index update], param: :name do
-    resources :members, only: %i[create destroy], module: :features
+    resources :groups, only: %i[create destroy], module: :features
   end
   resource :suspended_account, path: "suspended", only: :show
   resource :photo, only: %i[create destroy]
