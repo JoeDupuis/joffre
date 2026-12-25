@@ -22,6 +22,21 @@ class PeopleControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
+  test "a friend can be invited to play or removed from their page" do
+    Friendship.involving(@you).destroy_all
+    get person_url(@other)
+    assert_select "a.play", count: 0
+    assert_select "button", text: "Remove friend", count: 0
+
+    friendship = Friendship.create!(user: @other, friend: @you, pending: true).tap(&:accept!)
+    get person_url(@other)
+    assert_select "a.play[href=?]", new_game_path(friend: @other.id), text: "Play together"
+    assert_select "button", "Remove friend"
+
+    delete friendship_url(friendship)
+    assert_not @you.friends_with?(@other)
+  end
+
   test "muting hides messages until it is undone" do
     @game.messages.create!(user: @other, body: "Rude")
     @game.messages.create!(user: @third, body: "Polite")

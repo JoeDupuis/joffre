@@ -1,92 +1,81 @@
 <div class="friends-page">
   <h1><%= t(".title") %></h1>
 
-  <section class="game-invite">
-    <h2 class="title"><%= t(".add") %></h2>
-    <%= render "friend_links/share" %>
-    <%= button_to t(".new_link"), friend_link_path, method: :patch, class: "text-button", data: { turbo_confirm: t(".new_link_confirm") } %>
-  </section>
+  <% if @received_requests.any? %>
+    <div class="section" id="received-requests">
+      <h2><%= t(".received") %></h2>
+      <ul class="people-list">
+        <% @received_requests.each do |request| %>
+          <li class="person">
+            <%= avatar(request.user) %>
+            <%= link_to request.user.name, person_path(request.user), class: "name", dir: "auto" %>
+            <div class="answers">
+              <%= button_to t(".accept"), friendship_path(request), method: :patch, class: "link-button", aria: { label: t(".accept_person", name: request.user.name) } %>
+              <%= button_to t(".decline"), friendship_path(request), method: :delete, class: "link-button -small", aria: { label: t(".decline_person", name: request.user.name) } %>
+            </div>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
 
-  <div class="section">
-    <h2><%= t(".friends") %></h2>
+  <div class="section" id="friends">
+    <div class="heading">
+      <h2><%= t(".friends") %></h2>
+      <%= link_to t(".add"), "#add-friend", class: "text-button" if @friends.any? %>
+    </div>
     <% if @friends.any? %>
-      <section class="invitations-section">
-        <ul class="list">
-          <% @friends.each do |friend| %>
-            <li class="item">
-              <div class="invitation-card">
-                <div class="content -who">
-                  <%= avatar(friend) %>
-                  <strong><%= link_to friend.name, person_path(friend) %></strong>
-                </div>
-                <div class="content"><%= t(".friend_code") %> <span class="code"><%= friend.user_code %></span></div>
-                <div class="actions">
-                  <%= button_to t(".remove"), friendship_path(@friendships[friend.id]), method: :delete, class: "link-button -small -danger", data: { turbo_confirm: t(".remove_confirm", name: friend.name) } %>
-                </div>
-              </div>
-            </li>
-          <% end %>
-        </ul>
-      </section>
+      <ul class="people-list">
+        <% @friends.each do |friend| %>
+          <li class="person">
+            <%= avatar(friend) %>
+            <%= link_to friend.name, person_path(friend), class: "name", dir: "auto" %>
+            <%= link_to t(".play"), new_game_path(friend: friend.id), class: "link-button", aria: { label: t(".play_with", name: friend.name) } %>
+          </li>
+        <% end %>
+      </ul>
     <% else %>
       <p><%= t(".no_friends") %></p>
     <% end %>
   </div>
 
-  <div class="section">
-    <h2><%= t(".received") %></h2>
-    <% if @received_requests.any? %>
-      <section class="invitations-section">
-        <ul class="list">
-          <% @received_requests.each do |request| %>
-            <li class="item">
-              <div class="invitation-card">
-                <div class="content -who">
-                  <%= avatar(request.user) %>
-                  <p class="text"><%= t(".wants_to_be_friends_html", name: tag.strong(link_to(request.user.name, person_path(request.user)))) %></p>
-                </div>
-                <div class="content"><%= t(".friend_code") %> <span class="code"><%= request.user.user_code %></span></div>
-                <div class="actions">
-                  <%= button_to t(".accept"), friendship_path(request), method: :patch, class: "link-button" %>
-                  <%= button_to t(".decline"), friendship_path(request), method: :delete, class: "link-button -small" %>
-                </div>
-              </div>
-            </li>
-          <% end %>
-        </ul>
-      </section>
-    <% else %>
-      <p><%= t(".no_received") %></p>
+  <section class="game-invite add-friend" id="add-friend">
+    <h2 class="title"><%= t(".add") %></h2>
+    <%= form_with url: friendships_path, class: "code-entry" do |form| %>
+      <%= form.label :friend_identifier, t(".identifier"), for: "friend_identifier" %>
+      <% if @problem %>
+        <p class="problem" id="friend_identifier_problem" role="alert" data-controller="reveal"><%= @problem %></p>
+      <% end %>
+      <div class="row">
+        <%= form.text_field :friend_identifier, name: "friendship[friend_identifier]", id: "friend_identifier", value: @identifier, required: true, autofocus: @problem.present?, autocomplete: "off", autocapitalize: "none", spellcheck: false, placeholder: t(".identifier_placeholder"), aria: { invalid: @problem.present?, describedby: ("friend_identifier_problem" if @problem) } %>
+        <%= form.button t(".submit"), class: "button" %>
+      </div>
     <% end %>
-  </div>
+
+    <h3 class="subtitle"><%= t(".invite") %></h3>
+    <%= render "friend_links/share" %>
+    <%= render "friend_links/code" %>
+    <%= button_to t(".new_link"), friend_link_path, method: :patch, class: "text-button", data: { turbo_confirm: t(".new_link_confirm") } %>
+  </section>
 
   <%= render "friendships/played_with", people: @played_with, hint: t(".played_with_hint") %>
 
-  <div class="section">
-    <h2><%= t(".sent") %></h2>
-    <% if @sent_requests.any? %>
-      <section class="invitations-section">
-        <ul class="list">
-          <% @sent_requests.each do |request| %>
-            <li class="item">
-              <div class="invitation-card">
-                <div class="content"><%= t(".sent_to_html", name: tag.strong(request.friend.name)) %></div>
-                <div class="content"><%= t(".friend_code") %> <span class="code"><%= request.friend.user_code %></span></div>
-                <div class="actions">
-                  <%= button_to t(".cancel"), friendship_path(request), method: :delete, class: "link-button -small" %>
-                </div>
-              </div>
-            </li>
-          <% end %>
-        </ul>
-      </section>
-    <% else %>
-      <p><%= t(".no_sent") %></p>
-    <% end %>
-  </div>
+  <% if @sent_requests.any? %>
+    <div class="section" id="sent-requests">
+      <h2><%= t(".sent") %></h2>
+      <ul class="people-list">
+        <% @sent_requests.each do |request| %>
+          <li class="person">
+            <%= avatar(request.friend) %>
+            <span class="name" dir="auto"><%= request.friend.name %></span>
+            <%= button_to t(".cancel"), friendship_path(request), method: :delete, class: "link-button -small", aria: { label: t(".cancel_person", name: request.friend.name) } %>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
 
   <div class="action-buttons">
-    <%= link_to t(".send_request"), new_friendship_path, class: "link-button" %>
     <%= link_to t(".back"), root_path, class: "button -secondary" %>
   </div>
 </div>

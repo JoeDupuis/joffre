@@ -10,6 +10,10 @@
     <p class="state"><%= t(@silence.blocked? ? ".blocked" : ".muted") %></p>
   <% end %>
 
+  <% if @friendship && !@game %>
+    <%= link_to t(".play"), new_game_path(friend: @person.id), class: "button -large play" %>
+  <% end %>
+
   <section class="settings-panel">
     <% if @silence&.blocked? %>
       <div class="choice">
@@ -27,6 +31,11 @@
       <div class="choice">
         <%= button_to t(".block"), person_block_path(@person, game_id: @game&.id), class: "button -secondary", data: { turbo_confirm: t(".block_confirm", name: @person.name) } %>
         <p class="hint"><%= t(".block_hint") %></p>
+      </div>
+    <% end %>
+    <% if @friendship %>
+      <div class="choice">
+        <%= button_to t(".remove_friend"), friendship_path(@friendship), method: :delete, class: "button -secondary", data: { turbo_confirm: t(".remove_friend_confirm", name: @person.name) } %>
       </div>
     <% end %>
     <div class="choice">

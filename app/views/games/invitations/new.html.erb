@@ -43,6 +43,6 @@
 
   <div class="action-buttons">
     <%= link_to t(".back"), @game, class: "button -secondary" %>
-    <%= link_to t(".add_friend"), new_friendship_path, class: "button -secondary" %>
+    <%= link_to t(".add_friend"), friendships_path(anchor: "add-friend"), class: "button -secondary" %>
   </div>
 </div>

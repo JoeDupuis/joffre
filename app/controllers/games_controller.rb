@@ -3,6 +3,8 @@ class GamesController < ApplicationController
   include SteadyTable
 
   before_action :require_authentication
+  rate_limit to: 30, within: 1.hour, only: :create, by: -> { Current.user.id }, if: -> { params[:friend].present? }, with: -> { redirect_to games_path, alert: t("rate_limited") }
+  before_action :set_friend, only: [ :new, :create ]
   before_action :set_game, only: [ :update, :destroy ]
   read_consistently only: :index
 
@@ -24,7 +26,8 @@ class GamesController < ApplicationController
     @game.players.build(user: Current.user, owner: true, dealer: true)
 
     if @game.save
-      redirect_to @game, notice: success_message(@game)
+      invite_friend
+      redirect_to @game
     else
       render :new, status: :unprocessable_entity
     end
@@ -77,6 +80,19 @@ class GamesController < ApplicationController
     return redirect_to join_game_path(invitation.game.game_code) if invitation
 
     redirect_to games_path, alert: failure_message
+  end
+
+  def set_friend
+    @friend = Current.user.all_friends.find { |friend| friend.id == params[:friend].to_i } if params[:friend]
+  end
+
+  def invite_friend
+    return flash[:notice] = success_message(@game) unless @friend
+
+    @game.invite!(@friend, by: Current.user)
+    flash[:notice] = t(".success_with_friend", name: @friend.name)
+  rescue ArgumentError, ActiveRecord::RecordInvalid
+    flash[:alert] = t("games.invitations.create.failure")
   end
 
   def set_game

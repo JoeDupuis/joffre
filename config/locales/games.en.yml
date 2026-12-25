@@ -382,6 +382,7 @@ en:
       join_game: "Join Game"
       back: "Back to Dashboard"
     new:
+      playing_with_html: "We’ll invite %{name} as soon as the game is created."
       customize_rules: "Customize the rules"
       standard_rules_set: "Optional. The standard rules are already set."
       own_rules_set: "Optional. Your own rules are already set."
@@ -421,6 +422,7 @@ en:
       clear: "Clear"
     create:
       success: "Game created."
+      success_with_friend: "Game created. %{name} was invited."
     update:
       failure: "The game can't start yet. It needs 4 players, 2 on each team."
       success: "Game started."

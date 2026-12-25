@@ -33,12 +33,6 @@
 
   <div class="user-info">
     <%= render "friend_links/share" %>
-    <div class="friend-code" data-controller="copy" data-copy-label-value="<%= t(".copy") %>" data-copy-copied-label-value="<%= t(".copied") %>">
-      <span id="friend_code_label"><%= t(".friend_code") %></span>
-      <button type="button" class="copy" id="copy_friend_code" aria-labelledby="friend_code_label copy_friend_code" data-action="copy#copy">
-        <strong class="code" data-copy-target="text"><%= Current.session.user.user_code %></strong>
-        <span class="status" aria-live="polite" data-copy-target="status"><%= t(".copy") %></span>
-      </button>
-    </div>
+    <%= render "friend_links/code" %>
   </div>
 </div>

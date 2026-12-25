@@ -39,13 +39,6 @@
       &:last-child {
         border-bottom: none;
       }
-
-      & > .friendcode {
-        color: var(--accent);
-        font-size: var(--font-sm);
-        margin-left: var(--space-md);
-        font-weight: var(--font-weight-semibold);
-      }
     }
   }
 }

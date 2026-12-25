@@ -7,9 +7,23 @@
   & > .section {
     margin: 0 0 var(--space-xl);
 
-    & > h2 {
+    & > h2,
+    & > .heading {
       margin: 0 0 var(--space-12);
       font-size: 1.25rem;
+    }
+
+    & > .heading {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0 var(--space-md);
+
+      & > h2 {
+        margin: 0;
+        font-size: inherit;
+      }
     }
 
     & > .note {

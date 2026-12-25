@@ -5,6 +5,11 @@
   <%= form_with model: @game, data: { starts_playing: true, controller: "call-start", action: "turbo:submit-end->call-start#created" } do |form| %>
     <%= form_errors(@game) %>
 
+    <% if @friend %>
+      <%= hidden_field_tag :friend, @friend.id %>
+      <p class="playing-with"><%= t(".playing_with_html", name: tag.strong(@friend.name, dir: "auto")) %></p>
+    <% end %>
+
     <div class="form-field">
       <%= form.label :name %>
       <%= form.text_field :name, required: true, autofocus: true, maxlength: Game::NAME_LIMIT, placeholder: t(".name_placeholder") %>
