@@ -33,6 +33,10 @@ en:
         sitting: "PLAYING IT SAFE!"
         all_in: "ALL IN!"
         hurry: "HURRY UP!"
+        hiccup_turn: "Iss it my turrn? ...hiccup"
+        hiccup_bid: "Whatt did I bid agian? ...hiccup"
+        hiccup_deal: "Whoo’s dealingg? ...hiccup"
+        hiccup_game: "Niice game, my freinds ...hiccup"
     public:
       name: "Public Game"
       anyone: "Play with other Joffre players, even if you don't know them."

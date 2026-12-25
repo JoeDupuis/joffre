@@ -132,7 +132,7 @@ class Game < ApplicationRecord
 
       update!(rematch: Game.create!(slice(*RULES).merge(name: name.first(NAME_LIMIT))))
       staying_together(ordered_players(dealer), user).each do |player|
-        seat = rematch.players.create!(user: player.user, team: player.team, dealer: player.dealer?, owner: player.user == user)
+        seat = rematch.players.create!(user: player.user, team: player.team, dealer: player.dealer?, owner: player.user == user, bots_settled_later: true)
         GameInviteNotificationJob.perform_later(seat) unless seat.owner? || seat.user.bot?
       end
       Bot.recast(rematch)
