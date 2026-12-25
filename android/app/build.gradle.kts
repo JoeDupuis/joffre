@@ -64,4 +64,6 @@ dependencies {
     implementation("androidx.credentials:credentials-play-services-auth:1.6.0")
     implementation("androidx.webkit:webkit:1.14.0")
     implementation("com.google.android.material:material:1.12.0")
+    implementation("org.unifiedpush.android:connector:3.3.6")
+    implementation("org.unifiedpush.android:embedded-fcm-distributor:3.1.0")
 }

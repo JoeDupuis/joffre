@@ -12,7 +12,12 @@ export default class extends Controller {
     return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window
   }
 
+  get app() {
+    return window.joffreAlerts
+  }
+
   async refresh() {
+    if (this.app) return this.askApp("state")
     if (!this.supported) return this.show("unsupported")
     if (Notification.permission === "denied") return this.show("denied")
 
@@ -25,6 +30,7 @@ export default class extends Controller {
   }
 
   async enable() {
+    if (this.app) return this.askApp("enable")
     if (!this.supported) return this.show("unsupported")
 
     const permission = await Notification.requestPermission()
@@ -44,12 +50,43 @@ export default class extends Controller {
   }
 
   async disable() {
+    if (this.app) return this.disableInApp()
+
     const subscription = await this.currentSubscription()
     if (subscription) {
       await this.request("DELETE", { endpoint: subscription.endpoint })
       await subscription.unsubscribe()
     }
     this.show("off")
+  }
+
+  async askApp(action) {
+    try {
+      const { permission, subscription } = await this.app.ask(action, this.publicKeyValue)
+      if (action === "enable") window.problems?.happened?.(`app notifications ${permission}`)
+
+      if (permission === "denied") {
+        this.show("denied")
+      } else if (subscription) {
+        this.show((await this.subscribe(subscription)) ? "on" : "failed")
+      } else {
+        this.show(action === "enable" && permission === "granted" ? "failed" : "off")
+      }
+    } catch (error) {
+      console.error(error)
+      this.show("failed")
+    }
+  }
+
+  async disableInApp() {
+    try {
+      const { subscription } = await this.app.ask("disable", this.publicKeyValue)
+      if (subscription) await this.request("DELETE", { endpoint: subscription.endpoint })
+      this.show("off")
+    } catch (error) {
+      console.error(error)
+      this.show("failed")
+    }
   }
 
   async registration() {
@@ -62,9 +99,13 @@ export default class extends Controller {
     return registration?.pushManager.getSubscription()
   }
 
-  async save(subscription) {
+  save(subscription) {
     const { endpoint, keys } = subscription.toJSON()
-    const response = await this.request("POST", { endpoint, p256dh_key: keys.p256dh, auth_key: keys.auth })
+    return this.subscribe({ endpoint, p256dh_key: keys.p256dh, auth_key: keys.auth })
+  }
+
+  async subscribe(subscription) {
+    const response = await this.request("POST", subscription)
     return response.ok
   }
 

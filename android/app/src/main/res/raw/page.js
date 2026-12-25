@@ -18,6 +18,22 @@
     })
   }
 
+  const questions = new Map()
+  let asked = 0
+
+  window.joffreApp.addEventListener("message", ({ data }) => {
+    const { id, permission, subscription } = JSON.parse(data)
+    questions.get(id)?.({ permission, subscription })
+    questions.delete(id)
+  })
+  window.joffreAlerts = {
+    ask: (action, key) => new Promise((resolve) => {
+      asked += 1
+      questions.set(asked, resolve)
+      tell({ kind: "alerts", id: asked, action, key })
+    })
+  }
+
   Object.defineProperty(navigator, "canShare", { configurable: true, value: () => true })
   Object.defineProperty(navigator, "share", {
     configurable: true,
