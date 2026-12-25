@@ -310,6 +310,13 @@ fr:
       title: "Politique de confidentialité"
     terms:
       title: "Conditions d’utilisation"
+    changelog:
+      title: "Quoi de neuf"
+      intro: "Joffre avance vite. Voici ce qui a changé, jour après jour."
+      changes:
+        one: "1 changement"
+        many: "%{count} de changements"
+        other: "%{count} changements"
   accounts:
     edit:
       delete_account: "Supprimer mon compte"
@@ -557,10 +564,11 @@ fr:
       public_game: "Partie publique"
       friends: "Amis"
   early_notice:
+    changelog: "Voir quoi de neuf"
     title: "Joffre est encore tout nouveau"
-    text: "Le jeu est en début de développement. Nous corrigeons les bots et d’autres problèmes en ce moment. Vous avez vu quelque chose de bizarre? Dites-le-nous!"
+    text: "Le jeu est en début de développement. Nous corrigeons les bots et d’autres problèmes en ce moment. Vous avez vu quelque chose de bizarre?"
     close: "Compris"
-    feedback: "Un commentaire?"
+    feedback: "Dites-le-nous!"
   android_tests:
     change: "Changer l’adresse"
     get: "Obtenir l’application"

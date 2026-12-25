@@ -22,6 +22,10 @@ This is a rails project using the default stack:
 # Github
 - Always make sure it passes tests, linter and static analysis before considering the task done or submitting a PR. Run them in parallel.
 
+# Changelog
+- When a change is visible to players, add a line for it in the same PR: a new file `config/changelog/YYYY-MM-DD-short-name.yml` (the day it ships, Vancouver time), holding a list of `en` and `fr` (Quebec French) texts. It shows on `/changelog`.
+- Write one plain sentence for players. Leave out admin pages, security fixes, and anything behind a switch that isn't on for everyone.
+
 # Comments
 - Do not put comments unless asked.
 

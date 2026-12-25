@@ -6,4 +6,8 @@ class PagesController < ApplicationController
 
   def terms
   end
+
+  def changelog
+    @days = Changelog.days
+  end
 end

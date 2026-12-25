@@ -13,6 +13,19 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the changelog is open to everyone and in Settings" do
+    { "en" => "What’s new", "fr" => "Quoi de neuf" }.each do |locale, title|
+      get changelog_path, headers: { "Accept-Language" => locale }
+      assert_select "h1", title
+      assert_select ".policy h2", Changelog.days.size
+      assert_select ".policy li", text: Changelog.days.first.changes.first[locale]
+    end
+
+    sign_in_as(users(:one))
+    get settings_path
+    assert_select "a[href='#{changelog_path}']"
+  end
+
   test "both languages have the same sections" do
     %w[ privacy terms ].each do |page|
       counts = %w[ en fr ].map do |locale|
