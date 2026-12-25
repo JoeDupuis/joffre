@@ -75,8 +75,10 @@ end
 
 def hide_in_log(value) = puts("::add-mask::#{value}")
 
+$stdout.sync = true
 archive, build = ARGV
 vault = ENV.fetch("OP_SECRETS").delete_prefix("op://").split("/").first
+hide_in_log(vault)
 listing, found = Open3.capture2("op", "item", "get", ITEM, "--vault", vault, "--format", "json")
 abort "1Password has no \"#{ITEM}\"." unless found.success?
 item = JSON.parse(listing)

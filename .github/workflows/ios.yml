@@ -1,0 +1,80 @@
+name: iPhone app
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "ios/**"
+      - .github/workflows/ios.yml
+  push:
+    branches: [ main ]
+    paths:
+      - "ios/**"
+      - bin/ios-upload
+      - .github/workflows/ios.yml
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  BUILD: ${{ github.run_number }}.${{ github.run_attempt }}
+
+jobs:
+  build:
+    runs-on: macos-26
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Build the app, unsigned
+        run: |
+          xcodebuild archive -project ios/Joffre.xcodeproj -scheme Joffre -destination generic/platform=iOS \
+            -archivePath tmp/Joffre.xcarchive -quiet CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$BUILD"
+          tar -czf tmp/archive.tgz -C tmp Joffre.xcarchive
+
+      - name: Hand the app to the signing job
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v7
+        with:
+          name: unsigned
+          path: tmp/archive.tgz
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
+
+  testflight:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-26
+    environment: production
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Get the unsigned app
+        uses: actions/download-artifact@v8
+        with:
+          name: unsigned
+          path: tmp
+
+      - name: Install 1Password CLI
+        uses: 1password/install-cli-action@v4
+
+      - name: Sign with the key from 1Password and send to TestFlight
+        env:
+          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+          OP_SECRETS: ${{ secrets.OP_SECRETS }}
+        run: |
+          tar -xzf tmp/archive.tgz -C tmp
+          build=$(/usr/libexec/PlistBuddy -c "Print :ApplicationProperties:CFBundleVersion" tmp/Joffre.xcarchive/Info.plist)
+          bin/ios-upload tmp/Joffre.xcarchive "$build"
