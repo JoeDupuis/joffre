@@ -1,0 +1,92 @@
+.feedback-corner {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: var(--z-base);
+  display: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 18px 0 13px;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--cream);
+  text-decoration: none;
+  background: var(--sash);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 0 3px 0 var(--ink);
+
+  &:hover {
+    text-decoration: none;
+    filter: brightness(1.12);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+    border-radius: 999px;
+    box-shadow: 0 0 0 3px var(--cream);
+  }
+
+  & > svg {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  @media (min-width: 1000px) and (min-height: 500px) {
+    display: inline-flex;
+  }
+
+  @media (max-width: 1399.98px) {
+    .table-app ~ & {
+      padding: 0 9px;
+    }
+
+    .table-app:has(> .chat:not([hidden])) ~ & {
+      display: none;
+    }
+
+    .table-app ~ & > .label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+
+  @media (max-width: 1799.98px) {
+    .table-app:has(> .chat:not([hidden])) ~ & {
+      padding: 0 9px;
+    }
+
+    .table-app:has(> .chat:not([hidden])) ~ & > .label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+}
+
+@media (min-width: 1000px) and (min-height: 500px) {
+  body:has(> .feedback-corner):not(:has(> .table-app)) {
+    padding-bottom: 80px;
+  }
+}
+
+html[data-transition] .feedback-corner {
+  view-transition-name: feedback;
+}
+
+::view-transition-group(feedback) {
+  z-index: 3;
+}

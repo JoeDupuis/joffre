@@ -31,13 +31,20 @@ class ProblemsController < ApplicationController
   def place
     return game_path(@game) if @game
 
-    from_home? ? root_path : settings_path
+    origin || settings_path
   end
 
-  def from_home?
-    params[:from] == "home"
+  def origin
+    path = params[:from].to_s
+    path if path.match?(%r{\A/(?!/)[\w/.%-]*\z}) && path != new_problem_path
   end
-  helper_method :place, :from_home?
+
+  def back_label
+    return "problems.new.back_to_game" if @game
+
+    { root_path => "settings.show.back", settings_path => "settings.show.back_here" }.fetch(place, "problems.new.back")
+  end
+  helper_method :place, :origin, :back_label
 
   def parsed_details
     details = JSON.parse(params[:details].to_s.first(GlitchesController::SIZE_LIMIT))

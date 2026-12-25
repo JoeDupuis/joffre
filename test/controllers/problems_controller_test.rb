@@ -15,7 +15,7 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     get settings_url
     assert_select "a[href='#{new_problem_path}']"
     get root_url
-    assert_select "a[href='#{new_problem_path(from: "home")}']"
+    assert_select "a[href='#{new_problem_path(from: root_path)}']"
   end
 
   test "a message is saved with its game, tells the admins and goes back to the game" do
@@ -38,11 +38,11 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "an idea sent from the home page is marked as one and goes back there" do
-    get new_problem_url(from: "home")
+    get new_problem_url(from: root_path)
     assert_select "a[href='#{root_path}']", text: "Back to Dashboard"
     assert_select "input[type=radio][name=kind]", 2
 
-    post problem_url, params: { from: "home", kind: "idea", message: "Bigger cards" }
+    post problem_url, params: { from: root_path, kind: "idea", message: "Bigger cards" }
     assert_redirected_to root_url
     report = ErrorReport.last
     assert_predicate report, :idea?
@@ -51,6 +51,36 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     @user.update!(admin: true)
     get error_reports_url
     assert_select ".game-item .title", text: "A player has an idea"
+  end
+
+  test "every screen has it in the corner, except its own form and signed-out pages" do
+    get friendships_url
+    assert_select "body > a.feedback-corner[href='#{new_problem_path(from: friendships_path)}']", text: "Feedback"
+    get game_url(@game)
+    assert_select "body > a.feedback-corner[href='#{new_problem_path(game_id: @game.id)}']"
+    get new_problem_url
+    assert_select ".feedback-corner", 0
+    sign_out
+    get new_session_url
+    assert_select ".feedback-corner", 0
+  end
+
+  test "a message from the corner goes back to the page it came from" do
+    get new_problem_url(from: friendships_path)
+    assert_select "a[href='#{friendships_path}']", text: "Back"
+
+    post problem_url, params: { from: friendships_path, kind: "broken", message: "Stuck" }
+    assert_redirected_to friendships_url
+    assert_equal friendships_path, ErrorReport.last.latest_event.page
+  end
+
+  test "it never leads to another site" do
+    [ "//evil.example", "https://evil.example", "javascript:alert(1)", "/\\evil.example", new_problem_path, "/friendships\n//evil.example" ].each do |from|
+      get new_problem_url(from:)
+      assert_select "a[href='#{settings_path}']", text: "Back to Settings"
+      post problem_url, params: { from: }
+      assert_redirected_to settings_url
+    end
   end
 
   test "every message stands alone, even without words or scripts" do

@@ -79,7 +79,7 @@ class ProblemsTest < ApplicationSystemTestCase
 
   test "a player says what went wrong from the table" do
     find(".topbar [data-action='table#openMenu']").click
-    click_on "Feedback"
+    within("#table-menu") { click_on "Feedback" }
     choose "Something’s broken"
     fill_in "message", with: "The cards jumped"
     click_on "Send"
@@ -89,6 +89,20 @@ class ProblemsTest < ApplicationSystemTestCase
     report = ErrorReport.sole
     assert_equal "The cards jumped", report.message
     assert report.latest_event.steps.any? { |_, step| step.include?("table#openMenu") }
+  end
+
+  test "the corner button opens the form from the table on a computer and leaves phones alone" do
+    page.driver.browser.manage.window.resize_to(500, 900)
+    assert_no_selector ".feedback-corner"
+    page.driver.browser.manage.window.resize_to(1400, 1400)
+    find(".feedback-corner").click
+    choose "An idea"
+    fill_in "message", with: "Bigger cards"
+    click_on "Send"
+
+    assert_text "Thank you! We got it."
+    assert_selector "#table-felt"
+    assert_equal "Bigger cards", ErrorReport.sole.message
   end
 
   test "a refreshed page still knows its live connection is up" do
