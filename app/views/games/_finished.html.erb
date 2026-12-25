@@ -1,0 +1,22 @@
+<% open = @finished_games.any? %>
+<section class="finished-games" id="finished">
+  <h2 class="title">
+    <%= link_to games_path(finished: (Game::FINISHED_PAGE unless open)), class: "toggle", aria: { expanded: open }, data: { turbo_action: "replace" } do %>
+      <span class="label"><%= t(".title", count: @finished_count) %></span>
+      <% if @finished_unread.positive? %>
+        <span class="unread"><%= render "games/messages/icon" %> <%= t("games.messages.unread", count: @finished_unread) %></span>
+      <% end %>
+    <% end %>
+  </h2>
+
+  <% if open %>
+    <div class="games-list">
+      <% @finished_games.each do |game| %>
+        <%= render "item", game:, your_turn: false, unread: @unread[game.id] %>
+      <% end %>
+    </div>
+    <% if @finished_games.size < @finished_count %>
+      <%= link_to t(".more"), games_path(finished: @finished_games.size + Game::FINISHED_PAGE), class: "button -secondary", data: { turbo_action: "replace" } %>
+    <% end %>
+  <% end %>
+</section>

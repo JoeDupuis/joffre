@@ -7,47 +7,11 @@
   <% if @games.any? %>
     <div class="games-list">
       <% @games.each do |game| %>
-        <% owner = game.players.find(&:owner?)&.user == Current.user %>
-        <% seat = game.players.find { |player| player.user_id == Current.user.id } %>
-        <div class="game-item <%= "-your-turn" if @your_turn_games.include?(game) %>">
-          <h3 class="title"><%= link_to game.name, game %></h3>
-          <p class="status">
-            <% if @your_turn_games.include?(game) %>
-              <span class="status-badge -active"><%= t("your_turn") %></span>
-            <% end %>
-            <% if game.in_progress? && seat&.away? %>
-              <span class="status-badge"><%= away_text(game) %></span>
-            <% end %>
-            <span class="game-status -<%= game.status %>"><%= game_status_text(game) %></span>
-          </p>
-          <% if game.players.many? %>
-            <p class="with"><%= other_player_names(game) %></p>
-          <% end %>
-          <%= render("games/score", game:) unless game.pending? %>
-          <% if @unread[game.id] %>
-            <p class="unread"><%= render "games/messages/icon" %> <%= t("games.messages.unread", count: @unread[game.id]) %></p>
-          <% end %>
-          <p class="info">
-            <% unless game.public? %>
-              <strong><%= t(".code") %></strong> <span class="code"><%= game.game_code %></span>
-            <% end %>
-            <span class="count"><%= t(".settings", bid: game.minimum_bid, score: game.max_score) %></span>
-          </p>
-          <% if owner %>
-            <p class="info"><span class="status-badge"><%= t(".owner") %></span></p>
-          <% end %>
-          <% if game.over? %>
-            <%= button_to t(".hide"), game_hiding_path(game), class: "text-button" %>
-          <% elsif owner && game.pending? %>
-            <%= button_to t(".delete"), game_path(game), method: :delete, class: "text-button -danger", data: { turbo_confirm: t("games.menu.delete_confirm", name: game.name) } %>
-          <% elsif game.pending? && seat %>
-            <%= button_to t("games.menu.give_up_seat"), games_player_path(seat), method: :delete, class: "text-button -danger", data: { turbo_confirm: t("games.menu.give_up_seat_confirm", name: game.name) } %>
-          <% end %>
-        </div>
+        <%= render "item", game:, your_turn: @your_turn_games.include?(game), unread: @unread[game.id] %>
       <% end %>
     </div>
   <% else %>
-    <p><%= t(".empty") %></p>
+    <p><%= t(@finished_count.zero? ? ".empty" : ".none_in_progress") %></p>
   <% end %>
 
   <%= render "push_subscriptions/toggle" %>
@@ -57,4 +21,6 @@
     <%= link_to t(".join_game"), new_games_player_path, class: "button -secondary" %>
     <%= link_to t(".back"), root_path, class: "button -secondary" %>
   </div>
+
+  <%= render "finished" if @finished_count.positive? %>
 </div>

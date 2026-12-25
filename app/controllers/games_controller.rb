@@ -7,11 +7,12 @@ class GamesController < ApplicationController
   read_consistently only: :index
 
   def index
-    games = Current.user.listed_games.to_a
+    games = Current.user.listed_games.unfinished.to_a
     @your_turn_games = games.select { |game| game.turn_player&.user_id == Current.user.id }
     @games = @your_turn_games + (games - @your_turn_games)
     @unread = Message.unread_by(Current.user).group(:game_id).count
     @invitations = Current.user.invitations_to_answer
+    list_finished_games
   end
 
   def new
@@ -58,6 +59,13 @@ class GamesController < ApplicationController
   end
 
   private
+
+  def list_finished_games
+    finished = Current.user.finished_games
+    @finished_count = finished.count
+    @finished_unread = @unread.slice(*finished.where(id: @unread.keys).ids).values.sum
+    @finished_games = finished.limit(params.permit(:finished)[:finished].to_i.clamp(0, @finished_count)).to_a
+  end
 
   def redirect_outsider
     game = Game.find_by(id: params[:id])
