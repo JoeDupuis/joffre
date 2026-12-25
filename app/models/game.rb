@@ -10,6 +10,7 @@ class Game < ApplicationRecord
   HOUSE_RULES = %w[ insult_penalty dealer_can_match bidder_wins_double_finish hide_last_trick ].freeze
   RULES = [ *%w[ turn_limit minimum_bid max_score all_players_pass_strategy ], *HOUSE_RULES ].freeze
   NAME_LIMIT = 60
+  FINISHED_PAGE = 20
   CODE_CHARACTERS = [ *"A".."Z", *"2".."9" ].without("I", "L", "O").freeze
   enum :all_players_pass_strategy, { move_dealer: 0, dealer_must_bid: 1 }
   broadcasts_refreshes
@@ -49,6 +50,8 @@ class Game < ApplicationRecord
     among_friends.find_by(game_code: code.gsub(/\s/, "").upcase) if code.present?
   end
 
+  scope :finished, -> { where(status: [ :done, :ended ]) }
+  scope :unfinished, -> { where.not(status: [ :done, :ended ]) }
   scope :without_blocks_for, ->(user) {
     blocked = Silence.blocked
     where.not(id: Player.where(user_id: blocked.where(user:).select(:other_id)).or(Player.where(user_id: blocked.where(other: user).select(:user_id))).select(:game_id))
