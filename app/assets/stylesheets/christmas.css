@@ -58,7 +58,7 @@ body[data-look~="presents"] {
   & > .half {
     position: absolute;
     inset: 0;
-    will-change: transform, opacity;
+    will-change: transform;
 
     & > .paper {
       position: absolute;
@@ -86,7 +86,7 @@ body[data-look~="presents"] {
 
 .gift-wrap > .gift-ribbon,
 .gift-wrap > .gift-bow {
-  will-change: transform, opacity;
+  will-change: transform;
 }
 
 .gift-ribbon {

@@ -1,5 +1,13 @@
 export const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
+export const painted = () => new Promise((resolve) => {
+  const late = setTimeout(resolve, 1000)
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    clearTimeout(late)
+    resolve()
+  }))
+})
+
 export function random(low, high) {
   return low + Math.random() * (high - low)
 }

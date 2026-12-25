@@ -11,7 +11,7 @@ const PAPERS = {
 const FIRST_OPENS = 2300
 const NEXT_OPENS = 850
 
-export function wrap(card) {
+export function wrap(card, dealt) {
   const [paper, ribbon, fold] = PAPERS[card.suit]
   const gift = document.createElement("div")
   gift.className = "gift-wrap"
@@ -33,7 +33,7 @@ export function wrap(card) {
       event.stopPropagation()
       open()
     })
-    setTimeout(open, FIRST_OPENS + card.index * NEXT_OPENS)
+    dealt.then(() => setTimeout(open, FIRST_OPENS + card.index * NEXT_OPENS))
   })
 }
 
