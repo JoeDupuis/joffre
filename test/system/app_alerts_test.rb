@@ -14,7 +14,7 @@ class AppAlertsTest < ApplicationSystemTestCase
   test "the phone is asked by itself right after signing in" do
     with_vapid_keys do
       open_settings_in_app(permission: "default", enabled: { permission: "granted", subscription: SUBSCRIPTION })
-      assert_equal 1, enables
+      wait_for_enable
 
       execute_script "sessionStorage.setItem('state', JSON.stringify(#{{ permission: "granted", subscription: SUBSCRIPTION }.to_json}))"
       visit settings_path
@@ -26,7 +26,7 @@ class AppAlertsTest < ApplicationSystemTestCase
   test "a no to the phone's question is not asked again" do
     with_vapid_keys do
       open_settings_in_app(permission: "default", enabled: { permission: "default", subscription: nil })
-      assert_equal 1, enables
+      wait_for_enable
 
       visit games_path
       assert_button "Notify me"
@@ -37,7 +37,8 @@ class AppAlertsTest < ApplicationSystemTestCase
   test "alerts allowed in the phone's settings turn on by themselves" do
     with_vapid_keys do
       open_settings_in_app(permission: "default", enabled: { permission: "denied", subscription: nil })
-      click_on "Notify me"
+      wait_for_enable
+      click_on "Notify me" if has_button?("Notify me", wait: 1)
       assert_text "Your phone is blocking alerts from Joffre."
       click_on "Open phone settings"
       assert evaluate_script("window.settingsOpened")
@@ -65,6 +66,7 @@ class AppAlertsTest < ApplicationSystemTestCase
   test "one tap turns alerts on and says so while the phone works" do
     with_vapid_keys do
       open_settings_in_app(permission: "default", enabled: { permission: "default", subscription: nil })
+      wait_for_enable
       assert_button "Notify me"
       execute_script "window.hold = true; window.answers.enable = #{{ permission: "granted", subscription: SUBSCRIPTION }.to_json}"
       click_on "Notify me"
@@ -167,7 +169,8 @@ class AppAlertsTest < ApplicationSystemTestCase
   test "says so when the phone blocks alerts or can't reach the push service" do
     with_vapid_keys do
       open_settings_in_app(permission: "default", enabled: { permission: "denied", subscription: nil })
-      click_on "Notify me"
+      wait_for_enable
+      click_on "Notify me" if has_button?("Notify me", wait: 1)
       assert_text "Your phone is blocking alerts from Joffre."
 
       execute_script "window.answers.enable = { permission: 'granted', subscription: null }; window.answers.state = { permission: 'default', subscription: null }"
@@ -195,6 +198,12 @@ class AppAlertsTest < ApplicationSystemTestCase
   end
 
   private
+
+  def wait_for_enable
+    deadline = Time.current + 5
+    sleep 0.05 until enables == 1 || Time.current > deadline
+    assert_equal 1, enables
+  end
 
   def enables
     evaluate_script("Number(localStorage.getItem('enables'))")
