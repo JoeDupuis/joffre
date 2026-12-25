@@ -378,6 +378,9 @@ en:
       join_game: "Join Game"
       back: "Back to Dashboard"
     new:
+      customize_rules: "Customize the rules"
+      standard_rules_set: "Optional. The standard rules are already set."
+      own_rules_set: "Optional. Your own rules are already set."
       house_rules: "House rules"
       call: "Start a voice call"
       call_help: "Your microphone turns on as soon as the game is created. The people you invite can join the call once they're in the game."

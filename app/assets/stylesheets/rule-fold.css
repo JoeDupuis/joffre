@@ -1,0 +1,54 @@
+.rule-fold {
+  margin: 0 0 var(--space-lg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+
+  & > .summary {
+    position: relative;
+    display: block;
+    padding: 12px 48px 12px var(--space-md);
+    list-style: none;
+    cursor: pointer;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      right: 20px;
+      width: 10px;
+      height: 10px;
+      border: solid var(--fg);
+      border-width: 0 2px 2px 0;
+      transform: translateY(-75%) rotate(45deg);
+    }
+
+    & > .title {
+      display: block;
+      font-weight: 700;
+    }
+
+    & > .hint {
+      display: block;
+      color: var(--fg-dim);
+      font-size: 0.9375rem;
+      line-height: 1.45;
+
+      &[hidden] {
+        display: none;
+      }
+    }
+  }
+
+  &[open] > .summary::after {
+    transform: translateY(-25%) rotate(225deg);
+  }
+
+  & > .fields {
+    padding: var(--space-md) var(--space-md) 0;
+    border-top: 1px solid var(--line);
+  }
+}
