@@ -1,0 +1,18 @@
+<% content_for :level, "2" %>
+<% content_for :title, "#{t("pages.changelog.title")} · Joffre" %>
+<div class="container">
+  <h1><%= t("pages.changelog.title") %></h1>
+  <article class="policy">
+    <p><%= t("pages.changelog.intro") %></p>
+    <% @days.each do |day| %>
+      <h2><%= tag.time l(day.date, format: :long), datetime: day.date.iso8601 %></h2>
+      <p class="updated"><%= t("pages.changelog.changes", count: day.changes.size) %></p>
+      <ul>
+        <% day.changes.each do |change| %>
+          <li><%= change.fetch(I18n.locale.to_s) %></li>
+        <% end %>
+      </ul>
+    <% end %>
+  </article>
+  <%= link_to t("pages.back"), authenticated? ? root_path : new_session_path, class: "button -secondary" %>
+</div>

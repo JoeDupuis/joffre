@@ -339,6 +339,12 @@ en:
       title: "Privacy policy"
     terms:
       title: "Terms of use"
+    changelog:
+      title: "What’s new"
+      intro: "Joffre is moving fast. Here is what changed, day by day."
+      changes:
+        one: "1 change"
+        other: "%{count} changes"
   accounts:
     edit:
       delete_account: "Delete my account"
@@ -562,9 +568,10 @@ en:
       friends: "Friends"
   early_notice:
     title: "Joffre is still new"
-    text: "The game is in early development. We’re fixing the bots and other problems right now. Seen something odd? Tell us!"
+    text: "The game is in early development. We’re fixing the bots and other problems right now. Seen something odd?"
     close: "Got it"
-    feedback: "Feedback"
+    feedback: "Tell us!"
+    changelog: "See what’s new"
   android_tests:
     change: "Change the address"
     get: "Get the app"

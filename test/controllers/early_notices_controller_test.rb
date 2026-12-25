@@ -12,7 +12,8 @@ class EarlyNoticesControllerTest < ActionDispatch::IntegrationTest
   test "players see the notice until they close it" do
     get root_url
     assert_select ".early-notice .title", "Joffre is still new"
-    assert_select ".early-notice a[href=?]", new_problem_path(from: root_path), text: "Feedback"
+    assert_select ".early-notice a[href=?]", new_problem_path(from: root_path), text: "Tell us!"
+    assert_select ".early-notice a[href=?]", changelog_path
 
     get games_url
     assert_select ".early-notice"

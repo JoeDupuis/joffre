@@ -26,6 +26,7 @@ Rails.application.routes.draw do
   resource :account_deletion, path: "account/deletion", only: %i[new create show destroy]
   get "privacy" => "pages#privacy"
   get "terms" => "pages#terms"
+  get "changelog" => "pages#changelog"
   resource :settings, only: :show
   resource :word_filter, only: :update
   resource :early_notice, only: :destroy
