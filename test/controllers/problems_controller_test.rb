@@ -57,12 +57,28 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     get friendships_url
     assert_select "body > a.feedback-corner[href='#{new_problem_path(from: friendships_path)}']", text: "Feedback"
     get game_url(@game)
-    assert_select "body > a.feedback-corner[href='#{new_problem_path(game_id: @game.id)}']"
+    assert_select "body > a.feedback-corner[href='#{new_problem_path(game_id: @game.id, from: game_path(@game))}']"
     get new_problem_url
     assert_select ".feedback-corner", 0
     sign_out
     get new_session_url
     assert_select ".feedback-corner", 0
+  end
+
+  test "the corner never sends anyone back to a page that can't open again" do
+    patch account_url, params: { user: { name: "" } }
+    assert_response :unprocessable_entity
+    assert_select ".feedback-corner[href='#{new_problem_path}']"
+    get edit_password_url(@user.password_reset_token)
+    assert_select ".feedback-corner", 0
+  end
+
+  test "feedback about a game the player hasn't joined goes back to its invitation" do
+    other = Game.pending.where.not(id: @user.games).first
+    get join_game_url(other.game_code)
+    assert_select ".feedback-corner[href*='from=#{CGI.escape(join_game_path(other.game_code))}']"
+    post problem_url, params: { game_id: other.id, from: join_game_path(other.game_code) }
+    assert_redirected_to join_game_url(other.game_code)
   end
 
   test "a message from the corner goes back to the page it came from" do

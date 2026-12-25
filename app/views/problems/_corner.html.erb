@@ -1,4 +1,4 @@
-<%= link_to new_problem_path(@game&.persisted? ? { game_id: @game.id } : { from: request.path }), class: "feedback-corner", title: t("problems.new.title") do %>
+<%= link_to feedback_path_from_here, class: "feedback-corner", title: t("problems.new.title") do %>
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l9 4.5v-13L7 10zM7.5 14.5l1.5 5h2.5l-1.2-3.8M19 9.5a4 4 0 0 1 0 5" /></svg>
   <span class="label"><%= t("problems.new.title") %></span>
 <% end %>

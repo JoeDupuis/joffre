@@ -95,6 +95,9 @@ class ProblemsTest < ApplicationSystemTestCase
     page.driver.browser.manage.window.resize_to(500, 900)
     assert_no_selector ".feedback-corner"
     page.driver.browser.manage.window.resize_to(1400, 1400)
+    find(".topbar [data-action='table#openMenu']").click
+    assert_no_selector ".feedback-corner"
+    find("#table-menu .close").click
     find(".feedback-corner").click
     choose "An idea"
     fill_in "message", with: "Bigger cards"

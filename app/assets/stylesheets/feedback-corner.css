@@ -44,6 +44,10 @@
     display: inline-flex;
   }
 
+  .table-app:has(.overlay:not([hidden], .-game-over)) ~ & {
+    display: none;
+  }
+
   @media (max-width: 1399.98px) {
     .table-app ~ & {
       padding: 0 9px;
