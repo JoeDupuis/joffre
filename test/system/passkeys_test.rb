@@ -143,13 +143,13 @@ class PasskeysTest < ApplicationSystemTestCase
 
   test "a browser inside an Android app offers to open the real one" do
     visit new_session_path
-    assert_no_link "Open in your browser"
+    assert_no_link "Open in Joffre or your browser"
 
     with_user_agent("Mozilla/5.0 (Linux; Android 16; Pixel 9; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/158.0.0.0 Mobile Safari/537.36") do
       visit new_session_path
-      assert_link "Open in your browser"
+      assert_link "Open in Joffre or your browser"
       visit sign_in_path(token: SignInLink.issue(@user))
-      assert_link "Open in your browser"
+      assert_link "Open in Joffre or your browser"
     end
   end
 

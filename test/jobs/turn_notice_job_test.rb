@@ -10,7 +10,7 @@ class TurnNoticeJobTest < ActiveJob::TestCase
   end
 
   test "reminds the player whose turn is about to end" do
-    assert_equal "3 hours left. After that, a bot plays this turn for you.", body_of(:reminder, @game.turn_ends_at)
+    assert_equal "The others are waiting for you! You still have about 3 hours, then a bot will play this turn for you.", body_of(:reminder, @game.turn_ends_at)
   end
 
   test "stays silent once the turn was played" do
@@ -47,13 +47,18 @@ class TurnNoticeJobTest < ActiveJob::TestCase
     assert_match "Everyone is away", body_of(:away)
   end
 
-  test "the turn alert says how long the player has" do
-    pushes = with_vapid_keys { capture_web_pushes { TurnNotificationJob.perform_now(@player) } }
-
-    assert_equal "Time to make your bid. You have 1 day.", JSON.parse(pushes.first[:message]).dig("options", "body")
+  test "the first turn alert keeps the time for later, unless it is short" do
+    assert_equal "Time to make your bid.", turn_body
+    @game.update!(turn_limit: :quick)
+    assert_equal "Time to make your bid. If you’re not around, a bot will play this turn for you after 5 minutes.", turn_body
   end
 
   private
+
+  def turn_body
+    pushes = with_vapid_keys { capture_web_pushes { TurnNotificationJob.perform_now(@player.reload) } }
+    JSON.parse(pushes.first[:message]).dig("options", "body")
+  end
 
   def body_of(*args)
     pushes = with_vapid_keys { capture_web_pushes { TurnNoticeJob.perform_now(@player, *args) } }

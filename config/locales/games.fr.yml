@@ -367,6 +367,9 @@ fr:
       not_your_turn: "Ce n’est pas à vous de jouer."
       not_in_hand: "Cette carte n’est pas dans votre main."
       must_follow_suit: "Vous devez fournir la couleur demandée."
+    finished:
+      title: "Parties terminées (%{count})"
+      more: "Voir plus"
     index:
       hide: "Retirer de ma liste"
       title: "Mes parties"
@@ -375,6 +378,7 @@ fr:
       owner: "Hôte"
       delete: "Supprimer"
       empty: "Vous n’avez encore rejoint aucune partie."
+      none_in_progress: "Vous n’avez aucune partie en cours."
       new_game: "Créer une partie"
       join_game: "Rejoindre une partie"
       back: "Retour à l’accueil"

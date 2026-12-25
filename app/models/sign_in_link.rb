@@ -3,6 +3,7 @@ class SignInLink < ApplicationRecord
   EMAIL_LIFETIME = 30.minutes
   CODE_LENGTH = 6
   CODE_ATTEMPTS = 5
+  EMAILS = %w[ link code both ].freeze
 
   belongs_to :user, optional: true
 
@@ -25,16 +26,23 @@ class SignInLink < ApplicationRecord
       end
     end
 
-    def send_to(email_address, return_to: nil, opens_in_app: false)
+    def send_to(email_address, return_to: nil, email: "code")
       token = SecureRandom.base58(24)
       code = code_for(token)
       token_digest = digest(token)
       link = create(email_address: email_address.to_s, return_to:, token_digest:, code_digest: code_digest(token_digest, code), expires_at: EMAIL_LIFETIME.from_now)
       return link unless link.persisted?
 
-      email = opens_in_app ? SignInMailer.link(link.email_address, token) : SignInMailer.code(link.email_address, code)
-      email.deliver_later
+      sign_in_email(email, link.email_address, token, code).deliver_later
       link
+    end
+
+    def sign_in_email(kind, email_address, token, code)
+      case kind
+      when "link" then SignInMailer.link(email_address, token)
+      when "both" then SignInMailer.both(email_address, token, code)
+      else SignInMailer.code(email_address, code)
+      end
     end
 
     def find_usable(token)

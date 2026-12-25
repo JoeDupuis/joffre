@@ -17,6 +17,14 @@ module Games
       assert_includes users(:one).listed_games, @game
     end
 
+    test "the finished games stay open after removing one" do
+      @game.update!(status: :done)
+
+      post game_hiding_url(@game), params: { finished: 40 }
+
+      assert_redirected_to games_url(finished: 40)
+    end
+
     test "a game in progress stays in the list" do
       post game_hiding_url(@game)
 

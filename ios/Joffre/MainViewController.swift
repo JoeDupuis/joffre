@@ -7,6 +7,7 @@ final class MainViewController: UIViewController {
 
     private lazy var page = makePage()
     private let topStrip = UIView()
+    private let wall = UIView(frame: CGRect(x: 0, y: -1000, width: 0, height: 1000))
     private let tabs = UITabBar()
     private let cover = CoverView()
     private lazy var offline = OfflineView { [weak self] in self?.retry() }
@@ -18,7 +19,13 @@ final class MainViewController: UIViewController {
     private var crashes = 0
     private var openedAt = Date.distantPast
 
-    override var preferredStatusBarStyle: UIStatusBarStyle { .darkContent }
+    override var preferredStatusBarStyle: UIStatusBarStyle { topStrip.backgroundColor?.isLight == false ? .lightContent : .darkContent }
+
+    private var belowWindowButtons: UILayoutGuide {
+        guard #available(iOS 26, *), traitCollection.userInterfaceIdiom == .pad else { return view.safeAreaLayoutGuide }
+
+        return view.layoutGuide(for: .safeArea(cornerAdaptation: .vertical))
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -34,14 +41,14 @@ final class MainViewController: UIViewController {
             $0.translatesAutoresizingMaskIntoConstraints = false
             view.addSubview($0)
         }
-        let safe = view.safeAreaLayoutGuide
+        let top = belowWindowButtons.topAnchor
         NSLayoutConstraint.activate([
-            page.topAnchor.constraint(equalTo: safe.topAnchor),
+            page.topAnchor.constraint(equalTo: top),
             page.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             page.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             page.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             topStrip.topAnchor.constraint(equalTo: view.topAnchor),
-            topStrip.bottomAnchor.constraint(equalTo: safe.topAnchor),
+            topStrip.bottomAnchor.constraint(equalTo: top),
             topStrip.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             topStrip.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             tabs.bottomAnchor.constraint(equalTo: view.bottomAnchor),
@@ -57,18 +64,30 @@ final class MainViewController: UIViewController {
         })
 
         NotificationCenter.default.addObserver(self, selector: #selector(cameBack), name: UIApplication.didBecomeActiveNotification, object: nil)
+        Alerts.shared.trusts = { [weak self] in self?.ours($0) ?? false }
         load(address)
+        Alerts.shared.moved = { [weak self] in self?.page.evaluateJavaScript("window.dispatchEvent(new Event('joffre:alerts'))") }
+        Alerts.shared.open = { [weak self] in self?.visit($0) }
+    }
+
+    func open(_ link: URL) {
+        guard ours(link), let parts = URLComponents(url: link, resolvingAgainstBaseURL: true) else { return }
+
+        let path = parts.percentEncodedPath + (parts.percentEncodedQuery.map { "?" + $0 } ?? "")
+        if isViewLoaded { visit(path) } else { address = URL(string: path, relativeTo: site)!.absoluteURL }
     }
 
     private func makePage() -> WKWebView {
         let settings = WKWebViewConfiguration()
         settings.allowsInlineMediaPlayback = true
+        settings.defaultWebpagePreferences.preferredContentMode = .mobile
         settings.mediaTypesRequiringUserActionForPlayback = []
         settings.applicationNameForUserAgent = "Version/\(UIDevice.current.systemVersion) Mobile/15E148 Safari/604.1"
 
         let script = try! String(contentsOf: Bundle.main.url(forResource: "page", withExtension: "js")!, encoding: .utf8)
         settings.userContentController.addUserScript(WKUserScript(source: script, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         settings.userContentController.add(self, name: "joffreApp")
+        settings.userContentController.addScriptMessageHandler(Alerts.shared, contentWorld: .page, name: "joffreAlerts")
 
         let page = WKWebView(frame: .zero, configuration: settings)
         page.navigationDelegate = self
@@ -80,7 +99,6 @@ final class MainViewController: UIViewController {
         page.allowsBackForwardNavigationGestures = true
         page.allowsLinkPreview = false
 
-        let wall = UIView(frame: CGRect(x: 0, y: -1000, width: page.scrollView.bounds.width, height: 1000))
         wall.backgroundColor = .wall
         wall.autoresizingMask = .flexibleWidth
         page.scrollView.insertSubview(wall, at: 0)
@@ -131,7 +149,26 @@ final class MainViewController: UIViewController {
             tabs.selectedItem = tabs.items?[tab.rawValue]
         }
         page.allowsBackForwardNavigationGestures = !table
+        page.scrollView.bounces = !table
         moveTabs(shown: showTabs)
+    }
+
+    private func paint(wall wallColor: UIColor?, felt: UIColor?) {
+        let (wallColor, felt) = (wallColor ?? .wall, felt ?? .teal)
+        topStrip.backgroundColor = wallColor
+        wall.backgroundColor = wallColor
+        view.backgroundColor = felt
+        page.backgroundColor = felt
+        page.underPageBackgroundColor = felt
+        tabs.tintColor = felt
+        setNeedsStatusBarAppearanceUpdate()
+    }
+
+    private func speak(_ language: String) {
+        guard Words.speak(language) else { return }
+
+        zip(Tab.allCases, tabs.items ?? []).forEach { $1.title = $0.title }
+        offline.speak()
     }
 
     private func moveTabs(shown: Bool) {
@@ -184,6 +221,8 @@ extension MainViewController: WKScriptMessageHandler {
 
         pageReady = true
         if let current = page.url, ours(current) { address = current }
+        speak(screen["language"] as? String ?? "")
+        paint(wall: UIColor(hex: screen["wall"] as? String), felt: UIColor(hex: screen["felt"] as? String))
         uncover()
         showScreen(path: path, showTabs: screen["tabs"] as? Bool ?? false, table: screen["table"] as? Bool ?? false)
     }
@@ -250,11 +289,11 @@ extension MainViewController: WKUIDelegate {
     }
 
     func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo) async {
-        _ = await ask(message, choices: [(String(localized: "OK"), .default)])
+        _ = await ask(message, choices: [(Words.say("OK"), .default)])
     }
 
     func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo) async -> Bool {
-        await ask(message, choices: [(String(localized: "Cancel"), .cancel), (String(localized: "OK"), .default)]) == 1
+        await ask(message, choices: [(Words.say("Cancel"), .cancel), (Words.say("OK"), .default)]) == 1
     }
 
     private func ask(_ message: String, choices: [(title: String, style: UIAlertAction.Style)]) async -> Int {

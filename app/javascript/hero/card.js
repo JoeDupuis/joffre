@@ -8,6 +8,9 @@ const THROW_SPEED = 550
 const TOP_SPEED = 2600
 const FLIGHT = 0.95
 const PULLED_FOR = 900
+const COAST_STEP = 1 / 60
+const COAST_KEEPS = 3
+const COASTING = ["x", "y", "r", "vx", "vy", "vr", "tiltX", "tiltY", "scale"]
 const LAYERS = ["hair", "body", "lids", "hat"]
 
 const clamp = (value, limit) => Math.max(-limit, Math.min(limit, value))
@@ -307,17 +310,65 @@ export default class HeroCard {
     const flat = this.tiltY + this.flip
     const turnedOver = Math.cos(flat * Math.PI / 180) < 0
 
-    this.mover.style.transform = `rotate(${-this.angle}deg) translate(${this.x.toFixed(2)}px, ${this.y.toFixed(2)}px) ` +
-      `rotate(${(this.angle + this.r).toFixed(2)}deg) perspective(700px) rotateX(${this.tiltX.toFixed(2)}deg) ` +
-      `rotateY(${flat.toFixed(2)}deg) scale(${this.scale.toFixed(3)})`
-    this.lean.style.transform = place(this.tiltY * 0.34, Math.max(0, this.tiltX * -0.12), this.tiltY * 0.05)
-    this.glare.style.transform = `translateX(${(this.tiltY * 3.2).toFixed(1)}%)`
-    this.sheen.style.opacity = Math.min(1, Math.abs(this.tiltY) / 14).toFixed(2)
+    const { mover, lean, glare, sheen } = this.pose(flat)
+    this.mover.style.transform = mover.transform
+    this.lean.style.transform = lean.transform
+    this.glare.style.transform = glare.transform
+    this.sheen.style.opacity = sheen.opacity
 
     if (turnedOver !== this.turnedOver) {
       this.turnedOver = turnedOver
       this.mover.classList.toggle("-over", turnedOver)
     }
+  }
+
+  pose(flat) {
+    const mover = `rotate(${-this.angle}deg) translate(${this.x.toFixed(2)}px, ${this.y.toFixed(2)}px) ` +
+      `rotate(${(this.angle + this.r).toFixed(2)}deg) perspective(700px) rotateX(${this.tiltX.toFixed(2)}deg) ` +
+      `rotateY(${flat.toFixed(2)}deg) scale(${this.scale.toFixed(3)})`
+
+    return {
+      mover: { transform: mover },
+      lean: { transform: place(this.tiltY * 0.34, Math.max(0, this.tiltX * -0.12), this.tiltY * 0.05) },
+      glare: { transform: `translateX(${(this.tiltY * 3.2).toFixed(1)}%)` },
+      sheen: { opacity: Math.min(1, Math.abs(this.tiltY) / 14).toFixed(2) }
+    }
+  }
+
+  get resting() {
+    return this.mode === "home" && !this.landing && !this.turning && !this.busy && !this.hovered && this.heldUntil < performance.now()
+  }
+
+  coast(now, duration) {
+    const before = this.snapshot()
+    const steps = Math.round(duration / 1000 / COAST_STEP)
+    const poses = []
+    this.course = []
+    for (let i = 0; i <= steps; i++) {
+      if (i) {
+        this.step(COAST_STEP / 2, now + i * COAST_STEP * 1000)
+        this.step(COAST_STEP / 2, now + i * COAST_STEP * 1000)
+      }
+      if (i % COAST_KEEPS) continue
+
+      this.course.push(this.snapshot())
+      poses.push(this.pose(this.tiltY))
+    }
+    Object.assign(this, before)
+    this.coasts = ["mover", "lean", "glare", "sheen"].map((part) =>
+      this[part].animate(poses.map((pose) => pose[part]), { duration, fill: "forwards" }))
+  }
+
+  takeOver() {
+    const at = Math.round((this.coasts[0].currentTime || 0) / 1000 / COAST_STEP / COAST_KEEPS)
+    Object.assign(this, this.course[Math.min(at, this.course.length - 1)])
+    this.draw()
+    this.coasts.forEach((animation) => animation.cancel())
+    this.coasts = this.course = null
+  }
+
+  snapshot() {
+    return Object.fromEntries(COASTING.map((name) => [name, this[name]]))
   }
 
   advanceTurn() {
@@ -332,7 +383,7 @@ export default class HeroCard {
     }
   }
 
-  async deal(from, delay) {
+  waitAt(from) {
     this.rest()
     this.x = from.x - this.centerX
     this.y = from.y - this.centerY
@@ -340,8 +391,12 @@ export default class HeroCard {
     this.vy = 500
     this.flip = 180
     this.landing = true
-    this.heldUntil = performance.now() + delay
+    this.heldUntil = Infinity
     this.draw()
+  }
+
+  async deal(delay) {
+    this.heldUntil = performance.now() + delay
     await wait(delay + 170)
     this.turnOver(180, 0, 480)
   }

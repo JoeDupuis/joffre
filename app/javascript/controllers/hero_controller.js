@@ -3,19 +3,23 @@ import { play } from "sounds"
 import { presentsOn } from "gifts/drawing"
 import { wrap } from "gifts/wrapping"
 import HeroCard from "hero/card"
-import { random, wait } from "hero/motion"
+import { loadPicture, painted, random, wait } from "hero/motion"
+import { finishIntro } from "hero/intro"
 import { layersFor } from "hero/portraits"
 import Shower from "hero/shower"
 
 const DEALT = "joffre:dealt"
 const TYPING_FOR = 2500
+const DEAL_TIME = 1800
+const PAPER_WAIT = 3000
+const COAST = 9000
 
 let wasSignedIn = null
 let dealt = false
 
 export default class extends Controller {
   static targets = ["wordmark", "fan", "slot", "canvas"]
-  static values = { signedIn: Boolean, deck: Array, back: String }
+  static values = { signedIn: Boolean, deck: Array, back: String, paper: String }
 
   async connect() {
     this.life = new AbortController()
@@ -24,6 +28,7 @@ export default class extends Controller {
     this.awake = new Set()
     this.grabbed = null
     this.mouse = null
+    this.coastUntil = 0
     this.typing = false
     this.hiding = this.passwordFocused()
     this.shower = new Shower(this.canvasTarget, { faces: this.deckValue, back: this.backValue })
@@ -42,23 +47,49 @@ export default class extends Controller {
     this.listen()
 
     const life = this.life
-    const built = await this.build(life)
+    const [built] = await Promise.all([this.build(life), first && !this.calm && presentsOn() && this.fetchPaper()])
     if (life.signal.aborted) return
+    const shown = this.shownPlain()
     this.reveal()
-    if (!built) return
+    if (!built) return finishIntro(this.element)
 
     this.element.classList.add("-alive")
-    if (first && !this.calm) {
-      if (presentsOn()) this.cards.forEach(wrap)
-      this.deal()
+    let intro = null
+    if (first && !shown && !this.calm) {
+      this.shower.clear()
+      const dealt = this.deal()
+      const wrapped = presentsOn() ? this.cards.map((card) => wrap(card, dealt)) : []
+      intro = Promise.all([dealt.then(() => wait(DEAL_TIME)), ...wrapped])
     }
     this.start()
     this.blinkers()
     this.cards.forEach((card) => card.pullHat(this.hiding))
     if (arrived) this.cheer()
+
+    await intro
+    if (life.signal.aborted) return
+    this.coast()
+    await painted()
+    if (!life.signal.aborted) finishIntro(this.element)
+  }
+
+  coast() {
+    if (this.calm || this.grabbed || !this.cards.every((card) => card.resting)) return
+
+    const now = performance.now()
+    this.cards.forEach((card) => card.coast(now, COAST))
+    this.coastUntil = now + COAST
+  }
+
+  takeOver() {
+    if (!this.coastUntil) return
+
+    this.coastUntil = 0
+    this.cards.forEach((card) => card.takeOver())
   }
 
   disconnect() {
+    this.takeOver()
     this.life.abort()
     cancelAnimationFrame(this.frame)
     clearTimeout(this.typingTimer)
@@ -85,6 +116,10 @@ export default class extends Controller {
     }
   }
 
+  fetchPaper() {
+    return Promise.race([loadPicture(this.paperValue).catch(() => {}), wait(PAPER_WAIT)])
+  }
+
   reveal() {
     this.element.classList.add("-dealt")
   }
@@ -99,9 +134,15 @@ export default class extends Controller {
     return before
   }
 
-  deal() {
+  shownPlain() {
+    return getComputedStyle(this.fanTarget).visibility === "visible"
+  }
+
+  async deal() {
     const middle = (this.cards[1].centerX + this.cards[2].centerX) / 2
-    this.cards.forEach((card, i) => card.deal({ x: middle, y: -220 }, 160 + i * 130))
+    this.cards.forEach((card) => card.waitAt({ x: middle, y: -220 }))
+    await painted()
+    this.cards.forEach((card, i) => card.deal(160 + i * 130))
   }
 
   listen() {
@@ -111,8 +152,12 @@ export default class extends Controller {
     on(window, "resize", measure)
     on(window, "scroll", measure)
     on(window, "pointermove", (event) => {
-      if (event.pointerType === "mouse") this.mouse = { x: event.clientX, y: event.clientY }
+      if (event.pointerType !== "mouse") return
+
+      this.takeOver()
+      this.mouse = { x: event.clientX, y: event.clientY }
     })
+    this.fanTarget.addEventListener("pointerdown", () => this.takeOver(), { signal: this.life.signal, passive: true, capture: true })
     on(document.documentElement, "mouseleave", () => this.mouse = null)
     on(document, "input", () => this.type())
     on(document, "focusin", () => this.hide(this.passwordFocused()))
@@ -126,6 +171,7 @@ export default class extends Controller {
   }
 
   type() {
+    this.takeOver()
     this.typing = true
     clearTimeout(this.typingTimer)
     this.typingTimer = setTimeout(() => this.typing = false, TYPING_FOR)
@@ -160,6 +206,8 @@ export default class extends Controller {
 
   move(dt, now) {
     if (this.calm) return
+    if (now < this.coastUntil) return
+    this.takeOver()
     if (this.element.getBoundingClientRect().bottom < 0 && this.cards.every((card) => card.mode === "home" && !card.landing)) return
 
     this.cards.forEach((card) => {
@@ -172,6 +220,7 @@ export default class extends Controller {
   calmDown() {
     if (!this.calm) return
 
+    this.takeOver()
     this.grabbed = null
     this.shower.empty()
     this.cards.forEach((card) => {
@@ -206,6 +255,7 @@ export default class extends Controller {
   cheer() {
     if (this.calm || this.life.signal.aborted) return
 
+    this.takeOver()
     play("win")
     this.cards.forEach((card) => card.tossHat())
   }
@@ -213,6 +263,7 @@ export default class extends Controller {
   swing() {
     if (this.calm || !this.cards.length) return
 
+    this.takeOver()
     this.wordmarkTarget.animate([0, 9, -6, 4, -2, 0].map((turn) => ({ rotate: `${turn}deg` })), { duration: 1300, easing: "ease-in-out" })
     this.cards.forEach((card) => {
       card.vy -= random(160, 340)

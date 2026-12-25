@@ -11,6 +11,8 @@
     <h1><%= t(".title") %></h1>
   <% end %>
 
+  <%= render "application/real_browser", url: join_game_url(@game.game_code) if @game %>
+
   <% if @blocked.present? %>
     <p class="join-hint"><strong><%= t(".blocked_here", names: @blocked.map(&:name).to_sentence) %></strong></p>
   <% end %>
@@ -20,7 +22,7 @@
   <% elsif @player.errors.none? && @game && (!@game.pending? || @game.players.count >= 4) %>
     <p class="join-hint"><%= t(@game.pending? ? ".full" : ".started") %></p>
   <% else %>
-    <%= form_with model: [:games, @player] do |form| %>
+    <%= form_with model: [:games, @player], data: { starts_playing: true } do |form| %>
       <%= form_errors(@player) %>
       <% if @game %>
         <%= form.hidden_field :game_code, value: @game.game_code %>

@@ -8,9 +8,15 @@ const supported = Boolean(window.PublicKeyCredential && navigator.credentials) &
 
 const onAndroid = /Android/.test(navigator.userAgent)
 
-export const linksOpenHere = onAndroid && Boolean(window.joffreApp)
+const insideOurIphoneApp = Boolean(window.webkit?.messageHandlers?.joffreApp)
+
+const iphoneAppOpensLinks = insideOurIphoneApp && Boolean(window.joffreAlerts?.openSettings)
+
+export const emailWanted = onAndroid && window.joffreApp ? "link" : iphoneAppOpensLinks ? "both" : "code"
 
 export const insideAndroidApp = onAndroid && !window.joffreApp && (ANDROID_WEB_VIEW.test(navigator.userAgent) || INSIDE_ANOTHER_APP.test(navigator.userAgent))
+
+export const insideIphoneApp = /iPhone|iPad/.test(navigator.userAgent) && INSIDE_ANOTHER_APP.test(navigator.userAgent)
 
 export async function canMakePasskeys() {
   if (!supported) return false

@@ -1,8 +1,10 @@
+<% content_for :head, preload_link_tag("sprigs-cream.svg", as: "image", fetchpriority: "high") if presents? %>
 <%= tag.div class: "hero", data: {
       controller: "hero",
       hero_signed_in_value: authenticated?.present?,
       hero_deck_value: hero_deck_urls,
       hero_back_value: image_path("sash.svg"),
+      hero_paper_value: image_path("sprigs-cream.svg"),
       action: "turbo:before-morph-element->hero#keep turbo:before-morph-attribute->hero#keepClass"
     } do %>
   <div class="corner"><%= render authenticated? ? "settings/link" : "locales/buttons" %></div>

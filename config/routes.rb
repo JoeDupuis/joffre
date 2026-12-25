@@ -35,6 +35,7 @@ Rails.application.routes.draw do
       resources :reports, only: %i[new create]
     end
   end
+  resources :players, only: :index
   resources :player_reports, only: %i[index update]
   resources :suspensions, only: %i[create destroy]
   resources :features, only: %i[index update], param: :name do
@@ -86,6 +87,7 @@ Rails.application.routes.draw do
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
+  get ".well-known/apple-app-site-association", to: "iphone_links#show", format: false, defaults: { format: :json }
   get ".well-known/assetlinks", to: "android_links#show", format: :json, constraints: { format: :json }
 
   get "manifest" => "rails/pwa#manifest", as: :pwa_manifest

@@ -102,6 +102,7 @@ class SignInRequestsControllerTest < ActionDispatch::IntegrationTest
     [ email.text_part, email.html_part ].each { |part| assert_no_match(/token=/, part.decoded) }
     follow_redirect!
     assert_select ".note", /Type the code from it here/
+    assert_select ".link-list a[href='#{password_session_path}']", "Sign in with a password"
 
     patch sign_in_request_path, params: { code: " #{emailed_code.insert(3, " ")} " }
     assert_match %r{/sign-in\?token=}, response.location
@@ -120,6 +121,31 @@ class SignInRequestsControllerTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_select ".note", /Tap the button in it/
     assert_select ".note", /If the button opens somewhere else/
+  end
+
+  test "asking in an iPhone app that opens links emails a link and a code" do
+    perform_enqueued_jobs { ask_for_link(@user.email_address, email_kind: "both") }
+    email = ActionMailer::Base.deliveries.last
+    assert_equal "#{emailed_code} is your Joffre sign-in code", email.subject
+    [ email.text_part, email.html_part ].each do |part|
+      assert_match "token=", part.decoded
+      assert_includes part.decoded, SignInLink.code_for(emailed_token)
+    end
+    follow_redirect!
+    assert_select ".note", /Tap the button in it, or type its code here/
+    assert_select ".note", text: /opens somewhere else/, count: 0
+
+    get emailed_link
+    assert_select "form[data-passkey-support-submit-value=true]"
+    patch sign_in_request_path, params: { code: emailed_code }
+    follow_redirect!
+    post sign_in_path, params: { token: css_select("input[name=token]").first["value"] }
+    assert_equal 1, @user.sessions.count
+  end
+
+  test "an unknown kind of email is a code" do
+    perform_enqueued_jobs { ask_for_link(@user.email_address, email_kind: "nonsense") }
+    assert_equal "Your Joffre sign-in code", ActionMailer::Base.deliveries.last.subject
   end
 
   test "a link opened where it was asked for signs in by itself" do
@@ -299,7 +325,7 @@ class SignInRequestsControllerTest < ActionDispatch::IntegrationTest
   end
 
   def ask_from_app(email_address)
-    ask_for_link(email_address, opens_in_app: "1")
+    ask_for_link(email_address, email_kind: "link")
   end
 
   def emailed_code

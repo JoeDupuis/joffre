@@ -34,7 +34,7 @@ class TurnNotificationJob < ApplicationJob
   end
 
   def time_line(game)
-    I18n.t("notifications.turn.time", time: ApplicationController.helpers.turn_limit_name(game.turn_limit)) if game.turn_time
+    I18n.t("notifications.turn.soon", time: ApplicationController.helpers.turn_limit_name(game.turn_limit)) if game.quick?
   end
 
   def unread_line(player)

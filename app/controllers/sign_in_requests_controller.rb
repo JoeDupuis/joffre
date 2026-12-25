@@ -11,11 +11,11 @@ class SignInRequestsController < ApplicationController
   end
 
   def create
-    link = SignInLink.send_to(params[:email_address], return_to: requested_page, opens_in_app: opens_in_app?)
+    link = SignInLink.send_to(params[:email_address], return_to: requested_page, email: wanted_email)
     return refuse(failure_message) unless link.persisted?
 
     session[:sign_in_link_id] = link.id
-    session[:sign_in_by_link] = opens_in_app?
+    session[:sign_in_email] = wanted_email
     redirect_to sign_in_request_path
   end
 
@@ -43,8 +43,10 @@ class SignInRequestsController < ApplicationController
     redirect_to authenticated? ? root_path : new_session_path, alert: (t("sign_in_requests.expired") if worth_saying)
   end
 
-  def opens_in_app?
-    params[:opens_in_app] == "1"
+  def wanted_email
+    return "link" if params[:opens_in_app] == "1"
+
+    params[:email_kind].to_s.presence_in(SignInLink::EMAILS) || "code"
   end
 
   def refuse(message)

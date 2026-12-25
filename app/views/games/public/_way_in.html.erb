@@ -12,6 +12,6 @@
     <p class="count <%= "-on" if waiting.positive? || bot_seat %>">
       <%= waiting.positive? ? t("games.public.waiting", count: waiting) : t(bot_seat ? "games.public.bot_seat" : "games.public.nobody") %>
     </p>
-    <%= button_to t(waiting.positive? || bot_seat ? "games.public.sit_down" : "games.public.open_table"), public_seats_path, params: { pace: }, class: "button", form_class: "form" %>
+    <%= button_to t(waiting.positive? || bot_seat ? "games.public.sit_down" : "games.public.open_table"), public_seats_path, params: { pace: }, class: "button", form: { data: { starts_playing: true } }, form_class: "form" %>
   <% end %>
 </div>

@@ -156,6 +156,18 @@ en:
         failure: "No player found for: %{missing}"
       destroy:
         success: "Player removed."
+  players:
+    index:
+      title: "Players"
+      intro:
+        one: "One player. Bots are not listed."
+        other: "%{count} players. Bots are not listed."
+      number: "Number"
+      email: "Email"
+      code: "Friend code"
+      on_for_everyone: "On for everyone right now"
+      add_to: "Add to: %{feature}"
+      remove_from: "Remove from: %{feature}"
   word_filters:
     label: "Hide bad words"
     hint: "Puts stars over them in messages, for you only."
@@ -412,8 +424,8 @@ en:
     reminder:
       title: "%{game}: your turn"
       body:
-        one: "1 hour left. After that, a bot plays this turn for you."
-        other: "%{count} hours left. After that, a bot plays this turn for you."
+        one: "The others are waiting for you! You still have about an hour, then a bot will play this turn for you."
+        other: "The others are waiting for you! You still have about %{count} hours, then a bot will play this turn for you."
     away:
       title: "%{game}: a bot is playing for you"
       body: "Open the game and tap “I'm back” to take over again."
@@ -442,7 +454,7 @@ en:
       bid: "Time to make your bid."
       play: "Time to play a card."
       new_hand: "New hand dealt. You bid first."
-      time: "You have %{time}."
+      soon: "If you’re not around, a bot will play this turn for you after %{time}."
       messages:
         one: "1 new message."
         other: "%{count} new messages."
@@ -454,10 +466,13 @@ en:
     toggle:
       label: "Turn alerts"
       enable: "Notify me"
+      busy: "Turning on…"
       disable: "Turn off"
       "on": "On for this device"
       failed: "Turn alerts could not be turned on for this device. Try again later."
       denied: "Notifications are blocked for Joffre. Allow them in your browser or phone settings."
+      blocked: "Your phone is blocking alerts from Joffre. Open the settings, then allow notifications."
+      open_settings: "Open phone settings"
       unsupported: "To get turn alerts on a phone, add Joffre to your Home Screen and open it from there."
   your_turn: "Your turn"
   rate_limited: "Try again later."
@@ -528,7 +543,9 @@ en:
     destroy:
       success: "You have been logged out successfully."
   real_browser:
-    open: "Open in your browser"
+    open: "Open in Joffre or your browser"
+    open_app: "Open in the Joffre app"
+    no_app: "Nothing happens? Tap the ⋯ menu, then open this page in your browser."
   sign_in_requests:
     expired: "That code was already used or has expired. Ask for a new email."
     human_check:
@@ -545,8 +562,9 @@ en:
       human_check: "We couldn't confirm that you're not a robot. Please try again."
     show:
       title: "Check your email"
-      sent_html: "We sent an email to %{email}. Type the code from it here."
+      code_sent_html: "We sent an email to %{email}. Type the code from it here."
       link_sent_html: "We sent an email to %{email}. Tap the button in it to sign in."
+      both_sent_html: "We sent an email to %{email}. Tap the button in it, or type its code here."
       opened_elsewhere: "If the button opens somewhere else, it shows a code. Type it here."
       code: "Your code"
       submit: "Continue"
@@ -565,6 +583,13 @@ en:
       subject: "Your Joffre sign-in code"
       intro: "Hello! Type this code in Joffre to sign in:"
       expires: "The code works once, for %{minutes} minutes."
+      ignore: "If you didn't ask for it, you can ignore this email. Never give this code to anyone."
+    both:
+      subject: "%{code} is your Joffre sign-in code"
+      intro: "Hello! Tap the button to sign in to Joffre."
+      submit: "Sign in to Joffre"
+      code: "Or type this code in Joffre:"
+      expires: "The button or the code works once, for %{minutes} minutes."
       ignore: "If you didn't ask for it, you can ignore this email. Never give this code to anyone."
   email_changes:
     invalid: "That link has expired or was already used."

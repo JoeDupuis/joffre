@@ -29,8 +29,13 @@ export default class extends Controller {
     this.sentRead = 0
     this.waiting = []
     this.docked = window.matchMedia(DOCKED)
-
     this.listeners = new AbortController()
+    this.started = false
+    if (this.hasPanelTarget) this.start()
+  }
+
+  start() {
+    this.started = true
     const { signal } = this.listeners
     document.addEventListener("chat:talk", () => this.sync(), { signal })
     document.addEventListener("visibilitychange", () => this.sync(), { signal })
@@ -71,6 +76,8 @@ export default class extends Controller {
 
   panelTargetConnected(panel) {
     if (!this.listeners || !this.listening) return
+    if (!this.started) return this.start()
+
     const old = this.panelTargets.filter((other) => other !== panel)
     if (old.length === 0) return
 
@@ -88,7 +95,7 @@ export default class extends Controller {
 
   disconnect() {
     this.listeners.abort()
-    this.observer.disconnect()
+    this.observer?.disconnect()
     clearTimeout(this.retryTimer)
     clearTimeout(this.waitingTimer)
     this.logSize?.disconnect()

@@ -18,6 +18,11 @@
     gap: var(--space-sm);
   }
 
+  & > .state.-blocked {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+  }
+
   & > .state[hidden],
   & > .hint[hidden] {
     display: none;
@@ -47,6 +52,13 @@
     border: 2px solid var(--accent);
     border-radius: 10px;
     cursor: pointer;
+
+    &.-busy {
+      display: flex;
+      align-items: center;
+      cursor: default;
+      opacity: 0.7;
+    }
 
     &.-ghost {
       color: var(--fg-dim);

@@ -87,7 +87,6 @@ function open({ game, user }) {
   })
   room.subscribing.then((subscription) => {
     room.subscription = subscription
-    if (rooms.get(game) === room) reconnected(room)
   })
   room.timer = setInterval(() => forgetTheGone(room), HEARTBEAT)
   return room
