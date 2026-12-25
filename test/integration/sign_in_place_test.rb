@@ -44,6 +44,15 @@ class SignInPlaceTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_session_path(back: @link)
   end
 
+  test "an address that can't be read doesn't break signing in" do
+    get games_path, env: { "PATH_INFO" => "/join/a|b" }
+    assert_equal "http://www.example.com/join/a|b", session[:return_to_after_authenticating]
+    get password_session_path
+    assert_response :success
+    post sign_in_request_path, params: { email_address: @user.email_address }
+    assert_redirected_to sign_in_request_path
+  end
+
   test "never leaves for another site" do
     [ "https://evil.test/", "//evil.test", "/\\evil.test", "evil.test", "javascript:alert(1)", "/%", "/ x" ].each do |place|
       reset!

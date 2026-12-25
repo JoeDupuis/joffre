@@ -17,6 +17,8 @@ module SignInPlace
   def place_to_return_to
     page = session[:return_to_after_authenticating]
     URI(page).request_uri if page
+  rescue URI::InvalidURIError
+    nil
   end
 
   def usable_place(place)
