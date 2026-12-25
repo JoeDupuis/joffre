@@ -15,4 +15,8 @@
   <% end %>
 
   <%= link_to t(".back"), new_session_path, class: "button -secondary" %>
+
+  <div class="link-list -small">
+    <%= link_to t("sessions.new.use_password"), password_session_path %>
+  </div>
 </div>

@@ -102,6 +102,7 @@ class SignInRequestsControllerTest < ActionDispatch::IntegrationTest
     [ email.text_part, email.html_part ].each { |part| assert_no_match(/token=/, part.decoded) }
     follow_redirect!
     assert_select ".note", /Type the code from it here/
+    assert_select ".link-list a[href='#{password_session_path}']", "Sign in with a password"
 
     patch sign_in_request_path, params: { code: " #{emailed_code.insert(3, " ")} " }
     assert_match %r{/sign-in\?token=}, response.location
