@@ -1,5 +1,5 @@
 module Bot
-  VERSION = 2
+  VERSION = 3
   STYLES = { "Gérard Bot" => :gambler, "Thérèse Bot" => :sitter, "Réjean Bot" => :doubter, "Lucette Bot" => :steady }.freeze
   NAMES = STYLES.keys.freeze
 

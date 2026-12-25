@@ -79,13 +79,14 @@ Every hand is kept in `played_hands`, with its deal, dealer, rules, scores befor
 
 - `Bot::Belief` favours the hidden hands that fit what others bid and the trump they named.
 - `Bot::Habits` is how the bots imagine the rest of a hand: quick choices learned from what they worked out slowly in their own games, kept in `config/bots/habits.json`. `Bot::Instinct` is the simpler, hand-written version.
-- `Bot::Level` is how hard a bot thinks: `easy`, `medium`, `strong` or `best`. `config.x.bot_level` in `config/application.rb` is the one used in games; tests use `easy` to stay fast.
-- `Bot::Style` is how a bot likes to play: how eager it is to bid, how far it raises, what it likes to open with. `Bot::STYLES` gives each bot its own. A bot also varies between moves that are about as good, so it can't be learned by heart.
+- `Bot::Experience` is what a bot learned by playing about 29 million hands against itself: a small neural network, kept in `config/bots/experience.bin`, that says how good each bid or card is for what the player can see. It answers in about a millisecond. It only knows the usual rules (`Bot::View#usual_rules?`); with others, bots rely on imagining hands alone.
+- `Bot::Level` is how a bot thinks. `easy`, `medium`, `strong` and `best` imagine more and more hands, `veteran` goes by experience alone, and `expert` bids by experience and adds both to choose a card. `config.x.bot_level` in `config/application.rb` is the one used in games; tests use `easy` to stay fast.
+- `Bot::Style` is how a bot likes to play: how eager it is to bid, how far it raises, what it likes to open with. `Bot::STYLES` gives each bot its own. Between cards about as good, bots throw the lower one.
 
 To see if a change makes bots better, play two of them against each other. Each deal is played twice with the seats swapped, so luck cancels out:
 
 ```sh
-bin/rails bots:compare A=strong-gambler B=strong DEALS=400
+bin/rails bots:compare A=expert-gambler B=strong DEALS=400
 ```
 
 `bin/rails bots:teach HANDS=2000` plays the bots against each other and updates their habits.

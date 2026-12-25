@@ -130,7 +130,7 @@ class BotTest < ActiveSupport::TestCase
   end
 
   test "styles bid differently with the same cards" do
-    hand = [ 24, 27, 30, 2, 5, 6, 12, 18 ].sum { |card| 1 << card }
+    hand = [ 8, 10, 13, 19, 24, 25, 26, 29 ].sum { |card| 1 << card }
     taken = ->(style) { bids(hand, style).count(&:itself) }
 
     assert_operator taken.(:gambler), :>, taken.(:sitter)
@@ -188,11 +188,45 @@ class BotTest < ActiveSupport::TestCase
     assert_nil Bot::Brain.new(view, style: pushy, random: Random.new(1)).bid
   end
 
-  test "varies between cards that are about as good, and never picks a much worse one" do
-    brain = Bot::Brain.new(Bot::View.new(seat: 0, hand: 0), random: Random.new(1))
-    picks = Array.new(100) { brain.send(:wander, { 1 => 2.0, 9 => 1.95, 17 => -3.0 }) }
+  test "throws the lowest card on a trick it can only lose" do
+    view = Bot::View.new(
+      seat: 0, hand: [ 1, 4, 5, 25 ].sum { |card| 1 << card }, bid: 6, declarer: 1, leader: 1, trick: [ 7, 0, 2 ],
+      tricks: [ [ 1, [ 15, 14, 3, 13 ] ], [ 1, [ 12, 11, 24, 10 ] ], [ 1, [ 9, 8, 26, 16 ] ], [ 1, [ 23, 22, 27, 17 ] ] ]
+    )
 
-    assert_equal [ 1, 9 ], picks.uniq.sort
+    assert_equal [ 1 ], Array.new(10) { |seed| Bot::Brain.new(view, random: Random.new(seed)).card }.uniq
+  end
+
+  test "the learned bots play whole hands by the rules" do
+    %i[ veteran expert ].each do |level|
+      seats = [ BotLab::Seat.new(level: Bot::Level[level].with(worlds: [ Bot::Level[level].worlds, 5 ].min), style: Bot::Style[:steady]) ] * 4
+      hand = BotLab.play(seats, BotLab.shuffled(Random.new(3)), 2, Random.new(3))
+
+      assert_equal 10, hand.points.sum
+      assert_includes 6..12, hand.contract
+    end
+  end
+
+  test "blue and green are worth the same to a learned bot" do
+    cards = [ 1, 5, 7, 12, 14, 18, 24, 30 ]
+    swap = ->(card) { card < 16 ? card ^ 8 : card }
+    values = ->(hand) do
+      rules = { seat: 0, hand: hand.sum { |card| 1 << card }, dealer: 0, dealer_must_bid: true }
+      bidding = Bot::Experience.new(Bot::View.new(bids: [ nil, 6, nil ], bid: 6, declarer: 2, **rules))
+      playing = Bot::Experience.new(Bot::View.new(bids: [ nil, nil, nil, 7 ], bid: 7, declarer: 0, leader: 0, **rules))
+      [ *bidding.bid_values([ nil, 7, 8 ]).values, playing.card_values([ hand.first ])[hand.first] ]
+    end
+
+    values.(cards).zip(values.(cards.map(&swap))) { |one, other| assert_in_delta one, other, 0.0001 }
+  end
+
+  test "a learned bot falls back on imagining hands under rules it never learned" do
+    usual = { seat: 0, hand: 0, dealer: 0, dealer_must_bid: true }
+    level = ->(**rules) { Bot::Brain.new(Bot::View.new(**usual, **rules), level: Bot::Level[:expert]).level }
+
+    assert_equal 1, level.().trust
+    assert_equal [ 0, 200, 200 ], level.(minimum: 7).then { |other| [ other.trust, other.worlds, other.bid_worlds ] }
+    assert_equal 0, level.(insult: 5).trust
   end
 
   test "every bot has a style and every style works" do
@@ -270,7 +304,7 @@ class BotTest < ActiveSupport::TestCase
 
   def bids(hand, style)
     view = Bot::View.new(seat: 1, hand:, bids: [], dealer: 0, dealer_must_bid: true)
-    Array.new(10) { |seed| Bot::Brain.new(view, style: Bot::Style[style], random: Random.new(seed)).bid }
+    Array.new(10) { |seed| Bot::Brain.new(view, level: Bot::Level[:expert], style: Bot::Style[style], random: Random.new(seed)).bid }
   end
 
   def act(game, player)
