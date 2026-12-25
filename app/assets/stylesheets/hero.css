@@ -106,10 +106,15 @@
     position: absolute;
     inset: 0;
     cursor: grab;
+    will-change: transform;
     touch-action: pan-y;
 
     &:active {
       cursor: grabbing;
+    }
+
+    & > .face {
+      will-change: opacity;
     }
 
     & > .face,
@@ -127,11 +132,16 @@
     }
 
     &.-over > .face {
-      visibility: hidden;
+      opacity: 0.001;
     }
 
     &.-over > .reverse {
       visibility: visible;
+    }
+
+    & .lean,
+    & .sheen > i {
+      will-change: transform;
     }
 
     & .layers {
@@ -198,7 +208,7 @@ body:has(> .hero) {
 
     .hero:not(.-dealt) > .fan {
       visibility: hidden;
-      animation: fan-fallback 0s 1.5s forwards;
+      animation: fan-fallback 0s 6s forwards;
     }
   }
 }

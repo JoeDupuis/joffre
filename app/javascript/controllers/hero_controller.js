@@ -3,19 +3,22 @@ import { play } from "sounds"
 import { presentsOn } from "gifts/drawing"
 import { wrap } from "gifts/wrapping"
 import HeroCard from "hero/card"
-import { random, wait } from "hero/motion"
+import { loadPicture, random, wait } from "hero/motion"
+import { finishIntro } from "hero/intro"
 import { layersFor } from "hero/portraits"
 import Shower from "hero/shower"
 
 const DEALT = "joffre:dealt"
 const TYPING_FOR = 2500
+const DEAL_TIME = 1800
+const PAPER_WAIT = 3000
 
 let wasSignedIn = null
 let dealt = false
 
 export default class extends Controller {
   static targets = ["wordmark", "fan", "slot", "canvas"]
-  static values = { signedIn: Boolean, deck: Array, back: String }
+  static values = { signedIn: Boolean, deck: Array, back: String, paper: String }
 
   async connect() {
     this.life = new AbortController()
@@ -42,20 +45,27 @@ export default class extends Controller {
     this.listen()
 
     const life = this.life
-    const built = await this.build(life)
+    const [built] = await Promise.all([this.build(life), first && !this.calm && presentsOn() && this.fetchPaper()])
     if (life.signal.aborted) return
+    const shown = this.shownPlain()
     this.reveal()
-    if (!built) return
+    if (!built) return finishIntro(this.element)
 
     this.element.classList.add("-alive")
-    if (first && !this.calm) {
-      if (presentsOn()) this.cards.forEach(wrap)
+    let intro = null
+    if (first && !shown && !this.calm) {
+      this.shower.clear()
+      const wrapped = presentsOn() ? this.cards.map(wrap) : []
       this.deal()
+      intro = Promise.all([wait(DEAL_TIME), ...wrapped])
     }
     this.start()
     this.blinkers()
     this.cards.forEach((card) => card.pullHat(this.hiding))
     if (arrived) this.cheer()
+
+    await intro
+    if (!life.signal.aborted) finishIntro(this.element)
   }
 
   disconnect() {
@@ -85,6 +95,10 @@ export default class extends Controller {
     }
   }
 
+  fetchPaper() {
+    return Promise.race([loadPicture(this.paperValue).catch(() => {}), wait(PAPER_WAIT)])
+  }
+
   reveal() {
     this.element.classList.add("-dealt")
   }
@@ -97,6 +111,10 @@ export default class extends Controller {
     const before = dealt
     dealt = true
     return before
+  }
+
+  shownPlain() {
+    return getComputedStyle(this.fanTarget).visibility === "visible"
   }
 
   deal() {

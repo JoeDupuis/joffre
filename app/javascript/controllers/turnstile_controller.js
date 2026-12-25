@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { introOver } from "hero/intro"
 
 const SCRIPT = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
 const FULL_WIDTH = 300
@@ -31,15 +32,19 @@ export default class extends Controller {
   static targets = ["widget", "waiting", "confirm", "failed"]
   static values = { siteKey: String, field: String, language: String }
 
-  connect() {
+  async connect() {
+    this.life = new AbortController()
+    const { signal } = this.life
     this.form = this.element.closest("form")
     this.form.addEventListener("submit", this.hold, { capture: true })
     this.form.addEventListener("turbo:submit-end", this.sent)
     this.reset()
-    this.start()
+    await introOver(this.form, signal)
+    if (!signal.aborted && !this.attempt) this.start()
   }
 
   disconnect() {
+    this.life.abort()
     this.form.removeEventListener("submit", this.hold, { capture: true })
     this.form.removeEventListener("turbo:submit-end", this.sent)
     this.reset()
@@ -52,7 +57,7 @@ export default class extends Controller {
     event.stopImmediatePropagation()
     this.submitter = event.submitter
     this.held = true
-    if (this.broken) this.start()
+    if (this.broken || !this.attempt) this.start()
     this.refresh()
     if (!this.interactive) this.waitingTarget.focus({ preventScroll: true })
   }

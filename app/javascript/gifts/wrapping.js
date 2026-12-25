@@ -15,24 +15,26 @@ export function wrap(card) {
   const [paper, ribbon, fold] = PAPERS[card.suit]
   const gift = document.createElement("div")
   gift.className = "gift-wrap"
-  gift.innerHTML = `<i class="half -left"></i><i class="half -right"></i>${RIBBONS}`
+  gift.innerHTML = `<i class="half -left"><i class="paper"></i></i><i class="half -right"><i class="paper"></i></i>${RIBBONS}`
   gift.style.setProperty("--gift-paper", paper)
   gift.style.setProperty("--gift-ribbon", ribbon)
   gift.style.setProperty("--gift-fold", fold)
   card.mover.append(gift)
 
-  let opened = false
-  const open = () => {
-    if (opened || !gift.isConnected) return
+  return new Promise((unwrapped) => {
+    let opened = false
+    const open = () => {
+      if (opened || !gift.isConnected) return
 
-    opened = true
-    unwrap(card, gift, [paper, ribbon, "#fff6df"])
-  }
-  gift.addEventListener("pointerdown", (event) => {
-    event.stopPropagation()
-    open()
+      opened = true
+      unwrap(card, gift, [paper, ribbon, "#fff6df"]).then(unwrapped)
+    }
+    gift.addEventListener("pointerdown", (event) => {
+      event.stopPropagation()
+      open()
+    })
+    setTimeout(open, FIRST_OPENS + card.index * NEXT_OPENS)
   })
-  setTimeout(open, FIRST_OPENS + card.index * NEXT_OPENS)
 }
 
 async function unwrap(card, gift, colors) {
