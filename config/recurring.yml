@@ -11,6 +11,9 @@ production:
   ship_traces:
     class: ShipTracesJob
     schedule: every 5 minutes
+  find_forgotten_testers:
+    class: FindForgottenTestersJob
+    schedule: "42 16 * * * America/Vancouver"
   nightly_maintenance:
     class: NightlyMaintenanceJob
     schedule: every day at 3am

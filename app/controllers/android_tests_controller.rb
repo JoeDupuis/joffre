@@ -1,5 +1,5 @@
 class AndroidTestsController < ApplicationController
-  rate_limit to: 10, within: 10.minutes, by: -> { Current.user.id }, only: :create, with: -> { redirect_to root_path, alert: t("rate_limited") }
+  rate_limit to: 5, within: 1.day, by: -> { Current.user.id }, only: :create, with: -> { redirect_to root_path, alert: t("rate_limited") }
   before_action :set_tester
 
   def new
