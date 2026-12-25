@@ -3,7 +3,8 @@
      data-turnstile-site-key-value="<%= HumanCheck.site_key %>"
      data-turnstile-field-value="<%= HumanCheck::FIELD %>"
      data-turnstile-language-value="<%= I18n.locale %>">
+  <p class="waiting" data-turnstile-target="waiting" role="status" tabindex="-1" hidden><%= t("sign_in_requests.human_check.waiting") %></p>
+  <p class="message" data-turnstile-target="confirm" role="status" hidden><%= t("sign_in_requests.human_check.confirm") %></p>
   <div data-turnstile-target="widget"></div>
-  <p class="message" data-turnstile-target="waiting" role="status" hidden><%= t("sign_in_requests.human_check.waiting") %></p>
   <p class="message" data-turnstile-target="failed" role="alert" hidden><%= t("sign_in_requests.human_check.failed") %></p>
 </div>

@@ -39,11 +39,58 @@ class SignUpTest < ApplicationSystemTestCase
       open_sign_in
       ask_for_link
       assert_text "Checking that you're not a robot"
+      assert_no_field "email_address"
+      assert_no_button "Continue with email"
       assert_empty tokens
 
       answer "late"
       assert_text "Check your email"
       assert_equal [ "late" ], tokens
+    end
+  end
+
+  test "a bot check that needs a tap takes the place of the form" do
+    with_turnstile do |tokens|
+      open_sign_in
+      ask_for_link
+      assert_text "Checking that you're not a robot"
+
+      page.execute_script("window.turnstileOptions['before-interactive-callback']()")
+      assert_text "One more step: confirm that you're not a robot"
+      assert_no_text "Checking that you're not a robot"
+      assert_no_field "email_address"
+
+      page.execute_script("window.turnstileOptions['after-interactive-callback']()")
+      assert_text "Checking that you're not a robot"
+      answer "tapped"
+      assert_text "Check your email"
+      assert_equal [ "tapped" ], tokens
+    end
+  end
+
+  test "the form comes back when the bot check breaks while waiting" do
+    with_turnstile do
+      open_sign_in
+      ask_for_link
+      assert_no_field "email_address"
+
+      page.execute_script("window.turnstileOptions['error-callback']('300010')")
+      assert_text "The robot check didn't load"
+      assert_field "email_address", with: "newcomer@joffre.test"
+      assert_button "Continue with email"
+    end
+  end
+
+  test "the form comes back when sending it fails" do
+    with_turnstile do
+      open_sign_in
+      ask_for_link
+      assert_no_field "email_address"
+
+      page.execute_script("document.addEventListener('turbo:before-fetch-request', (event) => { event.detail.url.host = 'localhost:1' }, { once: true })")
+      answer "lost"
+      assert_field "email_address", with: "newcomer@joffre.test"
+      wait_for_renders 2
     end
   end
 

@@ -5,4 +5,42 @@
     font-weight: 500;
     line-height: 1.45;
   }
+
+  & > .waiting:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-md);
+    margin: 0;
+    padding: var(--space-lg) 0;
+    font-size: 1.1875rem;
+    font-weight: 600;
+    line-height: 1.45;
+    text-align: center;
+    outline: none;
+  }
+
+  & > .waiting::before {
+    content: "";
+    width: 44px;
+    height: 44px;
+    border: 5px solid var(--line);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: human-check-spin 0.9s linear infinite;
+  }
+}
+
+form.-checking > :not(.human-check) {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .human-check > .waiting::before {
+    animation-duration: 4s;
+  }
+}
+
+@keyframes human-check-spin {
+  to { transform: rotate(1turn); }
 }
