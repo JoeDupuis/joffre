@@ -382,6 +382,7 @@ fr:
       join_game: "Rejoindre une partie"
       back: "Retour à l’accueil"
     new:
+      playing_with_html: "Nous inviterons %{name} dès que la partie sera créée."
       customize_rules: "Personnaliser les règles"
       standard_rules_set: "Facultatif. Les règles habituelles sont déjà choisies."
       own_rules_set: "Facultatif. Vos propres règles sont déjà choisies."
@@ -421,6 +422,7 @@ fr:
       clear: "Effacer"
     create:
       success: "Partie créée."
+      success_with_friend: "Partie créée. %{name} a reçu votre invitation."
     update:
       failure: "La partie ne peut pas commencer. Il faut 4 joueurs, 2 par équipe."
       success: "La partie commence."

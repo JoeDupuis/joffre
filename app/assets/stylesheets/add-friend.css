@@ -1,0 +1,35 @@
+.add-friend {
+  margin-bottom: var(--space-xl);
+  scroll-margin-top: var(--space-md);
+
+  & > .code-entry {
+    margin: var(--space-sm) 0 0;
+
+    & > .row {
+      display: flex;
+      gap: var(--space-sm);
+      align-items: stretch;
+
+      & > input[type="text"] {
+        flex: 1 1 auto;
+        min-width: 0;
+        margin: 0;
+      }
+
+      & > .button {
+        flex: none;
+      }
+    }
+
+    & > .problem {
+      margin: 0 0 var(--space-sm);
+      color: var(--bad);
+      font-weight: 600;
+      line-height: 1.4;
+    }
+  }
+
+  & > .friend-code {
+    margin-top: var(--space-12);
+  }
+}

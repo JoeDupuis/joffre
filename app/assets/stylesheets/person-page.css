@@ -26,6 +26,10 @@
     }
   }
 
+  & > .play {
+    margin: 0 0 var(--space-md);
+  }
+
   & > .state {
     margin: 0 0 var(--space-md);
     font-weight: 600;

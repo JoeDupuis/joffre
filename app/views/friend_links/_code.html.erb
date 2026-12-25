@@ -1,0 +1,7 @@
+<div class="friend-code" data-controller="copy" data-copy-label-value="<%= t("friend_links.code.copy") %>" data-copy-copied-label-value="<%= t("friend_links.code.copied") %>">
+  <span id="friend_code_label"><%= t("friend_links.code.label") %></span>
+  <button type="button" class="copy" id="copy_friend_code" aria-labelledby="friend_code_label copy_friend_code" data-action="copy#copy">
+    <strong class="code" data-copy-target="text"><%= Current.user.user_code %></strong>
+    <span class="status" aria-live="polite" data-copy-target="status"><%= t("friend_links.code.copy") %></span>
+  </button>
+</div>

@@ -1,36 +1,22 @@
 class FriendshipsController < ApplicationController
-  rate_limit to: 10, within: 1.hour, only: :create, with: -> { redirect_to new_friendship_path, alert: t("friendships.create.rate_limited") }
+  rate_limit to: 10, within: 1.hour, only: :create, with: -> { redirect_to friendships_path, alert: t("friendships.create.rate_limited") }
 
   PLAYED_WITH_SHOWN = 10
 
   def index
-    @friends = Current.user.all_friends
-    @friendships = Friendship.accepted.involving(Current.user).index_by { |friendship| friendship.other(Current.user) }
-    @sent_requests = Current.user.sent_friend_requests
-    @received_requests = Current.user.received_friend_requests
-    @played_with = Current.user.played_with.limit(PLAYED_WITH_SHOWN)
-  end
-
-  def new
-    @friendship = Friendship.new
+    list_people
   end
 
   def create
     return befriend_player if params.dig(:friendship, :friend_id)
 
-    identifier = params.dig(:friendship, :friend_identifier)&.strip
+    @identifier = params.dig(:friendship, :friend_identifier).to_s.strip
+    return refuse(t(".blank")) if @identifier.blank?
 
-    unless identifier.present?
-      redirect_to new_friendship_path, alert: t(".blank")
-      return
-    end
-
-    target_user = User.by_email_or_code(identifier).first
-
-    unless target_user
-      redirect_to new_friendship_path, alert: t(".not_found")
-      return
-    end
+    target_user = User.by_email_or_code(@identifier).first
+    return refuse(t(".not_found")) unless target_user
+    return refuse(t(".yourself")) if target_user == Current.user
+    return refuse(t("friend_links.show.already_friends", name: target_user.name)) if Current.user.friends_with?(target_user)
 
     if Current.user.blocks?(target_user)
       redirect_to person_path(target_user), alert: t(".blocked", name: target_user.name)
@@ -38,13 +24,9 @@ class FriendshipsController < ApplicationController
     end
 
     @friendship = Current.user.invite(target_user)
+    return refuse(t(".already_asked", name: target_user.name)) unless @friendship.persisted?
 
-    if @friendship.is_a?(Friendship) && @friendship.persisted?
-      redirect_to friendships_path, notice: request_notice(target_user)
-    else
-      @friendship = Friendship.new(friend_identifier: identifier) if @friendship.is_a?(FalseClass)
-      render :new, status: :unprocessable_entity
-    end
+    redirect_to friendships_path, notice: request_notice(target_user)
   end
 
   def update
@@ -61,6 +43,19 @@ class FriendshipsController < ApplicationController
   end
 
   private
+
+  def list_people
+    @friends = Current.user.all_friends.sort_by { |friend| friend.name.downcase }
+    @sent_requests = Current.user.sent_friend_requests.includes(:friend)
+    @received_requests = Current.user.received_friend_requests.includes(:user)
+    @played_with = Current.user.played_with.limit(PLAYED_WITH_SHOWN)
+  end
+
+  def refuse(problem)
+    @problem = problem
+    list_people
+    render :index, status: :unprocessable_entity
+  end
 
   def befriend_player
     player = Current.user.played_with.find_by(id: params.dig(:friendship, :friend_id))

@@ -34,7 +34,7 @@
     }
 
     & > .name {
-      flex: 1 1 8rem;
+      flex: 1 1 6rem;
       min-width: 0;
       font-size: 1.25rem;
       font-weight: 700;
@@ -46,8 +46,15 @@
       margin: 0;
     }
 
-    & > form {
+    & > form,
+    & > .answers > form {
       margin: 0;
+    }
+
+    & > .answers {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
     }
 
     & .link-button {

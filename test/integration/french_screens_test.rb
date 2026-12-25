@@ -57,9 +57,7 @@ class FrenchScreensTest < ActionDispatch::IntegrationTest
 
     get friendships_path
     assert_select "h1", "Amis"
-
-    get new_friendship_path
-    assert_select "h1", "Envoyer une demande d’ami"
+    assert_select "#add-friend label", "Son code d’ami ou son courriel"
 
     get new_game_invitation_path(games(:one))
     assert_select "h1", "Inviter à Game One"

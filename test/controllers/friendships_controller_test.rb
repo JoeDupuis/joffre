@@ -19,17 +19,45 @@ class FriendshipsControllerTest < ActionDispatch::IntegrationTest
 
     get friendships_url
 
-    assert_select ".invitation-card .avatar img[src='#{player_photo_path("friend-key")}']", count: 1
-    assert_select ".invitation-card .avatar img[src='#{player_photo_path("stranger-key")}']", count: 1
+    assert_select "#friends .avatar img[src='#{player_photo_path("friend-key")}']", count: 1
+    assert_select "#received-requests .avatar img[src='#{player_photo_path("stranger-key")}']", count: 1
     assert_select "#played-with .person", text: /No Friends User/ do
       assert_select ".avatar", text: "N"
       assert_select ".avatar img", count: 0
     end
   end
 
-  test "should get new" do
-    get new_friendship_url
-    assert_response :success
+  test "friends are listed without their code, with a way to play" do
+    friendships(:one).accept!
+    get friendships_url
+
+    assert_select "#friends .person", count: 1 do
+      assert_select "a.name[href='#{person_path(users(:two))}']", users(:two).name
+      assert_select "a.link-button[href=?]", new_game_path(friend: users(:two).id), text: "Play"
+    end
+    assert_select "#friends", text: /#{users(:two).user_code}/, count: 0
+    assert_select "#received-requests, #sent-requests", count: 0
+  end
+
+  test "a code that can't be added stays in the box with the reason" do
+    friendships(:one).accept!
+    Friendship.create!(user: @user, friend: users(:stranger_one), pending: true)
+
+    {
+      "" => "Please enter an email address or friend code",
+      "NOTACODE" => "User not found with that email or friend code",
+      @user.user_code => "That’s your own code. Enter your friend’s code.",
+      users(:two).user_code => "You and #{users(:two).name} are already friends",
+      users(:stranger_one).user_code => "You already sent #{users(:stranger_one).name} a friend request."
+    }.each do |identifier, problem|
+      assert_no_difference("Friendship.count") do
+        post friendships_url, params: { friendship: { friend_identifier: identifier } }
+      end
+
+      assert_response :unprocessable_entity
+      assert_select "#add-friend .problem", problem
+      assert_select "#friend_identifier[value='#{identifier}']"
+    end
   end
 
   test "should create invitation with email" do
@@ -171,12 +199,6 @@ class FriendshipsControllerTest < ActionDispatch::IntegrationTest
   test "should redirect to login when not authenticated for index" do
     sign_out
     get friendships_url
-    assert_redirected_to new_session_url
-  end
-
-  test "should redirect to login when not authenticated for new" do
-    sign_out
-    get new_friendship_url
     assert_redirected_to new_session_url
   end
 

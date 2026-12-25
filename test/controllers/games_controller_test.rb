@@ -37,6 +37,31 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     assert game.players.find_by(user: @user).owner?
   end
 
+  test "a game started with a friend invites them" do
+    friendships(:one).accept!
+    get new_game_url(friend: users(:two).id)
+    assert_select ".playing-with strong", users(:two).name
+
+    post games_url, params: { friend: users(:two).id, game: { name: "" } }
+    assert_select "input[name=friend][value='#{users(:two).id}']"
+
+    assert_enqueued_with(job: InvitationNotificationJob) do
+      post games_url, params: { friend: users(:two).id, game: { name: "Us" } }
+    end
+    assert_equal "Game created. #{users(:two).name} was invited.", flash[:notice]
+    assert_equal users(:two), Game.last.invitations.sole.user
+  end
+
+  test "someone who is not a friend is not invited to a new game" do
+    get new_game_url(friend: users(:stranger_two).id)
+    assert_select ".playing-with", count: 0
+
+    assert_no_difference("Invitation.count") do
+      post games_url, params: { friend: users(:stranger_two).id, game: { name: "Us" } }
+    end
+    assert_equal "Game created.", flash[:notice]
+  end
+
   test "should not create game with invalid params" do
     assert_no_difference("Game.count") do
       post games_url, params: { game: { name: "" } }

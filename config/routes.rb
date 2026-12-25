@@ -82,7 +82,7 @@ Rails.application.routes.draw do
   get "join/friend/:token" => "friend_links#show", as: :join_friend
   resource :friend_link, only: :update
   resources :public_seats, only: %i[new create]
-  resources :friendships, only: [ :index, :new, :create, :update, :destroy ]
+  resources :friendships, only: [ :index, :create, :update, :destroy ]
 
   mount LetterOpenerWeb::Engine, at: "/letter_opener" if Rails.env.development?
 
