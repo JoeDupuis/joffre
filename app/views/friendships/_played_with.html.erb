@@ -6,6 +6,7 @@
     <ul class="people-list">
       <% people.each do |person| %>
         <li class="person">
+          <%= avatar(person) %>
           <%= link_to person.name, person_path(person), class: "name", dir: "auto" %>
           <%= button_to t("friendships.played_with.add"), friendships_path, params: { friendship: { friend_id: person.id } }, class: "link-button", aria: { label: t("friendships.played_with.add_person", name: person.name) } %>
         </li>

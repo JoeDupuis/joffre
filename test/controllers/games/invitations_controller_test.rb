@@ -10,6 +10,15 @@ module Games
       Friendship.create!(user: users(:one), friend: @friend, pending: false)
     end
 
+    test "the list of friends to invite shows their photos" do
+      @friend.update!(photo_key: "friend-key")
+      sign_in_as(users(:one))
+
+      get new_game_invitation_url(@game)
+
+      assert_select ".person .avatar img[src='#{player_photo_path("friend-key")}']", count: 1
+    end
+
     test "inviting a friend to a seat holds it without seating them" do
       sign_in_as(users(:one))
 
