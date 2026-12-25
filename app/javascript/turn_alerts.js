@@ -67,6 +67,10 @@ function canOpenSettings() {
   return Boolean(window.joffreAlerts?.openSettings)
 }
 
+export async function allowed() {
+  return (await askApp("state")).permission === "granted"
+}
+
 export function openSettings() {
   remember("on")
   window.joffreAlerts.openSettings()
