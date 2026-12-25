@@ -19,37 +19,35 @@ class PlayersControllerTest < ActionDispatch::IntegrationTest
     I18n.available_locales.each do |locale|
       users(:one).update!(locale:)
       get players_url
-      assert_select ".player-list > .player", User.humans.count
+      assert_select "tbody tr", User.humans.count
       assert_select "#user_#{bot.id}", 0
       assert_select "#user_#{users(:two).id}" do
-        assert_select ".name", users(:two).name
-        assert_equal [ users(:two).id.to_s, users(:two).email_address, users(:two).user_code ], css_select("#user_#{users(:two).id} dd").map(&:text)
+        [ users(:two).name, users(:two).id, users(:two).email_address, users(:two).user_code ].each do |value|
+          assert_select "[data-value='#{value}']", /#{value}/
+        end
       end
     end
   end
 
-  test "a switch is added and removed from the list, and comes back to it" do
-    two = users(:two)
-    from_list = { "HTTP_REFERER" => players_url }
+  test "shows each player's groups and switches, and where a switch comes from" do
+    group = Group.create!(name: "Testers")
+    group.add([ users(:two) ])
+    Feature.named("bot_banter").groups << group
+    Feature.named("all_in_bot").add([ users(:two) ])
+
     get players_url
-    assert_select "#user_#{two.id} form[action='#{feature_members_path("glasses_cards")}'] input[name=people][value='#{two.id}']", 1
-
-    post feature_members_url("glasses_cards"), params: { people: two.id }, headers: from_list
-    assert_redirected_to players_url
-    assert Feature.named("glasses_cards").users.include?(two)
-
-    follow_redirect!
-    assert_select "#user_#{two.id} form[action='#{feature_member_path("glasses_cards", two)}']", 1
-    delete feature_member_url("glasses_cards", two), headers: from_list
-    assert_redirected_to players_url
-    assert_not Feature.named("glasses_cards").users.include?(two)
+    assert_select "#user_#{users(:two).id}[data-groups='#{group.id}'][data-switches='all_in_bot bot_banter']" do
+      assert_equal [ "Testers", "Fernande, the all-in bot", "Bots talk in the table chat (Testers)" ], css_select("#user_#{users(:two).id} .chip").map(&:text)
+    end
+    assert_select "#user_#{users(:one).id} .chip", 0
   end
 
-  test "a switch that has ended says so and can't be started again from the list" do
-    Feature.named("glasses_cards").end_on(Date.new(2020, 1, 6))
-    get players_url
-    assert_select "#user_#{users(:two).id} .switch .note", /ended/
-    assert_select "form[action='#{feature_members_path("glasses_cards")}']", 0
+  test "a link can pick the filters and the group to add to" do
+    group = Group.create!(name: "Testers")
+    get players_url(group: group.id, switch: "bot_banter", to: "group-#{group.id}")
+    assert_select "#group option[selected][value='#{group.id}']", 1
+    assert_select "#switch option[selected][value=bot_banter]", 1
+    assert_select "#selection_to option[selected][value='group-#{group.id}']", 1
   end
 
   test "only admins get in" do

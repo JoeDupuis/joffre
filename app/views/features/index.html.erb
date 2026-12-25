@@ -1,13 +1,56 @@
 <% content_for :level, "2" %>
 <% content_for :title, t(".title") %>
-<div class="container -narrow">
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
+<div class="container -wide">
+  <%= render "admin/nav" %>
   <h1><%= t(".title") %></h1>
-  <p><%= t(".intro") %></p>
-
-  <% @features.each do |feature| %>
-    <%= render "features/feature", feature: %>
+  <p><%= t(".intro") %> <%= t(".ends_hint") %></p>
+  <% if @groups.none? %>
+    <p><%= t(".no_groups") %> <%= link_to t("groups.index.new"), groups_path %></p>
   <% end %>
 
-  <%= link_to t("players.index.title"), players_path, class: "button -secondary" %>
-  <%= link_to t("settings.show.back_here"), settings_path, class: "button -secondary" %>
+  <div class="admin-table" id="switches">
+    <table class="grid">
+      <thead>
+        <tr>
+          <th scope="col"><%= t(".switch") %></th>
+          <th scope="col"><%= t(".everyone") %></th>
+          <% @groups.each do |group| %>
+            <th scope="col" dir="auto"><%= link_to group.name, players_path(group: group.id) %></th>
+          <% end %>
+          <th scope="col" title="<%= t(".players_hint") %>"><%= t(".players") %></th>
+          <th scope="col"><%= t(".ends_on") %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @features.each do |feature| %>
+          <% name = t("features.names.#{feature.name}") %>
+          <tr id="<%= dom_id(feature) %>">
+            <th scope="row" class="wide">
+              <%= name %>
+              <small class="note"><%= t("features.hints.#{feature.name}") %></small>
+            </th>
+            <td>
+              <% everyone = feature.everyone? && !feature.over? %>
+              <%= render "admin/cell", on: everyone, label: t(".cell", feature: name, who: t(".everyone")), path: feature_path(feature.name), method: :patch, params: { everyone: !everyone } %>
+            </td>
+            <% @groups.each do |group| %>
+              <% on = feature.groups.include?(group) %>
+              <td><%= render "admin/cell", on:, label: t(".cell", feature: name, who: group.name), path: on ? feature_group_path(feature.name, group) : feature_groups_path(feature.name), method: on ? :delete : :post, params: on ? {} : { group_id: group.id } %></td>
+            <% end %>
+            <td class="number"><%= link_to feature.chosen_ids.size, players_path(switch: feature.name), aria: { label: "#{name}: #{t(".players")} (#{feature.chosen_ids.size})" } %></td>
+            <td>
+              <%= form_with url: feature_path(feature.name), method: :patch, class: "inline" do |form| %>
+                <%= form.date_field :ends_on, id: dom_id(feature, :ends_on), value: feature.ends_on, aria: { label: t(".cell", feature: name, who: t(".ends_on")) } %>
+                <%= form.button t(".save"), class: "text-button" %>
+              <% end %>
+              <% if feature.over? %>
+                <strong class="ended"><%= t(".ended") %></strong>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
 </div>

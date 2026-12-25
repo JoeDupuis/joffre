@@ -19,6 +19,31 @@ class FeatureTest < ActiveSupport::TestCase
     assert_not Feature.on?(:christmas_hats)
   end
 
+  test "on for everyone in its groups, for as long as they are in them" do
+    group = Group.create!(name: "Testers")
+    group.add([ users(:one) ])
+    @hats.groups << group
+
+    assert Feature.on?(:christmas_hats, users(:one))
+    assert_not Feature.on?(:christmas_hats, users(:two))
+    assert_not Feature.on?(:christmas_hats)
+
+    @hats.update!(ends_on: 2.days.ago)
+    assert_not Feature.on?(:christmas_hats, users(:one))
+    @hats.update!(ends_on: nil)
+
+    group.remove([ users(:one) ])
+    assert_not Feature.on?(:christmas_hats, users(:one))
+
+    group.add([ users(:one) ])
+    group.destroy!
+    assert_not Feature.on?(:christmas_hats, users(:one))
+  end
+
+  test "every switch is listed in order, new ones too" do
+    assert_equal Feature::NAMES, Feature.every.map(&:name)
+  end
+
   test "a switch nobody has touched is off" do
     @hats.destroy!
 
@@ -51,15 +76,14 @@ class FeatureTest < ActiveSupport::TestCase
     end
   end
 
-  test "a new date or player does not bring an ended switch back for everyone" do
-    [ -> { @hats.end_on("2028-01-06") }, -> { @hats.add([ users(:one) ]) } ].each do |change|
-      @hats.update!(everyone: true, ends_on: "2027-01-06")
+  test "a new date brings an ended switch back only for the players chosen" do
+    @hats.add([ users(:one) ])
+    @hats.update!(everyone: true, ends_on: "2027-01-06")
 
-      travel_to Time.utc(2027, 12, 1) do
-        change.call
-        assert_not Feature.on?(:christmas_hats)
-      end
+    travel_to Time.utc(2027, 12, 1) do
+      @hats.end_on("2028-01-06")
+      assert_not Feature.on?(:christmas_hats)
+      assert Feature.on?(:christmas_hats, users(:one))
     end
-    travel_to(Time.utc(2027, 12, 1)) { assert Feature.on?(:christmas_hats, users(:one)) }
   end
 end

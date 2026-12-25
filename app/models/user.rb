@@ -21,6 +21,8 @@ class User < ApplicationRecord
   has_many :silences, dependent: :destroy
   has_many :inverse_silences, class_name: "Silence", foreign_key: :other_id, dependent: :destroy
   has_many :feature_memberships, dependent: :destroy
+  has_many :group_memberships, dependent: :destroy
+  has_many :groups, through: :group_memberships
 
   NAME_LIMIT = 50
 

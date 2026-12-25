@@ -19,7 +19,8 @@
 .error-messages,
 .team-display .player,
 .people-list,
-.player-list > .player,
+.admin-bar,
+.admin-table,
 .container.-narrow > form,
 .overlay {
   --fg: var(--ink);

@@ -1,0 +1,4 @@
+<%# locals: (on:, label:, path:, method:, params: {}) -%>
+<%= button_to path, method:, params:, class: "cell-switch", aria: { pressed: on, label: }, title: label do %>
+  <%= t(on ? "features.index.on" : "features.index.off") %>
+<% end %>

@@ -2,7 +2,8 @@ class FeaturesController < ApplicationController
   include AdminOnly
 
   def index
-    @features = Feature::NAMES.map { |name| Feature.named(name) }
+    @features = Feature.every
+    @groups = Group.by_name
   end
 
   def update
