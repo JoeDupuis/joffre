@@ -68,6 +68,55 @@ class ShipTracesJobTest < ActiveJob::TestCase
     end
   end
 
+  test "copies each hand once it is over, with the number shown on the table" do
+    game = Game.create!(name: "Copied", players: [ Player.new(user: users(:one), owner: true, dealer: true) ])
+    users(:two, :stranger_one, :stranger_two).each { |user| game.players.create!(user:) }
+    game.update!(status: :bidding)
+    game.place_bid!(player: game.current_bidder, amount: 7)
+    3.times { game.place_bid!(player: game.current_bidder, amount: nil) }
+    card = game.active_player.playable_cards.first
+    game.play_card!(card)
+
+    with_traces do
+      ShipTracesJob.perform_now
+      assert_empty hands
+
+      31.times { game.play_card!(game.active_player.playable_cards.first) }
+      2.times { ShipTracesJob.perform_now }
+
+      hand = hands.sole
+      assert_equal [ "#{game.id}-1", "played", 7 ], hand.values_at("table", "status", "contract")
+      assert_equal 32, hand["deal"].flatten.uniq.size
+      assert_equal (1..36).to_a, hand["moves"].pluck("number")
+      assert_equal [ "card", "#{card.suite}-#{card.rank}", card.player.user_id, "person" ], hand["moves"][4].values_at("kind", "value", "user", "actor")
+      assert_not_includes hand.to_json, users(:one).name
+
+      game.update!(status: :ended)
+      ShipTracesJob.perform_now
+      assert_equal [ "played", "unfinished" ], hands.pluck("status")
+    end
+  end
+
+  test "a hand waits for the next try when it could not be written" do
+    hand = PlayedHand.create!(number: 1, status: :passed, dealer: 0, rules: {}, scores: [ 0, 0 ], deal: [])
+    ShipTracesJob.perform_now
+    assert_nil hand.reload.copied_at
+
+    with_traces { ShipTracesJob.perform_now }
+    assert hand.reload.copied_at
+  end
+
+  test "files are still sent when hands can't be copied" do
+    with_traces(**KEYS) do
+      write(10.minutes.ago)
+      sent = []
+      replacing(PlayedHand, :copy_finished, -> { raise ActiveRecord::StatementTimeout }) do
+        replacing(TraceBucket, :put, ->(key, _) { sent << key }) { ShipTracesJob.perform_now }
+      end
+      assert_equal 1, sent.size
+    end
+  end
+
   test "signs what it sends" do
     with_traces(**KEYS) do
       asked = []
@@ -90,6 +139,10 @@ class ShipTracesJobTest < ActiveJob::TestCase
   end
 
   private
+
+  def hands
+    Tracing.directory.glob("*-hands.jsonl").sort.flat_map { |path| path.readlines.map { |line| JSON.parse(line) } }
+  end
 
   def write(time, text = "{}", **options)
     Tracing.directory.join(Tracing::Log.name_at(time, **options)).write(text)

@@ -6,6 +6,7 @@ class ShipTracesJob < ApplicationJob
   limits_concurrency to: 1, key: "traces", duration: 15.minutes, on_conflict: :discard
 
   def perform
+    Rails.error.handle { PlayedHand.copy_finished }
     TraceFile.ship_finished
   rescue TraceBucket::Unavailable => error
     raise if TraceFile.all.first&.started_at&.before?(TOLD_AFTER.ago)

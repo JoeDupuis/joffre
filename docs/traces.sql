@@ -12,9 +12,10 @@ SET VARIABLE everything = (
   SELECT list(file) FROM glob('r2://joffre-traces/raw/*/*.jsonl.gz')
   WHERE file >= 'r2://joffre-traces/raw/' || strftime(now()::TIMESTAMPTZ AT TIME ZONE 'UTC' - to_days(coalesce(try_cast(getenv('DAYS') AS INTEGER), 2)), '%Y-%m-%d')
 );
-SET VARIABLE files = [file FOR file IN getvariable('everything') IF NOT regexp_matches(file, '-(logs|errors)\.jsonl')];
+SET VARIABLE files = [file FOR file IN getvariable('everything') IF NOT regexp_matches(file, '-(logs|errors|hands)\.jsonl')];
 SET VARIABLE log_files = [file FOR file IN getvariable('everything') IF contains(file, '-logs.jsonl')];
 SET VARIABLE error_files = [file FOR file IN getvariable('everything') IF contains(file, '-errors.jsonl')] || getvariable('files')[1:1];
+SET VARIABLE hand_files = [file FOR file IN getvariable('everything') IF contains(file, '-hands.jsonl')] || getvariable('files')[1:1];
 
 CREATE OR REPLACE TEMP TABLE traces AS
 FROM read_json(
@@ -52,6 +53,19 @@ FROM read_json(
   ignore_errors = true,
   columns = { time: 'TIMESTAMPTZ', release: 'VARCHAR', level: 'VARCHAR', id: 'VARCHAR', tags: 'VARCHAR[]', pid: 'INTEGER', "text": 'VARCHAR' }
 );
+
+CREATE OR REPLACE TEMP TABLE hands AS
+FROM read_json(
+  getvariable('hand_files'),
+  format = 'newline_delimited',
+  ignore_errors = true,
+  columns = {
+    time: 'TIMESTAMPTZ', "table": 'VARCHAR', hand: 'BIGINT', game: 'BIGINT', number: 'INTEGER', status: 'VARCHAR', dealer: 'INTEGER',
+    scores: 'INTEGER[]', declarer: 'INTEGER', contract: 'INTEGER', points: 'INTEGER[]', rules: 'JSON', deal: 'VARCHAR[][]',
+    moves: 'STRUCT(number INTEGER, seat INTEGER, kind VARCHAR, "value" VARCHAR, "user" BIGINT, actor VARCHAR, bot_version INTEGER, bot_level VARCHAR, bot_style VARCHAR, time TIMESTAMPTZ)[]'
+  }
+) WHERE hand IS NOT NULL
+QUALIFY row_number() OVER (PARTITION BY hand ORDER BY time) = 1;
 
 CREATE OR REPLACE TEMP VIEW spans AS
 SELECT id, time, kind, name AS inside, span.name, span.detail, span."at", span.ms

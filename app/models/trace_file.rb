@@ -1,7 +1,7 @@
 class TraceFile
-  NAME = /\A\d{4}-\d\d-\d\dT\d{4}(?:-(?<part>visitors|logs|errors))?\.jsonl\z/
+  NAME = /\A\d{4}-\d\d-\d\dT\d{4}(?:-(?<part>visitors|logs|errors|hands))?\.jsonl\z/
   KEPT = 30.days
-  MOST_KEPT = { nil => 500.megabytes, "visitors" => 100.megabytes, "logs" => 200.megabytes, "errors" => 100.megabytes }.freeze
+  MOST_KEPT = { nil => 500.megabytes, "visitors" => 100.megabytes, "logs" => 200.megabytes, "errors" => 100.megabytes, "hands" => 100.megabytes }.freeze
   SENT_AT_ONCE = 100
   STILL_WRITING = 1.minute
 

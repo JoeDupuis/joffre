@@ -239,6 +239,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_220000) do
     t.json "points"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "copied_at"
+    t.index ["copied_at"], name: "index_played_hands_on_copied_at"
     t.index ["game_id"], name: "index_played_hands_on_game_id"
   end
 

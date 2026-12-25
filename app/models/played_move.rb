@@ -10,4 +10,14 @@ class PlayedMove < ApplicationRecord
 
     by_bot ? :stand_in : :person
   end
+
+  def record
+    {
+      number:, seat:, kind:,
+      value: card? ? Card.name_of(value) : value,
+      user: user_id,
+      actor:, bot_version:, bot_level:, bot_style:,
+      time: created_at.utc.iso8601(3)
+    }.compact
+  end
 end
