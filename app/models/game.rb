@@ -476,6 +476,14 @@ class Game < ApplicationRecord
     team_one_score > team_two_score ? 1 : 2
   end
 
+  def standard_rules?
+    slice(*RULES) == Game.new.slice(*RULES)
+  end
+
+  def rule_errors?
+    RULES.any? { |rule| errors.include?(rule) }
+  end
+
   private
 
   def other_humans(player)

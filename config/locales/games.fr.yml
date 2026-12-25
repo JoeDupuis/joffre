@@ -386,6 +386,9 @@ fr:
       join_game: "Rejoindre une partie"
       back: "Retour à l’accueil"
     new:
+      customize_rules: "Personnaliser les règles"
+      standard_rules_set: "Facultatif. Les règles habituelles sont déjà choisies."
+      own_rules_set: "Facultatif. Vos propres règles sont déjà choisies."
       house_rules: "Règles maison"
       call: "Démarrer un appel vocal"
       call_help: "Votre micro s’active dès que la partie est créée. Vos invités pourront se joindre à l’appel une fois dans la partie."

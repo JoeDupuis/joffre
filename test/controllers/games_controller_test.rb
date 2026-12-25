@@ -257,13 +257,22 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :unprocessable_entity
+    assert_select "details.rule-fold[open]"
+  end
+
+  test "should keep the rules folded when only the name is wrong" do
+    post games_url, params: { game: { name: "", max_score: 41 } }
+
+    assert_response :unprocessable_entity
+    assert_select "details.rule-fold:not([open])"
   end
 
   test "new game form includes settings" do
     get new_game_url
 
     assert_select "select[name='game[minimum_bid]'] option", count: 3
-    assert_select "input[name='game[max_score]'][value='41']"
+    assert_select "details.rule-fold:not([open]) input[name='game[max_score]'][value='41']"
+    assert_select ".rule-fold .hint", "Optional. The standard rules are already set."
   end
 
   test "lobby shows game settings" do
@@ -456,6 +465,7 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
 
     get new_game_url
 
+    assert_select "details.rule-fold:not([open]) .hint", "Optional. Your own rules are already set."
     assert_select "select[name='game[minimum_bid]'] option[selected]", text: "5"
     assert_select "input[name='game[max_score]'][value='52']"
     assert_select "input[type=checkbox][name='game[insult_penalty]'][checked]"

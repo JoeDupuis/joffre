@@ -191,6 +191,7 @@ class FullGameTest < ApplicationSystemTestCase
       sign_in(:alice)
       click_on "New Game"
       fill_in "Name", with: "Friday night"
+      find("summary", text: "Customize the rules").click
       fill_in "Target score", with: max_score
       select all_pass, from: "If all players pass" if all_pass
       click_on "Create Game"

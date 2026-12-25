@@ -10,47 +10,56 @@
       <%= form.text_field :name, required: true, autofocus: true, maxlength: Game::NAME_LIMIT, placeholder: t(".name_placeholder") %>
     </div>
 
-    <div class="form-field">
-      <%= form.label :minimum_bid, t(".starting_bid") %>
-      <%= form.select :minimum_bid, Game::MINIMUM_BIDS %>
-    </div>
+    <%= tag.details class: "rule-fold", open: @game.rule_errors?, data: { controller: "rule-fold", action: "change->rule-fold#changed" } do %>
+      <summary class="summary">
+        <span class="title"><%= t(".customize_rules") %></span>
+        <span class="hint" data-rule-fold-target="hint"><%= t(@game.standard_rules? ? ".standard_rules_set" : ".own_rules_set") %></span>
+      </summary>
 
-    <div class="form-field">
-      <%= form.label :max_score, t(".target_score") %>
-      <%= form.number_field :max_score, required: true, min: 1, step: 1, inputmode: "numeric" %>
-      <small class="help"><%= t(".target_score_help") %></small>
-    </div>
+      <div class="fields">
+        <div class="form-field">
+          <%= form.label :minimum_bid, t(".starting_bid") %>
+          <%= form.select :minimum_bid, Game::MINIMUM_BIDS %>
+        </div>
 
-    <div class="form-field">
-      <%= form.label :all_players_pass_strategy, t(".all_pass") %>
-      <%= form.select :all_players_pass_strategy,
-                      options_for_select(
-                        Game.all_players_pass_strategies.keys.map { |key|
-                          [t("activerecord.attributes.game.all_players_pass_strategies.#{key}"), key]
-                        },
-                        @game.all_players_pass_strategy
-                      ),
-                      {},
-                      { required: true } %>
-    </div>
+        <div class="form-field">
+          <%= form.label :max_score, t(".target_score") %>
+          <%= form.number_field :max_score, required: true, min: 1, step: 1, inputmode: "numeric", data: { action: "invalid->rule-fold#open" } %>
+          <small class="help"><%= t(".target_score_help") %></small>
+        </div>
 
-    <div class="form-field">
-      <%= form.label :turn_limit, t("games.turn_limits.title") %>
-      <%= form.select :turn_limit, Game.turn_limits.keys.map { |limit| [turn_limit_name(limit), limit] } %>
-      <small class="help"><%= t("games.turn_limits.help") %></small>
-    </div>
+        <div class="form-field">
+          <%= form.label :all_players_pass_strategy, t(".all_pass") %>
+          <%= form.select :all_players_pass_strategy,
+                          options_for_select(
+                            Game.all_players_pass_strategies.keys.map { |key|
+                              [t("activerecord.attributes.game.all_players_pass_strategies.#{key}"), key]
+                            },
+                            @game.all_players_pass_strategy
+                          ),
+                          {},
+                          { required: true } %>
+        </div>
 
-    <fieldset class="rule-options">
-      <legend class="legend"><%= t(".house_rules") %></legend>
-      <% Game::HOUSE_RULES.each do |rule| %>
-        <label class="option">
-          <%= form.check_box rule %>
-          <span class="text"><b><%= t("games.house_rules.#{rule}.name") %></b> <%= t("games.house_rules.#{rule}.description") %></span>
-        </label>
-      <% end %>
-    </fieldset>
+        <div class="form-field">
+          <%= form.label :turn_limit, t("games.turn_limits.title") %>
+          <%= form.select :turn_limit, Game.turn_limits.keys.map { |limit| [turn_limit_name(limit), limit] } %>
+          <small class="help"><%= t("games.turn_limits.help") %></small>
+        </div>
 
-    <p class="form-note"><%= t(".remembered") %></p>
+        <fieldset class="rule-options">
+          <legend class="legend"><%= t(".house_rules") %></legend>
+          <% Game::HOUSE_RULES.each do |rule| %>
+            <label class="option">
+              <%= form.check_box rule %>
+              <span class="text"><b><%= t("games.house_rules.#{rule}.name") %></b> <%= t("games.house_rules.#{rule}.description") %></span>
+            </label>
+          <% end %>
+        </fieldset>
+
+        <p class="form-note"><%= t(".remembered") %></p>
+      </div>
+    <% end %>
 
     <fieldset class="rule-options" data-call-start-target="option" aria-label="<%= t("games.call.title") %>" hidden>
       <label class="option">
