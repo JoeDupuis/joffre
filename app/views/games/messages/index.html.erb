@@ -2,7 +2,7 @@
   <% @messages.each do |message| %>
     <% yours = @talk.yours?(message) %>
     <% name = yours ? t("games.table.you") : @talk.names.label(message.user) %>
-    <%= tag.li id: dom_id(message), class: class_names("message", "-you": yours, "-us": !yours && @talk.teammate?(message)), data: { id: message.id, user: message.user_id, position: @talk.position(message), fresh: message.fresh?, yours:, hand: (t("games.table.hand_number", number: message.hand_number) if message.hand_number) } do %>
+    <%= tag.li id: dom_id(message), class: class_names("message", "-you": yours, "-us": !yours && @talk.teammate?(message)), data: { id: message.id, user: message.user_id, position: @talk.position(message), fresh: message.fresh?, yours:, bot: message.user.bot?, hand: (t("games.table.hand_number", number: message.hand_number) if message.hand_number) } do %>
       <span class="who">
         <% if yours || message.user.bot? %>
           <b class="name" dir="auto"><%= name %></b>

@@ -34,6 +34,29 @@ class ChatTest < ApplicationSystemTestCase
     on(:partner) { assert_selector ".message.-us", text: "Nice one!" }
   end
 
+  test "a bot's line shows over its seat for the players who have the switch" do
+    Feature.named("bot_banter").add([ @you.user ])
+    seat = @others.first
+    seat.update!(user: User.create!(name: Bot::ALL_IN, bot: true, email_address: "all-in@bots.invalid", password: SecureRandom.base58(32)))
+    hello = @game.messages.create!(user: @partner.user, body: "Hello")
+    @you.read_messages!(hello.id)
+    { partner: @partner, you: @you }.each do |screen, player|
+      on(screen) do
+        open_game(player)
+        assert_selector ".message", text: "Hello", visible: :all
+      end
+    end
+
+    Bot::Banter.say(@game, { user: seat.user, phrase: :sitting })
+
+    on(:you) do
+      assert_selector ".chat-bubble", text: "PLAYING IT SAFE!"
+      assert_selector ".chat-button"
+      assert_no_selector ".chat-button .count-badge"
+    end
+    on(:partner) { assert_no_selector ".chat-bubble" }
+  end
+
   test "reading on one screen clears the count on the other" do
     @game.messages.create!(user: @partner.user, body: "Hello")
     on(:phone) { open_game(@you) }

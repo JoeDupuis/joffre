@@ -1,5 +1,5 @@
 class Feature < ApplicationRecord
-  NAMES = %w[glasses_cards christmas_hats christmas_presents]
+  NAMES = %w[glasses_cards christmas_hats christmas_presents all_in_bot bot_banter]
   TIME_ZONE = "America/Vancouver"
 
   has_many :memberships, class_name: "FeatureMembership", dependent: :destroy
