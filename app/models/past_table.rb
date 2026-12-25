@@ -88,6 +88,10 @@ class PastTable < GameTable
 
   private
 
+  def finished?
+    state["status"] == "done"
+  end
+
   def state
     move.state
   end

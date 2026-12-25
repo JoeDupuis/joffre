@@ -163,6 +163,37 @@ body:has(> .table-app) {
   }
 }
 
+.table-reference {
+  position: absolute;
+  top: 8px;
+  left: calc(8px + var(--side));
+  z-index: 4;
+  padding: 1px 7px;
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  color: var(--on-table);
+  background: color-mix(in srgb, var(--table-deep) 75%, transparent);
+  border-radius: 6px;
+  pointer-events: none;
+}
+
+@container felt (max-height: 339.98px) {
+  .table-reference {
+    top: 46px;
+    right: calc(8px + var(--side));
+    left: auto;
+    font-size: 13px;
+  }
+}
+
+@container felt (max-height: 339.98px) and (max-width: 560px) {
+  .seating:not(.-bidding) ~ .table-reference {
+    top: 74px;
+  }
+}
+
 .handbar {
   flex: 0 0 auto;
   position: relative;
