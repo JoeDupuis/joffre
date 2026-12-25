@@ -1,0 +1,121 @@
+#!/usr/bin/env ruby
+require "base64"
+require "fileutils"
+require "json"
+require "net/http"
+require "open3"
+require "openssl"
+require "tmpdir"
+
+ITEM = "Joffre iPhone signing"
+BUNDLE_ID = "ca.joffre.app"
+API = "https://api.appstoreconnect.apple.com"
+
+class Apple
+  def initialize(key_id:, issuer:, key:)
+    @key_id, @issuer, @key = key_id, issuer, OpenSSL::PKey.read(key)
+  end
+
+  def team
+    bundle = get("/v1/bundleIds", "filter[identifier]" => BUNDLE_ID).find { |it| it.dig("attributes", "identifier") == BUNDLE_ID }
+    bundle ||= post("/v1/bundleIds", type: "bundleIds", attributes: { identifier: BUNDLE_ID, name: "Joffre", platform: "IOS" })
+    bundle.dig("attributes", "seedId")
+  end
+
+  def app
+    get("/v1/apps", "filter[bundleId]" => BUNDLE_ID).find { |it| it.dig("attributes", "bundleId") == BUNDLE_ID }&.fetch("id")
+  end
+
+  def build_state(app, build)
+    get("/v1/builds", "filter[app]" => app, "filter[version]" => build).first&.dig("attributes", "processingState")
+  end
+
+  private
+    def get(path, query)
+      uri = URI(API + path)
+      uri.query = URI.encode_www_form(query)
+      send_request(Net::HTTP::Get.new(uri))
+    end
+
+    def post(path, data)
+      request = Net::HTTP::Post.new(URI(API + path), "Content-Type" => "application/json")
+      request.body = { data: }.to_json
+      send_request(request)
+    end
+
+    def send_request(request)
+      request["Authorization"] = "Bearer #{token}"
+      response = Net::HTTP.start(request.uri.host, request.uri.port, use_ssl: true) { |http| http.request(request) }
+      body = JSON.parse(response.body.to_s.empty? ? "{}" : response.body)
+      return body.fetch("data") if response.is_a?(Net::HTTPSuccess)
+
+      codes = body.fetch("errors", []).filter_map { |error| error["code"] }
+      abort "Apple refused #{request.method} #{request.uri.path}: #{response.code} #{codes.join(", ")}"
+    end
+
+    def token
+      parts = [ { alg: "ES256", kid: @key_id, typ: "JWT" }, { iss: @issuer, iat: Time.now.to_i, exp: Time.now.to_i + 600, aud: "appstoreconnect-v1" } ]
+      unsigned = parts.map { |part| encode(part.to_json) }.join(".")
+      numbers = OpenSSL::ASN1.decode(@key.sign("SHA256", unsigned)).value.map { |number| number.value.to_s(2).rjust(32, "\0") }
+      "#{unsigned}.#{encode(numbers.join)}"
+    end
+
+    def encode(bytes) = Base64.urlsafe_encode64(bytes, padding: false)
+end
+
+def quietly(step, *command, hide:)
+  output, status = Open3.capture2e(*command)
+  return if status.success?
+
+  problems = output.lines.grep(/error/i).uniq.first(20).join
+  hide.each { |secret| problems = problems.gsub(secret, "…") }
+  problems = problems.gsub(/[[:alnum:]._%+-]+@[[:alnum:].-]+/, "…").gsub(/(Apple Distribution|Apple Development|iPhone Distribution|Team|team)[: ]+["“'][^"”']*["”']/, '\1 …').gsub(/(Apple Distribution|Apple Development|iPhone Distribution): [^()]*\(/, '\1: … (')
+  abort "#{step} failed.\n#{problems}"
+end
+
+def hide_in_log(value) = puts("::add-mask::#{value}")
+
+archive, build = ARGV
+vault = ENV.fetch("OP_SECRETS").delete_prefix("op://").split("/").first
+listing, found = Open3.capture2("op", "item", "get", ITEM, "--vault", vault, "--format", "json")
+abort "1Password has no \"#{ITEM}\"." unless found.success?
+item = JSON.parse(listing)
+file = item.fetch("files", []).find { |it| it["name"].match?(/\AAuthKey_\w+\.p8\z/) } or abort "\"#{ITEM}\" has no AuthKey file."
+issuer = item.fetch("fields", []).filter_map { |field| field["value"].to_s[/\h{8}-\h{4}-\h{4}-\h{4}-\h{12}/] }.first or abort "\"#{ITEM}\" has no issuer id."
+key_id = file["name"][/AuthKey_(\w+)\.p8/, 1]
+key, read = Open3.capture2("op", "read", "op://#{item.dig("vault", "id")}/#{item["id"]}/#{file["name"]}")
+abort "The AuthKey file can't be read." unless read.success?
+[ issuer, key_id ].each { |value| hide_in_log(value) }
+
+apple = Apple.new(key_id:, issuer:, key:)
+team = apple.team or abort "Apple didn't give the team."
+hide_in_log(team)
+hide = [ issuer, key_id, team ]
+
+Dir.mktmpdir do |work|
+  key_path = File.join(work, file["name"])
+  File.write(key_path, key, perm: 0o600)
+  options = File.join(work, "options.plist")
+  File.write(options, {
+    method: "app-store-connect", destination: "export", signingStyle: "automatic", teamID: team, manageAppVersionAndBuildNumber: false
+  }.to_json)
+  system("plutil", "-convert", "xml1", options, exception: true)
+
+  quietly("Signing", "xcodebuild", "-exportArchive", "-archivePath", archive, "-exportPath", work, "-exportOptionsPlist", options,
+    "-allowProvisioningUpdates", "-authenticationKeyPath", key_path, "-authenticationKeyID", key_id, "-authenticationKeyIssuerID", issuer, hide:)
+  puts "Signed."
+
+  app = apple.app or abort "App Store Connect has no app for #{BUNDLE_ID} yet."
+  quietly("Sending", "xcrun", "altool", "--upload-app", "-f", Dir[File.join(work, "*.ipa")].first,
+    "--api-key", key_id, "--api-issuer", issuer, "--p8-file-path", key_path, hide:)
+  puts "Sent build #{build} to TestFlight."
+
+  state = nil
+  40.times do
+    state = apple.build_state(app, build)
+    break if state && state != "PROCESSING"
+    sleep 30
+  end
+  abort "Apple turned the build down: #{state}." if %w[FAILED INVALID].include?(state)
+  puts state == "VALID" ? "It's ready in TestFlight." : "Apple is still getting it ready."
+end
