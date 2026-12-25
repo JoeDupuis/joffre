@@ -113,6 +113,10 @@
       cursor: grabbing;
     }
 
+    & > .face {
+      will-change: opacity;
+    }
+
     & > .face,
     & > .reverse {
       position: absolute;
