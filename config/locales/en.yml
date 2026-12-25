@@ -562,8 +562,9 @@ en:
       human_check: "We couldn't confirm that you're not a robot. Please try again."
     show:
       title: "Check your email"
-      sent_html: "We sent an email to %{email}. Type the code from it here."
+      code_sent_html: "We sent an email to %{email}. Type the code from it here."
       link_sent_html: "We sent an email to %{email}. Tap the button in it to sign in."
+      both_sent_html: "We sent an email to %{email}. Tap the button in it, or type its code here."
       opened_elsewhere: "If the button opens somewhere else, it shows a code. Type it here."
       code: "Your code"
       submit: "Continue"
@@ -582,6 +583,13 @@ en:
       subject: "Your Joffre sign-in code"
       intro: "Hello! Type this code in Joffre to sign in:"
       expires: "The code works once, for %{minutes} minutes."
+      ignore: "If you didn't ask for it, you can ignore this email. Never give this code to anyone."
+    both:
+      subject: "%{code} is your Joffre sign-in code"
+      intro: "Hello! Tap the button to sign in to Joffre."
+      submit: "Sign in to Joffre"
+      code: "Or type this code in Joffre:"
+      expires: "The button or the code works once, for %{minutes} minutes."
       ignore: "If you didn't ask for it, you can ignore this email. Never give this code to anyone."
   email_changes:
     invalid: "That link has expired or was already used."

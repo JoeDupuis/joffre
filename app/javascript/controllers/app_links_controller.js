@@ -1,8 +1,8 @@
 import { Controller } from "@hotwired/stimulus"
-import { linksOpenHere } from "passkey_browser"
+import { emailWanted } from "passkey_browser"
 
 export default class extends Controller {
   connect() {
-    this.element.value = linksOpenHere ? "1" : ""
+    this.element.value = emailWanted
   }
 }
