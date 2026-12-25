@@ -23,6 +23,13 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "no page waits for a stylesheet from another site" do
+    get new_session_path
+    assert_select "link[rel=stylesheet]", minimum: 1
+    assert_select "link[rel=stylesheet][href^=http]", 0
+    assert_select "link[rel=preload][as=font]", 2
+  end
+
   test "sign in and settings link to both" do
     get new_session_path
     assert_select "a[href='#{privacy_path}']"

@@ -3,7 +3,7 @@ import { play } from "sounds"
 import { presentsOn } from "gifts/drawing"
 import { wrap } from "gifts/wrapping"
 import HeroCard from "hero/card"
-import { loadPicture, painted, random, wait } from "hero/motion"
+import { loadPicture, nextFrame, painted, random, wait } from "hero/motion"
 import { finishIntro } from "hero/intro"
 import { layersFor } from "hero/portraits"
 import Shower from "hero/shower"
@@ -28,7 +28,7 @@ export default class extends Controller {
     this.awake = new Set()
     this.grabbed = null
     this.mouse = null
-    this.coastUntil = 0
+    this.coasting = false
     this.typing = false
     this.hiding = this.passwordFocused()
     this.shower = new Shower(this.canvasTarget, { faces: this.deckValue, back: this.backValue })
@@ -68,23 +68,24 @@ export default class extends Controller {
 
     await intro
     if (life.signal.aborted) return
-    this.coast()
+    await this.coast()
     await painted()
     if (!life.signal.aborted) finishIntro(this.element)
   }
 
-  coast() {
+  async coast() {
     if (this.calm || this.grabbed || !this.cards.every((card) => card.resting)) return
 
-    const now = performance.now()
-    this.cards.forEach((card) => card.coast(now, COAST))
-    this.coastUntil = now + COAST
+    this.coasting = true
+    for (const card of this.cards) {
+      await nextFrame()
+      if (!this.coasting) return
+      if (card.resting) card.coast(performance.now(), COAST)
+    }
   }
 
   takeOver() {
-    if (!this.coastUntil) return
-
-    this.coastUntil = 0
+    this.coasting = false
     this.cards.forEach((card) => card.takeOver())
   }
 
@@ -206,11 +207,12 @@ export default class extends Controller {
 
   move(dt, now) {
     if (this.calm) return
-    if (now < this.coastUntil) return
-    this.takeOver()
     if (this.element.getBoundingClientRect().bottom < 0 && this.cards.every((card) => card.mode === "home" && !card.landing)) return
 
     this.cards.forEach((card) => {
+      if (now < card.coastsUntil) return
+
+      card.takeOver()
       card.step(dt / 2, now)
       card.step(dt / 2, now)
       card.draw()

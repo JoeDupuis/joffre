@@ -18,9 +18,8 @@
     <%= tag.link rel: "icon", href: "/#{tab_icon}.svg", type: "image/svg+xml" %>
     <link rel="apple-touch-icon" href="/hat.png">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700;800&family=Yellowtail&display=swap" rel="stylesheet">
+    <%= preload_link_tag "yellowtail-latin.woff2" %>
+    <%= preload_link_tag "jost-latin.woff2" %>
 
     <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
