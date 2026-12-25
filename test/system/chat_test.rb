@@ -197,5 +197,18 @@ class ChatTest < ApplicationSystemTestCase
     assert_no_current_path password_session_path
     visit game_path(@game)
     assert_selector "#game-stream[connected]", visible: :all
+    assert_chat_loaded
+  end
+
+  def assert_chat_loaded
+    page.document.synchronize do
+      loaded = page.evaluate_script(<<~JS)
+        (() => {
+          const chat = document.querySelector("[data-controller~=chat]")
+          return window.Stimulus.getControllerForElementAndIdentifier(chat, "chat")?.read < Infinity
+        })()
+      JS
+      raise Capybara::ExpectationNotMet, "The chat has not loaded its messages" unless loaded
+    end
   end
 end
