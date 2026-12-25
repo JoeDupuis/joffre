@@ -77,6 +77,44 @@ class ReplayTest < ActiveSupport::TestCase
     assert_not table.your_turn?
   end
 
+  test "with the last trick hidden, a trick you saw leave is never replayed" do
+    @game.update!(hide_last_trick: true)
+    play(4)
+    assert_equal 4, replay.current_table.last_trick.cards.size
+    assert_predicate replay, :anything_since_your_move?
+
+    @you.saw!(move: 4, cleared: 4)
+    assert_nil replay.current_table.last_trick
+    assert_not_predicate replay, :anything_since_your_move?
+
+    play(2)
+    @you.saw!(move: 6)
+    assert_equal [ 5 ], replay.tables_since_your_move.map { |past| past.move.number }
+    assert_equal [ 5 ], replay.all_tables_after(0).map { |past| past.move.number }
+    assert_equal [ nil, nil ], [ replay.current_table.last_trick, replay.current_table.previous_trick ]
+  end
+
+  test "with the last trick hidden, tricks played while you were away are still shown once" do
+    @game.update!(hide_last_trick: true)
+    play(9)
+    @you.update_columns(seen_move: 3, cleared_move: 0)
+
+    assert_equal 3, replay.opening_table.move.number
+    tables = replay.tables_after(3)
+    assert_equal [ 4, 5, 6, 7, 8 ], tables.map { |past| past.move.number }
+    assert_equal [ 4, 8 ], tables.select(&:last_trick).map { |past| past.move.number }
+    assert_empty tables.filter_map(&:previous_trick)
+  end
+
+  test "with the last trick hidden, the hand result doesn't show the final trick" do
+    @game.update!(hide_last_trick: true)
+    play(32)
+
+    assert_predicate replay.current_table, :bidding?
+    assert_nil replay.current_table.last_trick
+    assert_nil PastTable.new(@game, @you, @game.moves.deal.last).last_trick
+  end
+
   private
 
   def replay

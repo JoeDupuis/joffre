@@ -42,6 +42,31 @@ class CollectTrickTest < ApplicationSystemTestCase
     assert_no_selector ".replay-bar"
   end
 
+  test "a hidden last trick leaves nothing behind once it is collected" do
+    @game.update!(hide_last_trick: true)
+    play(4)
+    open_table_as(winner)
+    assert_selector ".trick > .slot.-filled", count: 4
+    assert_no_selector ".previous-trick", visible: :all
+
+    find(".trick > .collect").click
+
+    assert_collected
+    assert_equal [ 4 ], evaluate_script("window.slides")
+    assert_no_selector ".collected-cards"
+    assert_selector ".trick > .tag", text: "2 / 8"
+    assert_no_selector ".trick .playing-card, .won-flash, .previous-trick", visible: :all
+
+    find(".replay-button").click
+    assert_no_selector ".replay-button", wait: 5
+    assert_collected
+
+    find(".hand .slot.-playable", match: :first).click
+    assert_selector ".trick > .slot.-filled", count: 1
+    assert_text "is playing…"
+    assert_no_selector ".previous-trick", visible: :all
+  end
+
   test "with the presents look a trick is tied with a bow on its way to the score" do
     Feature.named("christmas_presents").switch(true)
     play(4)

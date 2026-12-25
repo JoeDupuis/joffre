@@ -28,6 +28,7 @@ export default class extends Controller {
     move: Number,
     cleared: Number,
     hold: Number,
+    forgetful: Boolean,
     behind: Boolean,
     faces: Array
   }
@@ -436,7 +437,22 @@ export default class extends Controller {
   }
 
   markCollected() {
-    this.element.querySelector(".stage").classList.toggle("-collected", this.cleared >= this.shown)
+    const collected = this.cleared >= this.shown
+    this.element.querySelector(".stage").classList.toggle("-collected", collected)
+    const trick = this.element.querySelector(".trick[data-taken-by]")
+    if (collected && trick && this.forgetfulValue) {
+      this.emptyTrick(trick)
+      this.announcerTarget.textContent = ""
+    }
+  }
+
+  emptyTrick(trick) {
+    trick.querySelector(":scope > .collect")?.remove()
+    trick.querySelectorAll(":scope > .slot").forEach((place) => {
+      place.classList.remove("-filled", "-winner", "-insulted")
+      place.querySelector(".place").replaceChildren()
+    })
+    this.element.querySelector(".won-flash")?.remove()
   }
 
   get catchUpExtra() {
@@ -533,12 +549,7 @@ export default class extends Controller {
     if (trick.classList.contains("-last")) {
       trick.classList.remove("-last")
       delete trick.dataset.takenBy
-      trick.querySelector(":scope > .collect")?.remove()
-      trick.querySelectorAll(":scope > .slot").forEach((place) => {
-        place.classList.remove("-filled", "-winner")
-        place.querySelector(".place").replaceChildren()
-      })
-      this.element.querySelector(".won-flash")?.remove()
+      this.emptyTrick(trick)
     }
     trick.querySelector(":scope > .tag")?.remove()
 

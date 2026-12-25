@@ -104,6 +104,9 @@ fr:
       bidder_wins_double_finish:
         name: "Le preneur gagne si les deux équipes finissent ensemble"
         description: "Si les deux équipes atteignent le score dans la même main, celle qui a pris la mise gagne."
+      hide_last_trick:
+        name: "Cacher la levée précédente"
+        description: "Une fois la levée ramassée, personne ne peut la revoir. Il faut s’en souvenir."
     hidings:
       create:
         success: "Partie retirée de votre liste."
@@ -331,6 +334,7 @@ fr:
       dealer_can_match: "Le brasseur peut remporter la mise en égalant la plus haute."
       insult_penalty: "Si le 0 brun remporte une levée contenant le 0 rouge, l’équipe qui a joué le 0 rouge perd 5 points."
       bidder_wins_double_finish: "Si les deux équipes atteignent le score dans la même main, celle qui a pris la mise gagne."
+      hide_last_trick: "Une fois la levée ramassée, personne ne peut la revoir."
       higher_score_wins: "Si les deux équipes y arrivent dans la même main, le score le plus élevé gagne."
       title: "Comment jouer au Joffre"
       deck: "Le jeu"

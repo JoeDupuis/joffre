@@ -9,7 +9,10 @@
     <%= t("games.rules.all_pass.#{game.all_players_pass_strategy}") %>
   </p>
   <h4><%= t("games.rules.play") %></h4>
-  <p><%= t("games.rules.play_body") %></p>
+  <p>
+    <%= t("games.rules.play_body") %>
+    <%= t("games.rules.hide_last_trick") if game.hide_last_trick? %>
+  </p>
   <% if game.turn_time %>
     <h4><%= t("games.turn_limits.title") %></h4>
     <p><%= t("games.turn_limits.rule", time: turn_limit_name(game.turn_limit)) %></p>

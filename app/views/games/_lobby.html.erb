@@ -42,7 +42,7 @@
       <dt class="label"><%= t("games.turn_limits.title") %></dt>
       <dd class="value"><%= turn_limit_name(@game.turn_limit) %></dd>
     </div>
-    <% house_rules = %i[ insult_penalty dealer_can_match bidder_wins_double_finish ].select { |rule| @game[rule] } %>
+    <% house_rules = Game::HOUSE_RULES.select { |rule| @game[rule] } %>
     <% if house_rules.any? %>
       <div class="item">
         <dt class="label"><%= t("games.new.house_rules") %></dt>
