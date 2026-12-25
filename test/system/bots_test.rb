@@ -16,10 +16,12 @@ class BotsTest < ApplicationSystemTestCase
     click_on "Fill empty seats"
     assert_text "Bots added."
     click_on "Start Game"
+    assert_selector ".flash-alert", text: "Game started."
     assert_selector ".seat .name", text: "Bot", count: 3
 
     game = Game.find_by!(name: "Solo")
     seat = game.players.find_by!(user: @user)
+    assert_no_selector ".flash-alert", wait: 8
     assert_text "Your turn — make a bid"
     game.highest_bid ? click_on("Pass") : click_on(game.minimum_bid.to_s)
 
