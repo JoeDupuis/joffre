@@ -1,15 +1,23 @@
 module Bot
   VERSION = 3
-  STYLES = { "Gérard Bot" => :gambler, "Thérèse Bot" => :sitter, "Réjean Bot" => :doubter, "Lucette Bot" => :steady }.freeze
+  STYLES = { "Gérard Bot" => :gambler, "Thérèse Bot" => :sitter, "Réjean Bot" => :doubter, "Lucette Bot" => :steady, "Fernande Bot" => :all_in }.freeze
   NAMES = STYLES.keys.freeze
+  ALL_IN = STYLES.key(:all_in)
+  REGULARS = (NAMES - [ ALL_IN ]).freeze
+  ALL_IN_SWITCH = :all_in_bot
 
   def self.level_of(player)
     Level[Rails.configuration.x.bot_level.presence || Style[style_of(player)].level]
   end
 
   def self.free_for(game)
-    name = (NAMES - game.users.reload.map(&:name)).sample
+    seated = game.users.reload.select(&:bot?).map(&:name)
+    name = all_in_for?(game) && seated.exclude?(ALL_IN) ? ALL_IN : (REGULARS - seated).sample
     User.bots.find_by(name:) || User.create!(name:, bot: true, email_address: "#{SecureRandom.uuid}@bots.invalid", password: SecureRandom.base58(32))
+  end
+
+  def self.all_in_for?(game)
+    !game.public? && game.owner.present? && Feature.on?(ALL_IN_SWITCH, game.owner)
   end
 
   def self.style_of(player)

@@ -96,10 +96,14 @@ fr:
       glasses_cards: "Les zéros avec des lunettes"
       christmas_hats: "La tuque de Noël sur le zéro rouge"
       christmas_presents: "L’allure de Noël avec des cadeaux"
+      all_in_bot: "Fernande, qui mise tout"
+      bot_banter: "Les bots jasent à la table"
     hints:
       glasses_cards: "Le zéro brun et le zéro rouge portent des lunettes. Sans cela, les joueurs voient les dessins d’origine."
       christmas_hats: "S’ajoute au zéro rouge que voit le joueur et change l’icône dans l’onglet du navigateur."
       christmas_presents: "Du rouge et du vert, des cartes emballées à l’accueil et une boucle sur chaque levée."
+      all_in_bot: "Dans les parties privées que ce joueur crée, Fernande prend le premier siège de bot et mise sur presque n’importe quoi. Toute la table joue avec ce bot."
+      bot_banter: "De temps en temps, un bot taquine la table quand quelqu’un passe, ou presse un joueur lent. Seuls ces joueurs le voient."
     index:
       title: "Interrupteurs"
       intro: "Le changement paraît à la prochaine page ouverte. « Tout le monde » comprend aussi les visiteurs qui ne sont pas connectés."

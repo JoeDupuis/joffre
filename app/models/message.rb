@@ -13,13 +13,16 @@ class Message < ApplicationRecord
   validates :body, presence: true, unless: :phrase
   validates :body, absence: true, if: :phrase
   validates :body, absence: true, if: -> { game&.public? }
-  validates :phrase, inclusion: { in: PHRASES }, allow_nil: true
+  validates :phrase, inclusion: { in: ->(message) { message.user&.bot? ? Bot::Banter::LINES : PHRASES } }, allow_nil: true
 
   before_create :remember_hand
   after_create_commit :tell_the_table
 
+  scope :from_bots, -> { where(user_id: User.bots) }
+  scope :from_people, -> { where.not(user_id: User.bots) }
   scope :unread_by, ->(user) {
-    joins(game: :players)
+    from_people
+      .joins(game: :players)
       .where(players: { user_id: user.id })
       .where("messages.id > players.read_message")
       .where.not(user_id: [ user.id, *user.silenced_ids ])
@@ -43,6 +46,8 @@ class Message < ApplicationRecord
 
   def tell_the_table
     Turbo::StreamsChannel.broadcast_action_to(game, action: :talk)
+    return if user.bot?
+
     game.users.humans.where.not(id: user_id).each { |member| broadcast_refresh_later_to(member, :games) }
   rescue StandardError => error
     Rails.error.report(error, context: { game_id: })

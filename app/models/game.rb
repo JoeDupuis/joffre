@@ -275,12 +275,14 @@ class Game < ApplicationRecord
   end
 
   def place_bid!(player:, amount:, by_bot: false)
+    line = nil
     bid = with_lock do
       check_bot_may_play!(player) if by_bot
       bid = bids.build(player: player, amount: amount)
 
       if bid.save
         count_turn!(player, by_bot:)
+        line = Bot::Banter.after_bid(self, bid)
         Move.record!(self, :bid, player:, by_bot:)
         played_hand = PlayedHand.current(self)
         played_hand&.record!(:bid, player:, value: bid.amount, by_bot:)
@@ -299,6 +301,7 @@ class Game < ApplicationRecord
     end
 
     announce_move if bid.persisted?
+    Bot::Banter.say(self, line)
     bid
   end
 

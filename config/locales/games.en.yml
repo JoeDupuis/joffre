@@ -30,6 +30,9 @@ en:
         still_there: "Still there?"
         one_minute: "One minute"
         good_game: "Good game!"
+        sitting: "PLAYING IT SAFE!"
+        all_in: "ALL IN!"
+        hurry: "HURRY UP!"
     public:
       quick:
         name: "Live game"

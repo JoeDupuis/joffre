@@ -30,6 +30,9 @@ fr:
         still_there: "Encore là?"
         one_minute: "Une minute"
         good_game: "Belle partie!"
+        sitting: "TU JOUES ASSIS!"
+        all_in: "ALL IN!"
+        hurry: "DÉPÊCHE!"
     public:
       quick:
         name: "Partie en simultané"

@@ -125,10 +125,14 @@ en:
       glasses_cards: "Zero cards with glasses"
       christmas_hats: "Christmas hat on the red zero"
       christmas_presents: "Christmas presents look"
+      all_in_bot: "Fernande, the all-in bot"
+      bot_banter: "Bots talk in the table chat"
     hints:
       glasses_cards: "The brown and red zeros wear glasses. Without this, players see the original drawings."
       christmas_hats: "Goes on whichever red zero the player sees, and changes the icon in the browser tab."
       christmas_presents: "Red and green colours, wrapped cards on the front page, and a bow on each trick."
+      all_in_bot: "In private games this player creates, Fernande takes the first bot seat and bids on almost anything. Everyone at the table plays with that bot."
+      bot_banter: "Now and then a bot teases the table after a pass, or hurries a slow player. Only these players see it."
     index:
       title: "Switches"
       intro: "Changes show the next time a page opens. “Everyone” includes visitors who are signed out."

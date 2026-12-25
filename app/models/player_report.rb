@@ -44,7 +44,7 @@ class PlayerReport < ApplicationRecord
   def table_talk
     return [] unless game
 
-    game.messages.includes(:user).order(id: :desc).limit(MESSAGES_KEPT).reverse.map do |message|
+    game.messages.from_people.includes(:user).order(id: :desc).limit(MESSAGES_KEPT).reverse.map do |message|
       { "user_id" => message.user_id, "name" => message.user.name, "at" => message.created_at.iso8601, "text" => message.body || I18n.t("games.messages.phrases.#{message.phrase}") }
     end
   end
