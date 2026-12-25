@@ -2,6 +2,7 @@
 
 pin "application"
 pin "call"
+pin "loading_bar"
 pin "passkey_browser"
 pin "refresh_queue"
 pin "screen_transitions"

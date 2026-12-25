@@ -108,8 +108,7 @@ body:has(> .table-app) {
   padding-inline: var(--side);
   flex: 1 1 auto;
   min-height: 0;
-  overflow: clip;
-  overflow-clip-margin: border-box;
+  clip-path: inset(0);
   container: felt / size;
   color: var(--on-table);
   border-block: 12px solid transparent;

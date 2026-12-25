@@ -1,5 +1,6 @@
 // Configure your import map in config/importmap.rb. Read more: https://github.com/rails/importmap-rails
 import { Turbo } from "@hotwired/turbo-rails"
+import "loading_bar"
 import "refresh_queue"
 import "screen_transitions"
 import "sounds"
