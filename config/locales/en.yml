@@ -572,7 +572,7 @@ en:
         "no": "No thanks"
       waiting:
         title: "You’re on the list!"
-        text_html: "Within a day or so, you’ll get the link to the app at %{email}."
+        text_html: "You’ll get the link to the app at %{email} within 24 hours."
       ready:
         title: "Your app is ready"
         text_html: "Install it with the account %{email}."
@@ -588,7 +588,7 @@ en:
   android_testers:
     index:
       title: "Android app"
-      intro: "Places taken: %{count} of %{limit}. First add the address to the list “Joffre testers” in Play Console, then press the button: the welcome email leaves right away."
+      intro: "Places taken: %{count} of %{limit}. Claude adds each address to the list “Joffre testers” in Play Console, then the welcome email leaves. To do it yourself, add the address there first, then press the button."
       name: "Name"
       email: "Google email"
       asked: "Asked"
@@ -597,12 +597,25 @@ en:
       mark_added: "Added, send the email"
       send_again: "Send the email again"
       empty: "Nobody has asked yet."
+      task_title: "Automatic adding"
+      task_off: "Off. Paste the key of the Claude task here, and each new address starts it."
+      task_on: "On. Each new address starts the Claude task. The key is saved and never shown again."
+      task_key: "Task key"
+      task_save: "Turn on"
+      task_replace: "Replace"
+      task_remove: "Turn off"
       try_title: "Try the invitation yourself"
       try_hint: "Open this page in the browser of an Android phone. The button takes you off this list, forgets that you opened the app and shows the invitation again in this browser."
       try: "Start over as a new player"
     update:
       success: "The welcome email is on its way."
       failure: "Nothing was sent: this address changed in the meantime."
+  tester_tasks:
+    create:
+      success: "Automatic adding is on."
+      failure: "Nothing was saved: this isn’t a Claude task key."
+    destroy:
+      success: "Automatic adding is off."
   android_tester_mailer:
     welcome:
       subject: "Your Joffre app is ready"
