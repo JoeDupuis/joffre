@@ -1,36 +1,83 @@
 class Bot::Brain
   Deal = Bot::Deal
   Instinct = Bot::Instinct
+  THRIFT = 0.5
+  TRUMP_PRICE = 3
+
+  attr_reader :level
 
   def initialize(view, level: Bot::Level[:strong], style: Bot::Style[:steady], random: Random.new)
     @view = view
-    @level = level
+    @level = Bot::Experience.covers?(view) ? level : level.without_experience
     @style = style
     @random = random
   end
 
   def card
+    return @level.imagines.choose(@view.deal(@view.guess(@random))) if @level.simple?
+
     values = card_values
-    values.one? ? values.keys.first : wander(values)
+    values.max_by { |card, value| value - cost(card) }.first
   end
 
   def card_values
     choices = distinct(@view.deal(@view.guess(@random)).legal)
     return { choices.first => 0.0 } if choices.one?
 
-    totals = Hash.new(0.0)
-    worlds(@level.worlds).each do |hands|
-      deal = @view.deal(hands)
-      choices.each { |card| totals[card] += worth(@level.imagines.finish(deal.dup.play(card)), @view.bid) }
-    end
-    totals.to_h { |card, total| [ card, (total / @level.worlds) + (@view.trump ? 0 : @style.lead_taste * (card & 7)) ] }
+    known = @level.trust.zero? ? {} : Bot::Experience.new(@view).card_values(choices)
+    imagined = @level.imagines? ? imagine(choices) : {}
+    choices.to_h { |card| [ card, imagined.fetch(card, 0) + (known.fetch(card, 0) * @level.trust) + (@view.trump ? 0 : @style.lead_taste * (card & 7)) ] }
   end
 
   def bid
     options = @view.bid_options(@style.raises)
     return options.first if options.size == 1
 
-    totals = Hash.new(0)
+    return count_cards(options) if @level.bids == :counting
+
+    values = bid_values(options)
+    favourite = best_bid(values)
+    nerve = partner_holds_the_bid? ? 0 : @style.nerve_today(@random)
+    jump = favourite ? @style.jump * @random.rand * 2 : 0
+    best_bid(values.to_h { |amount, value| [ amount, amount ? value + nerve + (jump * (amount - options.compact.first)) : value ] })
+  end
+
+  def bid_values(options = @view.bid_options(@style.raises))
+    @level.bids == :experience ? Bot::Experience.new(@view).bid_values(options) : imagine_bids(options)
+  end
+
+  private
+
+  def best_bid(values)
+    values.max_by { |amount, value| [ value, -amount.to_i ] }.first
+  end
+
+  def count_cards(options)
+    lowest = options.compact.first
+    promise = Instinct.best_promise(@view.hand) + @style.nerve_today(@random) - (partner_holds_the_bid? ? 1 : 0)
+    return options.first if promise < lowest
+
+    [ lowest + 1, promise.floor, Game::MAXIMUM_BID ].min
+  end
+
+  def imagine(choices)
+    totals = Hash.new(0.0)
+    worlds(@level.worlds).each do |hands|
+      deal = @view.deal(hands)
+      choices.each { |card| totals[card] += worth(@level.imagines.finish(deal.dup.play(card)), @view.bid) }
+    end
+    totals.transform_values { |total| total / @level.worlds }
+  end
+
+  def cost(card)
+    return 0 if @view.trump.nil?
+
+    trumped = card >> 3 == @view.trump && @view.trick.any?
+    THRIFT * ((card & 7) + (trumped ? TRUMP_PRICE : 0)) / 7
+  end
+
+  def imagine_bids(options)
+    totals = Hash.new(0.0)
     lead = Instinct.opening(@view.hand)
     worlds(@level.bid_worlds).each do |hands|
       outcomes = {}
@@ -49,12 +96,8 @@ class Bot::Brain
         totals[amount] += worth(outcomes[declarer], final, declarer)
       end
     end
-    nerve = partner_holds_the_bid? ? 0 : @style.nerve_today(@random) * @level.bid_worlds
-    options.each { |amount| totals[amount] += nerve if amount }
-    options.max_by { |amount| [ totals[amount], -amount.to_i ] }
+    options.to_h { |amount| [ amount, totals[amount] / @level.bid_worlds ] }
   end
-
-  private
 
   def partner_holds_the_bid?
     @view.declarer && @view.declarer & 1 == @view.team
@@ -64,13 +107,6 @@ class Bot::Brain
     return Array.new(count) { @view.guess(@random) } unless @level.reads_bids
 
     Bot::Belief.new(@view).worlds(count, @random)
-  end
-
-  def wander(values)
-    best = values.values.max
-    chances = values.transform_values { |value| Math.exp((value - best) / @style.wander) }
-    pick = @random.rand * chances.values.sum
-    chances.find { |_, chance| (pick -= chance).negative? }&.first || values.key(best)
   end
 
   def auction(hands, amount)

@@ -20,7 +20,6 @@ module Joffre
     config.i18n.default_locale = :en
     config.i18n.fallbacks = [ :en ]
 
-    config.x.bot_level = :strong
     config.x.booted_at = Time.now.floor
     config.x.table_pace = 1
     config.x.gravatar = false

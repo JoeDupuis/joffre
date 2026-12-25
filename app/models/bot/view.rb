@@ -4,7 +4,7 @@ class Bot::View
   PACE = 0.3
   TIDY = 0.2
 
-  attr_reader :seat, :hand, :bid, :bids, :declarer, :insult, :unseen, :trump, :played
+  attr_reader :seat, :hand, :bid, :bids, :declarer, :insult, :unseen, :trump, :played, :led, :voids, :points, :trick, :leader, :scores, :dealer, :minimum, :max_score
 
   def self.of(game, player)
     seats = game.ordered_players
@@ -82,6 +82,10 @@ class Bot::View
     @dealer_can_match && seat == @dealer ? high : high + 1
   end
 
+  def usual_rules?
+    @minimum == 6 && @max_score && @dealer && @dealer_must_bid && !@dealer_can_match && !@bidder_wins && @insult.zero?
+  end
+
   def must_bid?(seat)
     @dealer_must_bid && seat == @dealer
   end
@@ -125,10 +129,12 @@ class Bot::View
     @gone = 0
     @voids = Array.new(4) { [ false ] * 4 }
     @played = [ 0 ] * 4
+    @led = [ 0 ] * 4
     [ *@tricks, [ @leader, @trick ] ].each do |leader, cards|
       next if cards.empty?
 
       @trump ||= cards.first >> 3
+      @led[leader] |= 1 << cards.first
       cards.each_with_index do |card, index|
         seat = (leader + index) & 3
         @played[seat] |= 1 << card
