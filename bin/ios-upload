@@ -9,6 +9,7 @@ require "tmpdir"
 
 ITEM = "Joffre iPhone signing"
 BUNDLE_ID = "ca.joffre.app"
+ALERTS = "PUSH_NOTIFICATIONS"
 API = "https://api.appstoreconnect.apple.com"
 
 class Apple
@@ -19,6 +20,7 @@ class Apple
   def team
     bundle = get("/v1/bundleIds", "filter[identifier]" => BUNDLE_ID).find { |it| it.dig("attributes", "identifier") == BUNDLE_ID }
     bundle ||= post("/v1/bundleIds", type: "bundleIds", attributes: { identifier: BUNDLE_ID, name: "Joffre", platform: "IOS" })
+    allow_alerts(bundle["id"])
     bundle.dig("attributes", "seedId")
   end
 
@@ -31,6 +33,13 @@ class Apple
   end
 
   private
+    def allow_alerts(bundle)
+      return if get("/v1/bundleIds/#{bundle}/bundleIdCapabilities", {}).any? { |it| it.dig("attributes", "capabilityType") == ALERTS }
+
+      post("/v1/bundleIdCapabilities", type: "bundleIdCapabilities", attributes: { capabilityType: ALERTS },
+        relationships: { bundleId: { data: { type: "bundleIds", id: bundle } } })
+    end
+
     def get(path, query)
       uri = URI(API + path)
       uri.query = URI.encode_www_form(query)
@@ -106,6 +115,10 @@ Dir.mktmpdir do |work|
   quietly("Signing", "xcodebuild", "-exportArchive", "-archivePath", archive, "-exportPath", work, "-exportOptionsPlist", options,
     "-allowProvisioningUpdates", "-authenticationKeyPath", key_path, "-authenticationKeyID", key_id, "-authenticationKeyIssuerID", issuer, hide:)
   puts "Signed."
+
+  system("unzip", "-q", Dir[File.join(work, "*.ipa")].first, "-d", File.join(work, "app"), exception: true)
+  entitlements, = Open3.capture2("codesign", "-d", "--entitlements", "-", "--xml", Dir[File.join(work, "app/Payload/*.app")].first, err: File::NULL)
+  abort "The signed app can't get alerts: its aps-environment entitlement isn't production." unless entitlements.match?(%r{<key>aps-environment</key>\s*<string>production</string>})
 
   app = apple.app or abort "App Store Connect has no app for #{BUNDLE_ID} yet."
   quietly("Sending", "xcrun", "altool", "--upload-app", "-f", Dir[File.join(work, "*.ipa")].first,
