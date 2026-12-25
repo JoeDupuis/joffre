@@ -43,7 +43,7 @@
       <thead>
         <tr>
           <th scope="col" class="tick"><label><input type="checkbox" aria-label="<%= t(".choose_shown") %>" data-player-table-target="all" data-action="player-table#toggleAll"></label></th>
-          <% %w[name groups switches email code number games joined active].each do |column| %>
+          <% %w[name devices groups switches email code number games joined active].each do |column| %>
             <th scope="col" data-player-table-target="heading" <%= tag.attributes(aria: { sort: "ascending" }) if column == "name" %>>
               <% if column.in?(%w[groups switches]) %>
                 <%= t(".#{column}") %>
@@ -58,7 +58,7 @@
         <% @players.each do |player| %>
           <% direct = @features.select { |feature| @chosen.include?([ feature.id, player.id ]) } %>
           <% through = (@features - direct).filter_map { |feature| [ feature, (player.groups & feature.groups) ] if player.groups.intersect?(feature.groups) } %>
-          <tr id="<%= dom_id(player) %>" data-player-table-target="row" data-search="<%= [ player.name, player.email_address, player.user_code, player.id ].join(" ") %>" data-groups="<%= player.groups.map(&:id).join(" ") %>" data-switches="<%= [ *direct, *through.map(&:first) ].map(&:name).join(" ") %>">
+          <tr id="<%= dom_id(player) %>" data-player-table-target="row" data-search="<%= [ player.name, player.email_address, player.user_code, player.id, *player.devices ].join(" ") %>" data-groups="<%= player.groups.map(&:id).join(" ") %>" data-switches="<%= [ *direct, *through.map(&:first) ].map(&:name).join(" ") %>">
             <td class="tick"><label><input type="checkbox" name="user_ids[]" value="<%= player.id %>" form="selection" autocomplete="off" aria-label="<%= t(".choose", name: player.name) %>" data-player-table-target="tick" data-action="click->player-table#tick"></label></td>
             <th scope="row" class="name" dir="auto" data-value="<%= player.name %>">
               <%= player.name %>
@@ -66,6 +66,7 @@
                 <span class="status-badge"><%= t("player_reports.index.suspended") %></span>
               <% end %>
             </th>
+            <td data-value="<%= player.devices.join(", ") %>"><%= player.devices.join(", ") %></td>
             <td class="wide">
               <% player.groups.sort_by { |group| group.name.downcase }.each do |group| %>
                 <span class="chip" dir="auto"><%= group.name %></span>
