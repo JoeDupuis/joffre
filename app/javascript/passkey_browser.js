@@ -12,6 +12,8 @@ export const linksOpenHere = onAndroid && Boolean(window.joffreApp)
 
 export const insideAndroidApp = onAndroid && !window.joffreApp && (ANDROID_WEB_VIEW.test(navigator.userAgent) || INSIDE_ANOTHER_APP.test(navigator.userAgent))
 
+export const insideIphoneApp = /iPhone|iPad/.test(navigator.userAgent) && INSIDE_ANOTHER_APP.test(navigator.userAgent)
+
 export async function canMakePasskeys() {
   if (!supported) return false
 

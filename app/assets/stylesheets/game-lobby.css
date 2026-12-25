@@ -12,6 +12,11 @@
     margin-bottom: var(--space-sm);
   }
 
+  & > .open-app:not([hidden]) {
+    display: flex;
+    margin: 0 0 var(--space-lg);
+  }
+
   & > .start-hint {
     margin: 0 0 var(--space-lg);
     text-align: center;

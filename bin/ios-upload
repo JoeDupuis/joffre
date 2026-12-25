@@ -9,7 +9,8 @@ require "tmpdir"
 
 ITEM = "Joffre iPhone signing"
 BUNDLE_ID = "ca.joffre.app"
-ALERTS = "PUSH_NOTIFICATIONS"
+CAPABILITIES = %w[PUSH_NOTIFICATIONS ASSOCIATED_DOMAINS]
+DOMAINS = %w[applinks:joffre.ca applinks:joffre.dupuis.io]
 API = "https://api.appstoreconnect.apple.com"
 
 class Apple
@@ -20,7 +21,7 @@ class Apple
   def team
     bundle = get("/v1/bundleIds", "filter[identifier]" => BUNDLE_ID).find { |it| it.dig("attributes", "identifier") == BUNDLE_ID }
     bundle ||= post("/v1/bundleIds", type: "bundleIds", attributes: { identifier: BUNDLE_ID, name: "Joffre", platform: "IOS" })
-    allow_alerts(bundle["id"])
+    allow_capabilities(bundle["id"])
     bundle.dig("attributes", "seedId")
   end
 
@@ -33,11 +34,12 @@ class Apple
   end
 
   private
-    def allow_alerts(bundle)
-      return if get("/v1/bundleIds/#{bundle}/bundleIdCapabilities", {}).any? { |it| it.dig("attributes", "capabilityType") == ALERTS }
-
-      post("/v1/bundleIdCapabilities", type: "bundleIdCapabilities", attributes: { capabilityType: ALERTS },
-        relationships: { bundleId: { data: { type: "bundleIds", id: bundle } } })
+    def allow_capabilities(bundle)
+      allowed = get("/v1/bundleIds/#{bundle}/bundleIdCapabilities", {}).map { |it| it.dig("attributes", "capabilityType") }
+      (CAPABILITIES - allowed).each do |capability|
+        post("/v1/bundleIdCapabilities", type: "bundleIdCapabilities", attributes: { capabilityType: capability },
+          relationships: { bundleId: { data: { type: "bundleIds", id: bundle } } })
+      end
     end
 
     def get(path, query)
@@ -119,6 +121,7 @@ Dir.mktmpdir do |work|
   system("unzip", "-q", Dir[File.join(work, "*.ipa")].first, "-d", File.join(work, "app"), exception: true)
   entitlements, = Open3.capture2("codesign", "-d", "--entitlements", "-", "--xml", Dir[File.join(work, "app/Payload/*.app")].first, err: File::NULL)
   abort "The signed app can't get alerts: its aps-environment entitlement isn't production." unless entitlements.match?(%r{<key>aps-environment</key>\s*<string>production</string>})
+  abort "The signed app can't open links: its associated-domains entitlement is incomplete." unless DOMAINS.all? { |domain| entitlements.include?("<string>#{domain}</string>") }
 
   app = apple.app or abort "App Store Connect has no app for #{BUNDLE_ID} yet."
   quietly("Sending", "xcrun", "altool", "--upload-app", "-f", Dir[File.join(work, "*.ipa")].first,

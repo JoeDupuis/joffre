@@ -63,6 +63,13 @@ final class MainViewController: UIViewController {
         Alerts.shared.open = { [weak self] in self?.visit($0) }
     }
 
+    func open(_ link: URL) {
+        guard ours(link), let parts = URLComponents(url: link, resolvingAgainstBaseURL: true) else { return }
+
+        let path = parts.percentEncodedPath + (parts.percentEncodedQuery.map { "?" + $0 } ?? "")
+        if isViewLoaded { visit(path) } else { address = URL(string: path, relativeTo: site)!.absoluteURL }
+    }
+
     private func makePage() -> WKWebView {
         let settings = WKWebViewConfiguration()
         settings.allowsInlineMediaPlayback = true

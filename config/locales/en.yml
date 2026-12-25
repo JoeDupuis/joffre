@@ -528,7 +528,8 @@ en:
     destroy:
       success: "You have been logged out successfully."
   real_browser:
-    open: "Open in your browser"
+    open: "Open in Joffre or your browser"
+    open_app: "Open in the Joffre app"
   sign_in_requests:
     expired: "That code was already used or has expired. Ask for a new email."
     human_check:

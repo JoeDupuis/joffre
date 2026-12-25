@@ -1,6 +1,8 @@
 <div class="game-lobby">
   <h1><%= @game.name %></h1>
 
+  <%= render "application/real_browser", url: join_game_url(@game.game_code) %>
+
   <%= render "team_picker", game: @game %>
 
   <% if Current.player %>

@@ -29,8 +29,16 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         guard let scene = scene as? UIWindowScene else { return }
 
         let window = UIWindow(windowScene: scene)
-        window.rootViewController = MainViewController()
+        let main = MainViewController()
+        if let link = options.userActivities.lazy.compactMap(\.webpageURL).first { main.open(link) }
+        window.rootViewController = main
         window.makeKeyAndVisible()
         self.window = window
+    }
+
+    func scene(_ scene: UIScene, continue activity: NSUserActivity) {
+        guard let link = activity.webpageURL else { return }
+
+        (window?.rootViewController as? MainViewController)?.open(link)
     }
 }
