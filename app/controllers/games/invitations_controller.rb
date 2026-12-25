@@ -11,7 +11,7 @@ module Games
 
       @team = params[:team].presence
       @seating = @game.seating
-      @friends = Current.user.all_friends.sort_by { |friend| friend.name.downcase }
+      @friends = Current.user.friends_online_first
       @invitations = @game.invitations.index_by(&:user_id)
       @played_with = Current.user.played_with.limit(FriendshipsController::PLAYED_WITH_SHOWN)
     end

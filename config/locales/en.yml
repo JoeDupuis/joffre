@@ -804,6 +804,7 @@ en:
       title: "Join the game %{name} on Joffre"
       description: "Tap to sit down and play."
   friendships:
+    online: "Online"
     played_with:
       title: "People you've played with recently"
       add: "Add friend"

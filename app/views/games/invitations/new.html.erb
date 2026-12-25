@@ -13,7 +13,10 @@
           <% invitation = @invitations[friend.id] %>
           <li class="person">
             <%= avatar(friend) %>
-            <span class="name" dir="auto"><%= friend.name %></span>
+            <div class="about">
+              <span class="name" dir="auto"><%= friend.name %></span>
+              <%= render "friendships/online", friend: %>
+            </div>
             <% if @seating.players.any? { |player| player.user_id == friend.id } %>
               <span class="status-badge"><%= t(".seated") %></span>
             <% elsif invitation&.pending? %>

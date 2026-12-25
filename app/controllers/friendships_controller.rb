@@ -45,7 +45,7 @@ class FriendshipsController < ApplicationController
   private
 
   def list_people
-    @friends = Current.user.all_friends.sort_by { |friend| friend.name.downcase }
+    @friends = Current.user.friends_online_first
     @sent_requests = Current.user.sent_friend_requests.includes(:friend)
     @received_requests = Current.user.received_friend_requests.includes(:user)
     @played_with = Current.user.played_with.limit(PLAYED_WITH_SHOWN)
