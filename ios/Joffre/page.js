@@ -20,7 +20,8 @@
       }
       return waiting.get(action)
     },
-    seen: (tag) => window.webkit.messageHandlers.joffreAlerts.postMessage({ action: "seen", tag })
+    seen: (tag) => window.webkit.messageHandlers.joffreAlerts.postMessage({ action: "seen", tag }),
+    openSettings: () => window.webkit.messageHandlers.joffreAlerts.postMessage({ action: "settings" })
   }
 
   document.addEventListener("turbo:before-render", ({ detail }) => show(detail.newBody))

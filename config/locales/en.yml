@@ -454,10 +454,13 @@ en:
     toggle:
       label: "Turn alerts"
       enable: "Notify me"
+      busy: "Turning on…"
       disable: "Turn off"
       "on": "On for this device"
       failed: "Turn alerts could not be turned on for this device. Try again later."
       denied: "Notifications are blocked for Joffre. Allow them in your browser or phone settings."
+      blocked: "Your phone is blocking alerts from Joffre. Open the settings, then allow notifications."
+      open_settings: "Open phone settings"
       unsupported: "To get turn alerts on a phone, add Joffre to your Home Screen and open it from there."
   your_turn: "Your turn"
   rate_limited: "Try again later."

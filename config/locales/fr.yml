@@ -450,10 +450,13 @@ fr:
     toggle:
       label: "Alertes de tour"
       enable: "M’avertir"
+      busy: "Activation…"
       disable: "Désactiver"
       "on": "Activées sur cet appareil"
       failed: "Impossible d’activer les alertes sur cet appareil. Réessayez plus tard."
       denied: "Les notifications sont bloquées pour Joffre. Autorisez-les dans les réglages du navigateur ou du téléphone."
+      blocked: "Votre téléphone bloque les alertes de Joffre. Ouvrez les réglages, puis autorisez les notifications."
+      open_settings: "Ouvrir les réglages"
       unsupported: "Pour recevoir les alertes sur un téléphone, ajoutez Joffre à l’écran d’accueil et ouvrez-le de là."
   your_turn: "À vous"
   rate_limited: "Réessayez plus tard."

@@ -32,6 +32,7 @@
   <body class="<%= "-immersive" if content_for?(:immersive) %>" data-level="<%= content_for(:level) || 1 %>" data-player="<%= Current.user&.id %>" data-look="<%= "presents" if presents? %>">
     <!--email_off-->
     <%= render "games/calls/bar" if Current.user %>
+    <%= render "push_subscriptions/start" if Current.user && PushSubscription.enabled? %>
     <%= render "application/masthead" unless content_for?(:immersive) || content_for?(:hero) %>
     <%= yield :hero %>
     <div id="flash-messages" data-controller="flash">

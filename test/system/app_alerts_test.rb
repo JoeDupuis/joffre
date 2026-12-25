@@ -11,10 +11,69 @@ class AppAlertsTest < ApplicationSystemTestCase
 
   teardown { page.driver.browser.execute_cdp("Page.removeScriptToEvaluateOnNewDocument", identifier: @script) if @script }
 
-  test "alerts are turned on and off through the Android app" do
+  test "the phone is asked by itself right after signing in" do
     with_vapid_keys do
       open_settings_in_app(permission: "default", enabled: { permission: "granted", subscription: SUBSCRIPTION })
+      assert_equal 1, enables
+
+      execute_script "sessionStorage.setItem('state', JSON.stringify(#{{ permission: "granted", subscription: SUBSCRIPTION }.to_json}))"
+      visit settings_path
+      assert_text "On for this device"
+      assert_equal [ SUBSCRIPTION[:endpoint] ], @user.push_subscriptions.reload.pluck(:endpoint)
+    end
+  end
+
+  test "a no to the phone's question is not asked again" do
+    with_vapid_keys do
+      open_settings_in_app(permission: "default", enabled: { permission: "default", subscription: nil })
+      assert_equal 1, enables
+
+      visit games_path
+      assert_button "Notify me"
+      assert_equal 1, enables
+    end
+  end
+
+  test "alerts allowed in the phone's settings turn on by themselves" do
+    with_vapid_keys do
+      open_settings_in_app(permission: "default", enabled: { permission: "denied", subscription: nil })
       click_on "Notify me"
+      assert_text "Your phone is blocking alerts from Joffre."
+      click_on "Open phone settings"
+      assert evaluate_script("window.settingsOpened")
+
+      execute_script "window.answers.state = { permission: 'granted', subscription: null }; window.answers.enable = #{{ permission: "granted", subscription: SUBSCRIPTION }.to_json}; document.dispatchEvent(new Event('visibilitychange'))"
+      assert_text "On for this device"
+      assert_equal [ SUBSCRIPTION[:endpoint] ], @user.push_subscriptions.reload.pluck(:endpoint)
+    end
+  end
+
+  test "alerts turned off in Joffre stay off" do
+    with_vapid_keys do
+      open_settings_in_app(permission: "granted", subscription: SUBSCRIPTION)
+      click_on "Turn off"
+      assert_button "Notify me"
+
+      execute_script "sessionStorage.setItem('state', JSON.stringify({ permission: 'granted', subscription: null }))"
+      visit games_path
+      assert_button "Notify me"
+      assert_equal 0, enables
+      assert_empty @user.push_subscriptions.reload
+    end
+  end
+
+  test "one tap turns alerts on and says so while the phone works" do
+    with_vapid_keys do
+      open_settings_in_app(permission: "default", enabled: { permission: "default", subscription: nil })
+      assert_button "Notify me"
+      execute_script "window.hold = true; window.answers.enable = #{{ permission: "granted", subscription: SUBSCRIPTION }.to_json}"
+      click_on "Notify me"
+
+      assert_text "Turning on…"
+      assert_no_button "Notify me"
+      execute_script "document.dispatchEvent(new Event('visibilitychange'))"
+      assert_text "Turning on…"
+      execute_script "window.held.forEach((answer) => answer())"
 
       assert_text "On for this device"
       assert_equal [ SUBSCRIPTION[:endpoint] ], @user.push_subscriptions.reload.pluck(:endpoint)
@@ -76,7 +135,7 @@ class AppAlertsTest < ApplicationSystemTestCase
     with_vapid_keys do
       open_settings_in_app(permission: "default", enabled: { permission: "denied", subscription: nil })
       click_on "Notify me"
-      assert_text "Notifications are blocked for Joffre."
+      assert_text "Your phone is blocking alerts from Joffre."
 
       execute_script "window.answers.enable = { permission: 'granted', subscription: null }; window.answers.state = { permission: 'default', subscription: null }"
       execute_script "document.querySelector('.settings-panel [data-state=off] button').click()"
@@ -84,32 +143,63 @@ class AppAlertsTest < ApplicationSystemTestCase
     end
   end
 
+  test "a browser is asked on the tap that starts a game" do
+    with_vapid_keys do
+      sign_in
+      visit new_game_path
+      execute_script <<~JS
+        window.asked = 0
+        Object.defineProperty(Notification, "permission", { configurable: true, get: () => "default" })
+        Notification.requestPermission = async () => { window.asked += 1; return "default" }
+      JS
+      fill_in "Name", with: "First game"
+      assert_equal 0, evaluate_script("window.asked")
+      find("form[data-starts-playing] [type=submit]").click
+
+      assert_text "First game"
+      assert_equal 1, evaluate_script("window.asked")
+    end
+  end
+
   private
+
+  def enables
+    evaluate_script("Number(localStorage.getItem('enables'))")
+  end
+
+  def sign_in
+    visit password_session_path
+    fill_in "email_address", with: @user.email_address
+    fill_in "password", with: "password"
+    click_on "Sign in"
+    assert_text "Welcome to Joffre"
+  end
 
   def open_settings_in_app(permission:, subscription: nil, enabled: nil)
     answers = { state: { permission:, subscription: }, enable: enabled, disable: { permission: "granted", subscription: nil } }
     app = <<~JS
       window.answers = #{answers.to_json}
+      window.answers.state = JSON.parse(sessionStorage.getItem("state")) || window.answers.state
+      window.held = []
       window.questions = []
       window.seen = []
       window.joffreApp = new EventTarget()
       window.joffreApp.postMessage = (text) => {
         const message = JSON.parse(text)
         if (message.kind === "seen") window.seen.push(message.tag)
+        if (message.kind === "alert settings") window.settingsOpened = true
         if (message.kind !== "alerts") return
+        if (message.action === "enable") localStorage.setItem("enables", Number(localStorage.getItem("enables")) + 1)
         window.questions.push(message)
         const data = JSON.stringify({ id: message.id, ...window.answers[message.action] })
-        setTimeout(() => window.joffreApp.dispatchEvent(new MessageEvent("message", { data })))
+        const answer = () => window.joffreApp.dispatchEvent(new MessageEvent("message", { data }))
+        window.hold && message.action === "enable" ? window.held.push(answer) : setTimeout(answer)
       }
     JS
     source = app + Rails.root.join("android/app/src/main/res/raw/page.js").read
     @script = page.driver.browser.execute_cdp("Page.addScriptToEvaluateOnNewDocument", source:)["identifier"]
 
-    visit password_session_path
-    fill_in "email_address", with: @user.email_address
-    fill_in "password", with: "password"
-    click_on "Sign in"
-    assert_text "Welcome to Joffre"
+    sign_in
     visit settings_path
   end
 end

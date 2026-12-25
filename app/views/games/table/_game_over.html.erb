@@ -37,7 +37,7 @@
   </div>
   <div class="overlay-actions">
     <% if table.game.public? %>
-      <%= button_to t("games.public.play_again"), public_seats_path, params: { pace: table.game.turn_limit }, class: "overlay-button -primary", form_class: "form" %>
+      <%= button_to t("games.public.play_again"), public_seats_path, params: { pace: table.game.turn_limit }, class: "overlay-button -primary", form: { data: { starts_playing: true } }, form_class: "form" %>
     <% else %>
       <%= button_to t(table.game.rematch ? "games.game_over.join_rematch" : "games.game_over.rematch"), game_rematch_path(table.game), class: "overlay-button -primary", form_class: "form" %>
     <% end %>

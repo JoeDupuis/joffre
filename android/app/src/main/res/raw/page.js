@@ -39,7 +39,8 @@
       }
       return waiting.get(action)
     },
-    seen: (tag) => tell({ kind: "seen", tag })
+    seen: (tag) => tell({ kind: "seen", tag }),
+    openSettings: () => tell({ kind: "alert settings" })
   }
 
   Object.defineProperty(navigator, "canShare", { configurable: true, value: () => true })

@@ -75,6 +75,9 @@ object Alerts {
         NotificationManagerCompat.from(context).createNotificationChannel(channel)
     }
 
+    fun silenced(context: Context) =
+        NotificationManagerCompat.from(context).getNotificationChannel(CHANNEL)?.importance == NotificationManager.IMPORTANCE_NONE
+
     fun show(context: Context, message: JSONObject) {
         val allowed = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED

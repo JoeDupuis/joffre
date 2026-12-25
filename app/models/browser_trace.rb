@@ -4,7 +4,8 @@ class BrowserTrace
     "tap", "form sent", "console", "error", "message", "request failed", "left the app", "came back", "offline", "back online",
     "passkey unavailable", "passkey asked", "passkey given", "passkey not used", "passkey picked from suggestions", "passkey suggestion ended",
     "microphone refused", "call joined", "call ended", "voice setup failed", "voice blocked", "voice connected", "voice disconnected", "voice failed",
-    "notifications granted", "notifications denied", "notifications default", "share ended", "copy failed"
+    "notifications granted", "notifications denied", "notifications default",
+    "app notifications granted", "app notifications denied", "app notifications default", "share ended", "copy failed"
   ].freeze
   NAMES = (TIMINGS + EVENTS).freeze
   NUMBERS = %w[ ms connect_ms wait_ms download_ms redirect_ms shown_ms ready_ms tap_ms status bytes ].freeze

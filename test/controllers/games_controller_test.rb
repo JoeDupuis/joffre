@@ -882,7 +882,7 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
 
     with_vapid_keys do
       get games_url
-      assert_select "[data-controller='push-notifications'][data-push-notifications-public-key-value=?]", Rails.configuration.x.vapid.public_key
+      assert_select "[data-controller='turn-alerts'][data-turn-alerts-public-key-value=?]", Rails.configuration.x.vapid.public_key
     end
   end
 

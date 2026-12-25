@@ -22,7 +22,7 @@
   <% elsif @player.errors.none? && @game && (!@game.pending? || @game.players.count >= 4) %>
     <p class="join-hint"><%= t(@game.pending? ? ".full" : ".started") %></p>
   <% else %>
-    <%= form_with model: [:games, @player] do |form| %>
+    <%= form_with model: [:games, @player], data: { starts_playing: true } do |form| %>
       <%= form_errors(@player) %>
       <% if @game %>
         <%= form.hidden_field :game_code, value: @game.game_code %>
