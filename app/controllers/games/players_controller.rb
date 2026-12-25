@@ -4,7 +4,6 @@ module Games
 
     REMEMBERED_GAMES = 10
 
-    before_action :require_authentication
     before_action :set_player, only: [ :update, :destroy ]
     before_action :ensure_owner, only: [ :update ]
     before_action :ensure_game_not_started, only: [ :update ]

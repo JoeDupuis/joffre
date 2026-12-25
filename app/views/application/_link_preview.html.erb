@@ -1,5 +1,6 @@
 <%# locals: (preview:) -%>
 <% content_for :head do %>
+  <%= tag.meta name: "robots", content: "noindex" %>
   <% I18n.with_locale(preview.sender&.notification_locale || I18n.locale) do %>
     <%= tag.meta property: "og:title", content: preview.title %>
     <%= tag.meta property: "og:description", content: preview.description %>

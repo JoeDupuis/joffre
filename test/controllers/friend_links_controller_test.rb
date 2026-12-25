@@ -98,6 +98,34 @@ class FriendLinksControllerTest < ActionDispatch::IntegrationTest
     assert_equal @owner, User.with_friend_link(@owner.reload.friend_link_token)
   end
 
+  test "someone you removed can't come back with the old link" do
+    @owner.befriend!(@visitor)
+    sign_in_as(@owner)
+    delete friendship_path(Friendship.involving(@owner).first)
+
+    sign_in_as(@visitor)
+    assert_no_difference("Friendship.count") { get @link }
+    assert_match "no longer works", flash[:alert]
+  end
+
+  test "the sign in page speaks the visitor's language" do
+    [ @link, join_game_path(games(:one).game_code) ].each do |link|
+      get link, headers: { "Accept-Language" => "fr" }
+      assert_select "html[lang=fr]"
+      assert_select "h1", I18n.t("sessions.new.title", locale: :fr)
+    end
+  end
+
+  test "iMessage can read the preview" do
+    agent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_1) AppleWebKit/601.2.4 (KHTML, like Gecko) Version/9.0.1 Safari/601.2.4 facebookexternalhit/1.1 Facebot Twitterbot/1.0"
+    [ @link, join_game_path(games(:one).game_code) ].each do |link|
+      get link, headers: { "User-Agent" => agent }
+      assert_response :success
+      assert_select "meta[property='og:title']"
+      assert_select "meta[name=robots][content=noindex]"
+    end
+  end
+
   test "the phone apps open friend links" do
     assert File.fnmatch(IphoneApp::PATHS.first, @link)
     assert @link.start_with?("/join/")

@@ -9,6 +9,6 @@ module SharedLink
     return super unless request.get? && (@link_preview = link_preview)
 
     session[:return_to_after_authenticating] = request.url
-    render "sessions/new"
+    switch_locale { render "sessions/new" }
   end
 end

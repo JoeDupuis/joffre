@@ -792,7 +792,7 @@ fr:
       new_link_confirm: "Votre ancien lien ne marchera plus. Vos amis resteront vos amis."
       played_with_hint: "Ajoutez-les comme amis pour les réinviter."
       remove: "Retirer cet ami"
-      remove_confirm: "Retirer %{name} de vos amis?"
+      remove_confirm: "Retirer %{name} de vos amis? Votre lien d’ami changera aussi, pour que l’ancien ne marche plus."
       title: "Amis"
       friends: "Vos amis"
       friend_code: "Code d’ami :"
