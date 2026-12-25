@@ -6,4 +6,5 @@
     <string name="tab_settings">Réglages</string>
     <string name="offline">Pas de connexion à Joffre. Vérifiez votre Internet, puis réessayez.</string>
     <string name="retry">Réessayer</string>
+    <string name="alerts">Alertes de tour</string>
 </resources>

@@ -612,6 +612,7 @@ export default class extends Controller {
   }
 
   async clearNotifications() {
+    window.joffreAlerts?.seen(`game-${this.gameValue}`)
     try {
       const registration = await navigator.serviceWorker?.getRegistration("/")
       const notifications = await registration?.getNotifications({ tag: `game-${this.gameValue}` })
