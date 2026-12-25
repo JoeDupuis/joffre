@@ -11,7 +11,7 @@ module Games
 
     test "should redirect to login when not authenticated for new" do
       get new_games_player_url
-      assert_redirected_to new_session_path
+      assert_redirected_to new_session_path(back: new_games_player_path)
     end
 
     test "should redirect to login when not authenticated for create" do

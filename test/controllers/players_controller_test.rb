@@ -82,6 +82,6 @@ class PlayersControllerTest < ActionDispatch::IntegrationTest
 
     reset!
     get players_url
-    assert_redirected_to new_session_path
+    assert_redirected_to new_session_path(back: players_path)
   end
 end

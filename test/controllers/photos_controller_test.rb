@@ -53,7 +53,7 @@ class PhotosControllerTest < ActionDispatch::IntegrationTest
     get player_photo_path(@user.photo_key)
     assert_response :unauthorized
     get settings_path
-    assert_redirected_to new_session_path
+    assert_redirected_to new_session_path(back: settings_path)
   end
 
   test "the waiting room shows photos and keeps initials for everyone else" do

@@ -14,9 +14,9 @@
     <p class="note"><%= t(".hint", minutes: SignInLink::EMAIL_LIFETIME.in_minutes.to_i) %></p>
   <% end %>
 
-  <%= link_to t(".back"), new_session_path, class: "button -secondary" %>
+  <%= link_to t(".back"), new_session_path(back: place_to_return_to), class: "button -secondary" %>
 
   <div class="link-list -small">
-    <%= link_to t("sessions.new.use_password"), password_session_path %>
+    <%= link_to t("sessions.new.use_password"), password_session_path(back: place_to_return_to) %>
   </div>
 </div>
