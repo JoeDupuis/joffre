@@ -38,13 +38,13 @@ module Bot::Banter
     highest = nil
     passers = game.bids.includes(:player).order(:id).select do |bid|
       highest = bid if bid.amount
-      bid.amount.nil? && highest&.player&.team != bid.player.team
+      bid.amount.nil? && highest&.amount != Game::MAXIMUM_BID && highest&.player&.team != bid.player.team
     end
     passers.map(&:player).find { |player| player.cards.where(rank: HIGH_RANKS).count >= NEARLY_ALL_HIGH }
   end
 
   def wait_for(game)
-    return if game.slow? || speakers(game, :hurry).empty?
+    return if game.public? || game.slow? || speakers(game, :hurry).empty?
 
     HurryJob.set(wait_until: PATIENCE.after([ Move.on_screen_at(game), Time.current ].max)).perform_later(game, game.turn_key)
   end
@@ -93,6 +93,6 @@ module Bot::Banter
   end
 
   def heard?(game)
-    game.users.humans.any? { |user| Feature.on?(SWITCH, user) }
+    !game.public? && game.users.humans.any? { |user| Feature.on?(SWITCH, user) }
   end
 end

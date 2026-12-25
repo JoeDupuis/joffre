@@ -39,7 +39,7 @@ class TableTalk
   private
 
   def messages
-    Feature.on?(Bot::Banter::SWITCH, you.user) ? game.messages : game.messages.from_people
+    !game.public? && Feature.on?(Bot::Banter::SWITCH, you.user) ? game.messages : game.messages.from_people
   end
 
   def players

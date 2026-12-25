@@ -87,6 +87,28 @@ class BotBanterTest < ActiveSupport::TestCase
     assert_nil line_after(9)
   end
 
+  test "a pass after a 12 was forced" do
+    start
+    @game.bids.create!(player: @game.current_bidder, amount: 12)
+    @game = Game.find(@game.id)
+    @game.dealer_can_match = true
+    passer = @game.current_bidder
+    @game.bids.new(player: passer, amount: nil).save!(validate: false)
+    hold_high_cards(passer, 6)
+
+    assert_nil line_after(9)
+  end
+
+  test "the bots keep quiet in public games" do
+    start
+    @game.messages.create!(user: bots.first, phrase: "hurry")
+    @game.update_columns(public: true)
+    Bot::Banter.say(@game, { user: bots.first, phrase: "sitting" })
+
+    assert_equal [ "hurry" ], lines
+    assert_empty TableTalk.new(@game, @game.players.find_by(user: @me)).messages_after(0)
+  end
+
   test "the line belongs to the hand that just ended" do
     start
     @game.bids.create!(player: @game.current_bidder, amount: 6)
@@ -101,7 +123,8 @@ class BotBanterTest < ActiveSupport::TestCase
     start
     @game.bids.create!(player: @game.current_bidder, amount: 6)
     original = Bot::Banter.method(:played_sitting)
-    Bot::Banter.define_singleton_method(:played_sitting) { |game| game.players.find_by(user: User.humans) }
+    all_in = @game.players.find { |player| player.user.name == Bot::ALL_IN }
+    Bot::Banter.define_singleton_method(:played_sitting) { |game| game.players.where.not(team: all_in.team).first }
     @game = Game.find(@game.id)
     @game.place_bid!(player: @game.current_bidder, amount: nil) while Game.find(@game.id).bidding? && (@game = Game.find(@game.id))
     32.times do
