@@ -40,7 +40,7 @@
     box-shadow: 0 0 0 3px var(--cream);
   }
 
-  @media (max-width: 999.98px), (max-height: 499.98px) {
+  @media (max-width: 999.98px), (max-height: 499.98px), (pointer: coarse) and (max-width: 1199.98px) {
     .table-app ~ & {
       display: none;
     }

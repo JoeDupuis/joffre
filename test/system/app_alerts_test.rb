@@ -142,6 +142,7 @@ class AppAlertsTest < ApplicationSystemTestCase
       assert_empty @user.push_subscriptions.reload
 
       execute_script "Turbo.cache.clear(); Turbo.visit('#{password_session_path}')"
+      assert_field "password"
       fill_in "email_address", with: @user.email_address
       fill_in "password", with: "password"
       click_on "Sign in"

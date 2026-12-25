@@ -21,6 +21,12 @@ final class MainViewController: UIViewController {
 
     override var preferredStatusBarStyle: UIStatusBarStyle { topStrip.backgroundColor?.isLight == false ? .lightContent : .darkContent }
 
+    private var belowWindowButtons: UILayoutGuide {
+        guard #available(iOS 26, *), traitCollection.userInterfaceIdiom == .pad else { return view.safeAreaLayoutGuide }
+
+        return view.layoutGuide(for: .safeArea(cornerAdaptation: .vertical))
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .teal
@@ -35,14 +41,14 @@ final class MainViewController: UIViewController {
             $0.translatesAutoresizingMaskIntoConstraints = false
             view.addSubview($0)
         }
-        let safe = view.safeAreaLayoutGuide
+        let top = belowWindowButtons.topAnchor
         NSLayoutConstraint.activate([
-            page.topAnchor.constraint(equalTo: safe.topAnchor),
+            page.topAnchor.constraint(equalTo: top),
             page.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             page.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             page.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             topStrip.topAnchor.constraint(equalTo: view.topAnchor),
-            topStrip.bottomAnchor.constraint(equalTo: safe.topAnchor),
+            topStrip.bottomAnchor.constraint(equalTo: top),
             topStrip.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             topStrip.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             tabs.bottomAnchor.constraint(equalTo: view.bottomAnchor),
@@ -74,6 +80,7 @@ final class MainViewController: UIViewController {
     private func makePage() -> WKWebView {
         let settings = WKWebViewConfiguration()
         settings.allowsInlineMediaPlayback = true
+        settings.defaultWebpagePreferences.preferredContentMode = .mobile
         settings.mediaTypesRequiringUserActionForPlayback = []
         settings.applicationNameForUserAgent = "Version/\(UIDevice.current.systemVersion) Mobile/15E148 Safari/604.1"
 
