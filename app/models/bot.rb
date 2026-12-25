@@ -1,10 +1,12 @@
 module Bot
   VERSION = 3
-  STYLES = { "Gérard Bot" => :gambler, "Thérèse Bot" => :sitter, "Réjean Bot" => :doubter, "Lucette Bot" => :steady, "Fernande Bot" => :all_in }.freeze
+  STYLES = { "Gérard Bot" => :gambler, "Thérèse Bot" => :sitter, "Réjean Bot" => :doubter, "Lucette Bot" => :steady, "Fernande Bot" => :all_in, "Rosaire Bot" => :odd }.freeze
   NAMES = STYLES.keys.freeze
   ALL_IN = STYLES.key(:all_in)
-  REGULARS = (NAMES - [ ALL_IN ]).freeze
+  ODD = STYLES.key(:odd)
+  REGULARS = (NAMES - [ ALL_IN, ODD ]).freeze
   ALL_IN_SWITCH = :all_in_bot
+  ODD_SWITCH = :odd_bot
 
   def self.level_of(player)
     Level[Rails.configuration.x.bot_level.presence || Style[style_of(player)].level]
@@ -12,21 +14,48 @@ module Bot
 
   def self.free_for(game)
     seated = game.users.reload.select(&:bot?).map(&:name)
-    name = all_in_for?(game) && seated.exclude?(ALL_IN) ? ALL_IN : (REGULARS - seated).sample
+    named((guests_for(game) - seated).first || (REGULARS - seated).sample)
+  end
+
+  def self.named(name)
     User.bots.find_by(name:) || User.create!(name:, bot: true, email_address: "#{SecureRandom.uuid}@bots.invalid", password: SecureRandom.base58(32))
+  end
+
+  def self.guests_for(game)
+    [ (ALL_IN if all_in_for?(game)), (ODD if odd_for?(game)) ].compact
   end
 
   def self.all_in_for?(game)
     !game.public? && game.owner.present? && Feature.on?(ALL_IN_SWITCH, game.owner)
   end
 
-  def self.recast(game)
-    bots = game.players.includes(:user).select { |player| player.user.bot? }
-    all_in = bots.find { |player| player.user.name == ALL_IN }
-    return if all_in_for?(game) == all_in.present?
+  def self.odd_for?(game)
+    people = game.users.reload.reject(&:bot?)
+    !game.public? && people.any? && people.all? { |user| Feature.on?(ODD_SWITCH, user) }
+  end
 
-    (all_in || bots.first)&.update!(user: free_for(game))
+  def self.recast(game)
+    guests = guests_for(game)
+    regulars, special = seats(game).partition { |player| REGULARS.include?(player.user.name) }
+    staying, leaving = special.partition { |player| guests.include?(player.user.name) }
+    missing = guests - staying.map { |player| player.user.name }
+
+    leaving.each { |player| player.update!(user: missing.any? ? named(missing.shift) : regular_for(game)) }
+    regulars.zip(missing).each { |player, name| player.update!(user: named(name)) if name }
     game.users.reset
+  end
+
+  def self.send_odd_away(game)
+    seat = seats(game).find { |player| player.user.name == ODD }
+    seat.update!(user: regular_for(game)) if seat && !odd_for?(game)
+  end
+
+  def self.regular_for(game)
+    named((REGULARS - game.users.reload.map(&:name)).sample)
+  end
+
+  def self.seats(game)
+    game.players.includes(:user).select { |player| player.user.bot? }
   end
 
   def self.style_of(player)

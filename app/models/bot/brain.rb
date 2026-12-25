@@ -17,6 +17,8 @@ class Bot::Brain
     return @level.imagines.choose(@view.deal(@view.guess(@random))) if @level.simple?
 
     values = card_values
+    return second_best(values) if slips? && values.many?
+
     values.max_by { |card, value| value - cost(card) }.first
   end
 
@@ -47,6 +49,14 @@ class Bot::Brain
   end
 
   private
+
+  def slips?
+    @style.slips.positive? && @random.rand < @style.slips
+  end
+
+  def second_best(values)
+    values.sort_by { |_, value| -value }.second.first
+  end
 
   def best_bid(values)
     values.max_by { |amount, value| [ value, -amount.to_i ] }.first

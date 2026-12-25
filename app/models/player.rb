@@ -21,6 +21,7 @@ class Player < ApplicationRecord
 
   before_create :assign_team
   after_create :use_up_invitation
+  after_save :send_odd_bot_away, if: -> { saved_change_to_user_id? && !user.bot? && !game.public? }
   after_destroy :withdraw_sent_invitations
   after_commit :refresh_game_lists, if: -> { destroyed? || saved_change_to_user_id? }
   after_commit :refresh_public_tables, if: -> { game&.public? && (destroyed? || saved_change_to_user_id?) }
@@ -89,6 +90,10 @@ class Player < ApplicationRecord
   def tell_your_screens
     reload
     Turbo::StreamsChannel.broadcast_action_to(self, :sightings, action: :seen, attributes: { move: seen_move, cleared: cleared_move })
+  end
+
+  def send_odd_bot_away
+    Bot.send_odd_away(Game.find(game_id))
   end
 
   def refresh_public_tables
