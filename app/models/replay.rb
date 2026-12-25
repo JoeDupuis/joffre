@@ -54,6 +54,15 @@ class Replay
   def moves_from(number)
     return [] unless latest
 
-    game.moves.where(number: [ number, latest.number - LIMIT ].max..).order(:number).to_a
+    game.moves.where(number: [ number, latest.number - LIMIT, first_visible_number ].max..).order(:number).to_a
+  end
+
+  def first_visible_number
+    return 0 unless game.hide_last_trick?
+
+    @first_visible_number ||= begin
+      cards = game.moves.card.where(number: ..player.cleared_move).order(number: :desc).limit(Game::SEATS)
+      cards.find(&:takes_trick?)&.number.to_i + 1
+    end
   end
 end

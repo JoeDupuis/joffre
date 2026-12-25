@@ -104,6 +104,9 @@ en:
       bidder_wins_double_finish:
         name: "Bidder wins a double finish"
         description: "If both teams reach the target in the same hand, the team that bid wins."
+      hide_last_trick:
+        name: "Hide the previous trick"
+        description: "Once a trick is picked up, nobody can look at it again. You have to remember it."
     hidings:
       create:
         success: "Game removed from your list."
@@ -331,6 +334,7 @@ en:
       dealer_can_match: "The dealer can win the bidding by matching the high bid."
       insult_penalty: "If the Brown 0 takes a trick with the Red 0 in it, the team that played the Red 0 loses 5 points."
       bidder_wins_double_finish: "If both teams reach the target in the same hand, the team that bid wins."
+      hide_last_trick: "Once a trick is picked up, nobody can look at it again."
       higher_score_wins: "If both teams get there in the same hand, the higher score wins."
       title: "How Joffre works"
       deck: "The deck"

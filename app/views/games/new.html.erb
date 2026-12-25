@@ -42,7 +42,7 @@
 
     <fieldset class="rule-options">
       <legend class="legend"><%= t(".house_rules") %></legend>
-      <% %i[ insult_penalty dealer_can_match bidder_wins_double_finish ].each do |rule| %>
+      <% Game::HOUSE_RULES.each do |rule| %>
         <label class="option">
           <%= form.check_box rule %>
           <span class="text"><b><%= t("games.house_rules.#{rule}.name") %></b> <%= t("games.house_rules.#{rule}.description") %></span>

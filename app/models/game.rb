@@ -7,7 +7,8 @@ class Game < ApplicationRecord
   include TurnClock
   include PublicTable
 
-  RULES = %w[ turn_limit minimum_bid max_score all_players_pass_strategy insult_penalty dealer_can_match bidder_wins_double_finish ].freeze
+  HOUSE_RULES = %w[ insult_penalty dealer_can_match bidder_wins_double_finish hide_last_trick ].freeze
+  RULES = [ *%w[ turn_limit minimum_bid max_score all_players_pass_strategy ], *HOUSE_RULES ].freeze
   NAME_LIMIT = 60
   CODE_CHARACTERS = [ *"A".."Z", *"2".."9" ].without("I", "L", "O").freeze
   enum :all_players_pass_strategy, { move_dealer: 0, dealer_must_bid: 1 }

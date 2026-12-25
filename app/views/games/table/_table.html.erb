@@ -12,6 +12,7 @@
      data-live-table-move-value="<%= table.move&.number.to_i %>"
      data-live-table-cleared-value="<%= table.you.cleared_move %>"
      data-live-table-hold-value="<%= table.move&.hold.to_i %>"
+     data-live-table-forgetful-value="<%= table.game.hide_last_trick? %>"
      data-live-table-behind-value="<%= table.past? %>"
      data-live-table-faces-value="<%= card_face_urls.to_json %>">
   <div class="stage" data-chat-target="behind">

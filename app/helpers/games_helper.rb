@@ -84,7 +84,7 @@ module GamesHelper
 
   def move_caption(table)
     move = table.move
-    return if move.nil?
+    return if move.nil? || (move.takes_trick? && table.last_trick_hidden?)
 
     player = table.seats.map(&:player).push(table.you).find { |seated| seated.id == move.player_id }
     you = "#{"_bot" if move.by_bot?}#{"_you" if player == table.you}"

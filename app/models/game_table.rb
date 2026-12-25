@@ -173,17 +173,23 @@ class GameTable
   def last_trick
     return @last_trick if defined?(@last_trick)
 
-    @last_trick = if game.bidding? || game.done?
+    @last_trick = if last_trick_hidden?
+      nil
+    elsif game.bidding? || game.done?
       game.last_hand_trick_summary
     elsif game.playing? && current_trick_cards.empty?
       TrickSummary.from_trick(game.last_completed_trick)
     end
   end
 
+  def last_trick_hidden?
+    game.hide_last_trick? && (!playing? || (move.present? && move.number <= you.cleared_move))
+  end
+
   def previous_trick
     return @previous_trick if defined?(@previous_trick)
 
-    @previous_trick = TrickSummary.from_trick(game.last_completed_trick) if game.playing? && current_trick_cards.any?
+    @previous_trick = TrickSummary.from_trick(game.last_completed_trick) if game.playing? && current_trick_cards.any? && !game.hide_last_trick?
   end
 
   def show_trick?
