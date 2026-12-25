@@ -33,6 +33,10 @@ fr:
         sitting: "TU JOUES ASSIS!"
         all_in: "ALL IN!"
         hurry: "DÉPÊCHE!"
+        hiccup_turn: "Cé tu à mouaa? ...hic"
+        hiccup_bid: "Jai misé koi, donc? ...hic"
+        hiccup_deal: "Kicé qui brassse? ...hic"
+        hiccup_game: "Bellle game, mes amiss ...hic"
     public:
       name: "Partie publique"
       anyone: "Jouez avec d’autres joueurs de Joffre, même sans les connaître."

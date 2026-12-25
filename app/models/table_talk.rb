@@ -39,7 +39,7 @@ class TableTalk
   private
 
   def messages
-    !game.public? && Feature.on?(Bot::Banter::SWITCH, you.user) ? game.messages : game.messages.from_people
+    game.public? ? game.messages.from_people : game.messages.from_people.or(game.messages.where.not(phrase: Bot::Banter.unheard_by(you.user)))
   end
 
   def players

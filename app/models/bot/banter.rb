@@ -1,6 +1,10 @@
 module Bot::Banter
   SPEAKERS = { sitting: %i[ all_in gambler doubter ], all_in: %i[ all_in ], hurry: %i[ all_in ] }.freeze
-  LINES = SPEAKERS.keys.map(&:to_s).freeze
+  HICCUPS = { bid: %w[ hiccup_turn hiccup_bid ], hand: %w[ hiccup_deal hiccup_game ] }.freeze
+  HICCUP_LINES = HICCUPS.values.flatten.freeze
+  HICCUPS_PER_GAME = 2
+  ONE_HICCUP_IN = 8
+  LINES = (SPEAKERS.keys.map(&:to_s) + HICCUP_LINES).freeze
   SWITCH = :bot_banter
   LOW_BID = 7
   BIG_HAND = 8
@@ -15,6 +19,8 @@ module Bot::Banter
   module_function
 
   def after_bid(game, bid)
+    return hiccup(bid.player, :bid) if Bot.style_of(bid.player) == :odd
+
     pick(game, :all_in, only: [ bid.player_id ]) if bid.amount.to_i >= BIG_BID
   rescue StandardError => error
     Rails.error.report(error, context: { game_id: game.id })
@@ -24,6 +30,7 @@ module Bot::Banter
   def after_hand(game)
     sitter = played_sitting(game)
     line = pick(game, :sitting, only: game.players.where.not(team: sitter.team).ids) if sitter
+    line ||= hiccup(game.players.includes(:user).find { |player| Bot.style_of(player) == :odd }, :hand)
     line&.merge(hand_number: game.current_round_number, at: Move.on_screen_at(game) + Move::LAST_TRICK_HOLD / 1000.0)
   rescue StandardError => error
     Rails.error.report(error, context: { game_id: game.id })
@@ -57,7 +64,7 @@ module Bot::Banter
   end
 
   def say_soon(game, line)
-    return unless line && heard?(game)
+    return unless line && heard?(game, line)
 
     at = line[:at] || Move.on_screen_at(game)
     BanterJob.set(wait_until: [ at, Time.current ].max).perform_later(game, **line.except(:at))
@@ -68,9 +75,17 @@ module Bot::Banter
   def say(game, line)
     return unless line
 
-    game.with_lock { game.messages.create!(line) if game.in_progress? && room_for_more?(game, line) && heard?(game) }
+    game.with_lock { game.messages.create!(line) if game.in_progress? && room_for_more?(game, line) && heard?(game, line) }
   rescue StandardError => error
     Rails.error.report(error, context: { game_id: game.id })
+  end
+
+  def hiccup(player, moment)
+    { user: player.user, phrase: HICCUPS[moment].sample } if player && hiccups?
+  end
+
+  def hiccups?
+    rand(ONE_HICCUP_IN).zero?
   end
 
   def pick(game, phrase, only: nil)
@@ -86,13 +101,20 @@ module Bot::Banter
     said = game.messages.from_bots
     hand = line[:hand_number] || game.current_round_number
     return false if said.count >= LINES_PER_GAME || said.where(hand_number: hand).any?
+    return said.where(phrase: HICCUP_LINES).count < HICCUPS_PER_GAME if HICCUP_LINES.include?(line[:phrase].to_s)
     return true unless line[:phrase].to_s == "sitting"
 
     sitting = said.where(phrase: "sitting")
     sitting.count < SITTING_PER_GAME && sitting.where(hand_number: (hand - HANDS_BETWEEN_SITTING + 1)..).none?
   end
 
-  def heard?(game)
+  def heard?(game, line)
+    return Bot.odd_for?(game) if HICCUP_LINES.include?(line[:phrase].to_s)
+
     !game.public? && game.users.humans.any? { |user| Feature.on?(SWITCH, user) }
+  end
+
+  def unheard_by(user)
+    [ *(LINES - HICCUP_LINES unless Feature.on?(SWITCH, user)), *(HICCUP_LINES unless Feature.on?(Bot::ODD_SWITCH, user)) ]
   end
 end
