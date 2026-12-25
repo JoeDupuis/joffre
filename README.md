@@ -128,10 +128,11 @@ In production every request, background job, live connection and browser event l
 
 What may be recorded is a fixed list, `Tracing::Trace::FIELDS`; anything else is dropped. Players and games are ids. Chat, typed text, emails, tokens, sign-in codes, invite codes and values inside queries are never kept. The table's "still here" pings, the minute by minute bot check, health checks and the trace uploads themselves are skipped. Console and error text is shortened and cleaned: emails, addresses, codes and quoted words are hidden, and objects are named by their type. A message shown on screen is saved as its translation key. A visit without a player is kept in the browser, and sent only once something fails, a form is sent, a passkey is tried or the person signs in; known bots are left out. Those rows have tighter limits and their own files (`-visitors`), so they can't crowd out players. A random `visit` number, kept until the tab closes, ties together what one tab did before and after sign-in. If tracing fails, the page carries on.
 
-Two more kinds of files go to the same bucket the same way, with the same 30 days, so a problem can be looked into without opening a connection to the server:
+Three more kinds of files go to the same bucket the same way, with the same 30 days, so a problem can be looked into without opening a connection to the server:
 
 - `HHMM-errors.jsonl.gz`: every error report from the server and from browsers, with its message, backtrace, page, device, last steps, and the player and game as ids. The words of a "Feedback" message are left out; an admin reads those in the app. When the browser adds its steps to a server error, the same `event` is written a second time
 - `HHMM-logs.jsonl.gz`: a copy of what Rails logs. Submitted values, quoted text, emails, codes, tokens, network addresses and unusual parts of page addresses are hidden; record ids, bids and teams stay. `id` is the request or job id, the same as in the traces
+- `HHMM-hands.jsonl.gz`: every hand that is over, with the deal, the bids and the cards as in "Recorded hands". `table` is the start of the number shown on the table, such as `312-3`, and the last part of that number is the `number` of the move. Cards read `red-0`, players are ids
 
 The container's own output is unchanged and still goes to journald, unshortened. What Rails doesn't log itself (Thruster, Puma's start-up, a container that can't boot, the photo sidecar) is only there, and so are the last minutes if the app dies and doesn't come back.
 
@@ -148,6 +149,7 @@ This loads the last days into these tables. Times are in milliseconds, and the n
 - `spans`: what happened inside each one (`sql`, `view`, `partial`, `http`, `enqueue`), with `at` counted from its start
 - `errors`: one row per time an error happened
 - `logs`: one row per message in the server log
+- `hands`: one row per hand that is over, with its `moves`
 - `trips`: each browser request next to its server request, with the tap before it and the time lost on the network
 
 ```sql
@@ -168,6 +170,10 @@ WHERE kind = 'browser' AND (error IS NOT NULL OR message IS NOT NULL OR level IN
 
 -- the server log of one request
 SELECT time, level, text FROM logs WHERE id = '<id>' ORDER BY time;
+
+-- the hand behind the number 312-3-21 on a screenshot
+-- (two hands show up when everyone passed and the cards were dealt again)
+SELECT hand, status, move.* FROM (SELECT hand, status, unnest(moves) AS move FROM hands WHERE "table" = '312-3') ORDER BY hand, move.number;
 
 -- the timeline inside one request
 SELECT * FROM spans WHERE id = '<id>' ORDER BY "at";
