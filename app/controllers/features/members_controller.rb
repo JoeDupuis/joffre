@@ -8,12 +8,12 @@ class Features::MembersController < ApplicationController
 
     flash[:notice] = t(".success", count: added) if added
     flash[:alert] = t(".failure", missing: missing.to_sentence) if missing.any?
-    redirect_to features_path
+    redirect_back_or_to features_path
   end
 
   def destroy
     feature.memberships.find_by!(user_id: params[:id]).destroy!
-    redirect_to features_path, notice: success_message
+    redirect_back_or_to features_path, notice: success_message
   end
 
   private

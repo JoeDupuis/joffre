@@ -35,6 +35,7 @@ Rails.application.routes.draw do
       resources :reports, only: %i[new create]
     end
   end
+  resources :players, only: :index
   resources :player_reports, only: %i[index update]
   resources :suspensions, only: %i[create destroy]
   resources :features, only: %i[index update], param: :name do
