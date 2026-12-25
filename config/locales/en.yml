@@ -153,6 +153,7 @@ en:
     groups:
       create:
         success: "The switch is on for that group."
+        ended: "This switch has ended. Change its last day first."
       destroy:
         success: "The switch is off for that group."
   groups:
@@ -225,6 +226,8 @@ en:
       code: "Friend code"
       groups: "Groups"
       switches: "Switches"
+      ended: "%{feature}, ended"
+      on_for_everyone: "%{feature}, on for everyone"
       through: "%{feature} (%{group})"
       games: "Games"
       joined: "Joined"

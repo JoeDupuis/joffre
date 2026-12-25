@@ -72,6 +72,14 @@ class FeaturesControllerTest < ActionDispatch::IntegrationTest
     assert_not Feature.on?(:christmas_hats, users(:two))
   end
 
+  test "a switch that has ended can't be turned on for a group" do
+    group = Group.create!(name: "Testers")
+    features(:christmas_hats).end_on(Date.new(2020, 1, 6))
+    post feature_groups_url("christmas_hats"), params: { group_id: group.id }
+    assert_equal "This switch has ended. Change its last day first.", flash[:alert]
+    assert_empty features(:christmas_hats).groups
+  end
+
   test "the page counts each chosen player once" do
     group = Group.create!(name: "Testers")
     group.add([ users(:one), users(:two) ])

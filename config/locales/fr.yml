@@ -124,6 +124,7 @@ fr:
     groups:
       create:
         success: "L’interrupteur est activé pour ce groupe."
+        ended: "Cet interrupteur est terminé. Changez d’abord son dernier jour."
       destroy:
         success: "L’interrupteur est désactivé pour ce groupe."
   groups:
@@ -196,6 +197,8 @@ fr:
       code: "Code d’ami"
       groups: "Groupes"
       switches: "Interrupteurs"
+      ended: "%{feature}, terminé"
+      on_for_everyone: "%{feature}, activé pour tout le monde"
       through: "%{feature} (%{group})"
       games: "Parties"
       joined: "Inscription"

@@ -64,6 +64,23 @@ class PlayerAdminTest < ApplicationSystemTestCase
     assert_button "Add", disabled: true
   end
 
+  test "the answer shows even far down a long list" do
+    30.times { |n| User.create!(name: "Player #{n}", email_address: "p#{n}@example.com", password: "password") }
+    Group.create!(name: "Family")
+    visit players_path
+    select "Family", from: "selection_to"
+    last = find("[aria-label='Tick Zoé']")
+    scroll_to last
+    last.check
+    click_on "Add"
+
+    message = find("#flash-messages .flash-alert", text: "One player added to Family.")
+    top, bottom, height = message.evaluate_script("[this.getBoundingClientRect().top, this.getBoundingClientRect().bottom, innerHeight]")
+    assert_operator page.evaluate_script("scrollY"), :>, 200
+    assert_operator top, :>=, 0
+    assert_operator bottom, :<=, height
+  end
+
   private
 
   def names

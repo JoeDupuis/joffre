@@ -3,7 +3,8 @@
 <% content_for :head do %><meta name="turbo-cache-control" content="no-cache"><% end %>
 <% turbo_refreshes_with method: :morph, scroll: :preserve %>
 <% group_choices = @groups.map { |group| [ group.name, group.id.to_s ] } %>
-<% switch_choices = @features.map { |feature| [ t("features.names.#{feature.name}"), feature.name ] } %>
+<% switch_names = @features.to_h { |feature| [ feature, switch_name(feature) ] } %>
+<% switch_choices = switch_names.map { |feature, name| [ name, feature.name ] } %>
 <div class="container -wide" data-controller="player-table" data-action="turbo:render@document->player-table#restore">
   <%= render "admin/nav" %>
   <h1><%= t(".title") %></h1>
@@ -72,10 +73,10 @@
             </td>
             <td class="wide switches">
               <% direct.each do |feature| %>
-                <span class="chip"><%= t("features.names.#{feature.name}") %></span>
+                <span class="chip"><%= switch_names[feature] %></span>
               <% end %>
               <% through.each do |feature, groups| %>
-                <span class="chip -through"><%= t(".through", feature: t("features.names.#{feature.name}"), group: groups.map(&:name).to_sentence) %></span>
+                <span class="chip -through"><%= t(".through", feature: switch_names[feature], group: groups.map(&:name).to_sentence) %></span>
               <% end %>
             </td>
             <td data-value="<%= player.email_address %>"><%= player.email_address %></td>

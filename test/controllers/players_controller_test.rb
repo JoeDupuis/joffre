@@ -42,6 +42,16 @@ class PlayersControllerTest < ActionDispatch::IntegrationTest
     assert_select "#user_#{users(:one).id} .chip", 0
   end
 
+  test "says which switches have ended and which are on for everyone" do
+    Feature.named("glasses_cards").switch(true)
+    Feature.named("bot_banter").add([ users(:two) ])
+    Feature.named("bot_banter").end_on(Date.new(2020, 1, 6))
+
+    get players_url
+    assert_select "#user_#{users(:two).id} .chip", "Bots talk in the table chat, ended"
+    assert_select "#switch option[value=glasses_cards]", "Zero cards with glasses, on for everyone"
+  end
+
   test "a link can pick the filters and the group to add to" do
     group = Group.create!(name: "Testers")
     get players_url(group: group.id, switch: "bot_banter", to: "group-#{group.id}")

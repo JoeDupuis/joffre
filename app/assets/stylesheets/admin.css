@@ -2,6 +2,12 @@
   max-width: 1600px;
 }
 
+body:has(.admin-bar.-sticky):not(:has(> .table-app)) > #flash-messages {
+  position: fixed;
+  inset: auto 0 calc(var(--space-sm) + env(safe-area-inset-bottom));
+  padding-block: 0;
+}
+
 .admin-nav {
   display: flex;
   flex-wrap: wrap;
@@ -56,7 +62,7 @@
 
   &.-sticky {
     position: sticky;
-    top: 0;
+    top: var(--call-bar, env(safe-area-inset-top));
     z-index: 2;
     box-shadow: 0 4px 0 rgba(4, 41, 44, 0.35);
   }
