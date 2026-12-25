@@ -62,6 +62,24 @@ class AndroidTestsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 1, AndroidTester.count
   end
 
+  test "an admin can start over, and only for themselves" do
+    AndroidTester.create!(user: users(:two), email_address: "two@gmail.com")
+    AndroidTester.create!(user: @user, email_address: "one@gmail.com")
+    @user.update!(android_app_opened_at: Time.current)
+    cookies[:android_invited] = "1"
+
+    delete android_visit_url, headers: ANDROID
+    assert_response :not_found
+    assert @user.reload.android_app_opened_at
+
+    @user.update!(admin: true)
+    delete android_visit_url, headers: ANDROID
+    assert_redirected_to root_url
+    get root_url, headers: ANDROID
+    assert_select "#android_invitation"
+    assert_equal [ users(:two) ], AndroidTester.all.map(&:user)
+  end
+
   test "a bad address is refused" do
     post android_test_url, params: { android_tester: { email_address: "nope" } }
     assert_response :unprocessable_entity

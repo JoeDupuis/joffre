@@ -55,6 +55,13 @@ class User < ApplicationRecord
     update_columns(last_active_at: Time.current) if last_active_at.nil? || last_active_at < 1.hour.ago
   end
 
+  def forget_android!
+    transaction do
+      android_tester&.destroy!
+      update_columns(android_app_opened_at: nil)
+    end
+  end
+
   def passkey_handle!
     passkey_handle || with_lock { passkey_handle || WebAuthn.generate_user_handle.tap { |handle| update_columns(passkey_handle: handle) } }
   end

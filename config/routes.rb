@@ -45,7 +45,7 @@ Rails.application.routes.draw do
   end
   resource :android_test, path: "android", only: %i[new create]
   get "android", to: redirect("/android/new")
-  resource :android_visit, only: :create
+  resource :android_visit, only: %i[create destroy]
   resources :android_testers, only: %i[index update]
   resource :suspended_account, path: "suspended", only: :show
   resource :photo, only: %i[create destroy]

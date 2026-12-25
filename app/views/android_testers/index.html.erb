@@ -40,4 +40,8 @@
   <% else %>
     <p><%= t(".empty") %></p>
   <% end %>
+
+  <h2><%= t(".try_title") %></h2>
+  <p><%= t(".try_hint") %></p>
+  <%= button_to t(".try"), android_visit_path, method: :delete, class: "button -secondary" %>
 </div>
