@@ -1,0 +1,14 @@
+<div style="max-width: 460px; font-family: Futura, 'Century Gothic', sans-serif; font-size: 18px; line-height: 1.5; color: #17282b;">
+  <p><%= t(".hello", name: @user.name) %></p>
+  <p><%= t(".intro") %></p>
+  <p><%= t(".on_phone") %></p>
+  <ol style="padding-left: 24px;">
+    <% %w[accept install sign_in].each do |step| %>
+      <li style="margin-bottom: 8px;"><%= t(".#{step}") %></li>
+    <% end %>
+  </ol>
+  <p>
+    <%= link_to t("android_tests.get"), AndroidTester::LINK, style: "display: inline-block; padding: 14px 28px; border-radius: 12px; background: #b4232f; color: #fff6df; font-size: 20px; font-weight: bold; text-decoration: none;" %>
+  </p>
+  <p style="font-size: 16px;"><%= t(".unavailable_html", email: tag.strong(@address)) %> <%= link_to t("android_tests.change"), new_android_test_url, style: "color: #b4232f;" %></p>
+</div>

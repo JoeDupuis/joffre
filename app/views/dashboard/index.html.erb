@@ -15,6 +15,10 @@
     </section>
   <% end %>
 
+  <% if (card = android_card) %>
+    <%= render "android_tests/card", state: card %>
+  <% end %>
+
   <nav class="home-nav">
     <%= link_to t(".my_games"), games_path, class: "button" %>
     <%= link_to t(".new_game"), new_game_path, class: "button -secondary" %>

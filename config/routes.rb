@@ -43,6 +43,10 @@ Rails.application.routes.draw do
   resources :features, only: %i[index update], param: :name do
     resources :groups, only: %i[create destroy], module: :features
   end
+  resource :android_test, path: "android", only: %i[new create]
+  get "android", to: redirect("/android/new")
+  resource :android_visit, only: :create
+  resources :android_testers, only: %i[index update]
   resource :suspended_account, path: "suspended", only: :show
   resource :photo, only: %i[create destroy]
   get "photos/:key" => "photos#show", as: :player_photo

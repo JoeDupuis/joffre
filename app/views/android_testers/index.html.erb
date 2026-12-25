@@ -1,0 +1,43 @@
+<% content_for :level, "2" %>
+<% content_for :title, t(".title") %>
+<% content_for :head do %><meta name="turbo-cache-control" content="no-cache"><% end %>
+<div class="container">
+  <%= render "admin/nav" %>
+  <h1><%= t(".title") %></h1>
+  <p><%= t(".intro", count: @testers.size, limit: AndroidTester::LIMIT) %></p>
+
+  <% if @testers.any? %>
+    <div class="admin-table">
+      <table class="grid">
+        <thead>
+          <tr>
+            <% %w[name email asked added opened].each do |column| %>
+              <th scope="col"><%= t(".#{column}") %></th>
+            <% end %>
+          </tr>
+        </thead>
+        <tbody>
+          <% @testers.each do |tester| %>
+            <tr id="<%= dom_id(tester) %>">
+              <th scope="row" dir="auto"><%= tester.user.name %></th>
+              <td><%= tester.email_address %></td>
+              <td><%= l(tester.created_at.in_time_zone(Feature::TIME_ZONE).to_date) %></td>
+              <td>
+                <% if tester.added? %>
+                  <%= l(tester.added_at.in_time_zone(Feature::TIME_ZONE).to_date) %>
+                <% end %>
+                <% unless tester.user.android_app_opened_at %>
+                  <% label = t(tester.added? ? ".send_again" : ".mark_added") %>
+                  <%= button_to label, android_tester_path(tester), method: :patch, params: { email_address: tester.email_address }, class: tester.added? ? "text-button" : "button -small", aria: { label: "#{label}: #{tester.user.name}" } %>
+                <% end %>
+              </td>
+              <td><%= l(tester.user.android_app_opened_at.in_time_zone(Feature::TIME_ZONE).to_date) if tester.user.android_app_opened_at %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p><%= t(".empty") %></p>
+  <% end %>
+</div>

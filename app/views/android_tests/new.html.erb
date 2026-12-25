@@ -1,0 +1,20 @@
+<% content_for :level, "2" %>
+<% content_for :title, t(".title") %>
+<div class="container -narrow">
+  <h1><%= t(".title") %></h1>
+
+  <%= form_with model: @tester, url: android_test_path, method: :post do |form| %>
+    <h2 class="question"><%= t(".question") %></h2>
+    <p class="note -first"><%= t(".why") %></p>
+    <%= form_errors(@tester) %>
+    <div class="form-field">
+      <%= form.label :email_address, t(".email") %>
+      <%= form.email_field :email_address, required: true, maxlength: 254, autocomplete: "email", aria: { describedby: "android_email_help" } %>
+      <small class="help" id="android_email_help"><%= t(".help") %></small>
+    </div>
+    <%= form.submit t(@tester.persisted? ? ".save" : ".submit") %>
+    <p class="note"><%= t(".use") %></p>
+  <% end %>
+
+  <%= link_to t("settings.show.back"), root_path, class: "button -secondary" %>
+</div>

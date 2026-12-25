@@ -1,0 +1,14 @@
+<%= t(".hello", name: @user.name) %>
+
+<%= t(".intro") %>
+
+<%= t(".on_phone") %>
+
+1. <%= t(".accept") %>
+2. <%= t(".install") %>
+3. <%= t(".sign_in") %>
+
+<%= t("android_tests.get") %>: <%= AndroidTester::LINK %>
+
+<%= t(".unavailable_html", email: @address) %>
+<%= t("android_tests.change") %>: <%= new_android_test_url %>

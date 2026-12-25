@@ -1,0 +1,24 @@
+<%# locals: (state:) -%>
+<%= tag.section id: "android_#{state}", class: "android-card", hidden: true, data: {
+      controller: "android-card",
+      android_card_once_value: state == "invitation",
+      action: "turbo:morph-element->android-card#show visibilitychange@document->android-card#remember turbo:before-render@document->android-card#leave",
+      turbo_temporary: (true if state == "invitation"),
+      turbo_permanent: (true if state == "invitation")
+    } do %>
+  <%= image_tag "/hat.png", alt: "", class: "icon", width: 56, height: 56 %>
+  <h2 class="title"><%= t(".#{state}.title") %></h2>
+  <p class="text"><%= t(".#{state}.text_html", email: tag.strong(Current.user.android_tester&.email_address)) %></p>
+  <div class="actions">
+    <% case state %>
+    <% when "invitation" %>
+      <%= link_to t(".invitation.yes"), new_android_test_path, class: "button" %>
+      <button type="button" class="text-button" data-action="android-card#dismiss"><%= t(".invitation.no") %></button>
+    <% when "waiting" %>
+      <%= link_to t("android_tests.change"), new_android_test_path, class: "text-button" %>
+    <% when "ready" %>
+      <%= link_to t("android_tests.get"), AndroidTester::LINK, class: "button" %>
+      <%= link_to t("android_tests.change"), new_android_test_path, class: "text-button" %>
+    <% end %>
+  </div>
+<% end %>

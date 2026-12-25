@@ -1,0 +1,52 @@
+.android-card {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-content: start;
+  gap: 4px 14px;
+  margin: 0 0 var(--space-lg);
+  padding: 14px var(--space-md);
+  border-radius: 14px;
+  box-shadow: 0 4px 0 rgba(4, 41, 44, 0.35);
+
+  &[hidden] {
+    display: none;
+  }
+
+  & > .icon {
+    grid-row: span 2;
+    width: 56px;
+    height: 56px;
+    border-radius: 13px;
+  }
+
+  & > .title {
+    margin: 0;
+    font-size: 1.3125rem;
+    line-height: 1.2;
+  }
+
+  & > .text {
+    margin: 0;
+    color: var(--fg-dim);
+    font-size: 1.0625rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+
+    & > strong {
+      color: var(--fg);
+    }
+  }
+
+  & > .actions {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 18px;
+    margin-top: var(--space-sm);
+
+    & > .button {
+      flex: 1 1 auto;
+    }
+  }
+}
