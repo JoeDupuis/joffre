@@ -398,9 +398,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_220500) do
     t.boolean "hide_bad_words", default: true, null: false
     t.datetime "suspended_at"
     t.datetime "android_app_opened_at"
+    t.string "friend_link_token"
     t.datetime "early_notice_closed_at"
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.index ["error_key_digest"], name: "index_users_on_error_key_digest", unique: true
+    t.index ["friend_link_token"], name: "index_users_on_friend_link_token", unique: true
     t.index ["passkey_handle"], name: "index_users_on_passkey_handle", unique: true
     t.index ["photo_key"], name: "index_users_on_photo_key", unique: true
     t.index ["user_code"], name: "index_users_on_user_code", unique: true

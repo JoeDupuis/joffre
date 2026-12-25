@@ -28,7 +28,9 @@ module Games
     test "a join link sends signed-out players to sign in and back" do
       get join_game_url("abc123")
 
-      assert_redirected_to new_session_path
+      assert_response :success
+      assert_select "h1", "Sign in"
+      assert_select "meta[property='og:title'][content=?]", "Join the game #{@game.name} on Joffre"
       post session_url, params: { email_address: @other_user.email_address, password: "password" }
       assert_redirected_to join_game_url("abc123")
     end

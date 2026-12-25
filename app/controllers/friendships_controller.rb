@@ -56,6 +56,7 @@ class FriendshipsController < ApplicationController
   def destroy
     @friendship = Friendship.involving(Current.user).find(params[:id])
     @friendship.remove!
+    Current.user.new_friend_link! unless @friendship.pending?
     redirect_to friendships_path, notice: @friendship.pending? ? success_message : t(".removed")
   end
 

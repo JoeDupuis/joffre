@@ -771,18 +771,41 @@ en:
       link: "this password reset page"
       body_html: "You can reset your password within the next 15 minutes on %{link}."
       body: "You can reset your password within the next 15 minutes on this password reset page:"
+  friend_links:
+    share:
+      hint: "Send your link. Whoever opens it becomes your friend right away."
+      label: "Your friend link"
+      send: "Share my link"
+      copy: "Copy my link"
+      copied: "Copied!"
+      text: "Let’s play Joffre together! Tap this link to add me as a friend:"
+    show:
+      yours: "This is your own link. Send it to the people you want to play with."
+      already_friends: "You and %{name} are already friends"
+      failure: "This friend link no longer works. Ask for a new one."
+    update:
+      success: "Your new link is ready."
+  link_previews:
+    friend:
+      title: "%{name} wants to play Joffre with you"
+      description: "Tap to become friends and play together."
+    game:
+      title: "Join the game %{name} on Joffre"
+      description: "Tap to sit down and play."
   friendships:
     played_with:
       title: "People you've played with recently"
       add: "Add friend"
       add_person: "Add %{name} as a friend"
     index:
+      add: "Add a friend"
+      new_link: "Make a new link"
+      new_link_confirm: "Your old link will stop working. Your friends stay your friends."
       played_with_hint: "Add them as a friend to invite them again."
       remove: "Remove friend"
-      remove_confirm: "Remove %{name} from your friends?"
+      remove_confirm: "Remove %{name} from your friends? Your friend link will change too, so they can’t use the old one."
       title: "Friends"
       friends: "Your Friends"
-      email: "Email: %{email}"
       friend_code: "Friend code:"
       no_friends: "You don't have any friends yet."
       received: "Received Friend Requests"

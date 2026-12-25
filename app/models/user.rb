@@ -51,6 +51,10 @@ class User < ApplicationRecord
     welcome.merge(where(email_address: identifier).or(where(user_code: identifier.upcase)))
   }
 
+  def self.with_friend_link(token)
+    welcome.find_by(friend_link_token: token) if token.present?
+  end
+
   def active!
     update_columns(last_active_at: Time.current) if last_active_at.nil? || last_active_at < 1.hour.ago
   end
@@ -64,6 +68,14 @@ class User < ApplicationRecord
 
   def passkey_handle!
     passkey_handle || with_lock { passkey_handle || WebAuthn.generate_user_handle.tap { |handle| update_columns(passkey_handle: handle) } }
+  end
+
+  def friend_link_token!
+    friend_link_token || with_lock { friend_link_token || new_friend_link! }
+  end
+
+  def new_friend_link!
+    SecureRandom.base58(12).tap { |token| update_columns(friend_link_token: token) }
   end
 
   def self.with_error_key(key)
@@ -155,6 +167,14 @@ class User < ApplicationRecord
     friendship = friendships.build(friend: invitee, pending: true)
     friendship.save
     friendship
+  end
+
+  def friends_with?(person)
+    Friendship.accepted.involving(self).merge(Friendship.involving(person)).exists?
+  end
+
+  def befriend!(person)
+    transaction { Friendship.find_or_create_by!(user: person, friend: self).accept! }
   end
 
   def notification_locale
