@@ -75,6 +75,22 @@ class OddBotTest < ActiveSupport::TestCase
     assert_equal 4, again.users.distinct.count
   end
 
+  test "a rematch works when the switch went off during the game" do
+    @game.seat_bots!(3)
+    odd = odd_seat
+    me = @game.players.find_by(user: @me)
+    [ odd, me, *@game.players.where.not(id: [ odd, me ]) ].each_with_index { |player, order| player.update_columns(order:, dealer: order.zero?) }
+    @game.update!(status: :done)
+    Feature.named("odd_bot").memberships.destroy_all
+
+    10.times do
+      @game.update!(rematch: nil)
+      again = Game.find(@game.id).rematch!(@me)
+      assert_not_includes again.users.map(&:name), Bot::ODD
+      assert_equal 4, again.users.distinct.count
+    end
+  end
+
   test "a slip is the second-best card, about one time in twenty" do
     @game.seat_bots!(3)
     start
