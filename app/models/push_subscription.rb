@@ -9,9 +9,11 @@ class PushSubscription < ApplicationRecord
   belongs_to :user
   belongs_to :session, optional: true
 
-  validates :endpoint, :p256dh_key, :auth_key, presence: true
+  validates :endpoint, presence: true
+  validates :p256dh_key, :auth_key, presence: true, unless: :iphone_app?
   validates :endpoint, uniqueness: true
   validate :endpoint_is_a_push_service
+  validate :apple_can_be_reached, if: :iphone_app?
 
   def self.vapid
     Rails.configuration.x.vapid
@@ -21,7 +23,21 @@ class PushSubscription < ApplicationRecord
     vapid.public_key.present? && vapid.private_key.present?
   end
 
+  def iphone_app?
+    ApplePush.device?(endpoint)
+  end
+
   def deliver(title:, body:, path:, tag:)
+    iphone_app? ? ApplePush.deliver(endpoint, title:, body:, path:, tag:) : deliver_web(title:, body:, path:, tag:)
+    true
+  rescue WebPush::ExpiredSubscription, WebPush::InvalidSubscription, ApplePush::Expired
+    destroy
+    false
+  end
+
+  private
+
+  def deliver_web(title:, body:, path:, tag:)
     WebPush.payload_send(
       message: { title:, options: { body:, tag:, renotify: true, icon: "/hat.png", data: { path: } } }.to_json,
       endpoint:,
@@ -31,13 +47,11 @@ class PushSubscription < ApplicationRecord
       ttl: 1.day.to_i,
       urgency: "high"
     )
-    true
-  rescue WebPush::ExpiredSubscription, WebPush::InvalidSubscription
-    destroy
-    false
   end
 
-  private
+  def apple_can_be_reached
+    errors.add(:endpoint, :invalid) unless ApplePush.enabled?
+  end
 
   def endpoint_is_a_push_service
     uri = URI.parse(endpoint.to_s)

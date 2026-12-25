@@ -6,12 +6,15 @@ export default class extends Controller {
 
   connect() {
     this.appChanged = () => this.refresh()
+    this.cameBack = () => { if (this.app && !document.hidden) this.refresh() }
     window.addEventListener("joffre:alerts", this.appChanged)
+    document.addEventListener("visibilitychange", this.cameBack)
     this.refresh()
   }
 
   disconnect() {
     window.removeEventListener("joffre:alerts", this.appChanged)
+    document.removeEventListener("visibilitychange", this.cameBack)
   }
 
   get supported() {
