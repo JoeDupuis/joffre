@@ -78,6 +78,8 @@ Rails.application.routes.draw do
     resources :players
   end
   get "join/:game_code" => "games/players#new", as: :join_game
+  get "join/friend/:token" => "friend_links#show", as: :join_friend
+  resource :friend_link, only: :update
   resources :public_seats, only: %i[new create]
   resources :friendships, only: [ :index, :new, :create, :update, :destroy ]
 

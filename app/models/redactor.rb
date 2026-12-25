@@ -1,7 +1,7 @@
 module Redactor
   EMAIL = /[\w.+%-]+@[\w-]+(?:\.[\w-]+)+/
   QUERY = /\?[\w\[\]%.-]+=[^\s"'<>)]*/
-  SECRET_PATH = %r{/(passwords|join|photos)/(?!new\b)[^/\s"'<>)]+}
+  SECRET_PATH = %r{/(passwords|join/friend|join|photos)/(?!new\b)[^/\s"'<>)]+}
   TOKEN = /(?<![\w-])(?=[\w-]*\d)(?=[\w-]*[A-Za-z])[\w-]{24,}/
   QUOTED = /(?<!\w)(?:".*(?:"|\z)|'(?:[^']|(?<=\w)'(?=\w))*(?:'|\z)|`[^`]*(?:`|\z)|“[^”]*(?:”|\z)|‘[^’]*(?:’|\z)|«[^»]*(?:»|\z))/
   CODE_QUOTED = /\A.(?:[\w$]+(?:[.#][\w$]+)+|[a-z]+(?:[A-Z][a-z]*)+).\z/

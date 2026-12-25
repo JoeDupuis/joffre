@@ -1,5 +1,6 @@
 <% content_for :level, "0" %>
 <% content_for :hero, render("application/hero") %>
+<%= render "application/link_preview", preview: @link_preview if @link_preview %>
 <% remembered = passkeys_on_this_device.any? %>
 <%= tag.div class: "container -narrow -hero", data: {
       controller: "passkey",
@@ -13,6 +14,7 @@
       passkey_optional_value: !remembered
     } do %>
   <h1><%= t("sessions.new.title") %></h1>
+  <%= tag.p @link_preview.title, class: "join-hint" if @link_preview %>
 
   <%= render "application/real_browser", url: session[:return_to_after_authenticating] || new_session_url %>
 

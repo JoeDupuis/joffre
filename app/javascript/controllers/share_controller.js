@@ -14,7 +14,7 @@ export default class extends Controller {
   }
 
   get shareData() {
-    return { title: this.titleValue, text: this.textValue, url: this.urlValue }
+    return { title: this.titleValue, text: `${this.textValue}\n${this.urlValue}` }
   }
 
   get canShare() {

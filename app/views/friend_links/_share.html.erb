@@ -1,0 +1,8 @@
+<% link = join_friend_url(Current.user.friend_link_token!) %>
+<div class="share-game" id="friend-link" data-controller="share" data-share-url-value="<%= link %>" data-share-title-value="Joffre" data-share-text-value="<%= t("friend_links.share.text") %>" data-share-copy-label-value="<%= t("friend_links.share.copy") %>" data-share-copied-label-value="<%= t("friend_links.share.copied") %>">
+  <p class="hint"><%= t("friend_links.share.hint") %></p>
+  <div class="row">
+    <input class="link" type="text" value="<%= link %>" readonly aria-label="<%= t("friend_links.share.label") %>" data-share-target="link" data-action="focus->share#select">
+    <button type="button" class="button" data-share-target="button" data-action="share#share"><%= t("friend_links.share.send") %></button>
+  </div>
+</div>

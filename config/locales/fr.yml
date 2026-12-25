@@ -760,18 +760,41 @@ fr:
       link: "cette page de réinitialisation"
       body_html: "Vous pouvez réinitialiser votre mot de passe dans les 15 prochaines minutes sur %{link}."
       body: "Vous pouvez réinitialiser votre mot de passe dans les 15 prochaines minutes sur cette page :"
+  friend_links:
+    share:
+      hint: "Envoyez votre lien. La personne qui l’ouvre devient votre ami tout de suite."
+      label: "Votre lien d’ami"
+      send: "Partager mon lien"
+      copy: "Copier mon lien"
+      copied: "Copié!"
+      text: "Viens jouer au Joffre avec moi! Touche ce lien pour m’ajouter comme ami :"
+    show:
+      yours: "C’est votre propre lien. Envoyez-le aux personnes avec qui vous voulez jouer."
+      already_friends: "Vous êtes déjà ami avec %{name}"
+      failure: "Ce lien d’ami ne marche plus. Demandez-en un nouveau."
+    update:
+      success: "Votre nouveau lien est prêt."
+  link_previews:
+    friend:
+      title: "%{name} veut jouer au Joffre avec vous"
+      description: "Touchez pour devenir amis et jouer ensemble."
+    game:
+      title: "Rejoignez la partie %{name} au Joffre"
+      description: "Touchez pour prendre place à la table."
   friendships:
     played_with:
       title: "Récemment à votre table"
       add: "Ajouter"
       add_person: "Ajouter %{name} comme ami"
     index:
+      add: "Ajouter un ami"
+      new_link: "Créer un nouveau lien"
+      new_link_confirm: "Votre ancien lien ne marchera plus. Vos amis resteront vos amis."
       played_with_hint: "Ajoutez-les comme amis pour les réinviter."
       remove: "Retirer cet ami"
-      remove_confirm: "Retirer %{name} de vos amis?"
+      remove_confirm: "Retirer %{name} de vos amis? Votre lien d’ami changera aussi, pour que l’ancien ne marche plus."
       title: "Amis"
       friends: "Vos amis"
-      email: "Courriel : %{email}"
       friend_code: "Code d’ami :"
       no_friends: "Vous n’avez pas encore d’amis."
       received: "Demandes reçues"
