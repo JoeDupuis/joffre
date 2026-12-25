@@ -1,5 +1,7 @@
 module Games
   class PlayersController < ApplicationController
+    include SharedLink
+
     REMEMBERED_GAMES = 10
 
     before_action :require_authentication
@@ -57,6 +59,11 @@ module Games
     end
 
     private
+
+    def link_preview
+      game = Game.with_code(params[:game_code]) if action_name == "new"
+      LinkPreview.new(:game, sender: game.owner, name: game.name) if game
+    end
 
     def give_up_public_seat
       return head :not_found unless @player.user == Current.user

@@ -1,0 +1,11 @@
+<%# locals: (preview:) -%>
+<% content_for :head do %>
+  <% I18n.with_locale(preview.sender&.notification_locale || I18n.locale) do %>
+    <%= tag.meta property: "og:title", content: preview.title %>
+    <%= tag.meta property: "og:description", content: preview.description %>
+  <% end %>
+  <%= tag.meta property: "og:site_name", content: "Joffre" %>
+  <%= tag.meta property: "og:type", content: "website" %>
+  <%= tag.meta property: "og:url", content: request.url %>
+  <%= tag.meta property: "og:image", content: "#{request.base_url}/#{tab_icon}.png" %>
+<% end %>

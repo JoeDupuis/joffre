@@ -1,6 +1,12 @@
 <div class="friends-page">
   <h1><%= t(".title") %></h1>
 
+  <section class="game-invite">
+    <h2 class="title"><%= t(".add") %></h2>
+    <%= render "friend_links/share" %>
+    <%= button_to t(".new_link"), friend_link_path, method: :patch, class: "text-button", data: { turbo_confirm: t(".new_link_confirm") } %>
+  </section>
+
   <div class="section">
     <h2><%= t(".friends") %></h2>
     <% if @friends.any? %>
@@ -13,7 +19,6 @@
                   <%= avatar(friend) %>
                   <strong><%= link_to friend.name, person_path(friend) %></strong>
                 </div>
-                <div class="content"><%= t(".email", email: friend.email_address) %></div>
                 <div class="content"><%= t(".friend_code") %> <span class="code"><%= friend.user_code %></span></div>
                 <div class="actions">
                   <%= button_to t(".remove"), friendship_path(@friendships[friend.id]), method: :delete, class: "link-button -small -danger", data: { turbo_confirm: t(".remove_confirm", name: friend.name) } %>

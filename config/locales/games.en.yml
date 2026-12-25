@@ -121,7 +121,7 @@ en:
       share: "Share link"
       copy: "Copy link"
       copied: "Copied!"
-      share_text: "Join my Joffre game, %{name}. Code: %{code}"
+      share_text: "Join my Joffre game, %{name}. Tap this link to play:"
       bots_title: "Play with bots"
       bots_hint: "Bots play right away, day or night. They only know their own cards and what was played."
       fill_with_bots: "Fill empty seats"

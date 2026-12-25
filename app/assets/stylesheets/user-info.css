@@ -47,3 +47,11 @@
     }
   }
 }
+
+.user-info > .share-game + .friend-code {
+  margin-top: var(--space-12);
+}
+
+.user-info > .share-game > .row {
+  margin-top: var(--space-sm);
+}
