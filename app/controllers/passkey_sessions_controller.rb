@@ -21,4 +21,9 @@ class PasskeySessionsController < ApplicationController
       render json: { error: failure_message }, status: :unprocessable_entity
     end
   end
+
+  def destroy
+    forget_passkey_device
+    head :no_content
+  end
 end

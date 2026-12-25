@@ -112,7 +112,7 @@ class PasskeysTest < ApplicationSystemTestCase
     end
   end
 
-  test "on a device that used it before, a failure opens the email form" do
+  test "on a device that used it before, a failure opens the email form and the button isn't offered again" do
     with_authenticator do
       turn_on_then_sign_out
       execute_script "navigator.credentials.get = async () => { throw new DOMException('Operation failed', 'NotAllowedError') }"
@@ -121,7 +121,11 @@ class PasskeysTest < ApplicationSystemTestCase
       assert_eventually { ErrorReport.where(error_class: "Passkey failed", message: "NotAllowedError: Operation failed").one? }
       assert_equal "email_address", evaluate_script("document.activeElement.name")
       fill_in "email_address", with: @user.email_address
-      assert_button "Biometric unlock"
+      assert_eventually { page.driver.browser.manage.all_cookies.none? { |cookie| cookie[:name] == "passkey_device" } }
+
+      page.refresh
+      assert_field "email_address"
+      assert_no_button "Biometric unlock"
     end
   end
 

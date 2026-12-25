@@ -35,7 +35,7 @@ export default class extends Controller {
 
     try {
       if (!await PublicKeyCredential.isConditionalMediationAvailable?.() || signal.aborted) return
-      this.readyOptions = await this.post(this.optionsUrlValue, {}, signal)
+      this.readyOptions = await this.post(this.optionsUrlValue, {}, { signal })
       const credential = await this.ask({ ...this.readyOptions, hints: [ "client-device" ] }, { mediation: "conditional", signal })
       window.problems?.happened?.("passkey picked from suggestions")
       this.readyOptions = null
@@ -51,7 +51,8 @@ export default class extends Controller {
     this.suggestion?.abort()
     await Promise.race([ this.suggesting, new Promise((resolve) => setTimeout(resolve, LONGEST_WAIT)) ])
     const allowCredentials = this.knownValue.map((id) => ({ id: decode(id), type: "public-key", transports: [ "internal" ] }))
-    await this.run((options) => this.ask({ ...options, allowCredentials }))
+    const signedIn = await this.run((options) => this.ask({ ...options, allowCredentials }))
+    if (!signedIn) this.post(this.urlValue, {}, { method: "DELETE" }).catch(() => {})
   }
 
   signInFromElsewhere() {
@@ -99,6 +100,7 @@ export default class extends Controller {
       window.problems?.happened?.("passkey given", { ms: Date.now() - askedAt })
       const { location } = await this.post(this.urlValue, { credential })
       this.leave(location)
+      return true
     } catch (error) {
       if (error.location) return this.leave(error.location)
       this.buttonTarget.disabled = false
@@ -140,9 +142,9 @@ export default class extends Controller {
     this.emailTarget.focus()
   }
 
-  async post(url, body = {}, signal = undefined) {
+  async post(url, body = {}, { method = "POST", signal } = {}) {
     const response = await fetch(url, {
-      method: "POST",
+      method,
       signal,
       headers: {
         "Accept": "application/json",
