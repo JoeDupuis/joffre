@@ -3,7 +3,7 @@ import { play } from "sounds"
 import { presentsOn } from "gifts/drawing"
 import { wrap } from "gifts/wrapping"
 import HeroCard from "hero/card"
-import { loadPicture, random, wait } from "hero/motion"
+import { loadPicture, painted, random, wait } from "hero/motion"
 import { finishIntro } from "hero/intro"
 import { layersFor } from "hero/portraits"
 import Shower from "hero/shower"
@@ -55,9 +55,9 @@ export default class extends Controller {
     let intro = null
     if (first && !shown && !this.calm) {
       this.shower.clear()
-      const wrapped = presentsOn() ? this.cards.map(wrap) : []
-      this.deal()
-      intro = Promise.all([wait(DEAL_TIME), ...wrapped])
+      const dealt = this.deal()
+      const wrapped = presentsOn() ? this.cards.map((card) => wrap(card, dealt)) : []
+      intro = Promise.all([dealt.then(() => wait(DEAL_TIME)), ...wrapped])
     }
     this.start()
     this.blinkers()
@@ -117,9 +117,11 @@ export default class extends Controller {
     return getComputedStyle(this.fanTarget).visibility === "visible"
   }
 
-  deal() {
+  async deal() {
     const middle = (this.cards[1].centerX + this.cards[2].centerX) / 2
-    this.cards.forEach((card, i) => card.deal({ x: middle, y: -220 }, 160 + i * 130))
+    this.cards.forEach((card) => card.waitAt({ x: middle, y: -220 }))
+    await painted()
+    this.cards.forEach((card, i) => card.deal(160 + i * 130))
   }
 
   listen() {

@@ -332,7 +332,7 @@ export default class HeroCard {
     }
   }
 
-  async deal(from, delay) {
+  waitAt(from) {
     this.rest()
     this.x = from.x - this.centerX
     this.y = from.y - this.centerY
@@ -340,8 +340,12 @@ export default class HeroCard {
     this.vy = 500
     this.flip = 180
     this.landing = true
-    this.heldUntil = performance.now() + delay
+    this.heldUntil = Infinity
     this.draw()
+  }
+
+  async deal(delay) {
+    this.heldUntil = performance.now() + delay
     await wait(delay + 170)
     this.turnOver(180, 0, 480)
   }
