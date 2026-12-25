@@ -69,10 +69,32 @@ class PasskeySessionsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".button.-large[data-action='passkey#signIn']"
     assert_select "details.email-instead input[type=email]"
 
-    cookies[:passkey_device] = ""
+    [ "", "1", "someone-elses" ].each do |unknown|
+      cookies[:passkey_device] = unknown
+      get new_session_path
+      assert_select "[data-action='passkey#signIn']", 0
+      assert_select "details", 0
+      assert_select "input[type=email]"
+    end
+  end
+
+  test "a passkey removed since no longer gets the easy button" do
+    @user.passkeys.destroy_all
     get new_session_path
-    assert_select ".button.-large", 0
-    assert_select "details", 0
-    assert_select ".link-list .text-button[hidden][data-action='passkey#signIn']"
+    assert_select "[data-action='passkey#signIn']", 0
+  end
+
+  test "a passkey used from another device doesn't make this one offer it" do
+    cookies[:passkey_device] = ""
+    sign_in_with_passkey(@client, @user, attachment: "cross-platform")
+    assert_response :created
+    delete session_path
+    get new_session_path
+    assert_select "[data-action='passkey#signIn']", 0
+
+    sign_in_with_passkey(@client, @user, attachment: "platform")
+    delete session_path
+    get new_session_path
+    assert_select "[data-action='passkey#signIn']", 1
   end
 end

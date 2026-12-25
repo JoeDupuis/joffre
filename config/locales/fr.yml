@@ -275,7 +275,7 @@ fr:
   passkey_sessions:
     button:
       submit: "Déverrouillage biométrique"
-      already_on: "Déverrouillage biométrique déjà activé?"
+      elsewhere: "Utiliser une clé d’accès d’un autre appareil"
       failed: "Ça n’a pas fonctionné. Utilisez votre courriel cette fois-ci."
     create:
       failure: "Cette clé d’accès ne fonctionne pas ici. Utilisez plutôt votre courriel."

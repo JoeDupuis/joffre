@@ -14,7 +14,7 @@ class PasskeySessionsController < ApplicationController
 
     if passkey
       start_new_session_for passkey.user
-      remember_passkey_device
+      remember_passkey_device(passkey)
       render json: { location: after_authentication_url }, status: :created
     else
       forget_passkey_device
