@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_001500) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_040000) do
   create_table "bids", force: :cascade do |t|
     t.integer "amount"
     t.datetime "created_at", null: false
@@ -267,8 +267,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_001500) do
     t.integer "user_id", null: false
     t.integer "session_id"
     t.string "endpoint", null: false
-    t.string "p256dh_key", null: false
-    t.string "auth_key", null: false
+    t.string "p256dh_key"
+    t.string "auth_key"
     t.string "user_agent"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false

@@ -18,6 +18,7 @@ gem "stimulus-rails"
 gem "jbuilder"
 gem "rails-i18n", "~> 8.1"
 gem "web-push", "~> 3.1"
+gem "httpx", "~> 1.10"
 gem "webauthn", "~> 3.5"
 gem "rqrcode", "~> 3.2"
 

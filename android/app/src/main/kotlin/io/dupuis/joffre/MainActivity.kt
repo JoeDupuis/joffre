@@ -12,6 +12,7 @@ import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.provider.MediaStore
@@ -34,6 +35,7 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.content.edit
@@ -46,6 +48,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.Lifecycle
+import androidx.webkit.JavaScriptReplyProxy
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
@@ -100,6 +103,12 @@ class MainActivity : AppCompatActivity() {
     }
     private val askForCamera = registerForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
         if (allowed) openCamera() else choosePhoto()
+    }
+    private var pendingAlerts: (() -> Unit)? = null
+    private val askForAlerts = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+        val answered = pendingAlerts
+        pendingAlerts = null
+        answered?.invoke()
     }
     private val takePhoto = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         answerFiles(photo?.takeIf { result.resultCode == Activity.RESULT_OK }?.let { arrayOf(it) })
@@ -156,6 +165,8 @@ class MainActivity : AppCompatActivity() {
         address = savedInstanceState?.getString(ADDRESS)
             ?: intent.data?.takeIf { !reopened }?.let(::pageFor)
             ?: address
+        Alerts.moved = { page?.evaluateJavascript("window.dispatchEvent(new Event('joffre:alerts'))", null) }
+        Alerts.renew(this)
         openPage()
     }
 
@@ -195,6 +206,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        if (isFinishing) Alerts.moved = null
         dropPage()
         super.onDestroy()
     }
@@ -217,8 +229,8 @@ class MainActivity : AppCompatActivity() {
 
         val origins = setOf(BuildConfig.SITE)
         if (hearsPage) {
-            WebViewCompat.addWebMessageListener(view, "joffreApp", origins) { _, message, _, mainFrame, _ ->
-                if (mainFrame) message.data?.let { hear(JSONObject(it)) }
+            WebViewCompat.addWebMessageListener(view, "joffreApp", origins) { _, message, _, mainFrame, reply ->
+                if (mainFrame) message.data?.let { hear(JSONObject(it), reply) }
             }
             val script = resources.openRawResource(R.raw.page).bufferedReader().use { it.readText() }
             WebViewCompat.addDocumentStartJavaScript(view, script, origins)
@@ -282,7 +294,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun ours(place: Uri) = place.scheme == site.scheme && place.authority == site.authority
 
-    private fun hear(message: JSONObject) {
+    private fun hear(message: JSONObject, reply: JavaScriptReplyProxy) {
         when (message.getString("kind")) {
             "screen" -> {
                 if (failed) return
@@ -292,8 +304,55 @@ class MainActivity : AppCompatActivity() {
                 showScreen(message.getString("path"), message.getBoolean("tabs"), message.getBoolean("table"))
             }
             "share" -> share(message.optString("title"), listOf(message.optString("text"), message.optString("url")).filter(String::isNotBlank).joinToString("\n"))
+            "seen" -> Alerts.clear(this, message.getString("tag"))
+            "alerts" -> answerAlerts(message.getString("action"), message.getString("key")) { permission, subscription ->
+                reply.postMessage(
+                    JSONObject()
+                        .put("id", message.getInt("id"))
+                        .put("permission", permission)
+                        .put("subscription", subscription ?: JSONObject.NULL)
+                        .toString()
+                )
+            }
         }
     }
+
+    private fun answerAlerts(action: String, key: String, answer: (String, JSONObject?) -> Unit) {
+        when (action) {
+            "enable" -> allowAlerts { blocked ->
+                if (alertsAllowed()) {
+                    Alerts.enable(this, key) { answer("granted", it) }
+                } else {
+                    answer(if (blocked) "denied" else "default", null)
+                }
+            }
+            "disable" -> {
+                Alerts.disable(this)
+                answer(alertsPermission(), null)
+            }
+            else -> answer(alertsPermission(), Alerts.subscription(this))
+        }
+    }
+
+    private fun allowAlerts(then: (Boolean) -> Unit) {
+        if (alertsAllowed() || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return then(true)
+
+        val asking = pendingAlerts != null
+        val refusedBefore = canExplainAlerts()
+        val askedAt = SystemClock.elapsedRealtime()
+        pendingAlerts = {
+            val noPrompt = SystemClock.elapsedRealtime() - askedAt < PROMPT_TAKES
+            then(noPrompt || refusedBefore && !canExplainAlerts())
+        }
+        if (!asking) askForAlerts.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
+
+    private fun alertsAllowed() = NotificationManagerCompat.from(this).areNotificationsEnabled()
+
+    private fun alertsPermission() = if (alertsAllowed()) "granted" else "default"
+
+    private fun canExplainAlerts() =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)
 
     private fun showScreen(path: String, showTabs: Boolean, table: Boolean = false) {
         tabPaths.entries.find { it.value == path }?.let { tabs.menu.findItem(it.key).isChecked = true }
@@ -330,6 +389,7 @@ class MainActivity : AppCompatActivity() {
         tabNames.forEach { (tab, name) -> tabs.menu.findItem(tab).title = words.getString(name) }
         findViewById<TextView>(R.id.offline_words).text = words.getString(R.string.offline)
         findViewById<TextView>(R.id.retry).text = words.getString(R.string.retry)
+        Alerts.nameChannel(this, words.getString(R.string.alerts))
     }
 
     private fun showProblem() {
@@ -487,6 +547,7 @@ class MainActivity : AppCompatActivity() {
         private val HEX = Regex("#[0-9a-fA-F]{6}")
         private const val ADDRESS = "address"
         private const val CRASHED_SOON = 20_000L
+        private const val PROMPT_TAKES = 400L
         private const val TABS_MOVE = 220L
         private const val COVER_FADE = 180L
     }
