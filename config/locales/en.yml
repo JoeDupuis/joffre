@@ -533,6 +533,7 @@ en:
     expired: "That code was already used or has expired. Ask for a new email."
     human_check:
       waiting: "Checking that you're not a robot…"
+      confirm: "One more step: confirm that you're not a robot."
       failed: "The robot check didn't load. Check your connection or ad blocker, then try again."
     form:
       email: "Your email address"
