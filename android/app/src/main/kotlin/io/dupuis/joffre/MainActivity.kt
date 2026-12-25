@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.content.res.Configuration
@@ -110,6 +111,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge(SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT), SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT))
         super.onCreate(savedInstanceState)
+        keepPhonesUpright(resources.configuration)
         setContentView(R.layout.activity_main)
 
         pageHolder = findViewById(R.id.page_holder)
@@ -155,6 +157,19 @@ class MainActivity : AppCompatActivity() {
             ?: intent.data?.takeIf { !reopened }?.let(::pageFor)
             ?: address
         openPage()
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        keepPhonesUpright(newConfig)
+    }
+
+    private fun keepPhonesUpright(configuration: Configuration) {
+        requestedOrientation = if (configuration.smallestScreenWidthDp < 600) {
+            ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        } else {
+            ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
