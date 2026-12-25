@@ -10,7 +10,7 @@ class PasskeysControllerTest < ActionDispatch::IntegrationTest
     sign_out
 
     get new_passkey_path
-    assert_redirected_to new_session_path
+    assert_redirected_to new_session_path(back: new_passkey_path)
     [ options_passkeys_path, passkeys_path ].each do |path|
       post path, as: :json
       assert_response :unauthorized

@@ -51,7 +51,7 @@ class ErrorReportsControllerTest < ActionDispatch::IntegrationTest
 
     [ error_reports_url, settings_url, games_url ].each do |page|
       get page, headers: headers
-      assert_redirected_to new_session_path
+      assert_redirected_to new_session_path(back: URI(page).path)
     end
     delete error_report_url(@report, format: :json), headers: headers
     assert ErrorReport.exists?(@report.id)

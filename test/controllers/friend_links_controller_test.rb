@@ -79,7 +79,7 @@ class FriendLinksControllerTest < ActionDispatch::IntegrationTest
     [ @link, join_friend_path("nope") ].each do |link|
       reset!
       get link
-      assert_redirected_to new_session_path
+      assert_redirected_to new_session_path(back: link)
 
       sign_in_as(@visitor)
       assert_no_difference("Friendship.count") { get link }
