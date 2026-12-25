@@ -1,0 +1,32 @@
+.early-notice {
+  margin: 0 0 var(--space-lg);
+  padding: 14px var(--space-md);
+  border-radius: 14px;
+  box-shadow: 0 4px 0 rgba(4, 41, 44, 0.35);
+
+  & > .title {
+    margin: 0 0 4px;
+    font-size: 1.3125rem;
+    line-height: 1.2;
+  }
+
+  & > .text {
+    margin: 0;
+    color: var(--fg-dim);
+    font-size: 1.0625rem;
+    line-height: 1.4;
+  }
+
+  & > .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 18px;
+    margin-top: 12px;
+
+    & > .button_to,
+    & > .button_to > .button {
+      margin: 0;
+    }
+  }
+}

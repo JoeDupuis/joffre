@@ -99,6 +99,7 @@ fr:
       all_in_bot: "Fernande, qui mise tout"
       bot_banter: "Les bots jasent à la table"
       odd_bot: "Rosaire, le bot étrange"
+      early_notice: "Le message « Joffre est encore tout nouveau »"
     hints:
       glasses_cards: "Le zéro brun et le zéro rouge portent des lunettes. Sans cela, les joueurs voient les dessins d’origine."
       christmas_hats: "S’ajoute au zéro rouge que voit le joueur et change l’icône dans l’onglet du navigateur."
@@ -106,6 +107,7 @@ fr:
       all_in_bot: "Dans les parties privées que ce joueur crée, Fernande prend le premier siège de bot et mise sur presque n’importe quoi. Toute la table joue avec ce bot."
       bot_banter: "Dans les parties privées, à la fin d’une main, un bot taquine un adversaire qui a misé bas ou passé avec un gros jeu, au plus deux fois par partie. Aussi, Fernande presse les joueurs lents. Seuls ces joueurs le voient."
       odd_bot: "Dans les parties privées où tous les joueurs ont cet interrupteur, Rosaire prend un siège de bot, joue une carte étrange de temps en temps et écrit avec des fautes et des hoquets. Quand un joueur qui ne l’a pas arrive, un autre bot prend le siège."
+      early_notice: "Dit aux joueurs connectés, à l’accueil et dans Mes parties, que le jeu est en début de développement. Chaque joueur le voit jusqu’à ce qu’il le ferme."
     index:
       title: "Interrupteurs"
       intro: "Cliquez sur une case pour activer ou désactiver un interrupteur. Le changement paraît à la prochaine page ouverte. « Tout le monde » comprend aussi les visiteurs qui ne sont pas connectés."
@@ -554,6 +556,11 @@ fr:
       join_game: "Rejoindre une partie"
       public_game: "Partie publique"
       friends: "Amis"
+  early_notice:
+    title: "Joffre est encore tout nouveau"
+    text: "Le jeu est en début de développement. Nous corrigeons les bots et d’autres problèmes en ce moment. Vous avez vu quelque chose de bizarre? Dites-le-nous!"
+    close: "Compris"
+    feedback: "Un commentaire?"
   android_tests:
     change: "Changer l’adresse"
     get: "Obtenir l’application"

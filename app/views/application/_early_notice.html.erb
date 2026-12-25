@@ -1,0 +1,8 @@
+<section class="early-notice" aria-labelledby="early_notice_title">
+  <h2 class="title" id="early_notice_title"><%= t("early_notice.title") %></h2>
+  <p class="text"><%= t("early_notice.text") %></p>
+  <div class="actions">
+    <%= button_to t("early_notice.close"), early_notice_path, method: :delete, class: "button" %>
+    <%= link_to t("early_notice.feedback"), feedback_path_from_here, class: "text-button" %>
+  </div>
+</section>

@@ -128,6 +128,7 @@ en:
       all_in_bot: "Fernande, the all-in bot"
       bot_banter: "Bots talk in the table chat"
       odd_bot: "Rosaire, the odd bot"
+      early_notice: "“Joffre is still new” message"
     hints:
       glasses_cards: "The brown and red zeros wear glasses. Without this, players see the original drawings."
       christmas_hats: "Goes on whichever red zero the player sees, and changes the icon in the browser tab."
@@ -135,6 +136,7 @@ en:
       all_in_bot: "In private games this player creates, Fernande takes the first bot seat and bids on almost anything. Everyone at the table plays with that bot."
       bot_banter: "In private games, at the end of a hand, a bot teases an opponent who bid low or passed with a great hand, at most twice a game. Also, Fernande hurries slow players. Only these players see it."
       odd_bot: "In private games where every player has this switch, Rosaire takes a bot seat, now and then plays an odd card, and writes with typos and hiccups. When a player without it joins, another bot takes the seat."
+      early_notice: "Tells signed-in players, on the home page and My Games, that the game is in early development. Each player sees it until they close it."
     index:
       title: "Switches"
       intro: "Click a cell to turn a switch on or off. Changes show the next time a page opens. “Everyone” includes visitors who are signed out."
@@ -558,6 +560,11 @@ en:
       join_game: "Join Game"
       public_game: "Public Game"
       friends: "Friends"
+  early_notice:
+    title: "Joffre is still new"
+    text: "The game is in early development. We’re fixing the bots and other problems right now. Seen something odd? Tell us!"
+    close: "Got it"
+    feedback: "Feedback"
   android_tests:
     change: "Change the address"
     get: "Get the app"

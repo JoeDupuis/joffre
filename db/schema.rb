@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_210000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_220500) do
   create_table "android_testers", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "email_address", null: false
@@ -398,6 +398,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_210000) do
     t.boolean "hide_bad_words", default: true, null: false
     t.datetime "suspended_at"
     t.datetime "android_app_opened_at"
+    t.datetime "early_notice_closed_at"
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.index ["error_key_digest"], name: "index_users_on_error_key_digest", unique: true
     t.index ["passkey_handle"], name: "index_users_on_passkey_handle", unique: true

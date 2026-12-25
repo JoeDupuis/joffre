@@ -4,6 +4,8 @@
 
   <%= render "games/invitations/list", invitations: @invitations %>
 
+  <%= render "application/early_notice" if early_notice? %>
+
   <% if @games.any? %>
     <div class="games-list">
       <% @games.each do |game| %>
