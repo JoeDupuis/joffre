@@ -57,7 +57,10 @@ final class MainViewController: UIViewController {
         })
 
         NotificationCenter.default.addObserver(self, selector: #selector(cameBack), name: UIApplication.didBecomeActiveNotification, object: nil)
+        Alerts.shared.trusts = { [weak self] in self?.ours($0) ?? false }
         load(address)
+        Alerts.shared.moved = { [weak self] in self?.page.evaluateJavaScript("window.dispatchEvent(new Event('joffre:alerts'))") }
+        Alerts.shared.open = { [weak self] in self?.visit($0) }
     }
 
     private func makePage() -> WKWebView {
@@ -69,6 +72,7 @@ final class MainViewController: UIViewController {
         let script = try! String(contentsOf: Bundle.main.url(forResource: "page", withExtension: "js")!, encoding: .utf8)
         settings.userContentController.addUserScript(WKUserScript(source: script, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         settings.userContentController.add(self, name: "joffreApp")
+        settings.userContentController.addScriptMessageHandler(Alerts.shared, contentWorld: .page, name: "joffreAlerts")
 
         let page = WKWebView(frame: .zero, configuration: settings)
         page.navigationDelegate = self

@@ -37,6 +37,7 @@ jobs:
         run: |
           xcodebuild archive -project ios/Joffre.xcodeproj -scheme Joffre -destination generic/platform=iOS \
             -archivePath tmp/Joffre.xcarchive -quiet CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$BUILD"
+          codesign --force --sign - --entitlements ios/Joffre.entitlements tmp/Joffre.xcarchive/Products/Applications/Joffre.app
           tar -czf tmp/archive.tgz -C tmp Joffre.xcarchive
 
       - name: Hand the app to the signing job

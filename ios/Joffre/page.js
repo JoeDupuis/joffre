@@ -11,6 +11,18 @@
 
   delete window.PublicKeyCredential
 
+  const waiting = new Map()
+  window.joffreAlerts = {
+    ask: (action) => {
+      if (!waiting.has(action)) {
+        const answer = window.webkit.messageHandlers.joffreAlerts.postMessage({ action })
+        waiting.set(action, answer.finally(() => waiting.delete(action)))
+      }
+      return waiting.get(action)
+    },
+    seen: (tag) => window.webkit.messageHandlers.joffreAlerts.postMessage({ action: "seen", tag })
+  }
+
   document.addEventListener("turbo:before-render", ({ detail }) => show(detail.newBody))
   document.addEventListener("turbo:load", () => show(document.body))
   document.addEventListener("DOMContentLoaded", () => {
