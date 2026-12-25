@@ -2,6 +2,7 @@ const KEY = "joffre-turn-alerts"
 
 let turningOn = null
 let saved = null
+let saving = null
 let gaveUp = false
 
 export function change() {
@@ -33,14 +34,14 @@ export function turnOn() {
 
 export async function turnOff() {
   remember("off")
-  if (inApp()) return turnOffInApp()
-
-  const subscription = await currentSubscription()
-  if (subscription) {
-    await forget(subscription)
-    await subscription.unsubscribe()
+  try {
+    await saving?.done.catch(() => false)
+    if (await (inApp() ? turnOffInApp() : turnOffInBrowser())) return "off"
+  } catch (error) {
+    console.error(error)
   }
-  return "off"
+  remember("on")
+  return "on"
 }
 
 export async function startOn() {
@@ -50,7 +51,8 @@ export async function startOn() {
   if (turningOn || remembered() === "off") return
   if (permission === "granted" && subscription) return saveOnce(subscription)
 
-  const wanted = permission === "granted" ? remembered() !== "failed" : inApp() && permission === "default" && !remembered()
+  const choice = remembered()
+  const wanted = choice === "on" ? permission === "granted" : inApp() && !choice && permission !== "denied"
   if (!wanted || gaveUp) return
 
   gaveUp = await turnOn() === "failed"
@@ -87,8 +89,8 @@ async function browserState() {
 }
 
 function settings() {
-  const { turnAlertsPublicKeyValue, turnAlertsUrlValue } = document.querySelector("[data-controller='turn-alerts']").dataset
-  return { publicKey: turnAlertsPublicKeyValue, url: turnAlertsUrlValue, player: document.body.dataset.player }
+  const { turnAlertsPublicKeyValue, turnAlertsUrlValue, turnAlertsSessionValue } = document.querySelector("[data-controller='turn-alerts']").dataset
+  return { publicKey: turnAlertsPublicKeyValue, url: turnAlertsUrlValue, session: turnAlertsSessionValue }
 }
 
 function askApp(action) {
@@ -130,17 +132,19 @@ async function turnOnInBrowser() {
 }
 
 async function turnOffInApp() {
-  try {
-    const { subscription } = await askApp("state")
-    const response = subscription && await forget(subscription)
-    if (response && !response.ok) return "on"
+  const { subscription } = await askApp("state")
+  if (subscription && !(await forget(subscription)).ok) return false
 
-    await askApp("disable")
-    return "off"
-  } catch (error) {
-    console.error(error)
-    return "on"
-  }
+  await askApp("disable")
+  return true
+}
+
+async function turnOffInBrowser() {
+  const subscription = await currentSubscription()
+  if (subscription && !(await forget(subscription)).ok) return false
+
+  await subscription?.unsubscribe()
+  return true
 }
 
 function blocked(permission) {
@@ -166,18 +170,27 @@ async function saveOnce(subscription) {
   if (saved !== stamp(subscription)) await save(subscription)
 }
 
-async function save(subscription) {
+function save(subscription) {
   const mine = stamp(subscription)
+  if (saving?.mine !== mine) {
+    const current = { mine }
+    current.done = send(subscription, mine).finally(() => { if (saving === current) saving = null })
+    saving = current
+  }
+  return saving.done
+}
+
+async function send(subscription, mine) {
   const response = await request("POST", subscription)
   if (response.ok) {
     saved = mine
-    remember("on")
+    if (remembered() !== "off") remember("on")
   }
   return response.ok
 }
 
 function stamp(subscription) {
-  return `${settings().player} ${subscription.endpoint}`
+  return `${settings().session} ${subscription.endpoint}`
 }
 
 function forget(subscription) {

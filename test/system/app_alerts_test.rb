@@ -106,6 +106,39 @@ class AppAlertsTest < ApplicationSystemTestCase
     end
   end
 
+  test "turning off with no connection leaves alerts on" do
+    with_vapid_keys do
+      open_settings_in_app(permission: "granted", subscription: SUBSCRIPTION)
+      assert_text "On for this device"
+
+      execute_script "window.fetch = async () => ({ ok: false }); window.answers.disable = null"
+      click_on "Turn off"
+      assert_text "On for this device"
+      assert_equal "on", evaluate_script("localStorage.getItem('joffre-turn-alerts')")
+      assert_equal 1, @user.push_subscriptions.reload.size
+    end
+  end
+
+  test "signing out and back in keeps alerts on" do
+    with_vapid_keys do
+      open_settings_in_app(permission: "granted", subscription: SUBSCRIPTION)
+      assert_text "On for this device"
+      execute_script "sessionStorage.setItem('state', JSON.stringify(window.answers.state))"
+      click_on "Sign out"
+      assert_no_text "Sign out"
+      assert_empty @user.push_subscriptions.reload
+
+      execute_script "Turbo.visit('#{password_session_path}')"
+      fill_in "email_address", with: @user.email_address
+      fill_in "password", with: "password"
+      click_on "Sign in"
+      assert_text "Welcome to Joffre"
+      deadline = Time.current + 5
+      sleep 0.05 until @user.push_subscriptions.exists? || Time.current > deadline
+      assert_equal 1, @user.push_subscriptions.reload.size
+    end
+  end
+
   test "a new address from the push service reaches the server" do
     with_vapid_keys do
       open_settings_in_app(permission: "granted", subscription: SUBSCRIPTION)

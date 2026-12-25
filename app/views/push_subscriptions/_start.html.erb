@@ -1,4 +1,5 @@
 <div hidden data-controller="turn-alerts"
      data-turn-alerts-public-key-value="<%= PushSubscription.vapid.public_key %>"
+     data-turn-alerts-session-value="<%= Current.session.id %>"
      data-turn-alerts-url-value="<%= push_subscription_path %>"
      data-action="visibilitychange@document->turn-alerts#cameBack submit@document->turn-alerts#playing:capture"></div>
