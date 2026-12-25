@@ -127,6 +127,18 @@ fr:
         failure: "Aucun joueur trouvé pour : %{missing}"
       destroy:
         success: "Joueur retiré."
+  players:
+    index:
+      title: "Joueurs"
+      intro:
+        one: "Un joueur. Les robots ne sont pas dans la liste."
+        other: "%{count} joueurs. Les robots ne sont pas dans la liste."
+      number: "Numéro"
+      email: "Courriel"
+      code: "Code d’ami"
+      on_for_everyone: "Activé pour tout le monde en ce moment"
+      add_to: "Ajouter à : %{feature}"
+      remove_from: "Retirer de : %{feature}"
   word_filters:
     label: "Cacher les gros mots"
     hint: "Les remplace par des étoiles dans les messages, pour vous seulement."

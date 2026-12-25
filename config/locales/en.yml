@@ -156,6 +156,18 @@ en:
         failure: "No player found for: %{missing}"
       destroy:
         success: "Player removed."
+  players:
+    index:
+      title: "Players"
+      intro:
+        one: "One player. Bots are not listed."
+        other: "%{count} players. Bots are not listed."
+      number: "Number"
+      email: "Email"
+      code: "Friend code"
+      on_for_everyone: "On for everyone right now"
+      add_to: "Add to: %{feature}"
+      remove_from: "Remove from: %{feature}"
   word_filters:
     label: "Hide bad words"
     hint: "Puts stars over them in messages, for you only."

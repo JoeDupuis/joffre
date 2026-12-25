@@ -1,0 +1,52 @@
+<% content_for :level, "2" %>
+<% content_for :title, t(".title") %>
+<% content_for :head do %><meta name="turbo-cache-control" content="no-cache"><% end %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
+<div class="container -narrow">
+  <h1><%= t(".title") %></h1>
+  <p><%= t(".intro", count: @players.size) %></p>
+
+  <ul class="player-list">
+    <% @players.each do |player| %>
+      <li class="player" id="<%= dom_id(player) %>">
+        <h2 class="name" dir="auto"><%= player.name %></h2>
+        <dl class="facts">
+          <dt><%= t(".number") %></dt>
+          <dd><%= player.id %></dd>
+          <dt><%= t(".email") %></dt>
+          <dd><%= player.email_address %></dd>
+          <dt><%= t(".code") %></dt>
+          <dd><%= player.user_code %></dd>
+        </dl>
+        <% if player.suspended? %>
+          <span class="status-badge"><%= t("player_reports.index.suspended") %></span>
+        <% end %>
+        <details class="switches" <%= "open" if @features.any? { |feature| @chosen.include?([ feature.id, player.id ]) } %>>
+          <summary class="text-button"><%= t("features.index.title") %></summary>
+          <% @features.each do |feature| %>
+            <% chosen = @chosen.include?([ feature.id, player.id ]) %>
+            <% feature_name = t("features.names.#{feature.name}") %>
+            <div class="switch">
+              <span class="label">
+                <%= feature_name %>
+                <% if feature.over? %>
+                  <small class="note"><%= t("features.index.over", date: l(feature.ends_on, format: :long)) %></small>
+                <% elsif feature.everyone? %>
+                  <small class="note"><%= t(".on_for_everyone") %></small>
+                <% end %>
+              </span>
+              <% if chosen %>
+                <%= button_to t("features.index.remove"), feature_member_path(feature.name, player), method: :delete, class: "link-button -small", aria: { label: t(".remove_from", feature: feature_name) } %>
+              <% elsif !feature.over? %>
+                <%= button_to t("features.index.add_submit"), feature_members_path(feature.name), params: { people: player.id }, class: "link-button -small", aria: { label: t(".add_to", feature: feature_name) } %>
+              <% end %>
+            </div>
+          <% end %>
+        </details>
+      </li>
+    <% end %>
+  </ul>
+
+  <%= link_to t("features.index.title"), features_path, class: "button -secondary" %>
+  <%= link_to t("settings.show.back_here"), settings_path, class: "button -secondary" %>
+</div>
