@@ -35,6 +35,11 @@ class Card < ApplicationRecord
     brown? && rank.zero?
   end
 
+  def self.name_of(code)
+    suite, rank = code.divmod(8)
+    "#{suites.key(suite)}-#{rank}"
+  end
+
   def code
     (self.class.suites[suite] * 8) + rank
   end

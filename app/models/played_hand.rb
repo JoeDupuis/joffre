@@ -2,7 +2,17 @@ class PlayedHand < ApplicationRecord
   belongs_to :game, optional: true
   has_many :moves, -> { order(:number) }, class_name: "PlayedMove", dependent: :delete_all
 
+  COPIED_AT_ONCE = 500
+
   enum :status, { unfinished: 0, played: 1, passed: 2 }
+
+  scope :over, -> { left_joins(:game).where.not(status: :unfinished).or(left_joins(:game).where(games: { status: [ nil, :ended ] })) }
+
+  def self.copy_finished
+    over.where(copied_at: nil).order(:id).limit(COPIED_AT_ONCE).includes(:moves).each do |hand|
+      hand.update_columns(copied_at: Time.current) if Tracing.keep("hands") { hand.record }
+    end
+  end
 
   def self.start!(game)
     seats = game.ordered_players
@@ -38,6 +48,18 @@ class PlayedHand < ApplicationRecord
     bid = game.highest_bid
     points = game.ordered_players.first(2).map { |seat| game.team_round_points(seat.team) }
     update!(status: :played, declarer: seat_of(bid.player), contract: bid.amount, points:)
+  end
+
+  def record
+    {
+      time: created_at.utc.iso8601(3),
+      table: ("#{game_id}-#{number}" if game_id),
+      hand: id,
+      game: game_id,
+      number:, status:, dealer:, scores:, declarer:, contract:, points:, rules:,
+      deal: deal.map { |codes| codes.map { |code| Card.name_of(code) } },
+      moves: moves.map(&:record)
+    }.compact
   end
 
   private
