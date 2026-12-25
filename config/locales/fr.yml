@@ -801,6 +801,7 @@ fr:
       title: "Rejoignez la partie %{name} au Joffre"
       description: "Touchez pour prendre place à la table."
   friendships:
+    online: "En ligne"
     played_with:
       title: "Récemment à votre table"
       add: "Ajouter"

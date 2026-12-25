@@ -29,7 +29,10 @@
         <% @friends.each do |friend| %>
           <li class="person">
             <%= avatar(friend) %>
-            <%= link_to friend.name, person_path(friend), class: "name", dir: "auto" %>
+            <div class="about">
+              <%= link_to friend.name, person_path(friend), class: "name", dir: "auto" %>
+              <%= render "friendships/online", friend: %>
+            </div>
             <%= link_to t(".play"), new_game_path(friend: friend.id), class: "link-button", aria: { label: t(".play_with", name: friend.name) } %>
           </li>
         <% end %>

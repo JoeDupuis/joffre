@@ -31,6 +31,21 @@ class FriendsPageTest < ApplicationSystemTestCase
     assert_selector "#sent-requests .name", text: users(:stranger_two).name
   end
 
+  test "a friend shows as online while they have Joffre open" do
+    visit friendships_path
+    assert_selector "#friends .name", text: users(:two).name
+    assert_no_selector ".online-label"
+
+    users(:two).here!
+    execute_script "document.dispatchEvent(new Event('visibilitychange'))"
+    assert_selector ".online-label", text: "Online"
+    assert_predicate @user.reload, :online?
+
+    users(:two).update_columns(last_here_at: 2.minutes.ago)
+    execute_script "document.dispatchEvent(new Event('visibilitychange'))"
+    assert_no_selector ".online-label"
+  end
+
   test "playing with a friend creates a game with their invitation" do
     visit friendships_path
     find("a[aria-label='Play with #{users(:two).name}']").click

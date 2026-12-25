@@ -19,7 +19,11 @@
       border-radius: 50%;
     }
 
-    & > .name {
+    & > .about {
+      min-width: 0;
+    }
+
+    & > .about > .name {
       min-width: 0;
       margin: 0;
       overflow-wrap: anywhere;

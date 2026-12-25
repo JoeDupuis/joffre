@@ -1,6 +1,7 @@
 class User < ApplicationRecord
   PASSWORD_MINIMUM = 8
   GONE_AFTER = 7.days
+  ONLINE_WINDOW = 70.seconds
   has_secure_password validations: false
   has_many :sessions, dependent: :destroy
   has_many :passkeys, dependent: :destroy
@@ -57,6 +58,25 @@ class User < ApplicationRecord
 
   def active!
     update_columns(last_active_at: Time.current) if last_active_at.nil? || last_active_at < 1.hour.ago
+  end
+
+  def here!
+    update_columns(last_here_at: Time.current)
+  end
+
+  def online?
+    last_here_at.present? && last_here_at > ONLINE_WINDOW.ago
+  end
+
+  def online_friend_ids
+    accepted = Friendship.accepted
+    User.welcome.where(last_here_at: ONLINE_WINDOW.ago..)
+      .and(User.where(id: accepted.where(user: self).select(:friend_id)).or(User.where(id: accepted.where(friend: self).select(:user_id))))
+      .ids
+  end
+
+  def friends_online_first
+    all_friends.sort_by { |friend| [ friend.online? ? 0 : 1, friend.name.downcase ] }
   end
 
   def forget_android!

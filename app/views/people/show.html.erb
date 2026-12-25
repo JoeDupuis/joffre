@@ -3,7 +3,10 @@
 <div class="container -narrow person-page">
   <header class="who">
     <%= avatar(@person) %>
-    <h1 class="name" dir="auto"><%= @person.name %></h1>
+    <div class="about">
+      <h1 class="name" dir="auto"><%= @person.name %></h1>
+      <%= render "friendships/online", friend: @person if @friendship %>
+    </div>
   </header>
 
   <% if @silence %>

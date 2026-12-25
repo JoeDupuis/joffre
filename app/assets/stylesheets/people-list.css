@@ -33,8 +33,19 @@
       border-radius: 50%;
     }
 
-    & > .name {
+    & > .name,
+    & > .about {
       flex: 1 1 6rem;
+      min-width: 0;
+    }
+
+    & > .about {
+      display: grid;
+      justify-items: start;
+    }
+
+    & > .name,
+    & > .about > .name {
       min-width: 0;
       font-size: 1.25rem;
       font-weight: 700;
