@@ -54,6 +54,31 @@ class PublicGamesTest < ApplicationSystemTestCase
     as(@ana) { assert_selector ".seat .name", text: "Bot", count: 2 }
   end
 
+  test "the chat works after coming back to a waiting table" do
+    as(@ana) do
+      within("#way-in-quick") { click_on "Open a table" }
+      assert_text "You're the first one here"
+    end
+    as(@bo) { within("#way-in-quick") { click_on "Sit down" } }
+
+    as(@ana) do
+      assert_selector ".seat-row .name", text: "Bo"
+      assert_no_difference "ErrorReport.count" do
+        game = @ana.games.last
+        click_on "My Games"
+        assert_current_path games_path
+        game.messages.create!(user: @bo, phrase: "hello")
+        find("a[href='#{game_path(game)}']").click
+        assert_selector ".seat-row .name", text: "Bo"
+        assert_selector ".chat-opener .count-badge", text: "1"
+        find(".chat-opener").click
+        assert_selector ".message.-them, .message.-us", count: 1
+        find(".chat .close").click
+        assert_no_selector ".chat"
+      end
+    end
+  end
+
   test "someone who would rather wait ends up at their own table" do
     as(@ana) { within("#way-in-slow") { click_on "Open a table" } }
     as(@bo) do

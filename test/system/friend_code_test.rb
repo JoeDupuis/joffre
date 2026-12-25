@@ -40,6 +40,21 @@ class FriendCodeTest < ApplicationSystemTestCase
     assert_selector ".friend-code .status", text: /\ACopy\z/
   end
 
+  test "the home page updating around the friend code is not a problem" do
+    seat = games(:playing_game).active_player
+    seat.update_columns(user_id: User.create!(name: "Ana", email_address: "ana@joffre.test", password: "password").id)
+    sign_in
+
+    assert_no_difference "ErrorReport.count" do
+      seat.update_columns(user_id: @user.id)
+      execute_script "Turbo.session.refresh(location.href)"
+      assert_selector ".up-next .up-next-game", text: games(:playing_game).name
+      find(".friend-code .copy")
+      visit games_path
+      assert_selector "h1"
+    end
+  end
+
   private
 
   def sign_in
