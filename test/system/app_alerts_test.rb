@@ -127,10 +127,10 @@ class AppAlertsTest < ApplicationSystemTestCase
       assert_text "On for this device"
       execute_script "sessionStorage.setItem('state', JSON.stringify(window.answers.state))"
       click_on "Sign out"
-      assert_no_text "Sign out"
+      assert_current_path new_session_path
       assert_empty @user.push_subscriptions.reload
 
-      execute_script "Turbo.visit('#{password_session_path}')"
+      execute_script "Turbo.cache.clear(); Turbo.visit('#{password_session_path}')"
       fill_in "email_address", with: @user.email_address
       fill_in "password", with: "password"
       click_on "Sign in"
