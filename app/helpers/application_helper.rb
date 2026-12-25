@@ -13,6 +13,7 @@ module ApplicationHelper
       role: "alert",
       data: {
         controller: "alert",
+        alert_brief_value: message_type == "success",
         close_btn_class: "close"
       }
     )

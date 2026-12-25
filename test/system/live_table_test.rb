@@ -52,6 +52,21 @@ class LiveTableTest < ApplicationSystemTestCase
     assert_no_selector "#table-menu"
   end
 
+  test "a message that something went wrong stays on the table, one that all is well leaves" do
+    open_table_on_your_turn
+    show_messages
+    assert_no_selector ".flash-alert.-success", wait: 8
+    assert_selector ".flash-alert.-danger"
+  end
+
+  test "messages stay on the pages that are not a table" do
+    sign_in(@viewer.user)
+    show_messages
+    sleep 5
+    assert_selector ".flash-alert.-success"
+    assert_selector ".flash-alert.-danger"
+  end
+
   test "one tap plays a card" do
     player = open_table_on_your_turn
 
@@ -165,6 +180,13 @@ class LiveTableTest < ApplicationSystemTestCase
     assert_text "Your turn — play a card"
     assert_selector "#game-stream[connected]", visible: :all
     player
+  end
+
+  def show_messages
+    messages = ApplicationController.helpers.then { |helpers| helpers.flash_message("notice", "Done.") + helpers.flash_message("alert", "Failed.") }
+    execute_script("document.getElementById('flash-messages').innerHTML = arguments[0]", messages)
+    assert_selector ".flash-alert.-success"
+    assert_selector ".flash-alert.-danger"
   end
 
   def touch(*heights, pause: 100, hold: false)
