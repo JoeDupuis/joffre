@@ -9,6 +9,7 @@ module ApplicationCable
     def connect
       set_current_user || reject_unauthorized_connection
       @connected_at = Time.current
+      @leaving = Concurrent::Set.new
       trace("connect")
     end
 
@@ -17,12 +18,20 @@ module ApplicationCable
     end
 
     def handle_channel_command(payload)
-      super unless already_unsubscribed?(payload)
+      return super unless payload["command"] == "unsubscribe"
+
+      unsubscribe_once(payload["identifier"]) { super }
     end
 
     private
-      def already_unsubscribed?(payload)
-        payload["command"] == "unsubscribe" && subscriptions.identifiers.exclude?(payload["identifier"])
+      def unsubscribe_once(identifier)
+        return unless @leaving.add?(identifier)
+
+        begin
+          yield if subscriptions.identifiers.include?(identifier)
+        ensure
+          @leaving.delete(identifier)
+        end
       end
 
       def trace(name, **fields)

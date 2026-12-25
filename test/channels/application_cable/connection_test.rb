@@ -2,14 +2,17 @@ require "test_helper"
 
 class ApplicationCable::ConnectionTest < ActionCable::Connection::TestCase
   class OpenStream
-    attr_reader :identifier, :left
+    attr_reader :identifier, :times_left
 
-    def initialize(identifier)
+    def initialize(identifier, &while_leaving)
       @identifier = identifier
+      @while_leaving = while_leaving
+      @times_left = 0
     end
 
     def unsubscribe_from_channel
-      @left = true
+      @times_left += 1
+      @while_leaving&.call if @times_left == 1
     end
   end
 
@@ -36,8 +39,25 @@ class ApplicationCable::ConnectionTest < ActionCable::Connection::TestCase
     stream = @streams["table"] = OpenStream.new("table")
     command("unsubscribe")
 
-    assert stream.left
+    assert_equal 1, stream.times_left
     assert_empty @streams
+  end
+
+  test "leaving a stream twice at the same time closes it once" do
+    stream = @streams["table"] = OpenStream.new("table") { Thread.new { command("unsubscribe") }.join }
+
+    assert_no_error_reported { command("unsubscribe") }
+    assert_equal 1, stream.times_left
+    assert_empty @streams
+  end
+
+  test "a stream opened again can be left again" do
+    2.times do
+      stream = @streams["table"] = OpenStream.new("table")
+      command("unsubscribe")
+
+      assert_equal 1, stream.times_left
+    end
   end
 
   test "a message to a missing stream is still reported" do
