@@ -3,6 +3,8 @@ class Bot::Brain
   Instinct = Bot::Instinct
   THRIFT = 0.5
   TRUMP_PRICE = 3
+  PICTURES = 100
+  LIKELY = 0.5
 
   attr_reader :level
 
@@ -14,12 +16,15 @@ class Bot::Brain
   end
 
   def card
-    return @level.imagines.choose(@view.deal(@view.guess(@random))) if @level.simple?
+    choice = first_choice
+    return choice if (table(@view.hand).legal & ~Bot::View::ZEROS).zero?
 
-    values = card_values
-    return second_best(values) if slips? && values.many?
-
-    values.max_by { |card, value| value - cost(card) }.first
+    refused = []
+    while special?(choice) && !well_placed?(choice)
+      refused << choice
+      choice = next_choice(refused)
+    end
+    choice
   end
 
   def card_values
@@ -49,6 +54,59 @@ class Bot::Brain
   end
 
   private
+
+  def first_choice
+    return @level.imagines.choose(table(@view.hand)) if @level.simple?
+
+    slips? && values.many? ? second_best(values) : favourite(values)
+  end
+
+  def next_choice(refused)
+    return @level.imagines.choose(table(@view.hand), except: refused.sum { |card| 1 << card }) if @level.simple?
+
+    favourite(values.except(*refused))
+  end
+
+  def values
+    @values ||= card_values
+  end
+
+  def favourite(values)
+    values.max_by { |card, value| value - cost(card) }.first
+  end
+
+  def table(hand)
+    hands = [ 0 ] * 4
+    hands[@view.seat] = hand
+    @view.deal(hands)
+  end
+
+  def well_placed?(zero)
+    return takes_back_the_joffre?(zero) || chance_to_take(zero) <= 1 - LIKELY if zero == Deal::KAISER
+    return unbeatable?(zero) if @view.trick.empty?
+
+    chance_to_take(zero) >= LIKELY
+  end
+
+  def takes_back_the_joffre?(card)
+    deal = table(@view.hand)
+    @view.trick.include?(Deal::JOFFRE) && deal.beats?(card) && (deal.best_seat ^ @view.seat).odd?
+  end
+
+  def unbeatable?(card)
+    return false if @view.trump.nil?
+
+    (@view.unseen & (Deal::SUIT_MASKS[card >> 3] | Deal::SUIT_MASKS[@view.trump])).zero?
+  end
+
+  def chance_to_take(card)
+    taken = worlds(PICTURES).count do |hands|
+      deal = @view.deal(hands.dup).play(card)
+      (3 - @view.trick.size).times { deal.play(@level.imagines.choose(deal)) }
+      (deal.leader ^ @view.seat).even?
+    end
+    taken.fdiv(PICTURES)
+  end
 
   def slips?
     @style.slips.positive? && @random.rand < @style.slips

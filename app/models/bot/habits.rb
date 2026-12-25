@@ -20,8 +20,8 @@ module Bot::Habits
     deal
   end
 
-  def choose(deal, weights = LEARNED)
-    legal = deal.legal
+  def choose(deal, weights = LEARNED, except: 0)
+    legal = deal.legal & ~except
     return Instinct.top(legal) if (legal & (legal - 1)).zero?
     return Instinct.opening(legal) if deal.trump.nil?
 

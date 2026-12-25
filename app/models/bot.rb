@@ -1,5 +1,5 @@
 module Bot
-  VERSION = 3
+  VERSION = 4
   STYLES = { "Gérard Bot" => :gambler, "Thérèse Bot" => :sitter, "Réjean Bot" => :doubter, "Lucette Bot" => :steady, "Fernande Bot" => :all_in, "Rosaire Bot" => :odd }.freeze
   NAMES = STYLES.keys.freeze
   ALL_IN = STYLES.key(:all_in)
@@ -68,7 +68,8 @@ module Bot
     player = game.turn_player
 
     turn = game.turn_key
-    brain = Brain.new(View.of(game, player), level: level_of(player), style: Style[style_of(player)])
+    style = Style[style_of(player)]
+    brain = Brain.new(View.of(game, player, memory: style.memory), level: level_of(player), style:)
     choice = game.bidding? ? brain.bid : brain.card
 
     game = Game.find(game.id)

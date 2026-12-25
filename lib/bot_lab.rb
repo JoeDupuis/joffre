@@ -7,7 +7,7 @@ module BotLab
     end
 
     def brain(random, **view)
-      Bot::Brain.new(Bot::View.new(**view), level:, style:, random:)
+      Bot::Brain.new(Bot::View.new(**view, memory: style.memory), level:, style:, random:)
     end
   end
 

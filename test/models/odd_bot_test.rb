@@ -92,13 +92,8 @@ class OddBotTest < ActiveSupport::TestCase
   end
 
   test "a slip is the second-best card, about one time in twenty" do
-    @game.seat_bots!(3)
-    start
-    @game.bids.create!(player: @game.current_bidder, amount: 6)
-    @game = Game.find(@game.id)
-    3.times { @game.bids.create!(player: @game.current_bidder, amount: nil) }
-    @game.update_columns(status: Game.statuses[:playing])
-    view = Bot::View.of(Game.find(@game.id), @game.highest_bid.player)
+    hand = [ 1, 5, 9, 14, 18, 21, 27, 31 ].sum { |card| 1 << card }
+    view = Bot::View.new(seat: 0, hand:, bid: 6, declarer: 0, dealer: 3, bids: [ 6, nil, nil, nil ], leader: 0)
     brain = ->(slips, seed = 1) { Bot::Brain.new(view, level: Bot::Level[:veteran], style: Bot::Style[:odd].with(slips:), random: Random.new(seed)) }
     ranked = brain.(0).card_values.sort_by { |_, value| -value }.map(&:first)
 
