@@ -17,9 +17,14 @@ class Bot::Brain
 
   def card
     choice = first_choice
-    return choice if !special?(choice) || (table(@view.hand).legal & ~Bot::View::ZEROS).zero? || well_placed?(choice)
+    return choice if (table(@view.hand).legal & ~Bot::View::ZEROS).zero?
 
-    @level.simple? ? @level.imagines.choose(table(@view.hand), except: Bot::View::ZEROS) : favourite(values.reject { |card, _| special?(card) })
+    refused = []
+    while special?(choice) && !well_placed?(choice)
+      refused << choice
+      choice = next_choice(refused)
+    end
+    choice
   end
 
   def card_values
@@ -54,6 +59,12 @@ class Bot::Brain
     return @level.imagines.choose(table(@view.hand)) if @level.simple?
 
     slips? && values.many? ? second_best(values) : favourite(values)
+  end
+
+  def next_choice(refused)
+    return @level.imagines.choose(table(@view.hand), except: refused.sum { |card| 1 << card }) if @level.simple?
+
+    favourite(values.except(*refused))
   end
 
   def values

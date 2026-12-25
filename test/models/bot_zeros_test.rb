@@ -22,6 +22,14 @@ class BotZerosTest < ActiveSupport::TestCase
     assert brain(lonely).send(:unbeatable?, JOFFRE)
   end
 
+  test "refusing one zero leaves the other one in the running" do
+    brain = brain(view(hand: [ JOFFRE, KAISER, BLUE + 2 ], tricks: five_tricks, leader: 0))
+    brain.define_singleton_method(:card_values) { { JOFFRE => 6.0, KAISER => 5.0, BLUE + 2 => 1.0 } }
+    brain.define_singleton_method(:well_placed?) { |zero| zero == KAISER }
+
+    assert_equal KAISER, brain.card
+  end
+
   test "a trick the other team has won never gets the red zero" do
     view = view(hand: [ JOFFRE, BLUE + 2, BLUE + 3 ], tricks: five_tricks, leader: 1, trick: [ GREEN + 7, GREEN + 4, GREEN + 5 ])
 
