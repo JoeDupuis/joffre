@@ -142,6 +142,7 @@ fr:
       sent_along: "Nous recevrons aussi la page où vous étiez, votre appareil et vos derniers gestes."
       submit: "Envoyer"
       back_to_game: "Retour à la partie"
+      back: "Retour"
     create:
       success: "Merci! C’est bien reçu."
   error_mailer:
