@@ -315,7 +315,7 @@ fr:
       title: "Conditions d’utilisation"
     changelog:
       title: "Quoi de neuf"
-      intro: "Joffre avance vite. Voici ce qui a changé, jour après jour."
+      intro: "Joffre avance vite. Voici ce qui a changé, jour par jour."
       changes:
         one: "1 changement"
         many: "%{count} de changements"
