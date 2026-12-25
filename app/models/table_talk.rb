@@ -7,11 +7,11 @@ class TableTalk
   end
 
   def open?
-    game.users.humans.where.not(id: you.user_id).exists? || game.messages.exists?
+    game.users.humans.where.not(id: you.user_id).exists? || messages.exists?
   end
 
   def messages_after(id)
-    game.messages.where("messages.id > ?", id).where.not(user_id: silenced_ids).includes(:user).order(id: :desc).limit(Message::SHOWN).reverse
+    messages.where("messages.id > ?", id).where.not(user_id: silenced_ids).includes(:user).order(id: :desc).limit(Message::SHOWN).reverse
   end
 
   def silenced_ids
@@ -37,6 +37,10 @@ class TableTalk
   end
 
   private
+
+  def messages
+    Feature.on?(Bot::Banter::SWITCH, you.user) ? game.messages : game.messages.from_people
+  end
 
   def players
     @players ||= game.players.includes(:user).index_by(&:user_id)

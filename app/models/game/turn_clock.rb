@@ -39,6 +39,7 @@ module Game::TurnClock
     elsif player && !player.away?
       TurnNotificationJob.perform_later(player) unless player == except
       set_alarms(player) if timed
+      Bot::Banter.wait_for(self)
     end
   end
 

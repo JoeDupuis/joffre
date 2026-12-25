@@ -325,7 +325,7 @@ export default class extends Controller {
   showCount() {
     if (!this.hasListTarget) return
 
-    const count = this.messages.filter((message) => !this.isYours(message) && this.idOf(message) > this.read).length
+    const count = this.messages.filter((message) => !this.isYours(message) && message.dataset.bot !== "true" && this.idOf(message) > this.read).length
     this.countTargets.forEach((badge) => {
       badge.hidden = count === 0
       badge.textContent = count
