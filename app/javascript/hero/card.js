@@ -9,7 +9,9 @@ const TOP_SPEED = 2600
 const FLIGHT = 0.95
 const PULLED_FOR = 900
 const COAST_STEP = 1 / 60
-const COAST_KEEPS = 3
+const SETTLES_FOR = 1
+const KEPT_SETTLING = 3
+const KEPT_SWAYING = 9
 const COASTING = ["x", "y", "r", "vx", "vy", "vr", "tiltX", "tiltY", "scale"]
 const LAYERS = ["hair", "body", "lids", "hat"]
 
@@ -24,6 +26,7 @@ export default class HeroCard {
     this.portrait = PORTRAITS[slot.dataset.portrait]
     this.angle = Number(slot.dataset.angle)
     this.phase = index * 1.7
+    this.coastsUntil = 0
     this.rest()
   }
 
@@ -349,22 +352,29 @@ export default class HeroCard {
         this.step(COAST_STEP / 2, now + i * COAST_STEP * 1000)
         this.step(COAST_STEP / 2, now + i * COAST_STEP * 1000)
       }
-      if (i % COAST_KEEPS) continue
+      if (i < steps && i % (i * COAST_STEP < SETTLES_FOR ? KEPT_SETTLING : KEPT_SWAYING)) continue
 
-      this.course.push(this.snapshot())
-      poses.push(this.pose(this.tiltY))
+      this.course.push({ at: i * COAST_STEP * 1000, ...this.snapshot() })
+      poses.push({ offset: i / steps, ...this.pose(this.tiltY) })
     }
     Object.assign(this, before)
     this.coasts = ["mover", "lean", "glare", "sheen"].map((part) =>
-      this[part].animate(poses.map((pose) => pose[part]), { duration, fill: "forwards" }))
+      this[part].animate(poses.map((pose) => ({ offset: pose.offset, ...pose[part] })), { duration, fill: "forwards" }))
+    this.coastsUntil = now + duration
   }
 
   takeOver() {
-    const at = Math.round((this.coasts[0].currentTime || 0) / 1000 / COAST_STEP / COAST_KEEPS)
-    Object.assign(this, this.course[Math.min(at, this.course.length - 1)])
+    if (!this.coasts) return
+
+    const now = Math.min(this.coasts[0].currentTime || 0, this.course.at(-1).at)
+    const next = Math.max(1, this.course.findIndex(({ at }) => at >= now))
+    const [from, to] = [this.course[next - 1], this.course[next]]
+    const share = (now - from.at) / (to.at - from.at)
+    COASTING.forEach((name) => this[name] = from[name] + (to[name] - from[name]) * share)
     this.draw()
     this.coasts.forEach((animation) => animation.cancel())
     this.coasts = this.course = null
+    this.coastsUntil = 0
   }
 
   snapshot() {

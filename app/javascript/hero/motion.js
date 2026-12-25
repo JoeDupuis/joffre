@@ -3,7 +3,7 @@ const STEADY_FRAME = 40
 
 export const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
-const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve))
+export const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve))
 
 export async function painted() {
   const start = await nextFrame()
