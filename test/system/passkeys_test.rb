@@ -50,52 +50,52 @@ class PasskeysTest < ApplicationSystemTestCase
     assert_selector ".qr svg"
   end
 
-  test "a refused passkey explains itself and moves to the email" do
+  test "a device that never used a passkey gets the email only, with no way to a QR code" do
     with_authenticator(verified: false) do
       visit new_session_path
-      click_on "Already turned on biometric unlock?"
-      assert_text "Use your email this time"
       assert_field "email_address"
+      assert_no_button "Biometric unlock"
+      assert_no_selector "[data-action='passkey#signIn']", visible: :all
     end
   end
 
-  test "the button waits for the page's own offer to stop, then reuses its challenge" do
-    visit new_session_path
+  test "a passkey from another device is asked for from the password page" do
+    visit password_session_path
     execute_script <<~JS
-      window.asked = []
-      window.busy = false
-      PublicKeyCredential.isConditionalMediationAvailable = async () => true
-      navigator.credentials.get = ({ mediation, signal, publicKey }) => new Promise((_, reject) => {
-        window.asked.push([ mediation || "button", window.busy, new Uint8Array(publicKey.challenge).join() ])
-        if (mediation !== "conditional") return setTimeout(() => reject(new DOMException("No", "NotAllowedError")), 800)
-        window.busy = true
-        signal.addEventListener("abort", () => setTimeout(() => { window.busy = false; reject(new DOMException("Stopped", "AbortError")) }, 200))
-      })
+      navigator.credentials.get = async ({ publicKey }) => { window.asked = publicKey; throw new DOMException("No", "NotAllowedError") }
     JS
-    click_on "Sign in with a password"
-    assert_field "password"
-    assert_eventually { !evaluate_script("window.busy") }
-    execute_script "window.asked.length = 0"
-    click_on "Sign in without a password"
-    assert_eventually { evaluate_script("window.asked.length") == 1 }
-    click_on "Already turned on biometric unlock?"
+    click_on "Use a passkey from another device"
     assert_text "Use your email this time"
-
-    offer, button = evaluate_script("window.asked")
-    assert_equal [ "conditional", false ], offer.first(2)
-    assert_equal [ "button", false ], button.first(2)
-    assert_equal offer.last, button.last
-    assert_equal 0, ErrorReport.count
+    assert_equal [ "hybrid" ], evaluate_script("window.asked.hints")
   end
 
-  test "a phone that refuses without asking is reported" do
-    visit new_session_path
-    execute_script <<~JS
-      navigator.credentials.get = async () => { throw new DOMException("Operation failed", "NotAllowedError") }
-    JS
-    click_on "Already turned on biometric unlock?"
-    assert_text "Use your email this time"
-    assert_eventually { ErrorReport.where(error_class: "Passkey failed", message: "NotAllowedError: Operation failed").one? }
+  test "the button only asks for this device's passkeys, once the page's own offer stopped" do
+    with_authenticator do
+      turn_on_then_sign_out
+      click_on "Sign in with a password"
+      assert_field "password"
+      execute_script <<~JS
+        window.asked = []
+        window.busy = false
+        PublicKeyCredential.isConditionalMediationAvailable = async () => true
+        navigator.credentials.get = ({ mediation, signal, publicKey }) => new Promise((_, reject) => {
+          window.asked.push([ mediation || "button", window.busy, new Uint8Array(publicKey.challenge).join(), (publicKey.allowCredentials || []).map(({ transports }) => transports.join()) ])
+          if (mediation !== "conditional") return setTimeout(() => reject(new DOMException("No", "NotAllowedError")), 800)
+          window.busy = true
+          signal.addEventListener("abort", () => setTimeout(() => { window.busy = false; reject(new DOMException("Stopped", "AbortError")) }, 200))
+        })
+      JS
+      click_on "Sign in without a password"
+      assert_eventually { evaluate_script("window.asked.length") == 1 }
+      click_on "Biometric unlock"
+      assert_text "Use your email this time"
+
+      offer, button = evaluate_script("window.asked")
+      assert_equal [ "conditional", false, [] ], offer.values_at(0, 1, 3)
+      assert_equal [ "button", false, [ "internal" ] ], button.values_at(0, 1, 3)
+      assert_equal offer[2], button[2]
+      assert_equal 0, ErrorReport.count
+    end
   end
 
   test "a phone browser that can't do it goes straight to the email" do
@@ -112,15 +112,20 @@ class PasskeysTest < ApplicationSystemTestCase
     end
   end
 
-  test "on a device that used it before, a failure opens the email form" do
+  test "on a device that used it before, a failure opens the email form and the button isn't offered again" do
     with_authenticator do
       turn_on_then_sign_out
       execute_script "navigator.credentials.get = async () => { throw new DOMException('Operation failed', 'NotAllowedError') }"
       click_on "Biometric unlock"
       assert_text "Use your email this time"
+      assert_eventually { ErrorReport.where(error_class: "Passkey failed", message: "NotAllowedError: Operation failed").one? }
       assert_equal "email_address", evaluate_script("document.activeElement.name")
       fill_in "email_address", with: @user.email_address
-      assert_button "Biometric unlock"
+      assert_eventually { page.driver.browser.manage.all_cookies.none? { |cookie| cookie[:name] == "passkey_device" } }
+
+      page.refresh
+      assert_field "email_address"
+      assert_no_button "Biometric unlock"
     end
   end
 
@@ -187,7 +192,6 @@ class PasskeysTest < ApplicationSystemTestCase
   def assert_no_biometric_unlock
     visit new_session_path
     assert_field "email_address"
-    assert_no_button "Already turned on biometric unlock?"
     assert_no_text "Biometric unlock"
 
     visit sign_in_path(token: SignInLink.issue(@user))

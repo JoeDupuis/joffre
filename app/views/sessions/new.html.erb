@@ -1,11 +1,12 @@
 <% content_for :level, "0" %>
 <% content_for :hero, render("application/hero") %>
-<% remembered = cookies[:passkey_device].present? %>
+<% remembered = passkeys_on_this_device.any? %>
 <%= tag.div class: "container -narrow -hero", data: {
       controller: "passkey",
       passkey_options_url_value: options_passkey_session_path,
       passkey_url_value: passkey_session_path,
       passkey_suggest_value: true,
+      passkey_known_value: passkeys_on_this_device,
       passkey_canceled_value: t("passkey_sessions.button.failed"),
       passkey_failed_value: t("passkey_sessions.button.failed"),
       passkey_unavailable_value: t("passkeys.browser.unavailable"),
@@ -31,9 +32,6 @@
   <%= render "application/real_browser", url: session[:return_to_after_authenticating] || new_session_url %>
 
   <div class="link-list -small">
-    <% unless remembered %>
-      <button type="button" class="text-button" data-passkey-target="button" data-action="passkey#signIn" hidden><%= t("passkey_sessions.button.already_on") %></button>
-    <% end %>
     <%= link_to t("sessions.new.use_password"), password_session_path %>
   </div>
 <% end %>

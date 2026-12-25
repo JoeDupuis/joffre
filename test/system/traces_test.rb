@@ -52,7 +52,7 @@ class TracesTest < ApplicationSystemTestCase
   test "a sign-in that ends quietly can be followed, before and after signing in" do
     with_traces do
       user = User.create!(name: "Alice", email_address: "alice@joffre.test", password: "password")
-      visit new_session_path
+      visit password_session_path
       execute_script <<~JS
         PublicKeyCredential.isConditionalMediationAvailable = async () => false
         navigator.credentials.get = () => new Promise((_, reject) => setTimeout(() => reject(new DOMException("Not allowed by the user", "NotAllowedError")), 800))
@@ -60,19 +60,19 @@ class TracesTest < ApplicationSystemTestCase
         window.dispatchEvent(new ErrorEvent("error", { error: new TypeError("nothing here"), message: "nothing here" }))
         document.dispatchEvent(new Event("visibilitychange"))
       JS
-      click_on "Already turned on biometric unlock?"
+      click_on "Use a passkey from another device"
       assert_text "Use your email this time"
       page.execute_script("traces.flush()")
       wait_for_rows("message")
 
       rows = traces("browser")
       ended = rows.find { |row| row["name"] == "passkey not used" }
-      assert_equal [ "NotAllowedError", "Not allowed by the user", "/session/new" ], ended.values_at("error", "detail", "path")
+      assert_equal [ "NotAllowedError", "Not allowed by the user", "/session/password" ], ended.values_at("error", "detail", "path")
       assert_operator ended["ms"], :>=, 700
       assert_equal "passkey_sessions.button.failed", rows.find { |row| row["name"] == "message" }["message"]
       assert_match(/\Acareful Object body/, rows.find { |row| row["name"] == "console" && row["level"] == "warn" }["detail"])
       assert(rows.any? { |row| row.values_at("name", "error", "detail") == [ "error", "TypeError", "nothing here" ] })
-      assert(rows.any? { |row| row["name"] == "tap" && row["tap"].include?("passkey#signIn") })
+      assert(rows.any? { |row| row["name"] == "tap" && row["tap"].include?("passkey#signInFromElsewhere") })
       assert_empty rows.filter_map { |row| row["user"] }
 
       visit password_session_path

@@ -17,7 +17,7 @@ class Passkey < ApplicationRecord
       relying_party.options_for_registration(
         user: { id: user.passkey_handle!, name: user.email_address, display_name: user.name },
         exclude: user.passkeys.pluck(:external_id),
-        authenticator_selection: { resident_key: "required", require_resident_key: true, user_verification: "required" },
+        authenticator_selection: { authenticator_attachment: "platform", resident_key: "required", require_resident_key: true, user_verification: "required" },
         hints: [ "client-device" ]
       )
     end

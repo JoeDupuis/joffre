@@ -18,7 +18,7 @@ class PasskeysController < ApplicationController
     end
 
     if passkey&.persisted?
-      remember_passkey_device
+      remember_passkey_device(passkey)
       flash[:notice] = success_message
       render json: { location: session.delete(:after_passkey_offer) || root_path }, status: :created
     else

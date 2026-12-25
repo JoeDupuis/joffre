@@ -1,4 +1,6 @@
 class SignInRequestsController < ApplicationController
+  include PasskeyCeremony
+
   allow_unauthenticated_access
   rate_limit to: 10, within: 3.minutes, only: :create, with: -> { redirect_to new_session_path, alert: t("rate_limited") }
   before_action :require_human, only: :create
