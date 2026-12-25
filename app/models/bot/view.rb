@@ -83,7 +83,7 @@ class Bot::View
   end
 
   def usual_rules?
-    @minimum == 6 && @max_score && @dealer && @dealer_must_bid && !@dealer_can_match && @insult.zero?
+    @minimum == 6 && @max_score && @dealer && @dealer_must_bid && !@dealer_can_match && !@bidder_wins && @insult.zero?
   end
 
   def must_bid?(seat)

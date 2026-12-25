@@ -226,7 +226,14 @@ class BotTest < ActiveSupport::TestCase
 
     assert_equal 1, level.().trust
     assert_equal [ 0, 200, 200 ], level.(minimum: 7).then { |other| [ other.trust, other.worlds, other.bid_worlds ] }
-    assert_equal 0, level.(insult: 5).trust
+    assert_equal [ 0, 0 ], [ level.(insult: 5).trust, level.(bidder_wins: true).trust ]
+  end
+
+  test "a learned bot treats a very long game like the longest it practised" do
+    hand = [ 1, 5, 7, 12, 14, 18, 24, 30 ].sum { |card| 1 << card }
+    values = ->(max_score) { Bot::Experience.new(Bot::View.new(seat: 1, hand:, dealer: 0, dealer_must_bid: true, max_score:)).bid_values([ nil, 6, 7 ]) }
+
+    assert_equal values.(65), values.(100)
   end
 
   test "every bot has a style and every style works" do

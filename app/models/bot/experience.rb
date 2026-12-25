@@ -19,6 +19,7 @@ class Bot::Experience
   BID_INPUTS = 132
   BID_OUTPUTS = 8
   SCALE = 10.0
+  FARTHEST = 12
 
   Network = Data.define(:inputs, :wide_bias, :narrow, :narrow_bias, :outputs, :output_bias) do
     def values(situations)
@@ -190,6 +191,6 @@ class Bot::Experience
 
   def distance(team)
     left = [ @view.max_score - @view.scores[team], 1 ].max
-    [ (left - 1) / 5, 13 ].min
+    [ (left - 1) / 5, FARTHEST ].min
   end
 end
