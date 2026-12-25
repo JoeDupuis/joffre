@@ -478,7 +478,7 @@
 
 @media (min-width: 1000px) and (min-height: 500px) {
   .chat {
-    inset: 0 0 0 auto;
+    inset: 0 0 var(--keyboard, 0px) auto;
     width: 350px;
     border-radius: 0;
     box-shadow: -4px 0 0 var(--wall-edge);
