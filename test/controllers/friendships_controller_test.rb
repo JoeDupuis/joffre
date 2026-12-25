@@ -11,6 +11,22 @@ class FriendshipsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "friends, requests and past players show their photo or their initial" do
+    users(:stranger_two).update!(photo_key: "friend-key")
+    users(:stranger_one).update!(photo_key: "stranger-key")
+    Friendship.create!(user: @user, friend: users(:stranger_two), pending: false)
+    Friendship.create!(user: users(:stranger_one), friend: @user, pending: true)
+
+    get friendships_url
+
+    assert_select ".invitation-card .avatar img[src='#{player_photo_path("friend-key")}']", count: 1
+    assert_select ".invitation-card .avatar img[src='#{player_photo_path("stranger-key")}']", count: 1
+    assert_select "#played-with .person", text: /No Friends User/ do
+      assert_select ".avatar", text: "N"
+      assert_select ".avatar img", count: 0
+    end
+  end
+
   test "should get new" do
     get new_friendship_url
     assert_response :success

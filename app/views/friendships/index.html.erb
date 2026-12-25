@@ -9,7 +9,10 @@
           <% @friends.each do |friend| %>
             <li class="item">
               <div class="invitation-card">
-                <div class="content"><strong><%= link_to friend.name, person_path(friend) %></strong></div>
+                <div class="content -who">
+                  <%= avatar(friend) %>
+                  <strong><%= link_to friend.name, person_path(friend) %></strong>
+                </div>
                 <div class="content"><%= t(".email", email: friend.email_address) %></div>
                 <div class="content"><%= t(".friend_code") %> <span class="code"><%= friend.user_code %></span></div>
                 <div class="actions">
@@ -33,7 +36,10 @@
           <% @received_requests.each do |request| %>
             <li class="item">
               <div class="invitation-card">
-                <div class="content"><%= t(".wants_to_be_friends_html", name: tag.strong(link_to(request.user.name, person_path(request.user)))) %></div>
+                <div class="content -who">
+                  <%= avatar(request.user) %>
+                  <p class="text"><%= t(".wants_to_be_friends_html", name: tag.strong(link_to(request.user.name, person_path(request.user)))) %></p>
+                </div>
                 <div class="content"><%= t(".friend_code") %> <span class="code"><%= request.user.user_code %></span></div>
                 <div class="actions">
                   <%= button_to t(".accept"), friendship_path(request), method: :patch, class: "link-button" %>
