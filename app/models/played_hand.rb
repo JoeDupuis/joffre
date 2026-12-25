@@ -23,7 +23,7 @@ class PlayedHand < ApplicationRecord
   end
 
   def record!(kind, player:, value:, by_bot: false)
-    bot = by_bot ? { bot_version: Bot::VERSION, bot_level: Bot.level, bot_style: Bot.style_of(player) } : {}
+    bot = by_bot ? { bot_version: Bot::VERSION, bot_level: Bot.level_of(player).name, bot_style: Bot.style_of(player) } : {}
     moves.create!(
       kind:, value:,
       number: moves.count + 1,

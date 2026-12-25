@@ -198,7 +198,7 @@ class BotTest < ActiveSupport::TestCase
   end
 
   test "the learned bots play whole hands by the rules" do
-    %i[ veteran expert ].each do |level|
+    %i[ simple loner veteran expert ].each do |level|
       seats = [ BotLab::Seat.new(level: Bot::Level[level].with(worlds: [ Bot::Level[level].worlds, 5 ].min), style: Bot::Style[:steady]) ] * 4
       hand = BotLab.play(seats, BotLab.shuffled(Random.new(3)), 2, Random.new(3))
 
@@ -239,7 +239,36 @@ class BotTest < ActiveSupport::TestCase
   test "every bot has a style and every style works" do
     assert_equal Bot::NAMES, Bot::STYLES.keys
     Bot::STYLES.each_value { |style| assert_equal style, Bot::Style[style].name }
-    assert Bot::Level[Bot.level]
+  end
+
+  test "each bot thinks at its own level unless one is set for all" do
+    @game.seat_bots!(3)
+    bots = @game.players.select { |player| player.user.bot? }
+    assert_equal [ :easy ], bots.map { |bot| Bot.level_of(bot).name }.uniq
+
+    Rails.configuration.x.bot_level = nil
+    bots.each { |bot| assert_equal Bot::Style[Bot.style_of(bot)].level, Bot.level_of(bot).name }
+    assert_equal 4, Bot::STYLES.values.map { |style| Bot::Style[style].level }.uniq.size
+  ensure
+    Rails.configuration.x.bot_level = :easy
+  end
+
+  test "the four bots bid the same good hand differently" do
+    hand = [ 7, 9, 13, 22, 24, 25, 26, 30 ]
+    after_a_six = { seat: 3, bids: [ nil, 6 ], bid: 6, declarer: 2 }
+
+    assert_equal [ 7 ], own_bids(hand, :steady, **after_a_six).uniq
+    assert_equal [ 7 ], own_bids(hand, :doubter, **after_a_six).uniq
+    assert_equal [ 7, 8 ], own_bids(hand, :gambler, **after_a_six).uniq.sort
+    assert_equal [ nil ], own_bids(hand, :sitter, **after_a_six).uniq
+  end
+
+  test "a simple bot bids at least the minimum when it must and never jumps far" do
+    weak = [ 0, 1, 2, 8, 9, 17, 18, 25 ]
+    assert_equal [ 6 ], own_bids(weak, :sitter, dealer: 1, bids: [ nil, nil, nil ]).uniq
+
+    strong = [ 24, 25, 26, 27, 28, 29, 30, 31 ]
+    assert_equal [ 7 ], own_bids(strong, :sitter).uniq
   end
 
   test "bots cannot be found as friends" do
@@ -312,6 +341,12 @@ class BotTest < ActiveSupport::TestCase
   def bids(hand, style)
     view = Bot::View.new(seat: 1, hand:, bids: [], dealer: 0, dealer_must_bid: true)
     Array.new(10) { |seed| Bot::Brain.new(view, level: Bot::Level[:expert], style: Bot::Style[style], random: Random.new(seed)).bid }
+  end
+
+  def own_bids(cards, style, **situation)
+    style = Bot::Style[style]
+    view = Bot::View.new(**{ seat: 1, dealer: 0, dealer_must_bid: true }.merge(situation), hand: cards.sum { |card| 1 << card })
+    Array.new(20) { |seed| Bot::Brain.new(view, level: Bot::Level[style.level], style:, random: Random.new(seed)).bid }
   end
 
   def act(game, player)

@@ -3,8 +3,8 @@ module Bot
   STYLES = { "Gérard Bot" => :gambler, "Thérèse Bot" => :sitter, "Réjean Bot" => :doubter, "Lucette Bot" => :steady }.freeze
   NAMES = STYLES.keys.freeze
 
-  def self.level
-    Rails.configuration.x.bot_level
+  def self.level_of(player)
+    Level[Rails.configuration.x.bot_level || Style[style_of(player)].level]
   end
 
   def self.free_for(game)
@@ -22,7 +22,7 @@ module Bot
     player = game.turn_player
 
     turn = game.turn_key
-    brain = Brain.new(View.of(game, player), level: Level[level], style: Style[style_of(player)])
+    brain = Brain.new(View.of(game, player), level: level_of(player), style: Style[style_of(player)])
     choice = game.bidding? ? brain.bid : brain.card
 
     game = Game.find(game.id)

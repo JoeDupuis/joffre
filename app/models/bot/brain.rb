@@ -8,12 +8,14 @@ class Bot::Brain
 
   def initialize(view, level: Bot::Level[:strong], style: Bot::Style[:steady], random: Random.new)
     @view = view
-    @level = level.trust.zero? || Bot::Experience.covers?(view) ? level : level.without_experience
+    @level = Bot::Experience.covers?(view) ? level : level.without_experience
     @style = style
     @random = random
   end
 
   def card
+    return @level.imagines.choose(@view.deal(@view.guess(@random))) if @level.simple?
+
     values = card_values
     values.max_by { |card, value| value - cost(card) }.first
   end
@@ -31,15 +33,32 @@ class Bot::Brain
     options = @view.bid_options(@style.raises)
     return options.first if options.size == 1
 
+    return count_cards(options) if @level.bids == :counting
+
+    values = bid_values(options)
+    favourite = best_bid(values)
     nerve = partner_holds_the_bid? ? 0 : @style.nerve_today(@random)
-    bid_values(options).max_by { |amount, value| [ value + (amount ? nerve : 0), -amount.to_i ] }.first
+    jump = favourite ? @style.jump * @random.rand * 2 : 0
+    best_bid(values.to_h { |amount, value| [ amount, amount ? value + nerve + (jump * (amount - options.compact.first)) : value ] })
   end
 
   def bid_values(options = @view.bid_options(@style.raises))
-    @level.trust.zero? ? imagine_bids(options) : Bot::Experience.new(@view).bid_values(options)
+    @level.bids == :experience ? Bot::Experience.new(@view).bid_values(options) : imagine_bids(options)
   end
 
   private
+
+  def best_bid(values)
+    values.max_by { |amount, value| [ value, -amount.to_i ] }.first
+  end
+
+  def count_cards(options)
+    lowest = options.compact.first
+    promise = Instinct.best_promise(@view.hand) + @style.nerve_today(@random) - (partner_holds_the_bid? ? 1 : 0)
+    return options.first if promise < lowest
+
+    [ lowest + 1, promise.floor, Game::MAXIMUM_BID ].min
+  end
 
   def imagine(choices)
     totals = Hash.new(0.0)

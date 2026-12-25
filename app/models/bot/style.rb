@@ -1,9 +1,9 @@
-Bot::Style = Data.define(:name, :nerve, :raises, :lead_taste) do
+Bot::Style = Data.define(:name, :nerve, :raises, :lead_taste, :jump, :level) do
   def self.[](name)
     self::ALL.fetch(name.to_sym)
   end
 
-  def initialize(name:, nerve: 0..0, raises: 4, lead_taste: 0)
+  def initialize(name:, nerve: 0..0, raises: 4, lead_taste: 0, jump: 0, level: :expert)
     super
   end
 
@@ -14,7 +14,7 @@ end
 
 Bot::Style::ALL = [
   Bot::Style.new(name: :steady),
-  Bot::Style.new(name: :sitter, nerve: -1.5..-0.3, raises: 3, lead_taste: 0.05),
-  Bot::Style.new(name: :gambler, nerve: 0.3..1.8, lead_taste: 0.08),
-  Bot::Style.new(name: :doubter, nerve: -1.5..0.5, raises: 2, lead_taste: -0.05)
+  Bot::Style.new(name: :sitter, nerve: -1.5..-0.5, level: :simple),
+  Bot::Style.new(name: :gambler, nerve: 0..1.6, jump: 0.9, level: :veteran),
+  Bot::Style.new(name: :doubter, nerve: -1.8..1.5, raises: 3, level: :loner)
 ].index_by(&:name).freeze

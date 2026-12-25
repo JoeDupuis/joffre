@@ -2,7 +2,8 @@ module BotLab
   Seat = Data.define(:level, :style) do
     def self.parse(text)
       level, style = text.split("-")
-      new(level: Bot::Level[level], style: Bot::Style[style || :steady])
+      style = Bot::Style[style || :steady]
+      new(level: Bot::Level[level == "own" ? style.level : level], style:)
     end
 
     def brain(random, **view)
