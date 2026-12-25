@@ -3,10 +3,13 @@ class Bot::View
   GAME = 75.0
   PACE = 0.3
   TIDY = 0.2
+  EVERY_TRICK = 8
+  TRIES = 20
+  ZEROS = (1 << Deal::JOFFRE) | (1 << Deal::KAISER)
 
-  attr_reader :seat, :hand, :bid, :bids, :declarer, :insult, :unseen, :trump, :played, :led, :voids, :points, :trick, :leader, :scores, :dealer, :minimum, :max_score
+  attr_reader :seat, :hand, :bid, :bids, :declarer, :insult, :unseen, :trump, :played, :remembered, :led, :voids, :points, :trick, :leader, :scores, :dealer, :minimum, :max_score
 
-  def self.of(game, player)
+  def self.of(game, player, memory: EVERY_TRICK)
     seats = game.ordered_players
     cards = ->(trick) { trick.cards.order(:trick_sequence).to_a }
     high = game.highest_bid
@@ -28,11 +31,12 @@ class Bot::View
       dealer: seats.index(game.dealer),
       dealer_must_bid: game.dealer_must_bid?,
       dealer_can_match: game.dealer_can_match?,
-      bidder_wins: game.bidder_wins_double_finish?
+      bidder_wins: game.bidder_wins_double_finish?,
+      memory:
     )
   end
 
-  def initialize(seat:, hand:, bid: nil, declarer: nil, tricks: [], trick: [], leader: nil, scores: [ 0, 0 ], bids: [], minimum: 6, max_score: 41, insult: 0, dealer_must_bid: false, dealer_can_match: false, bidder_wins: false, dealer: nil)
+  def initialize(seat:, hand:, bid: nil, declarer: nil, tricks: [], trick: [], leader: nil, scores: [ 0, 0 ], bids: [], minimum: 6, max_score: 41, insult: 0, dealer_must_bid: false, dealer_can_match: false, bidder_wins: false, dealer: nil, memory: EVERY_TRICK)
     @seat = seat
     @hand = hand
     @bid = bid
@@ -49,6 +53,7 @@ class Bot::View
     @dealer_can_match = dealer_can_match
     @bidder_wins = bidder_wins
     @dealer = dealer
+    @memory = memory
     replay
   end
 
@@ -61,8 +66,12 @@ class Bot::View
   end
 
   def guess(random)
-    loop do
+    TRIES.times do
       hands = try_guess(random)
+      return hands if hands
+    end
+    loop do
+      hands = squeeze_guess(random)
       return hands if hands
     end
   end
@@ -123,14 +132,23 @@ class Bot::View
 
   private
 
+  def easy_to_forget
+    Deal::FULL_DECK & ~(ZEROS | (@trump ? Deal::SUIT_MASKS[@trump] : 0))
+  end
+
+  def forgotten
+    [ @tricks.size - @memory, 0 ].max
+  end
+
   def replay
+    old = 0
     @trump = nil
     @points = [ 0, 0 ]
     @gone = 0
     @voids = Array.new(4) { [ false ] * 4 }
     @played = [ 0 ] * 4
     @led = [ 0 ] * 4
-    [ *@tricks, [ @leader, @trick ] ].each do |leader, cards|
+    [ *@tricks, [ @leader, @trick ] ].each_with_index do |(leader, cards), number|
       next if cards.empty?
 
       @trump ||= cards.first >> 3
@@ -139,7 +157,8 @@ class Bot::View
         seat = (leader + index) & 3
         @played[seat] |= 1 << card
         @gone |= 1 << card
-        @voids[seat][cards.first >> 3] = true if card >> 3 != cards.first >> 3
+        old |= 1 << card if number < forgotten
+        @voids[seat][cards.first >> 3] = true if card >> 3 != cards.first >> 3 && number >= forgotten
       end
       next unless cards.size == 4
 
@@ -148,6 +167,10 @@ class Bot::View
       finished.play(cards.last)
       @points = @points.zip(finished.points).map(&:sum)
     end
+    old &= easy_to_forget
+    @gone &= ~old
+    @remembered = @played.map { |cards| cards & ~old }
+    @led = @led.map { |cards| cards & ~old }
     @sizes = @played.map { |cards| 8 - cards.digits(2).sum }
     @unseen = Deal::FULL_DECK & ~(@gone | @hand)
     @hidden = (0...32).select { |card| @unseen[card] == 1 }
@@ -156,16 +179,41 @@ class Bot::View
   end
 
   def try_guess(random)
+    place(@hidden - doubtful(random), random)
+  end
+
+  def squeeze_guess(random)
+    small, sure = @hidden.partition { |card| maybe_played.positive? && easy_to_forget[card] == 1 }
+    place(sure, random, extra: small)
+  end
+
+  def maybe_played
+    @hidden.size - @others.sum { |seat| @sizes[seat] }
+  end
+
+  def doubtful(random)
+    return [] unless maybe_played.positive?
+
+    homeless, others = @hidden.select { |card| easy_to_forget[card] == 1 }.partition { |card| @homes[card >> 3].empty? }
+    homeless + others.sample([ maybe_played - homeless.size, 0 ].max, random:)
+  end
+
+  def place(cards, random, extra: [])
     room = @sizes.dup
     hands = [ 0 ] * 4
     hands[@seat] = @hand
-    @hidden.shuffle(random:).sort_by { |card| @homes[card >> 3].size }.each do |card|
+    order = ->(pile) { pile.shuffle(random:).sort_by { |card| @homes[card >> 3].size } }
+    (order.(cards) + order.(extra)).each do |card|
       homes = @homes[card >> 3]
-      pick = random.rand(homes.sum { |seat| room[seat] }.nonzero? || (return nil))
+      places = homes.sum { |seat| room[seat] }
+      next if places.zero? && extra.include?(card)
+      return if places.zero?
+
+      pick = random.rand(places)
       seat = homes.find { |home| (pick -= room[home]).negative? }
       room[seat] -= 1
       hands[seat] |= 1 << card
     end
-    hands
+    hands if @others.all? { |seat| room[seat].zero? }
   end
 end
