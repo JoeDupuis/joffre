@@ -22,10 +22,12 @@ class OpenInAppTest < ApplicationSystemTestCase
 
     browse_as IPHONE_MESSENGER
     assert_link "Open in the Joffre app"
+    assert_text "Nothing happens?"
     assert_no_link "Open in Joffre or your browser"
 
     browse_as ANDROID_MESSENGER
     assert_link "Open in Joffre or your browser"
+    assert_no_text "Nothing happens?"
     assert_no_link "Open in the Joffre app"
   end
 

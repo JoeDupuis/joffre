@@ -2,4 +2,5 @@
 <%= link_to t("real_browser.open"), open_in_browser_url(url), class: "button -secondary open-app", hidden: true, data: { controller: "real-browser", action: "turbo:morph-element->real-browser#show", real_browser_phone_value: "android", turbo: false } %>
 <% if (iphone_link = IphoneApp.link_for(url)) %>
   <%= link_to t("real_browser.open_app"), iphone_link, class: "button -secondary open-app", hidden: true, data: { controller: "real-browser", action: "turbo:morph-element->real-browser#show", real_browser_phone_value: "iphone", turbo: false } %>
+  <%= tag.p t("real_browser.no_app"), class: "note open-app-hint", hidden: true, data: { controller: "real-browser", action: "turbo:morph-element->real-browser#show", real_browser_phone_value: "iphone" } %>
 <% end %>

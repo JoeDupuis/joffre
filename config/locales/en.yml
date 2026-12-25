@@ -530,6 +530,7 @@ en:
   real_browser:
     open: "Open in Joffre or your browser"
     open_app: "Open in the Joffre app"
+    no_app: "Nothing happens? Tap the ⋯ menu, then open this page in your browser."
   sign_in_requests:
     expired: "That code was already used or has expired. Ask for a new email."
     human_check:

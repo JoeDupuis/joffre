@@ -52,6 +52,6 @@ class IphoneLinksControllerTest < ActionDispatch::IntegrationTest
     get new_session_path
     assert_select "[data-real-browser-phone-value=iphone]", 0
 
-    assert_nil IphoneApp.link_for("https://joffre.ca/games/1?a=[|]")
+    assert_nil IphoneApp.link_for("https://joffre.ca/games/é")
   end
 end
