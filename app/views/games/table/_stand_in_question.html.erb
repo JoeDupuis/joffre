@@ -1,0 +1,2 @@
+<span class="hint"><%= t("games.table.stand_in_question", name: seat_name(table.missing_player, table)) %></span>
+<%= button_to t("games.table.stand_in_yes"), game_stand_in_vote_path(table.game), params: { player_id: table.missing_player.id }, class: "back-button", form_class: "back-form" %>

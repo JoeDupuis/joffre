@@ -17,7 +17,7 @@
           <span class="points -negative"><%= signed_points(-Game::INSULT) %></span>
         <% end %>
       </div>
-      <span class="who"><%= seat_name(table.player_at(position), table) %></span>
+      <span class="who"><%= person_name(table.player_at(position).user, table) %></span>
     </div>
   <% end %>
   <% if cards.empty? || (uncollected && table.hand.any?) %>
@@ -36,7 +36,7 @@
 <% if last_trick %>
   <div class="won-flash">
     <span class="tag">
-      <% if last_trick.winner == table.you %>
+      <% if table.person_in(last_trick.winner) == table.you.user %>
         <%= t("games.table.takes_it_you") %>
       <% else %>
         <%= t("games.table.takes_it", name: seat_name(last_trick.winner, table)) %>

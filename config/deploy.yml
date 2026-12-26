@@ -55,6 +55,7 @@ env:
     - TRACES_R2_ACCOUNT_ID
     - TRACES_R2_ACCESS_KEY_ID
     - TRACES_R2_SECRET_ACCESS_KEY
+    - ANDROID_TESTER_TASK_KEY
   clear:
     # Run the Solid Queue Supervisor inside the web server's Puma process to do jobs.
     # When you start using multiple servers, you should split out job processing to a dedicated machine.

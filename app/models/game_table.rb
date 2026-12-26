@@ -23,7 +23,7 @@ class GameTable
   end
 
   def reference
-    [ game.id, finished? ? hand_number - 1 : hand_number, moves_this_hand ].join("-")
+    ScreenCode.write(game.id, finished? ? hand_number - 1 : hand_number, moves_this_hand)
   end
 
   def replayable?
@@ -62,6 +62,10 @@ class GameTable
     return you if position == :you
 
     seats.find { |seat| seat.position == position }&.player
+  end
+
+  def person_in(player)
+    player.user
   end
 
   def position_of(player)
@@ -116,6 +120,16 @@ class GameTable
 
   def your_turn?
     active_player == you && !you.away?
+  end
+
+  def missing_player
+    return @missing_player if defined?(@missing_player)
+
+    @missing_player = (game.missing_player if !past? && game.may_vote_for_stand_in?(you))
+  end
+
+  def stand_in_question?
+    missing_player.present? && !you.voted_for_stand_in? && game.stand_in_votes.positive?
   end
 
   def turn_left

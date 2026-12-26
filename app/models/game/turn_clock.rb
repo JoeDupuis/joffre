@@ -7,6 +7,12 @@ module Game::TurnClock
 
   class TooLate < ArgumentError; end
 
+  class OldTurn < ArgumentError
+    def initialize(message = I18n.t("games.plays.old_screen"))
+      super
+    end
+  end
+
   included do
     enum :turn_limit, { unlimited: 0, quick: 1, slow: 2, relaxed: 3 }, validate: true
   end
@@ -27,21 +33,20 @@ module Game::TurnClock
   end
 
   def everyone_away?
-    return false unless turn_time
-
     humans = players.joins(:user).merge(User.humans).to_a
     humans.any? && humans.all?(&:away?)
   end
 
-  def start_turn!(except: nil)
+  def start_turn!(just_played: nil)
     player = turn_player
     timed = turn_time && player && !player.user.bot? && !player.away?
-    update_columns(turn_ends_at: (turn_time.after([ Move.on_screen_at(self), Time.current ].max) if timed))
+    update_columns(turn_started_at: Time.current, asked_for_stand_in: false, turn_ends_at: (turn_time.after([ Move.on_screen_at(self), Time.current ].max) if timed))
+    players.where(voted_for_stand_in: true).update_all(voted_for_stand_in: false)
 
     if bot_turn?
       BotTurnJob.perform_later(self)
     elsif player && !player.away?
-      TurnNotificationJob.perform_later(player) unless player == except
+      alert_to_turn(player, just_played: player == just_played)
       set_alarms(player) if timed
       Bot::Banter.wait_for(self)
     end
@@ -55,7 +60,7 @@ module Game::TurnClock
       waiting = everyone_away?
       player.update_columns(missed_turns: 0)
       forget_seats
-      start_turn!(except: player) if in_progress? && (waiting || turn_player == player)
+      start_turn!(just_played: player) if in_progress? && (waiting || turn_player == player)
     end
     announce_move
   end
@@ -77,6 +82,12 @@ module Game::TurnClock
 
   private
 
+  def alert_to_turn(player, just_played:)
+    return TurnNotificationJob.perform_later(player) unless just_played
+
+    TurnNotificationJob.set(wait: TurnNotificationJob::RECHECK_AFTER).perform_later(player, turn_key)
+  end
+
   def allow_for_restart!
     ready = Rails.configuration.x.booted_at + RESTART_GRACE
     return false unless in_progress? && turn_ends_at && turn_ends_at < ready
@@ -95,6 +106,10 @@ module Game::TurnClock
 
   def check_bot_may_play!(player)
     raise TooLate, "This turn is not the bot's to play" unless turn_player == player && bot_turn?
+  end
+
+  def check_turn!(turn)
+    raise OldTurn if turn && turn != turn_number
   end
 
   def count_turn!(player, by_bot:)

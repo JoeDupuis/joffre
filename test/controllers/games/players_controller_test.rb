@@ -186,6 +186,41 @@ module Games
       assert_response :not_found
     end
 
+    test "leaving just as the host starts the game leaves four players" do
+      game = games(:full_game)
+      player = game.players.where(owner: false).first
+      sign_in_as(player.user)
+
+      starting_meanwhile(game) { delete games_player_url(player) }
+
+      assert_response :unprocessable_entity
+      assert_predicate game.reload, :bidding?
+      assert_equal 4, game.players.count
+    end
+
+    test "changing teams just as the game starts leaves the teams even" do
+      game = games(:full_game)
+      player = game.players.where(owner: false).first
+      team = player.team
+      sign_in_as(game.owner)
+
+      starting_meanwhile(game) { patch games_player_url(player), params: { player: { team: 3 - team } } }
+
+      assert_response :unprocessable_entity
+      assert_predicate game.reload, :bidding?
+      assert_equal team, player.reload.team
+    end
+
+    test "two presses on Start deal the cards once" do
+      game = games(:full_game)
+      sign_in_as(game.owner)
+
+      starting_meanwhile(game) { patch game_url(game), params: { game: { status: "bidding" } } }
+
+      assert_response :unprocessable_entity
+      assert_equal 1, game.moves.count
+    end
+
     test "cannot quit started game" do
       sign_in_as(users(:two))
       player = players(:started_game_player_two)
@@ -216,6 +251,21 @@ module Games
       end
 
       assert_redirected_to new_session_url
+    end
+
+    private
+
+    def starting_meanwhile(game)
+      started = false
+      watcher = ActiveSupport::Notifications.subscribe("start_transaction.active_record") do
+        next if started
+
+        started = true
+        Game.find(game.id).update!(status: :bidding)
+      end
+      yield
+    ensure
+      ActiveSupport::Notifications.unsubscribe(watcher)
     end
   end
 end

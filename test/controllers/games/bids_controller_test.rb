@@ -25,6 +25,25 @@ module Games
       assert_nil Bid.last.amount
     end
 
+    test "a bid from an old screen does not count on a new turn" do
+      game = games(:bidding_game)
+      game.deal_cards!
+      bidder = game.current_bidder
+      sign_in_as(bidder.user)
+      old_turn = game.turn_number
+      Move.record!(game, :redeal)
+
+      assert_no_difference("Bid.count") do
+        post game_bids_url(game), params: { turn: old_turn, bid: { amount: 7 } }, as: :json
+      end
+      assert_response :unprocessable_entity
+      assert_match "This screen was behind", CGI.unescapeHTML(response.parsed_body["message"])
+
+      assert_difference("Bid.count") do
+        post game_bids_url(game), params: { turn: game.turn_number, bid: { amount: 7 } }, as: :json
+      end
+    end
+
     test "should not create bid if not current bidder" do
       game = games(:bidding_game)
       wrong_player = game.players.where.not(id: game.current_bidder.id).first
