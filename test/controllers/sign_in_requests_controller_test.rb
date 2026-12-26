@@ -143,6 +143,15 @@ class SignInRequestsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 1, @user.sessions.count
   end
 
+  test "Outlook and Hotmail addresses get their own junk mail steps" do
+    { "someone@hotmail.ca" => true, "someone@live.com" => true, "someone@gmail.com" => false, "hotmail.com@example.com" => false }.each do |address, microsoft|
+      ask_for_link(address)
+      follow_redirect!
+      assert_select ".note.-junk", text: /safe senders/, count: microsoft ? 1 : 0
+      assert_select ".note.-junk", text: /Look in your junk mail.*not junk/m
+    end
+  end
+
   test "an unknown kind of email is a code" do
     perform_enqueued_jobs { ask_for_link(@user.email_address, email_kind: "nonsense") }
     assert_equal "Your Joffre sign-in code", ActionMailer::Base.deliveries.last.subject
