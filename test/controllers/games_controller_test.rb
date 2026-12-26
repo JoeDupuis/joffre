@@ -791,6 +791,30 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".overlay.-game-over .column.-us .delta.-up", text: "+47"
   end
 
+  test "the end screen says when the double finish rule decided the game" do
+    game = games(:playing_game)
+    game.update!(status: :done, bidder_wins_double_finish: true)
+    bidder = players(:playing_game_player_one)
+    [ [ 1, 42 ], [ 2, 50 ] ].each { |team, score| game.round_scores.create!(number: 1, team:, score:, points_taken: score, bidder:, bid_amount: 7) }
+
+    I18n.available_locales.each do |locale|
+      @user.update!(locale:)
+      get game_url(game)
+      assert_select "#game-over .reason", text: I18n.t("games.game_over.won_by_bidding", score: 41, locale:)
+    end
+
+    game.round_scores.find_by!(team: 1).update!(score: 51)
+    get game_url(game)
+    assert_select "#game-over .reason", 0
+  end
+
+  test "the rules explain a bid of 12" do
+    get game_url(games(:bidding_game))
+
+    assert_select ".rules li", text: I18n.t("games.rules.scoring_items").last
+    assert_match "12", I18n.t("games.rules.scoring_items").last
+  end
+
   test "the bidder gets a bid grid with pass and a highlighted top bid" do
     game = games(:bidding_game)
     sign_in_as(game.current_bidder.user)

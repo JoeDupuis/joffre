@@ -8,7 +8,8 @@ module Games
     def create
       @bid = @game.place_bid!(
         player: Current.player,
-        amount: bid_params[:amount].presence
+        amount: bid_params[:amount].presence,
+        turn: turn_shown
       )
 
       respond_to do |format|
@@ -19,6 +20,11 @@ module Games
           format.html { redirect_to @game, alert: failure_message(@bid) }
           format.json { render json: { message: helpers.flash_message("alert", failure_message(@bid)) }, status: :unprocessable_entity }
         end
+      end
+    rescue Game::OldTurn => e
+      respond_to do |format|
+        format.html { redirect_to @game, alert: e.message }
+        format.json { render json: { message: helpers.flash_message("alert", e.message) }, status: :unprocessable_entity }
       end
     end
 

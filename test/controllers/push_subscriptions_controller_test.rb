@@ -31,6 +31,33 @@ class PushSubscriptionsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "new", subscription.p256dh_key
   end
 
+  test "alerts follow the phone's language when the account has none" do
+    sign_in_as(users(:two))
+    subscribe("fr-CA,fr;q=0.9,en;q=0.8")
+
+    assert_nil users(:two).reload.locale
+    assert_equal "fr", PushSubscription.find_by!(endpoint: ENDPOINT).language.to_s
+  end
+
+  test "a saved language wins over the phone's for alerts" do
+    users(:two).update!(locale: "en")
+    sign_in_as(users(:two))
+    subscribe("fr-CA")
+
+    assert_equal "en", PushSubscription.find_by!(endpoint: ENDPOINT).language.to_s
+  end
+
+  test "alerts don't take the language someone else left on a shared device" do
+    sign_in_as(users(:one))
+    patch locale_path, params: { locale: "fr" }
+    subscribe("en")
+    delete session_url
+    sign_in_as(users(:two))
+    subscribe("en")
+
+    assert_equal "en", PushSubscription.find_by!(endpoint: ENDPOINT).language.to_s
+  end
+
   test "a device that turns alerts on again keeps only the new subscription" do
     sign_in_as(users(:one))
     [ ENDPOINT, "#{ENDPOINT}-moved" ].each do |endpoint|
@@ -69,5 +96,11 @@ class PushSubscriptionsControllerTest < ActionDispatch::IntegrationTest
 
     assert_not PushSubscription.exists?(endpoint: ENDPOINT)
     assert PushSubscription.exists?(push_subscriptions(:one).id)
+  end
+
+  private
+
+  def subscribe(language)
+    post push_subscription_url, params: { push_subscription: { endpoint: ENDPOINT, p256dh_key: "key", auth_key: "auth" } }, headers: { "Accept-Language" => language }, as: :json
   end
 end

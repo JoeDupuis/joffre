@@ -50,7 +50,6 @@ Rails.application.routes.draw do
   resource :android_visit, only: %i[create destroy]
   resources :android_testers, only: %i[index update]
   post "android_testers/:token/added" => "android_additions#create", as: :android_addition
-  resource :tester_task, only: %i[create destroy]
   resource :suspended_account, path: "suspended", only: :show
   resource :photo, only: %i[create destroy]
   get "photos/:key" => "photos#show", as: :player_photo
@@ -67,6 +66,7 @@ Rails.application.routes.draw do
       resource :call, only: [ :show ]
       resource :return, only: [ :create ]
       resource :end_vote, only: [ :create, :destroy ]
+      resource :stand_in_vote, only: [ :create, :destroy ]
       resource :bot_proposal, only: [ :create, :update ]
       resource :rematch, only: [ :create ]
       resource :hiding, only: [ :create ]

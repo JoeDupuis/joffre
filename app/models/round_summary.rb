@@ -1,10 +1,11 @@
 class RoundSummary
-  attr_reader :number, :totals
+  attr_reader :number, :totals, :bid_by
 
-  def initialize(number:, rows:, totals:)
+  def initialize(number:, rows:, totals:, bid_by:)
     @number = number
     @rows = rows
     @totals = totals
+    @bid_by = bid_by
   end
 
   def bidder

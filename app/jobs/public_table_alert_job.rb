@@ -10,7 +10,7 @@ class PublicTableAlertJob < ApplicationJob
     return if kind == "proposal" && !(game.asking? && player.bots_answer.nil?)
 
     user = player.user
-    notification = I18n.with_locale(user.notification_locale) do
+    user.push do
       {
         title: I18n.t("notifications.public_table.#{kind}.title", name: someone.name),
         body: I18n.t("notifications.public_table.#{kind}.body", game: game.name),
@@ -18,6 +18,5 @@ class PublicTableAlertJob < ApplicationJob
         tag: "game-#{game.id}"
       }
     end
-    user.push(**notification)
   end
 end

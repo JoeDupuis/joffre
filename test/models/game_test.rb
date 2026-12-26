@@ -824,7 +824,7 @@ class GameTest < ActiveSupport::TestCase
     game.place_bid!(player: dealer, amount: 7)
 
     assert Game.find(game.id).playing?
-    assert_enqueued_with job: TurnNotificationJob, args: [ dealer ]
+    assert_enqueued_with job: TurnNotificationJob, args: [ dealer, game.turn_key ]
   end
 
   test "the new player is notified when they inherit the seat whose turn it is" do

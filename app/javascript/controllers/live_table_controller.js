@@ -125,6 +125,11 @@ export default class extends Controller {
     if (move > this.shown) this.sync()
   }
 
+  compareMove({ detail: { move } }) {
+    const latest = Math.max(this.shown, ...this.queue.map((table) => Number(table.dataset.move)))
+    if (move > latest) this.sync()
+  }
+
   get connected() {
     return this.streams.every((stream) => stream.hasAttribute("connected"))
   }

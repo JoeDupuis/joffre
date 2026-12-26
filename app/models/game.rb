@@ -6,6 +6,7 @@ class Game < ApplicationRecord
   INSULT = 5
   include TurnClock
   include PublicTable
+  include StandInVote
 
   HOUSE_RULES = %w[ insult_penalty dealer_can_match bidder_wins_double_finish hide_last_trick ].freeze
   RULES = [ *%w[ turn_limit minimum_bid max_score all_players_pass_strategy ], *HOUSE_RULES ].freeze
@@ -273,6 +274,10 @@ class Game < ApplicationRecord
     [ current_round_number, dealer.id, bids.count, cards.played.count ].join("-")
   end
 
+  def turn_number
+    moves.maximum(:number).to_i
+  end
+
   def between_turns?
     if bidding?
       all_players_passed? || bid_complete?
@@ -281,9 +286,10 @@ class Game < ApplicationRecord
     end
   end
 
-  def place_bid!(player:, amount:, by_bot: false)
+  def place_bid!(player:, amount:, turn: nil, by_bot: false)
     line = nil
     bid = with_lock do
+      check_turn!(turn)
       check_bot_may_play!(player) if by_bot
       bid = bids.build(player: player, amount: amount)
 
@@ -301,7 +307,7 @@ class Game < ApplicationRecord
           update!(status: :playing)
           Move.record!(self, :contract)
         end
-        start_turn!(except: (player unless playing? || by_bot))
+        start_turn!(just_played: (player unless by_bot))
       end
 
       bid
@@ -363,9 +369,10 @@ class Game < ApplicationRecord
     order[cards_played]
   end
 
-  def play_card!(card, by_bot: false)
+  def play_card!(card, turn: nil, by_bot: false)
     line = nil
     with_lock do
+      check_turn!(turn)
       card.reload
       check_bot_may_play!(card.player) if by_bot
       raise ArgumentError, I18n.t("games.plays.not_your_turn") unless active_player == card.player
@@ -385,7 +392,7 @@ class Game < ApplicationRecord
 
       line = Bot::Banter.after_hand(self) if all_cards_played?
       check_round_complete!
-      start_turn!(except: (card.player if playing? && !by_bot))
+      start_turn!(just_played: (card.player unless by_bot))
     end
 
     announce_move
@@ -461,11 +468,12 @@ class Game < ApplicationRecord
 
   def round_summaries
     totals = Hash.new(0)
+    recorded = PlayedHand.bidders_in(self)
 
     round_scores.includes(bidder: :user).order(:number, :team).group_by(&:number).map do |number, rows|
       by_team = rows.index_by(&:team)
       by_team.each { |team, row| totals[team] += row.score }
-      RoundSummary.new(number:, rows: by_team, totals: totals.dup)
+      RoundSummary.new(number:, rows: by_team, totals: totals.dup, bid_by: recorded.fetch(number) { rows.first.bidder&.user })
     end
   end
 
@@ -485,6 +493,14 @@ class Game < ApplicationRecord
     team_one_score > team_two_score ? 1 : 2
   end
 
+  def won_by_bidding?
+    return false unless done? && bidder_wins_double_finish?
+
+    winner = team_total_score(winning_team)
+    loser = team_total_score(winning_team == 1 ? 2 : 1)
+    loser >= max_score && winner <= loser
+  end
+
   def standard_rules?
     slice(*RULES) == Game.new.slice(*RULES)
   end
@@ -502,9 +518,9 @@ class Game < ApplicationRecord
   def change_seat!(player, user)
     waiting = in_progress? && everyone_away?
     players.update_all(voted_to_end: false) if user.bot?
-    player.update!(user:, missed_turns: 0, voted_to_end: false, last_seen_at: nil, cleared_move: 0, seen_move: moves.maximum(:number) || 0, read_message: messages.maximum(:id) || 0)
+    player.update!(user:, missed_turns: 0, voted_to_end: false, voted_for_stand_in: false, last_seen_at: nil, cleared_move: 0, seen_move: moves.maximum(:number) || 0, read_message: messages.maximum(:id) || 0)
     forget_seats
-    start_turn! if waiting || turn_player == player
+    waiting || turn_player == player ? start_turn! : stand_in_if_agreed!
   end
 
   def hand_over_ownership!(player)

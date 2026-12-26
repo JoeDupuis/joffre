@@ -58,6 +58,11 @@ class RuleOptionsTest < ActiveSupport::TestCase
     @playing.update!(bidder_wins_double_finish: true)
     assert_equal 1, @playing.winning_team
 
+    @playing.update!(status: :done)
+    assert_predicate @playing, :won_by_bidding?
+    scores.last.update!(score: 41)
+    assert_not_predicate @playing.reload, :won_by_bidding?
+
     scores.first.update!(score: 40)
     assert_equal 2, @playing.reload.winning_team
   end

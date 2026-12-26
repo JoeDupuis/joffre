@@ -207,14 +207,18 @@ fr:
         full: "Cette partie a déjà 4 joueurs."
         failure: "Ce lien ne mène à aucune partie. Vérifiez le code avec la personne qui l’a envoyé."
     table:
+      screen: "Écran : %{code}"
       time_left: "Temps restant"
       ten_seconds: "Il reste 10 secondes"
       waits_for_you: "La partie vous attend"
       bot_plays_for_you: "Un bot joue pour vous"
       bot_plays_for: "Un bot joue pour %{name}"
       bot_played_for_you: "Un bot a joué pour vous"
+      stand_in_question: "Un bot pour %{name}?"
+      stand_in_yes: "Oui"
       back: "Je suis là"
       cannot_outbid: "Seul le brasseur peut égaler une mise de %{max}"
+      former_player: "Ex-joueur"
       insult_us: "Insulte! Votre équipe perd 5"
       insult_them: "Insulte! Ils perdent 5"
       you: "Vous"
@@ -297,6 +301,8 @@ fr:
       missed_by: "L’équipe de %{name} a misé %{amount} et a fait seulement %{taken}."
       made_by_you: "Votre équipe a misé %{amount} et a fait %{taken}."
       missed_by_you: "Votre équipe a misé %{amount} et a fait seulement %{taken}."
+      made_by_former: "L’équipe d’un ancien joueur a misé %{amount} et a fait %{taken}."
+      missed_by_former: "L’équipe d’un ancien joueur a misé %{amount} et a fait seulement %{taken}."
       took: "Fait"
       this_hand: "cette main"
       taken: "Points faits %{us}–%{them}"
@@ -309,6 +315,7 @@ fr:
       you_win: "Votre équipe gagne"
       they_win: "Les adversaires gagnent"
       final_score: "Score final %{us}–%{them}"
+      won_by_bidding: "Les deux équipes ont atteint %{score} dans la même main. Selon la règle maison de cette table, c’est l’équipe qui a pris la mise qui gagne."
       ended_kicker: "Partie arrêtée"
       ended_title: "La table a arrêté la partie"
     menu:
@@ -321,6 +328,21 @@ fr:
       delete_confirm: "Supprimer %{name} pour tout le monde?"
     stuck:
       title: "Un joueur a disparu?"
+      stand_in_title: "Continuer avec un bot"
+      stand_in_early:
+        one: "On attend %{name}. Au bout de %{count} minute, vous pourrez voter pour qu’un bot joue à sa place."
+        other: "On attend %{name}. Au bout de %{count} minutes, vous pourrez voter pour qu’un bot joue à sa place."
+      stand_in_hint:
+        one: "%{name} ne joue plus? Un bot peut jouer à sa place jusqu’à son retour."
+        other: "%{name} ne joue plus? Un bot peut jouer à sa place jusqu’à son retour. Il faut %{needed} votes pour ça."
+      stand_in_votes:
+        zero: "Aucun vote pour le bot"
+        one: "1 vote sur %{needed} pour le bot"
+        other: "%{count} votes sur %{needed} pour le bot"
+      vote_for_stand_in: "Voter pour un bot"
+      start_stand_in: "Faire jouer un bot"
+      stand_in_confirm: "Faire jouer un bot à la place de %{name}? %{name} pourra reprendre sa place n’importe quand."
+      end_title: "Arrêter la partie"
       end_hint:
         one: "Si un joueur est parti pour de bon, vous pouvez arrêter la partie. Votre vote suffit."
         other: "Si un joueur est parti pour de bon, la table peut arrêter la partie. Elle s’arrête dès que %{needed} joueurs votent. Les joueurs absents depuis une semaine ou plus ne comptent pas."
@@ -343,6 +365,13 @@ fr:
       create:
         success: "Votre vote pour arrêter la partie est enregistré."
         failure: "Vous ne pouvez pas voter pour arrêter cette partie."
+      destroy:
+        success: "Votre vote a été retiré."
+        failure: "Votre vote n’a pas pu être retiré."
+    stand_in_votes:
+      create:
+        success: "Votre vote pour un bot est enregistré."
+        failure: "Vous ne pouvez pas voter pour un bot en ce moment."
       destroy:
         success: "Votre vote a été retiré."
         failure: "Votre vote n’a pas pu être retiré."
@@ -379,6 +408,7 @@ fr:
         - "Le 0 brun enlève 3 points à l’équipe qui gagne la levée."
         - "Il y a 10 points à prendre dans chaque main."
         - "Contrat réussi : l’équipe marque ses points. Contrat manqué : elle perd les points misés."
+        - "Pourquoi miser 12 si une main vaut seulement 10 points? Si les adversaires gagnent une seule levée et que le 0 brun est dedans, ils font −2 et votre équipe fait 12."
       goal: "La première équipe à %{score} gagne."
     status:
       ready: "Prête à commencer (4/4 joueurs)"
@@ -391,6 +421,7 @@ fr:
       playing: "En jeu"
     plays:
       not_your_turn: "Ce n’est pas à vous de jouer."
+      old_screen: "Votre écran était en retard, alors votre coup n’a pas compté. Voici où en est la partie."
       not_in_hand: "Cette carte n’est pas dans votre main."
       must_follow_suit: "Vous avez la couleur demandée, vous devez en jouer."
     finished:
