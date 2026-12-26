@@ -20,10 +20,12 @@ module ApplicationHelper
   end
 
   def avatar(user, names = PlayerNames.new([ user ]), &block)
+    picture = Bot::Face.picture(user) || (player_photo_path(user.photo_key) if user.photo_key)
+
     tag.span(class: "avatar", aria: { hidden: true }) do
       safe_join([
         names.initials(user),
-        (image_tag(player_photo_path(user.photo_key), alt: "", class: "photo", draggable: false) if user.photo_key),
+        (image_tag(picture, alt: "", class: "photo", draggable: false) if picture),
         (capture(&block) if block)
       ].compact)
     end

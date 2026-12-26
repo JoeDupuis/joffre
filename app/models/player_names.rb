@@ -12,8 +12,9 @@ class PlayerNames
       .squish
   end
 
-  def initialize(users)
+  def initialize(users, faces: false)
     @users = users.uniq
+    @faces = faces
   end
 
   def label(user)
@@ -33,9 +34,9 @@ class PlayerNames
 
   def labels
     @labels ||= begin
-      names = @users.index_with { |user| self.class.clean(user.name) }
+      names = @users.index_with { |user| self.class.clean(@faces ? Bot::Face.name(user) : user.name) }
       short = names.transform_values { |name| shorten(name) }
-      short = short.to_h { |user, text| [ user, clash?(short, text) ? distinguish(names[user]) : text ] }
+      short = short.to_h { |user, text| [ user, clash?(short, text) ? distinguish(user.bot? ? user.name : names[user]) : text ] }
       number(short)
     end
   end
@@ -48,7 +49,7 @@ class PlayerNames
 
   def distinguish(name)
     first, *rest = name.split
-    return shorten(name) if rest.empty?
+    return shorten(name) if rest.empty? || rest == [ "Bot" ]
 
     if first.include?("-")
       cut("#{first.split("-").reject(&:empty?).map { |part| part.grapheme_clusters.first }.join("-")} #{rest.join(" ")}", LIMIT)

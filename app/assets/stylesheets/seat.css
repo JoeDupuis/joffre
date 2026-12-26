@@ -359,11 +359,23 @@
       gap: 5px;
       max-width: calc((100% - 28px) / 3);
 
-      &:not(.-partner) .avatar {
+      & .avatar {
         width: 26px;
         height: 26px;
       }
+
+      & > .token {
+        gap: 5px;
+        padding-right: 8px;
+      }
     }
+  }
+}
+
+@container felt (max-height: 339.98px) and (max-width: 760px) {
+  .seat:is(.-partner, .-left, .-right) .name.-tight {
+    font-size: 13px;
+    letter-spacing: -0.01em;
   }
 }
 

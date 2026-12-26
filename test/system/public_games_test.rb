@@ -51,7 +51,7 @@ class PublicGamesTest < ApplicationSystemTestCase
       assert_text "You no longer have a seat at that table."
     end
 
-    as(@ana) { assert_selector ".seat .name", text: "Bot", count: 2 }
+    as(@ana) { assert_selector ".seat .avatar img[src*='/bots/']", count: 2 }
   end
 
   test "the chat works after coming back to a waiting table" do
@@ -95,7 +95,7 @@ class PublicGamesTest < ApplicationSystemTestCase
       assert_text "You're the first one here"
     end
     as(@ana) do
-      assert_selector ".seat .name", text: "Bot", count: 3
+      assert_selector ".seat .avatar img[src*='/bots/']", count: 3
     end
   end
 

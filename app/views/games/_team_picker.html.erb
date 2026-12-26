@@ -12,9 +12,12 @@
             <li class="player">
               <%= avatar(player.user, names) %>
               <% if player.user == Current.user || player.user.bot? || !Current.player %>
-                <span class="name" dir="auto" title="<%= player.user.name %>"><%= player.user.name %></span>
+                <span class="name" dir="auto" title="<%= player.user.name %>"><%= Bot::Face.name(player.user) %></span>
               <% else %>
                 <%= link_to player.user.name, person_path(player.user, game_id: game.id), class: "name", dir: "auto", title: player.user.name %>
+              <% end %>
+              <% if player.user.bot? %>
+                <span class="status-badge"><%= t("games.table.bot") %></span>
               <% end %>
               <% if player.owner? %>
                 <span class="status-badge"><%= t(".owner") %></span>
