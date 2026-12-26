@@ -8,6 +8,7 @@
 .waiting-card,
 .waiting-seats,
 .game-settings,
+.setup-game > .rule-summary,
 .push-toggle,
 .invitations-section,
 .info-panel,
@@ -28,9 +29,9 @@
   --fg: var(--ink);
   --fg-dim: #4d5c5c;
   --line: rgba(23, 40, 43, 0.18);
-  --accent: var(--sash);
+  --accent: #116054;
   --accent-ink: var(--cream);
-  --focus: var(--table);
+  --focus: #0e7464;
 
   color: var(--fg);
   background: var(--paper);

@@ -9,6 +9,19 @@
     display: none;
   }
 
+  &.-strategy {
+    gap: 0;
+
+    & > .legend {
+      margin-bottom: 0;
+    }
+
+    & > .option {
+      padding-block: 10px;
+      min-height: 44px;
+    }
+  }
+
   & > .legend {
     margin-bottom: 8px;
     font-weight: 600;
@@ -26,7 +39,7 @@
       display: block;
     }
 
-    & > input[type="checkbox"] {
+    & > input:is([type="checkbox"], [type="radio"]) {
       flex: 0 0 auto;
       width: 24px;
       height: 24px;

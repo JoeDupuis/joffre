@@ -22,6 +22,29 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+html:has(body > .masthead) {
+  background: var(--pine);
+}
+
+body:has(> .masthead) {
+  --accent: var(--gold);
+  --accent-ink: var(--pine);
+  --focus: var(--gold);
+  --fg-dim: #d4e0d6;
+  min-height: 100svh;
+  background: radial-gradient(ellipse at top, #154d48, var(--pine) 72%) fixed;
+  isolation: isolate;
+
+  &::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: url("grain.svg"), url("shore.svg") center bottom / 100% auto no-repeat;
+    pointer-events: none;
+  }
+}
+
 #flash-messages {
   position: absolute;
   top: 0;

@@ -19,7 +19,7 @@ module Games
     end
 
     def create
-      @game = Game.with_code(player_params[:game_code])
+      @game = Game.with_code(submitted_code)
       @player = Player.new(game: @game, user: Current.user)
 
       if @game ? @game.with_lock { @player.save } : @player.save
@@ -86,8 +86,10 @@ module Games
       head :unprocessable_entity unless @player.game.pending?
     end
 
-    def player_params
-      params.require(:player).permit(:game_code)
+    def submitted_code
+      value = params.require(:player).permit(:game_code)[:game_code].to_s.strip
+      path = value.delete_prefix(request.base_url)
+      path[%r{\A/join/([a-z0-9]{6})/?(?:[?#].*)?\z}i, 1] || value.delete("-")
     end
 
     def update_player_params

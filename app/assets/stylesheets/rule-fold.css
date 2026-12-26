@@ -1,14 +1,21 @@
 .rule-fold {
-  margin: 0 0 var(--space-lg);
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  margin: 0 0 var(--space-20);
+  border-radius: 12px;
+  background: #e9f1e9;
+  border: 1px solid #b2cdc2;
 
   & > .summary {
     position: relative;
+    padding: 14px;
     display: block;
-    padding: 12px 48px 12px var(--space-md);
-    list-style: none;
     cursor: pointer;
+    list-style: none;
+    border-radius: 12px;
+
+    &:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
 
     &::-webkit-details-marker {
       display: none;
@@ -17,38 +24,306 @@
     &::after {
       content: "";
       position: absolute;
-      top: 50%;
-      right: 20px;
+      top: 24px;
+      right: 19px;
       width: 10px;
       height: 10px;
-      border: solid var(--fg);
+      border: solid var(--accent);
       border-width: 0 2px 2px 0;
-      transform: translateY(-75%) rotate(45deg);
+      transform: translateY(-70%) rotate(45deg);
     }
 
     & > .title {
       display: block;
+      padding-right: 26px;
+      color: var(--accent);
       font-weight: 700;
+      font-size: 1.125rem;
+      line-height: 1.2;
     }
 
-    & > .hint {
-      display: block;
-      color: var(--fg-dim);
-      font-size: 0.9375rem;
-      line-height: 1.45;
+    &:hover > .title {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
 
-      &[hidden] {
+    & > .rule-summary {
+      margin-top: 14px;
+    }
+  }
+
+  &[open] {
+    background: transparent;
+
+    & > .summary::after {
+      transform: translateY(-20%) rotate(225deg);
+    }
+
+    & > .summary > .rule-summary {
+      display: none;
+    }
+  }
+
+  & > .fields {
+    padding: var(--space-md) 14px 0;
+    border-top: 1px solid var(--line);
+
+    & .option {
+      line-height: 1.4;
+    }
+
+    & .form-field {
+      margin-bottom: 16px;
+    }
+  }
+}
+
+.rule-summary {
+  container: rule-stats / inline-size;
+  display: grid;
+  gap: 12px;
+  font-size: 1rem;
+  line-height: 1.35;
+
+  & [hidden] {
+    display: none;
+  }
+
+  & > .values {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.25fr;
+    grid-template-rows: auto auto;
+    align-items: end;
+  }
+
+  & > [data-strategy] {
+    text-wrap: balance;
+  }
+
+  & .stat {
+    display: grid;
+    align-items: end;
+    grid-row: 1 / 3;
+    grid-template-rows: subgrid;
+    min-width: 0;
+    text-align: center;
+    font-size: 0.9375rem;
+    color: var(--fg-dim);
+    font-weight: 500;
+    line-height: 1.1;
+    text-wrap: balance;
+    padding-inline: 3px;
+
+    & + .stat {
+      border-left: 1px solid var(--line);
+    }
+
+    & > b {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.625rem;
+      min-height: 32px;
+      margin-top: 3px;
+      color: var(--pine);
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    &:last-child > b {
+      font-size: 1.125rem;
+    }
+  }
+
+  & > .extras {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+
+    &:not(:has(span:not([hidden]))) {
+      display: none;
+    }
+
+    & > span {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      border-radius: 7px;
+      background: #cde3d6;
+      padding: 4px 8px;
+      color: var(--pine);
+    }
+  }
+}
+
+.setup-game {
+  & > h1 {
+    text-align: center;
+    text-wrap: balance;
+
+    &::before {
+      content: "";
+      display: block;
+      margin: -8px auto 6px;
+      height: 22px;
+      background: url("suits.svg") center / auto 100% no-repeat;
+    }
+  }
+
+  & > .join-hint {
+    text-align: center;
+  }
+
+  & > form:not(:has(.form-field, .error-messages)) {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    margin-bottom: 24px;
+  }
+
+  & > .rule-summary {
+    padding: 18px;
+    border-radius: 14px;
+    margin-bottom: 16px;
+  }
+
+  & > form {
+    & > .rule-options {
+      margin: -10px 0;
+
+      & .option {
+        padding-block: 10px;
+      }
+
+      & input:not(:checked) + .text > .call-help {
         display: none;
+      }
+    }
+
+    & label {
+      font-size: 1.0625rem;
+    }
+
+    & .rule-options > .option {
+      font-size: 1rem;
+      line-height: 1.35;
+
+      & b {
+        font-size: 1.0625rem;
+        margin-bottom: 2px;
+      }
+    }
+
+    & input[type="text"] {
+      min-height: 52px;
+      font-size: 1.1875rem;
+    }
+
+    & input[name="player[game_code]"] {
+      font-size: 1.875rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      text-align: center;
+
+      &::placeholder {
+        text-transform: none;
+        font-weight: 400;
+        font-size: 1.125rem;
+        letter-spacing: normal;
+      }
+    }
+
+    & input[type="submit"] {
+      font-size: 1.25rem;
+      color: var(--pine);
+      background: var(--gold);
+      margin-top: 22px;
+      box-shadow: 0 4px 0 #c6832b;
+
+      &:active {
+        box-shadow: 0 1px 0 #c6832b;
+        transform: translateY(3px);
       }
     }
   }
 
-  &[open] > .summary::after {
-    transform: translateY(-25%) rotate(225deg);
+  & > .button.-secondary {
+    margin: 0 auto;
+    width: fit-content;
+    font-weight: 500;
+    border: 0;
+    padding-block: 10px;
+    margin-top: -8px;
   }
+}
 
-  & > .fields {
-    padding: var(--space-md) var(--space-md) 0;
-    border-top: 1px solid var(--line);
+@media (max-width: 399.98px) {
+  .container.-narrow.setup-game {
+    padding-block: 22px 14px;
+
+    & > h1 {
+      margin-bottom: 16px;
+    }
+
+    & > form {
+      padding: 16px 14px 19px;
+      margin-bottom: 16px;
+    }
+
+    & .form-field {
+      margin-bottom: 16px;
+    }
+
+    & .stat:last-child > b {
+      font-size: 1.0625rem;
+    }
+  }
+}
+
+@container rule-stats (max-width: 14rem) {
+  .rule-summary > .values {
+    grid-template-columns: 1fr;
+
+    & .stat {
+      grid-row: auto;
+      grid-template-rows: auto;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 0;
+      text-align: left;
+      line-height: 1.2;
+
+      & + .stat {
+        border-left: 0;
+        border-top: 1px solid var(--line);
+      }
+
+      & > b {
+        margin: 0;
+        font-size: 1.125rem;
+        max-width: 5em;
+        text-align: right;
+      }
+    }
+  }
+}
+
+@media (max-height: 650px) {
+  .container.-narrow.setup-game {
+    padding-block: 16px;
+
+    & > h1 {
+      font-size: 1.875rem;
+      margin-bottom: 14px;
+
+      &::before {
+        display: none;
+      }
+    }
+
+    & .rule-fold > .summary {
+      padding-block: 12px;
+    }
   }
 }

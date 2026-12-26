@@ -47,6 +47,7 @@
 .settings-panel {
   display: grid;
   gap: var(--space-md);
+  overflow-wrap: anywhere;
   margin: 0 0 var(--space-lg);
   padding: var(--space-20);
   border-radius: 14px;
@@ -68,8 +69,12 @@
     text-align: center;
   }
 
-  & .language-row > .label {
-    font-weight: 600;
+  & .language-row {
+    font-size: 1.125rem;
+
+    & > .label {
+      font-weight: 600;
+    }
   }
 
   & > .push-toggle {

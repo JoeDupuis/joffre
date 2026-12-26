@@ -431,8 +431,8 @@ fr:
         password_confirmation: "Confirmation du mot de passe"
       game:
         all_players_pass_strategies:
-          dealer_must_bid: "Le brasseur doit miser (impossible de passer)"
-          move_dealer: "Passer au brasseur suivant et redistribuer"
+          dealer_must_bid: "Le brasseur doit miser."
+          move_dealer: "Le joueur suivant brasse et distribue les cartes."
         name: "Nom"
         game_code: "Code de la partie"
         minimum_bid: "Mise minimale"

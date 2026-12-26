@@ -128,6 +128,26 @@ module Games
       assert_select "div", text: /has already started/
     end
 
+    test "accepts a pasted invitation link from this site" do
+      sign_in_as(@other_user)
+
+      assert_difference -> { @game.players.count }, 1 do
+        post games_players_url, params: { player: { game_code: "  #{join_game_url("abc123")}?from=chat " } }
+      end
+      assert_redirected_to game_url(@game)
+    end
+
+    test "does not use a code from a link to another site or a different page" do
+      sign_in_as(@other_user)
+
+      assert_no_difference "Player.count" do
+        [ "https://example.org/join/ABC123", "/join/friend/ABC123", "ABC123X" ].each do |value|
+          post games_players_url, params: { player: { game_code: value } }
+          assert_response :unprocessable_entity
+        end
+      end
+    end
+
     test "ignores stray spaces in a pasted code" do
       sign_in_as(@other_user)
 

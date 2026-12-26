@@ -2,6 +2,13 @@
   <h1><%= t(".title") %></h1>
 
   <section class="settings-panel">
+    <%= render "locales/switcher" %>
+    <%= render "sounds/switch" %>
+    <%= render "word_filters/switch" %>
+    <%= render "push_subscriptions/toggle", place: "settings" %>
+  </section>
+
+  <section class="settings-panel">
     <h2 class="title"><%= t("photos.settings.title") %></h2>
     <p class="hint"><%= t(Current.user.photo&.gravatar? && Current.user.photo_key ? "photos.settings.from_gravatar" : "photos.settings.hint") %></p>
     <%= form_with url: photo_path, multipart: true do %>
@@ -10,17 +17,6 @@
     <% if Current.user.photo_key %>
       <%= button_to t("photos.settings.remove"), photo_path, method: :delete, class: "text-button" %>
     <% end %>
-  </section>
-
-  <section class="settings-panel">
-    <%= render "locales/switcher" %>
-    <%= render "sounds/switch" %>
-    <%= render "word_filters/switch" %>
-    <%= render "push_subscriptions/toggle", place: "settings" %>
-  </section>
-
-  <section class="settings-panel">
-    <%= link_to t("problems.new.title"), new_problem_path, class: "button -secondary" %>
   </section>
 
   <% if @silences.any? %>
@@ -32,8 +28,10 @@
 
   <section class="settings-panel">
     <h2 class="title"><%= t(".account") %></h2>
+    <strong dir="auto"><%= Current.user.name %></strong>
     <p class="hint"><%= t(".signed_in_as", email: Current.user.email_address) %></p>
     <%= link_to t(".edit_account"), edit_account_path, class: "button -secondary" %>
+    <%= link_to t("problems.new.title"), new_problem_path, class: "button -secondary" %>
     <% if Current.user.admin? %>
       <%= link_to t(".error_reports"), error_reports_path, class: "button -secondary" %>
       <%= link_to t("player_reports.index.title"), player_reports_path, class: "button -secondary" %>

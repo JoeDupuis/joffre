@@ -43,7 +43,7 @@ class FullGameTest < ApplicationSystemTestCase
   end
 
   test "passing all around redeals with the next dealer" do
-    game = set_up_game(max_score: 41, all_pass: "Move dealer and reshuffle")
+    game = set_up_game(max_score: 41, all_pass: "The next player deals a new hand.")
     first_dealer = game.dealer
 
     4.times do
@@ -193,7 +193,7 @@ class FullGameTest < ApplicationSystemTestCase
       fill_in "Name", with: "Friday night"
       find("summary", text: "Customize the rules").click
       fill_in "Target score", with: max_score
-      select all_pass, from: "If all players pass" if all_pass
+      choose all_pass if all_pass
       click_on "Create Game"
       assert_selector "h1", text: "Friday night"
       code = find(".share-game .code").text

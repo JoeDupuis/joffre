@@ -38,6 +38,8 @@
 }
 
 .share-game {
+  container: share / inline-size;
+
   & > .hint {
     margin-top: 0;
   }
@@ -83,6 +85,17 @@
       line-height: 1.2;
       letter-spacing: 0.12em;
       font-variant-numeric: tabular-nums;
+    }
+  }
+}
+
+@container share (max-width: 19rem) {
+  .share-game > .row {
+    flex-direction: column;
+
+    & > .link {
+      width: 100%;
+      flex: none;
     }
   }
 }

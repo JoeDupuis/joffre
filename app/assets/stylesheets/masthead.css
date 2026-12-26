@@ -7,38 +7,55 @@
 }
 
 .masthead {
+  --wall-fg: var(--cream);
+  --wall-accent: var(--gold);
   position: relative;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-md);
-  padding: calc(6px + env(safe-area-inset-top)) max(var(--space-md), (100vw - 1200px) / 2, var(--side)) 16px;
+  padding: calc(8px + env(safe-area-inset-top)) max(var(--space-md), (100vw - 1152px) / 2, var(--side)) 8px;
   color: var(--wall-fg);
-  background: var(--wall);
-
-  &::after {
-    content: "";
-    position: absolute;
-    inset: auto 0 0;
-    height: 10px;
-    background: var(--edge);
-    box-shadow: 0 3px 8px rgba(4, 41, 44, 0.45);
-  }
+  background: var(--pine);
+  border-bottom: 1px solid #ffdc8b52;
 
   & > .wordmark {
-    padding: 6px 8px 0 0;
-    font-size: 2.375rem;
+    padding: 4px 8px 0 0;
+    font-size: clamp(2.375rem, 3vw, 2.875rem);
+    color: var(--cream);
+    text-shadow: 1px 2px #aa402e;
+
+    &:hover {
+      text-decoration: none;
+    }
+  }
+
+  & > .segmented {
+    border: 1px solid #ffdc8b80;
+    border-radius: 24px;
+
+    & .segment {
+      color: var(--cream);
+
+      &.-on {
+        color: var(--pine);
+        background: var(--cream);
+      }
+    }
   }
 
   & > .links {
     display: flex;
+    flex-wrap: wrap;
+    margin-left: auto;
     gap: var(--space-xs);
   }
 
   & .link > .count-badge {
     position: absolute;
-    top: -2px;
-    right: -4px;
+    top: -6px;
+    right: -6px;
     min-width: 20px;
     height: 20px;
     padding: 0 5px;
@@ -49,6 +66,7 @@
     position: relative;
     display: inline-flex;
     align-items: center;
+    gap: 7px;
     min-height: 44px;
     padding: 0 12px;
     white-space: nowrap;
@@ -56,6 +74,10 @@
     color: var(--wall-fg);
     text-decoration: none;
     border-radius: 10px;
+
+    & > .icon {
+      color: var(--gold);
+    }
 
     &:hover {
       background: color-mix(in srgb, currentColor 9%, transparent);
@@ -70,14 +92,47 @@
   }
 }
 
-@media (max-width: 359px) {
+body[data-look~="presents"] > .masthead {
+  --wall-fg: var(--ink);
+  --wall-accent: var(--sash);
+  background: var(--wall);
+  border-image: var(--edge) 1;
+  border-bottom-width: 6px;
+
+  & > .wordmark {
+    color: var(--sash);
+    text-shadow: none;
+  }
+
+  & .link > .icon,
+  & .segmented .segment {
+    color: var(--ink);
+  }
+
+  & .segmented {
+    border-color: var(--ink);
+
+    & .segment.-on {
+      color: var(--cream);
+      background: var(--ink);
+    }
+  }
+}
+
+@media (max-width: 619px) {
+  .masthead .link > .icon {
+    display: none;
+  }
+}
+
+@media (max-width: 469px) {
   .masthead {
     gap: var(--space-xs);
-    padding-inline: 10px;
+    padding-inline: max(10px, var(--side));
 
     & > .wordmark {
       padding-right: 4px;
-      font-size: 2rem;
+      font-size: min(10vw, 2.375rem);
     }
 
     & > .links {

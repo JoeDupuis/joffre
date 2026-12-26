@@ -444,8 +444,8 @@ en:
     attributes:
       game:
         all_players_pass_strategies:
-          dealer_must_bid: "Dealer must bid (no passing)"
-          move_dealer: "Move dealer and reshuffle"
+          dealer_must_bid: "The dealer must bid."
+          move_dealer: "The next player deals a new hand."
     errors:
       models:
         user:

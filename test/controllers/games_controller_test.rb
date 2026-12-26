@@ -297,7 +297,11 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "select[name='game[minimum_bid]'] option", count: 3
     assert_select "details.rule-fold:not([open]) input[name='game[max_score]'][value='41']"
-    assert_select ".rule-fold .hint", "Optional. The standard rules are already set."
+    assert_select "input[name='game[name]'][value='User One’s table']"
+    assert_select ".rule-summary .stat", text: /Starting bid 6/
+    assert_select ".rule-summary .stat", text: /Target score 41/
+    assert_select ".rule-summary .stat", text: /Time per turn No limit/
+    assert_select ".rule-summary .extras > span:not([hidden])", 0
   end
 
   test "lobby shows game settings" do
@@ -490,7 +494,13 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
 
     get new_game_url
 
-    assert_select "details.rule-fold:not([open]) .hint", "Optional. Your own rules are already set."
+    assert_select "details.rule-fold:not([open]) .rule-summary" do
+      assert_select ".stat", text: /Starting bid 5/
+      assert_select ".stat", text: /Target score 52/
+      assert_select "[data-strategy=move_dealer]:not([hidden])"
+      assert_select ".extras > span:not([hidden])", 3
+      assert_select "[data-rule=bidder_wins_double_finish][hidden]"
+    end
     assert_select "select[name='game[minimum_bid]'] option[selected]", text: "5"
     assert_select "input[name='game[max_score]'][value='52']"
     assert_select "input[type=checkbox][name='game[insult_penalty]'][checked]"

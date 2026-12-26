@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440 640">
+  <defs>
+    <linearGradient id="dusk" x2="0" y2="1">
+      <stop stop-color="#346762" stop-opacity="0"/>
+      <stop offset=".62" stop-color="#2e6566" stop-opacity=".72"/>
+      <stop offset=".83" stop-color="#bba16f" stop-opacity=".75"/>
+    </linearGradient>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-color="#3c7874"/>
+      <stop offset=".43" stop-color="#1f5654"/>
+      <stop offset="1" stop-color="#072f33"/>
+    </linearGradient>
+    <linearGradient id="mist">
+      <stop stop-color="#103436" stop-opacity=".02"/>
+      <stop offset=".35" stop-color="#0b3130" stop-opacity=".83"/>
+      <stop offset=".65" stop-color="#0b3130" stop-opacity=".83"/>
+      <stop offset="1" stop-color="#103436" stop-opacity=".04"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#ffdb9c" stop-opacity=".17"/>
+      <stop offset="1" stop-color="#ffdb9c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fade" x2="0" y2="1">
+      <stop stop-color="white" stop-opacity="0"/>
+      <stop offset=".24" stop-color="white"/>
+    </linearGradient>
+    <mask id="edge">
+      <path fill="url(#fade)" d="M0 0h1440v640H0z"/>
+    </mask>
+    <path id="star" d="M0-6Q1 0 4 0 0 1 0 6-1 0-4 0 0-1 0-6" fill="#ffde95"/>
+    <g id="tree">
+      <path d="m0-148-5 27-9 15 8-3-7 13-10 11 13-4-9 17-9 10 13-4-6 12-14 14 19-6-10 16-15 12 23-6-12 10-6 5 31-6v15h8v-18l36 9-18-15 18 5-22-25 17 6-18-24 13 5-17-28 9 5-13-25 6 3-9-22Z"/>
+      <path fill="#477970" opacity=".36" d="m8-111-7-13 2 18-5-4 12 17-5-14Zm5 27L0-98l9 20-7-4 14 15-5-14Zm6 31L4-70 13-50l-8-5 16 16-7-12Zm3 21L0-46l24 25-6-10Z"/>
+    </g>
+    <g id="wood">
+      <use xlink:href="#tree" transform="translate(-10) scale(.64 .8)"/>
+      <use xlink:href="#tree" transform="translate(29 -4) scale(.47 .61)"/>
+      <use xlink:href="#tree" transform="translate(47 2) scale(.9 1.09)"/>
+      <use xlink:href="#tree" transform="translate(69 1) scale(.6)"/>
+      <use xlink:href="#tree" transform="translate(92 2) scale(.7 .8)"/>
+    </g>
+    <g id="cabin">
+      <path fill="#0e353d" d="M0 0v-31l15-20h35l15 25V0M46-49v-10h6v14"/>
+      <path fill="#a64c37" d="M0 0v-30l14-20 15 20V0"/>
+      <path fill="#5f3730" d="M29-29h36V0H29z"/>
+      <path fill="#d8c290" d="M-5-28 11-53h39l4 5H15L-1-27z"/>
+      <path fill="#12343b" d="M-4-26 13-50h38l19 24H27L13-46-1-26zm15 6h10V0H11z"/>
+      <path fill="#ffcf7f" d="M11-33h5v6h-5zm-8 12h5v8H3zm33 2h5v9h-5zm8 0h5v9h-5zm11 0h6v9h-6z"/>
+    </g>
+  </defs>
+  <path fill="url(#dusk)" d="M0 0h1440v419H0z"/>
+  <circle cx="212" cy="250" r="211" fill="url(#halo)"/>
+  <circle cx="212" cy="250" r="46" fill="#ffdb9d" opacity=".08"/>
+  <circle cx="212" cy="250" r="35" fill="#fce3ac" opacity=".75"/>
+  <path fill="#ffe3b4" opacity=".2" d="m0 252 43 4 143-1 94 6-57 3H0zm1188 26 155-3 97-9v15l-147 5-46-3-144 1Z"/>
+  <g opacity=".83">
+    <use xlink:href="#star" x="78" y="114"/>
+    <use xlink:href="#star" x="323" y="176"/>
+    <use xlink:href="#star" x="1240" y="181"/>
+    <use xlink:href="#star" x="1337" y="84"/>
+    <path fill="#f5e7b3" d="M41 211h2v2h-2zm134-132h2v2h-2zm-49 91h3v3h-3zm115-16h2v2h-2zm54-59h2v2h-2zm829 48h2v2h-2zm192 84h2v2h-2zm-141-157h2v2h-2zm126 67h3v3h-3zm89 48h2v2h-2z"/>
+  </g>
+  <path fill="#24555c" d="M0 222q45 15 107 58l26-5 80 54q100-52 141-61l177 71 299 3 235-99 90 54 51-12 44-17 50 15 140-65v217H0z"/>
+  <path fill="#426967" d="m132 276 19 33 46 27 15-5zm222-8 26 31-40-17-91 37zm712-24 41 56 47-2zm234 39-42 40-51 2z"/>
+  <path fill="#143f49" d="M0 297q130 13 223 59l136-39 182 52 227-2 269-43 131 50q102-60 272-86v146H0z"/>
+  <path fill="url(#water)" d="M0 418h1440v222H0z"/>
+  <g fill="#d8c492" opacity=".5">
+    <path d="m116 418 101 4 83-3-93-2zm32 13 82 4 37-3-55-3zm23 16 50 4 95-4-55-2zm-22 20 81 3 31-3-44-3zm48 16 49 4 44-4zm-46 27 41 2 43-2-37-3z"/>
+    <path d="M1182 433h55l-33 3zm-4 9h26l-13 2zm81 6h47l-25 2zm-52 7h19l-12 2zm-40 10h51l-22 2z"/>
+  </g>
+  <path fill="#0a353b" d="M0 331q180 31 236 55l155 27 106 6H0zm1440-13-177 48-87 22-50 13-192 19h506z"/>
+  <g fill="#0a353b">
+    <use xlink:href="#wood" transform="translate(118 374) scale(.4 .54)"/>
+    <use xlink:href="#wood" transform="translate(170 384) scale(.45 .36)"/>
+    <use xlink:href="#wood" transform="translate(251 404) scale(.46 .28)"/>
+    <use xlink:href="#wood" transform="translate(1336 372) scale(.94 .9)"/>
+    <use xlink:href="#wood" transform="translate(1266 388) scale(.74 .7)"/>
+    <use xlink:href="#wood" transform="translate(1140 402) scale(.54 .43)"/>
+  </g>
+  <use xlink:href="#cabin" transform="translate(1140 407) scale(.45)"/>
+  <use xlink:href="#cabin" transform="translate(1187 399) scale(.76)"/>
+  <use xlink:href="#cabin" transform="translate(1242 390) scale(.58)"/>
+  <use xlink:href="#cabin" transform="translate(1294 382) scale(.92)"/>
+  <path fill="#082b32" d="M1090 418q156-25 198-41l152 11v44l-191-9-115-1 82-3zM0 371l180 54 59 5 31 7-270-2Z"/>
+  <path fill="#82a99a" opacity=".32" d="m143 526 89 5 158-3-129-6zm94 29 246 10-98 9zm815-53 97-6 193 7-112 2zm143 33-207 6 230-1zm-84 41-216 6 98 3z"/>
+  <g fill="#06292f">
+    <use xlink:href="#wood" transform="translate(33 480) scale(1.21 1.06)"/>
+    <use xlink:href="#wood" transform="translate(1334 528) scale(1.4 1.11)"/>
+    <path d="m0 441 100 37 74 19 39 23-31 4 69 26 90 12-149 10 58 68H0zm1440 41-181 56-101 31-128 10 279 55 131 6Z"/>
+  </g>
+  <g fill="#041e24">
+    <path d="M0 523q109 7 168 37l204 74 60 6H0zm1440 17q-158 34-239 55l-119 45h358z"/>
+    <use xlink:href="#tree" transform="translate(178 595) scale(1.03 1.26)"/>
+    <use xlink:href="#tree" transform="translate(94 592) scale(1.74 2.35)"/>
+    <use xlink:href="#tree" transform="translate(12 589) scale(3.2)"/>
+    <use xlink:href="#wood" transform="translate(1285 602) scale(1.38 1.6)"/>
+    <use xlink:href="#tree" transform="translate(1424 592) scale(2.7 3.5)"/>
+    <use xlink:href="#tree" transform="translate(1397 642) scale(1.6 1.9)"/>
+  </g>
+  <path fill="url(#mist)" mask="url(#edge)" d="M0 0h1440v640H0z"/>
+</svg>

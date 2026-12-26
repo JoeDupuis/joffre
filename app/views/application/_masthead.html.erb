@@ -3,9 +3,11 @@
   <% if Current.user && !Current.user.suspended? %>
     <nav class="links">
       <%= link_to games_path, class: "link", aria: { current: ("page" if current_page?(games_path)) } do %>
+        <%= icon("play") %>
         <%= t("games.index.title") %> <%= count_badge(Current.user.invitations.answerable.count) %>
       <% end %>
       <%= link_to friendships_path, class: "link", aria: { current: ("page" if current_page?(friendships_path)) } do %>
+        <%= icon("people") %>
         <%= t("friendships.index.title") %> <%= count_badge(Current.user.received_friend_requests.count) %>
       <% end %>
       <%= render "settings/link" %>

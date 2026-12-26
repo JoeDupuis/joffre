@@ -19,6 +19,7 @@ class GamesController < ApplicationController
 
   def new
     @game = Game.with_usual_rules(Current.user)
+    @game.name = suggested_name(Current.user.name)
   end
 
   def create
@@ -62,6 +63,11 @@ class GamesController < ApplicationController
   end
 
   private
+
+  def suggested_name(name)
+    elision = I18n.locale == :fr && name.match?(/\A[aehiouyàâæéèêëîïôœùûüÿ]/i)
+    t(elision ? "games.new.table_name_elision" : "games.new.table_name", name:)
+  end
 
   def list_finished_games
     finished = Current.user.finished_games

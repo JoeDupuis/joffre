@@ -1,5 +1,5 @@
 <% content_for :level, "2" %>
-<div class="container -narrow">
+<div class="container -narrow setup-game">
   <h1><%= t(".title") %></h1>
 
   <%= form_with model: @game, data: { starts_playing: true, controller: "call-start", action: "turbo:submit-end->call-start#created" } do |form| %>
@@ -12,13 +12,13 @@
 
     <div class="form-field">
       <%= form.label :name %>
-      <%= form.text_field :name, required: true, autofocus: true, maxlength: Game::NAME_LIMIT, placeholder: t(".name_placeholder") %>
+      <%= form.text_field :name, required: true, maxlength: Game::NAME_LIMIT, placeholder: t(".name_placeholder") %>
     </div>
 
-    <%= tag.details class: "rule-fold", open: @game.rule_errors?, data: { controller: "rule-fold", action: "change->rule-fold#changed" } do %>
+    <%= tag.details class: "rule-fold", open: @game.rule_errors?, data: { controller: "rule-fold", action: "input->rule-fold#refresh" } do %>
       <summary class="summary">
         <span class="title"><%= t(".customize_rules") %></span>
-        <span class="hint" data-rule-fold-target="hint"><%= t(@game.standard_rules? ? ".standard_rules_set" : ".own_rules_set") %></span>
+        <%= render "games/rule_summary", game: @game, editable: true %>
       </summary>
 
       <div class="fields">
@@ -33,18 +33,15 @@
           <small class="help"><%= t(".target_score_help") %></small>
         </div>
 
-        <div class="form-field">
-          <%= form.label :all_players_pass_strategy, t(".all_pass") %>
-          <%= form.select :all_players_pass_strategy,
-                          options_for_select(
-                            Game.all_players_pass_strategies.keys.map { |key|
-                              [t("activerecord.attributes.game.all_players_pass_strategies.#{key}"), key]
-                            },
-                            @game.all_players_pass_strategy
-                          ),
-                          {},
-                          { required: true } %>
-        </div>
+        <fieldset class="rule-options -strategy">
+          <legend class="legend"><%= t(".all_pass") %></legend>
+          <% Game.all_players_pass_strategies.keys.each do |strategy| %>
+            <label class="option">
+              <%= form.radio_button :all_players_pass_strategy, strategy, required: true %>
+              <%= t("activerecord.attributes.game.all_players_pass_strategies.#{strategy}") %>
+            </label>
+          <% end %>
+        </fieldset>
 
         <div class="form-field">
           <%= form.label :turn_limit, t("games.turn_limits.title") %>
@@ -69,7 +66,7 @@
     <fieldset class="rule-options" data-call-start-target="option" aria-label="<%= t("games.call.title") %>" hidden>
       <label class="option">
         <%= check_box_tag :call, 1, params[:call].present?, data: { call_start_target: "choice" } %>
-        <span class="text"><b><%= t(".call") %></b> <%= t(".call_help") %></span>
+        <span class="text"><b><%= t(".call") %></b> <span class="call-help"><%= t(".call_help") %></span></span>
       </label>
     </fieldset>
 

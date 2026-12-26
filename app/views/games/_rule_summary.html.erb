@@ -1,0 +1,20 @@
+<span class="rule-summary">
+  <span class="values">
+    <span class="stat"><%= t("games.new.starting_bid") %> <b data-rule-fold-target="bid"><%= game.minimum_bid %></b></span>
+    <span class="stat"><%= t("games.new.target_score") %> <b data-rule-fold-target="score"><%= game.max_score %></b></span>
+    <span class="stat"><%= t("games.turn_limits.title") %> <b data-rule-fold-target="time"><%= turn_limit_name(game.turn_limit) %></b></span>
+  </span>
+  <% Game.all_players_pass_strategies.keys.each do |strategy| %>
+    <% if editable || game.all_players_pass_strategy == strategy %>
+      <%= tag.span t("games.rules.all_pass.#{strategy}"), hidden: game.all_players_pass_strategy != strategy,
+            data: { rule_fold_target: "strategy", strategy: } %>
+    <% end %>
+  <% end %>
+  <span class="extras">
+    <% Game::HOUSE_RULES.each do |rule| %>
+      <% if editable || game[rule] %>
+        <%= tag.span t("games.house_rules.#{rule}.name"), hidden: !game[rule], data: { rule_fold_target: "option", rule: } %>
+      <% end %>
+    <% end %>
+  </span>
+</span>

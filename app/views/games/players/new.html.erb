@@ -1,5 +1,5 @@
 <% content_for :level, "2" %>
-<div class="container -narrow">
+<div class="container -narrow setup-game">
   <% if @game %>
     <h1><%= t(".join_named", name: @game.name) %></h1>
     <% if @invitation %>
@@ -17,6 +17,8 @@
     <p class="join-hint"><strong><%= t(".blocked_here", names: @blocked.map(&:name).to_sentence) %></strong></p>
   <% end %>
 
+  <%= render "games/rule_summary", game: @game, editable: false if @game&.pending? %>
+
   <% if @invitation %>
     <div class="invitation-answer"><%= render "games/invitations/actions", invitation: @invitation %></div>
   <% elsif @player.errors.none? && @game && (!@game.pending? || @game.players.count >= 4) %>
@@ -29,7 +31,11 @@
       <% else %>
         <div class="field form-field">
           <%= form.label :game_code, t(".game_code") %>
-          <%= form.text_field :game_code, required: true, autocomplete: "off", autocapitalize: "characters", spellcheck: false, placeholder: t(".game_code_placeholder"), value: params.dig(:player, :game_code) || params[:game_code] %>
+          <%= form.text_field :game_code, required: true, autocomplete: "off", autocapitalize: "characters", spellcheck: false,
+                enterkeyhint: "go", aria: { describedby: "code-help" }, placeholder: t(".game_code_placeholder"),
+                data: { controller: "game-code", action: "input->game-code#format" },
+                value: params.dig(:player, :game_code) || params[:game_code] %>
+          <small class="help" id="code-help"><%= t(".code_help") %></small>
         </div>
       <% end %>
 

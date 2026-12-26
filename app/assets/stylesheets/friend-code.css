@@ -7,8 +7,9 @@
 
   & > .copy {
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: baseline;
-    gap: var(--space-sm);
+    gap: 0 var(--space-sm);
     min-height: 44px;
     margin: 0;
     padding: var(--space-sm) 0;
