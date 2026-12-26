@@ -35,6 +35,11 @@ class Card < ApplicationRecord
     brown? && rank.zero?
   end
 
+  def special_points
+    return 5 if joffre?
+    -3 if kaiser?
+  end
+
   def self.name_of(code)
     suite, rank = code.divmod(8)
     "#{suites.key(suite)}-#{rank}"
@@ -61,12 +66,6 @@ class Card < ApplicationRecord
   private
 
   def set_score_modifier
-    self.score_modifier = if joffre?
-      5
-    elsif kaiser?
-      -3
-    else
-      0
-    end
+    self.score_modifier = special_points || 0
   end
 end

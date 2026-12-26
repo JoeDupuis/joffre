@@ -1,28 +1,29 @@
-.suit-pip {
-  --suit: var(--s-brown);
+.suit-pip, .playing-card {
+  &.-brown { --suit: var(--s-brown); }
+  &.-green { --suit: var(--s-green); }
+  &.-red { --suit: var(--s-red); }
+  &.-blue { --suit: var(--s-blue); }
+}
 
+.suit-pip {
   display: block;
   width: 0.52em;
   height: 0.52em;
   background: var(--suit);
 
   &.-brown {
-    --suit: var(--s-brown);
     border-radius: 12%;
   }
 
   &.-green {
-    --suit: var(--s-green);
     border-radius: 50%;
   }
 
   &.-red {
-    --suit: var(--s-red);
     clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
   }
 
   &.-blue {
-    --suit: var(--s-blue);
     clip-path: polygon(50% 4%, 100% 96%, 0 96%);
   }
 }

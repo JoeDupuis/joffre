@@ -1,3 +1,12 @@
-<%= tag.div id: local_assigns[:id], class: "playing-card -#{card.suite}", title: card_label(card) do %>
+<% hand = local_assigns[:hand] %>
+<%= tag.div id: (hand ? "hand-#{card.suite}-#{card.rank}" : local_assigns[:id]), class: "playing-card -#{card.suite}", title: card_label(card) do %>
   <%= image_tag card_face(card), alt: "", class: "face", width: 200, height: 300, draggable: false %>
+  <% if hand %>
+    <span class="card-index" data-rank="<%= card.rank %>" aria-hidden="true">
+      <span class="suit-pip -<%= card.suite %>"></span>
+      <% if card.special_points %>
+        <strong><%= signed_points(card.special_points) %></strong>
+      <% end %>
+    </span>
+  <% end %>
 <% end %>

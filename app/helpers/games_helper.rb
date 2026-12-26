@@ -38,6 +38,10 @@ module GamesHelper
     t("games.table.card", suit: suit_name(card.suite), rank: card.rank)
   end
 
+  def hand_card_label(card)
+    [ card_label(card), (signed_points(card.special_points) if card.special_points) ].compact.join(", ")
+  end
+
   def card_face(card)
     card.rank.zero? ? "cards/#{card_portrait(card.suite)}-#{I18n.locale}.svg" : "cards/#{card.suite}-#{card.rank}.svg"
   end
@@ -124,7 +128,8 @@ module GamesHelper
     if count <= 2 then count
     elsif count <= 4 then 2
     elsif count <= 6 then 3
-    else 4
+    elsif count <= 8 then 4
+    else 5
     end
   end
 
@@ -170,19 +175,5 @@ module GamesHelper
     return unless current_player&.team
 
     current_player.team == team ? "-us" : "-them"
-  end
-
-  def dev_clickable_player_name(player, game: nil, label: nil)
-    name = label || (player.is_a?(Player) ? player.user.name : player.name)
-    game_id = game&.id || (player.is_a?(Player) ? player.game_id : nil)
-
-    if (Rails.env.development? || Rails.env.test?) && game_id
-      user_id = player.is_a?(Player) ? player.user_id : player.id
-      button_to name, dev_switch_user_path(user_id: user_id, game_id: game_id),
-                class: "dev-clickable-name",
-                form: { style: "display: inline;" }
-    else
-      name
-    end
   end
 end

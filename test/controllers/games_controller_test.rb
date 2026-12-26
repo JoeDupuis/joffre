@@ -866,6 +866,7 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     expected = game.players.find_by!(user: users(:stranger_one)).cards.in_hand.map { |card| card.rank.zero? ? "#{ApplicationController.helpers.card_portrait(card.suite)}-en" : "#{card.suite}-#{card.rank}" }
     assert_equal expected.sort, faces.sort
     assert_includes faces, "red-0-glasses-en"
+    assert_select ".hand .slot[aria-label='Red 0, +5'] .card-index[data-rank='0'] strong", text: "+5"
   end
 
   test "names the countries on the zero cards in French for a French-speaking user" do

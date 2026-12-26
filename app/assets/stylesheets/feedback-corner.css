@@ -89,8 +89,28 @@
   }
 }
 
-body:has(> .feedback-corner):not(:has(> .table-app)) {
-  padding-bottom: calc(80px + env(safe-area-inset-bottom));
+body:not(.-immersive) > .feedback-corner {
+  position: static;
+  display: flex;
+  width: fit-content;
+  margin: 0 auto calc(18px + env(safe-area-inset-bottom));
+  padding-inline: 16px;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--fg-dim);
+  border: none;
+  background: none;
+  box-shadow: none;
+
+  & > .feedback-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  &:is(:hover, :focus-visible) {
+    text-decoration: underline;
+    outline-color: var(--focus);
+  }
 }
 
 .overlay-button.-feedback {

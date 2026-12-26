@@ -414,6 +414,21 @@
   }
 }
 
+@container felt (max-height: 205px) and (max-width: 560px) {
+  .seating.-bidding .seat > .bubble-slot {
+    position: static;
+  }
+
+  .seating.-bidding .auction {
+    gap: 4px 8px;
+    align-items: center;
+    line-height: 1;
+
+    & > .amount { font-size: 36px; }
+    & > .label, & > .who { font-size: 16px; }
+  }
+}
+
 @container felt (max-height: 129.98px) {
   .trick {
     & > .slot > .who {

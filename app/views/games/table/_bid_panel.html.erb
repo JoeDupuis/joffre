@@ -19,8 +19,8 @@
 
   <div class="hand" style="--count: <%= table.hand.size %>">
     <% table.hand.each_with_index do |card, index| %>
-      <div class="slot" role="img" style="--i: <%= index %>" aria-label="<%= card_label(card) %>">
-        <%= render "games/table/card", card:, id: "hand-#{card.suite}-#{card.rank}" %>
+      <div class="slot" role="img" style="--i: <%= index %>" aria-label="<%= hand_card_label(card) %>">
+        <%= render "games/table/card", card:, hand: true %>
       </div>
     <% end %>
   </div>

@@ -189,8 +189,21 @@ body:has(> .table-app) {
 }
 
 @container felt (max-height: 339.98px) and (max-width: 560px) {
-  .seating:not(.-bidding) ~ .table-reference {
-    top: 74px;
+  .table-reference {
+    display: none;
+  }
+
+  .seating {
+    --north-h: 76px;
+    --trick-w: clamp(40px, min((100cqw - 54px) / 4, (100cqh - 158px) / 1.5), 94px);
+
+    &:not(.-bidding) > .zone {
+      padding-bottom: min(54px, 18cqh);
+    }
+
+    & .previous-trick > .label {
+      display: none;
+    }
   }
 }
 

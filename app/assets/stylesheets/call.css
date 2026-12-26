@@ -394,7 +394,7 @@ html[data-transition] .call-bar:not([hidden]) {
     bottom: 8px;
   }
 
-  .bid-panel > .you-strip {
+  .handbar:has(> :is(.chat-button, .mic-button):not([hidden])) .bid-panel > .you-strip {
     flex-wrap: wrap;
     gap: 2px 8px;
     padding-inline: 52px;

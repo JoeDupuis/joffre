@@ -90,6 +90,26 @@ class LiveTableTest < ApplicationSystemTestCase
     assert_saved_hand_of 7, player
   end
 
+  test "each card can be picked by its number on a narrow phone" do
+    player = open_table_on_your_turn
+    current_window.resize_to(360, 720)
+    assert_selector ".hand .card-index", count: 8
+    assert evaluate_script(<<~JS)
+      Array.from(document.querySelectorAll(".hand button")).every((button) => {
+        const index = button.querySelector(".card-index")
+        const box = index.getBoundingClientRect()
+        const face = button.getBoundingClientRect()
+        return parseFloat(getComputedStyle(index).fontSize) >= 32 &&
+          button.contains(document.elementFromPoint(box.left + box.width / 2, box.top + 16)) &&
+          button.contains(document.elementFromPoint(face.left + face.width / 2, face.top + face.height / 2))
+      })
+    JS
+
+    first(".hand .slot.-playable").click
+    assert_saved_hand_of 7, player
+    assert_equal 0, player.cards.played.sole.rank
+  end
+
   test "a card dragged to the middle is played, even when the table refreshes on the way" do
     player = open_table_on_your_turn
     card = first(".hand .slot.-playable").value.to_i
