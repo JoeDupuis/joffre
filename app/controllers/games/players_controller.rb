@@ -6,7 +6,7 @@ module Games
 
     before_action :set_player, only: [ :update, :destroy ]
     before_action :ensure_owner, only: [ :update ]
-    before_action :ensure_game_not_started, only: [ :update ]
+    around_action :before_the_start, only: [ :update, :destroy ], unless: -> { @player.game.public? }
 
     def new
       @game = Game.with_code(params[:game_code])
@@ -39,11 +39,6 @@ module Games
 
     def destroy
       return give_up_public_seat if @player.game.public?
-
-      unless @player.game.pending?
-        head :unprocessable_entity
-        return
-      end
 
       if @player.user == Current.user
         @player.destroy
@@ -82,8 +77,10 @@ module Games
       head :forbidden unless @player.game.owner == Current.user
     end
 
-    def ensure_game_not_started
-      head :unprocessable_entity unless @player.game.pending?
+    def before_the_start
+      @player.game.with_lock do
+        @player.game.pending? ? yield : head(:unprocessable_entity)
+      end
     end
 
     def player_params
