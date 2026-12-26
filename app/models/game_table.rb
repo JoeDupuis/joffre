@@ -23,7 +23,7 @@ class GameTable
   end
 
   def reference
-    [ game.id, finished? ? hand_number - 1 : hand_number, moves_this_hand ].join("-")
+    ScreenCode.write(game.id, finished? ? hand_number - 1 : hand_number, moves_this_hand)
   end
 
   def replayable?

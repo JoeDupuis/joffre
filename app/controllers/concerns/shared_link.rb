@@ -2,6 +2,7 @@ module SharedLink
   extend ActiveSupport::Concern
 
   include PasskeyCeremony
+  include SignInPlace
 
   private
 

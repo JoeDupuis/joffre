@@ -10,14 +10,14 @@ fr:
       muted: "En sourdine : vous ne voyez pas ses messages et ne l’entendez pas pendant les appels."
       blocked: "Joueur bloqué : vous ne voyez pas ses messages, ne l’entendez pas pendant les appels, et nous ne vous placerons pas ensemble dans de nouvelles parties."
       mute: "Mettre en sourdine"
-      mute_hint: "Vous ne verrez plus ses messages et ne l’entendrez plus pendant les appels. Cette personne n’en est pas avisée."
+      mute_hint: "Vous ne verrez plus ses messages et ne l’entendrez plus pendant les appels. Cette personne n’en saura rien."
       unmute: "Retirer la sourdine"
       block: "Bloquer"
-      block_hint: "Vous ne verrez plus ses messages et ne l’entendrez plus, vous ne serez plus amis, et nous ne vous placerons plus ensemble dans de nouvelles parties. Une partie déjà commencée continue. Cette personne n’en est pas avisée."
+      block_hint: "Vous ne verrez plus ses messages et ne l’entendrez plus, vous ne serez plus amis, et nous ne vous placerons plus ensemble dans de nouvelles parties. Une partie déjà commencée continue. Cette personne n’en saura rien."
       block_confirm: "Bloquer %{name}?"
       unblock: "Débloquer"
       report: "Dénoncer ce joueur"
-      report_hint: "Parlez-nous d’insultes, de menaces, d’un nom ou d’une photo choquante, ou de tricherie."
+      report_hint: "Pour des insultes, des menaces, un nom ou une photo choquante, ou de la tricherie."
       back_to_game: "Retour à la partie"
       back_to_friends: "Retour aux amis"
     silenced:
@@ -27,7 +27,7 @@ fr:
       create:
         success: "Vous avez mis %{name} en sourdine."
       destroy:
-        success: "Vous avez retiré la sourdine de %{name}."
+        success: "%{name} n’est plus en sourdine."
     blocks:
       create:
         success: "Vous avez bloqué %{name}."
@@ -36,9 +36,9 @@ fr:
     reports:
       new:
         title: "Dénoncer %{name}"
-        reason: "De quoi s’agit-il?"
-        details: "Que s’est-il passé? (facultatif)"
-        sent_along: "Les messages de votre partie ensemble sont envoyés avec votre plainte contre ce joueur, pour que nous puissions voir ce qui s’est dit. Nous la gardons 90 jours. Cette personne n’en est pas avisée."
+        reason: "C’est pour quelle raison?"
+        details: "Qu’est-ce qui s’est passé? (facultatif)"
+        sent_along: "Les messages de votre partie ensemble sont envoyés avec votre plainte contre ce joueur, pour que nous puissions voir ce qui s’est dit. Nous la gardons 90 jours. Cette personne n’en saura rien."
         block_too: "Bloquer aussi %{name}"
         submit: "Envoyer la plainte"
         back: "Annuler"
@@ -179,8 +179,8 @@ fr:
     index:
       title: "Joueurs"
       intro:
-        one: "Un joueur. Les robots ne sont pas dans la liste."
-        other: "%{count} joueurs. Les robots ne sont pas dans la liste."
+        one: "Un joueur. Les bots ne sont pas dans la liste."
+        other: "%{count} joueurs. Les bots ne sont pas dans la liste."
       search: "Chercher"
       search_hint: "Nom, courriel, appareil, code d’ami ou numéro"
       group: "Groupe"
@@ -285,7 +285,7 @@ fr:
       by_password: "Supprimer mon compte"
       now: "Supprimer mon compte"
       confirm: "Supprimer votre compte pour de bon?"
-      email_hint_html: "Pour nous assurer que c’est bien vous, nous enverrons un lien à %{email}. Rien n’est supprimé avant que vous l’ouvriez et confirmiez."
+      email_hint_html: "Pour nous assurer que c’est bien vous, nous enverrons un lien à %{email}. Rien ne sera supprimé tant que vous n’aurez pas ouvert le lien et confirmé."
       by_email: "M’envoyer le lien"
       by_email_instead: "Confirmer plutôt par courriel"
       keep: "Garder mon compte"
@@ -294,7 +294,7 @@ fr:
       failure: "Ce n’est pas le mot de passe de ce compte."
     show:
       title: "Supprimer ce compte?"
-      whose_html: "Ceci supprime le compte Joffre de %{name} (%{email})."
+      whose_html: "Vous allez supprimer le compte Joffre de %{name} (%{email})."
       submit: "Oui, le supprimer"
       keep: "Non, le garder"
     destroy:
@@ -315,7 +315,7 @@ fr:
       title: "Conditions d’utilisation"
     changelog:
       title: "Quoi de neuf"
-      intro: "Joffre avance vite. Voici ce qui a changé, jour après jour."
+      intro: "Joffre avance vite. Voici ce qui a changé, jour par jour."
       changes:
         one: "1 changement"
         many: "%{count} de changements"
@@ -326,7 +326,7 @@ fr:
       title: "Votre compte"
       email: "Courriel"
       new_password: "Nouveau mot de passe"
-      new_password_placeholder: "Inchangé si vide"
+      new_password_placeholder: "Laissez vide pour garder l’ancien"
       no_password_placeholder: "Facultatif"
       confirm_password: "Confirmer le nouveau mot de passe"
       current_password: "Mot de passe actuel"
@@ -339,7 +339,7 @@ fr:
     browser:
       unavailable: "Le déverrouillage biométrique ne fonctionne pas dans ce navigateur. Pour l’utiliser, ouvrez Joffre dans Safari ou Chrome."
       canceled: "Ça n’a pas fonctionné. Vous pouvez réessayer. L’appareil doit avoir un verrouillage d’écran, comme un code ou une empreinte."
-      failed: "Un problème est survenu. Réessayez dans un instant."
+      failed: "Ça n’a pas fonctionné. Réessayez dans une minute."
       already: "Cet appareil a déjà une clé d’accès pour Joffre. Tout est prêt."
     new:
       title: "Activer le déverrouillage biométrique?"
@@ -353,7 +353,7 @@ fr:
       success: "Clé d’accès retirée."
     list:
       title: "Connexion sans mot de passe"
-      hint: "Une clé d’accès vous connecte par déverrouillage biométrique."
+      hint: "Avec une clé d’accès, vous vous connectez avec votre visage ou votre empreinte."
       other_device: "Autre appareil"
       used: "Dernière utilisation : %{date}"
       added: "Ajoutée : %{date}"
@@ -381,7 +381,7 @@ fr:
       back: "Retour au compte"
     create:
       failure: "Ce n’est pas le mot de passe actuel."
-      sign_in_again: "Par sécurité, déconnectez-vous et reconnectez-vous, puis demandez le lien aussitôt."
+      sign_in_again: "Par sécurité, déconnectez-vous et reconnectez-vous, puis demandez le lien tout de suite après."
     show:
       title: "Le lien est prêt"
       intro: "Envoyez ce lien, ou balayez le code avec l’appareil photo de l’autre téléphone. Il ouvre le compte de %{name}."
@@ -391,7 +391,7 @@ fr:
       share: "Envoyer"
       copy: "Copier"
       copied: "Copié"
-      share_text: "Touchez pour ouvrir Joffre au nom de %{name}"
+      share_text: "Touchez ce lien pour ouvrir le compte Joffre de %{name}"
       back: "Retour au compte"
   sign_ins:
     invalid: "Ce lien de connexion a déjà servi ou a expiré. Demandez-en un nouveau."
@@ -406,7 +406,7 @@ fr:
       copy: "Copier le code"
       copied: "Copié"
       welcome: "Bienvenue au Joffre!"
-      name: "Quel nom les autres joueurs verront-ils?"
+      name: "Quel nom voulez-vous montrer aux autres joueurs?"
       start: "Commencer à jouer"
   hello: "Bonjour tout le monde"
   activerecord:
@@ -448,7 +448,7 @@ fr:
               bad_words: "ne peut pas contenir de mots choquants"
             base:
               current_password: "Le mot de passe actuel est requis pour changer le courriel ou le mot de passe"
-              sign_in_again: "Par sécurité, déconnectez-vous et reconnectez-vous, puis faites ce changement aussitôt"
+              sign_in_again: "Par sécurité, déconnectez-vous et reconnectez-vous, puis faites ce changement tout de suite après"
         player:
           attributes:
             user_id:
@@ -467,8 +467,8 @@ fr:
         game:
           attributes:
             status:
-              teams_not_assigned: "ne peut pas démarrer : tous les joueurs doivent faire partie d'une équipe"
-              teams_not_balanced: "ne peut pas démarrer : les équipes doivent être équilibrées (2 joueurs chacune)"
+              teams_not_assigned: "ne peut pas commencer : chaque joueur doit être dans une équipe"
+              teams_not_balanced: "ne peut pas commencer : il faut 2 joueurs par équipe"
         bid:
           attributes:
             amount:
@@ -479,8 +479,8 @@ fr:
   application:
     form_errors:
       title:
-        one: "Une erreur a empêché l'enregistrement"
-        other: "%{count} erreurs ont empêché l'enregistrement"
+        one: "Il y a une erreur à corriger"
+        other: "Il y a %{count} erreurs à corriger"
     create:
       success: "%{name} : création réussie."
       failure: "%{name} : la création a échoué."
@@ -499,8 +499,8 @@ fr:
     reminder:
       title: "%{game} : à vous de jouer"
       body:
-        one: "Les autres vous attendent! Vous avez encore environ une heure, ensuite un bot jouera ce tour pour vous."
-        other: "Les autres vous attendent! Vous avez encore environ %{count} heures, ensuite un bot jouera ce tour pour vous."
+        one: "Les autres vous attendent! Il vous reste environ une heure, ensuite un bot jouera ce tour à votre place."
+        other: "Les autres vous attendent! Il vous reste environ %{count} heures, ensuite un bot jouera ce tour à votre place."
     away:
       title: "%{game} : un bot joue pour vous"
       body: "Ouvrez la partie et touchez « Je suis là » pour reprendre votre place."
@@ -508,7 +508,7 @@ fr:
       title: "%{game} : la partie vous attend"
       body: "Tout le monde est absent. Ouvrez la partie et touchez « Je suis là » pour continuer."
     error:
-      title: "Un problème est survenu dans Joffre"
+      title: "Il y a un problème dans Joffre"
       feedback: "%{name} a un problème"
       idea: "%{name} a une idée"
     invite:
@@ -523,13 +523,13 @@ fr:
         body: "%{game} : dites oui, ou continuez d’attendre."
     invitation:
       title: "%{inviter} vous invite à jouer"
-      body: "Rejoignez ou refusez : %{game}"
+      body: "Rejoignez la partie ou refusez : %{game}"
     turn:
       title: "%{game} : à vous de jouer"
       bid: "C’est à vous de miser."
       play: "C’est à vous de jouer une carte."
       new_hand: "Nouvelle main. Vous misez en premier."
-      soon: "Si vous n’êtes pas là, un bot jouera ce tour pour vous après %{time}."
+      soon: "Si vous n’avez pas joué dans %{time}, un bot jouera ce tour à votre place."
       messages:
         one: "1 nouveau message."
         other: "%{count} nouveaux messages."
@@ -539,7 +539,7 @@ fr:
     "off": "Non"
   push_subscriptions:
     toggle:
-      label: "Alertes de tour"
+      label: "Alertes quand c’est à vous"
       enable: "M’avertir"
       busy: "Activation…"
       disable: "Désactiver"
@@ -548,7 +548,7 @@ fr:
       denied: "Les notifications sont bloquées pour Joffre. Autorisez-les dans les réglages du navigateur ou du téléphone."
       blocked: "Votre téléphone bloque les alertes de Joffre. Ouvrez les réglages, puis autorisez les notifications."
       open_settings: "Ouvrir les réglages"
-      unsupported: "Pour recevoir les alertes sur un téléphone, ajoutez Joffre à l’écran d’accueil et ouvrez-le de là."
+      unsupported: "Pour recevoir les alertes sur un téléphone, ajoutez Joffre à l’écran d’accueil et ouvrez-le à partir de là."
   your_turn: "À vous"
   rate_limited: "Réessayez plus tard."
   arrivals:
@@ -564,9 +564,9 @@ fr:
       public_game: "Partie publique"
       friends: "Amis"
   early_notice:
-    changelog: "Voir quoi de neuf"
+    changelog: "Voir ce qu’il y a de neuf"
     title: "Joffre est encore tout nouveau"
-    text: "Le jeu est en début de développement. Nous corrigeons les bots et d’autres problèmes en ce moment. Vous avez vu quelque chose de bizarre?"
+    text: "Le jeu est encore en développement. Nous travaillons sur les bots et nous réglons des problèmes. Avez-vous vu quelque chose de bizarre?"
     close: "Compris"
     feedback: "Dites-le-nous!"
   android_tests:
@@ -595,7 +595,7 @@ fr:
       help: "Pas certain? Ouvrez le Play Store et touchez votre photo en haut : l’adresse est là."
       submit: "M’inscrire"
       save: "Enregistrer"
-      use: "Nous donnons cette adresse à Google pour vous ouvrir l’application, et nous vous y envoyons le lien."
+      use: "Nous donnons cette adresse à Google pour vous donner accès à l’application, et nous vous y envoyons le lien."
   android_testers:
     index:
       title: "Application Android"
@@ -608,25 +608,12 @@ fr:
       mark_added: "Ajouté, envoyer le courriel"
       send_again: "Renvoyer le courriel"
       empty: "Personne n’a encore demandé."
-      task_title: "Ajout automatique"
-      task_off: "Désactivé. Collez ici la clé de la tâche Claude : chaque nouvelle adresse la démarrera."
-      task_on: "Activé. Chaque nouvelle adresse démarre la tâche Claude. La clé est enregistrée et ne s’affiche plus."
-      task_key: "Clé de la tâche"
-      task_save: "Activer"
-      task_replace: "Remplacer"
-      task_remove: "Désactiver"
       try_title: "Essayer l’invitation vous-même"
       try_hint: "Ouvrez cette page dans le navigateur d’un téléphone Android. Le bouton vous retire de cette liste, oublie que vous avez ouvert l’application et montre de nouveau l’invitation dans ce navigateur."
       try: "Recommencer comme un nouveau joueur"
     update:
       success: "Le courriel de bienvenue est parti."
       failure: "Rien n’a été envoyé : cette adresse a changé entre-temps."
-  tester_tasks:
-    create:
-      success: "L’ajout automatique est activé."
-      failure: "Rien n’a été enregistré : ce n’est pas la clé d’une tâche Claude."
-    destroy:
-      success: "L’ajout automatique est désactivé."
   android_tester_mailer:
     welcome:
       subject: "Votre application Joffre est prête"
@@ -646,7 +633,7 @@ fr:
       success: "Votre photo est retirée."
     settings:
       title: "Votre photo"
-      hint: "Les autres joueurs la voient à côté de votre nom. Si vous n’en ajoutez pas, nous en cherchons une sur Gravatar avec votre courriel."
+      hint: "Les autres joueurs la voient à côté de votre nom. Si vous n’en mettez pas, nous en cherchons une sur Gravatar avec votre courriel."
       from_gravatar: "Nous avons trouvé cette photo sur Gravatar avec votre courriel. Vous pouvez la changer ou la retirer."
       remove: "Retirer la photo"
     picker:
@@ -666,7 +653,7 @@ fr:
       silenced: "Joueurs en sourdine ou bloqués"
       title: "Réglages"
       account: "Compte"
-      signed_in_as: "Vous êtes connecté en tant que %{email}"
+      signed_in_as: "Vous êtes connecté avec %{email}"
       edit_account: "Modifier le compte"
       error_reports: "Erreurs"
       sign_out: "Se déconnecter"
@@ -685,7 +672,7 @@ fr:
       forgot_password: "Mot de passe oublié?"
       use_email: "Se connecter sans mot de passe"
     create:
-      failure: "Essayez une autre adresse courriel ou un autre mot de passe."
+      failure: "Le courriel ou le mot de passe n’est pas bon. Réessayez."
     destroy:
       success: "Vous êtes déconnecté."
   real_browser:
@@ -695,29 +682,32 @@ fr:
   sign_in_requests:
     expired: "Ce code a déjà servi ou a expiré. Demandez un nouveau courriel."
     human_check:
-      waiting: "Vérification que vous n’êtes pas un robot…"
+      waiting: "Nous vérifions que vous n’êtes pas un robot…"
       confirm: "Une dernière étape : confirmez que vous n’êtes pas un robot."
-      failed: "La vérification anti-robot n’a pas pu se charger. Vérifiez votre connexion ou votre bloqueur de publicités, puis réessayez."
+      failed: "Nous n’avons pas pu vérifier que vous n’êtes pas un robot. Vérifiez votre connexion ou votre bloqueur de publicités, puis réessayez."
     form:
       email: "Votre adresse courriel"
       submit: "Continuer par courriel"
-      new_here: "Nouveau sur Joffre? Votre compte sera créé. Aucun mot de passe requis."
+      new_here: "C’est votre première fois? Votre compte se crée tout seul, sans mot de passe."
       agree_html: "En continuant, vous acceptez les %{terms} et la %{privacy}."
     create:
       failure: "Vérifiez l’adresse courriel et réessayez."
-      human_check: "Nous n’avons pas pu confirmer que vous n’êtes pas un robot. Veuillez réessayer."
+      human_check: "Nous n’avons pas pu confirmer que vous n’êtes pas un robot. Réessayez."
     show:
       title: "Vérifiez vos courriels"
-      code_sent_html: "Nous avons envoyé un courriel à %{email}. Entrez ici le code qu’il contient."
-      link_sent_html: "Nous avons envoyé un courriel à %{email}. Touchez le bouton qu’il contient pour vous connecter."
-      both_sent_html: "Nous avons envoyé un courriel à %{email}. Touchez le bouton qu’il contient, ou entrez ici son code."
+      code_sent_html: "Nous avons envoyé un courriel à %{email}. Entrez ici le code reçu."
+      link_sent_html: "Nous avons envoyé un courriel à %{email}. Touchez le bouton dans le courriel pour vous connecter."
+      both_sent_html: "Nous avons envoyé un courriel à %{email}. Touchez le bouton dans le courriel, ou entrez ici le code."
       opened_elsewhere: "Si le bouton s’ouvre ailleurs, un code y apparaît. Entrez-le ici."
       code: "Votre code"
       submit: "Continuer"
-      hint: "Il fonctionne pendant %{minutes} minutes. Si vous ne voyez pas le courriel, regardez dans les indésirables."
+      junk_html: "<strong>Vous ne trouvez pas le courriel? Regardez dans vos courriels indésirables.</strong> Le courriel vient de Joffre (%{sender}). Si vous le trouvez là, déplacez-le dans votre boîte de réception. Comme ça, les prochains risquent moins de se retrouver dans les indésirables."
+      hint: "Vous avez %{minutes} minutes pour vous connecter."
       back: "Changer d’adresse ou réessayer"
     update:
       failure: "Ce code ne fonctionne pas. Vérifiez-le ou demandez un nouveau courriel."
+  application_mailer:
+    about: "Joffre est un jeu de cartes qui se joue en ligne à joffre.ca. Des questions? Écrivez-nous à contact@joffre.ca."
   sign_in_mailer:
     link:
       subject: "Votre lien de connexion à Joffre"
@@ -754,27 +744,27 @@ fr:
       expires: "Le lien fonctionne pendant %{minutes} minutes."
       ignore: "Si vous n’avez rien demandé, ignorez ce courriel."
   passwords:
-    invalid_token: "Le lien de réinitialisation est invalide ou a expiré."
+    invalid_token: "Ce lien a expiré ou a déjà servi. Demandez-en un nouveau."
     new:
       title: "Mot de passe oublié?"
       email_placeholder: "Votre adresse courriel"
-      submit: "Envoyer les instructions"
+      submit: "M’envoyer un courriel"
     create:
-      success: "Si un compte existe pour cette adresse, les instructions de réinitialisation ont été envoyées."
+      success: "Si cette adresse a un compte, nous y avons envoyé un courriel pour changer le mot de passe."
     edit:
       title: "Changer votre mot de passe"
       password_placeholder: "Nouveau mot de passe"
       password_confirmation_placeholder: "Répétez le nouveau mot de passe"
       submit: "Enregistrer"
     update:
-      success: "Votre mot de passe a été réinitialisé."
-      failure: "Ce mot de passe est trop court, ou les deux ne correspondent pas."
+      success: "Votre mot de passe est changé."
+      failure: "Ce mot de passe est trop court, ou les deux ne sont pas pareils."
   passwords_mailer:
     reset:
-      subject: "Réinitialiser votre mot de passe"
-      link: "cette page de réinitialisation"
-      body_html: "Vous pouvez réinitialiser votre mot de passe dans les 15 prochaines minutes sur %{link}."
-      body: "Vous pouvez réinitialiser votre mot de passe dans les 15 prochaines minutes sur cette page :"
+      subject: "Changer votre mot de passe Joffre"
+      link: "cette page"
+      body_html: "Vous avez 15 minutes pour choisir un nouveau mot de passe sur %{link}."
+      body: "Vous avez 15 minutes pour choisir un nouveau mot de passe sur cette page :"
   friend_links:
     code:
       label: "Votre code d’ami :"
@@ -788,7 +778,7 @@ fr:
       copied: "Copié!"
       text: "Viens jouer au Joffre avec moi! Touche ce lien pour m’ajouter comme ami :"
     show:
-      yours: "C’est votre propre lien. Envoyez-le aux personnes avec qui vous voulez jouer."
+      yours: "Ce lien, c’est le vôtre. Envoyez-le aux gens avec qui vous voulez jouer."
       already_friends: "Vous êtes déjà ami avec %{name}"
       failure: "Ce lien d’ami ne marche plus. Demandez-en un nouveau."
     update:
@@ -812,7 +802,7 @@ fr:
       identifier: "Son code d’ami ou son courriel"
       identifier_placeholder: "ABC12345"
       submit: "Ajouter"
-      invite: "Ou faites-vous ajouter"
+      invite: "Ou partagez votre lien ou votre code"
       accept_person: "Accepter la demande d’ami de %{name}"
       decline_person: "Refuser la demande d’ami de %{name}"
       cancel_person: "Annuler la demande d’ami envoyée à %{name}"
@@ -830,14 +820,14 @@ fr:
       cancel: "Annuler"
       back: "Retour à l’accueil"
     create:
-      yourself: "C’est votre propre code. Entrez celui de votre ami."
+      yourself: "Ce code, c’est le vôtre. Entrez celui de votre ami."
       already_asked: "Vous avez déjà envoyé une demande d’ami à %{name}."
       now_friends: "Vous êtes maintenant ami avec %{name}"
-      not_played_with: "Impossible d’ajouter cette personne. Vous êtes peut-être déjà amis, ou une demande est en attente."
+      not_played_with: "Impossible d’ajouter cette personne. Vous êtes peut-être déjà amis, ou une demande attend une réponse."
       blocked: "Vous avez bloqué %{name}. Débloquez cette personne avant de lui envoyer une demande d’ami."
       rate_limited: "Trop de demandes envoyées. Attendez un peu avant d’en envoyer d’autres."
       blank: "Entrez une adresse courriel ou un code d’ami."
-      not_found: "Aucun utilisateur avec ce courriel ou ce code d’ami."
+      not_found: "Nous n’avons trouvé personne avec ce courriel ou ce code d’ami."
       success: "Demande d’ami envoyée à %{name}"
     update:
       success: "Vous êtes maintenant ami avec %{name}"

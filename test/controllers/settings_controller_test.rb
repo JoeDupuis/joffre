@@ -3,7 +3,7 @@ require "test_helper"
 class SettingsControllerTest < ActionDispatch::IntegrationTest
   test "requires signing in" do
     get settings_url
-    assert_redirected_to new_session_path
+    assert_redirected_to new_session_path(back: settings_path)
   end
 
   test "gathers language, sounds, turn alerts and the account" do

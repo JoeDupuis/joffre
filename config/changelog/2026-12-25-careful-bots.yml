@@ -1,4 +1,4 @@
 - en: The bots are more careful with the zeros. They try to give the red one to their partner and the brown one to the other team.
-  fr: Les robots font plus attention aux zéros. Ils essaient de donner le rouge à leur partenaire et le brun à l’autre équipe.
+  fr: "Les bots font plus attention aux zéros. Ils essaient de donner le rouge à leur partenaire et le brun à l’autre équipe."
 - en: Each bot has its own memory. Lucette remembers every card, while the others forget some of the older ones.
-  fr: Chaque robot a sa propre mémoire. Lucette se souvient de toutes les cartes, alors que les autres oublient une partie des plus vieilles.
+  fr: "Chaque bot a sa propre mémoire. Lucette se souvient de toutes les cartes jouées, mais les autres oublient quelques-unes des premières."

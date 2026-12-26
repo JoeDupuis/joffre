@@ -199,7 +199,7 @@ class FriendshipsControllerTest < ActionDispatch::IntegrationTest
   test "should redirect to login when not authenticated for index" do
     sign_out
     get friendships_url
-    assert_redirected_to new_session_url
+    assert_redirected_to new_session_url(back: friendships_path)
   end
 
   test "should redirect to login when not authenticated for create" do

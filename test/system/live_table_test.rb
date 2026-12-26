@@ -19,6 +19,33 @@ class LiveTableTest < ApplicationSystemTestCase
     assert_text "Your turn — play a card", wait: 10
   end
 
+  test "a table that missed an update catches up by itself" do
+    sign_in(@viewer.user)
+    visit game_path(@game)
+    assert_selector "#game-stream[connected]", visible: :all
+    lose_updates
+
+    2.times { play_next_card }
+
+    assert_text "Your turn — play a card", wait: 10
+    assert_selector "#game-stream[connected]", visible: :all
+  end
+
+  test "a card tapped on a screen that is behind is not played, and the screen catches up" do
+    player = open_table_on_your_turn
+    lose_updates
+    play_next_card
+    play_next_card until @game.reload.active_player == player
+    saved = player.cards.in_hand.count
+
+    execute_script "document.querySelector('.hand').requestSubmit(document.querySelector('.hand .slot.-playable:last-of-type'))"
+
+    assert_text "This screen was behind, so your move didn't count."
+    assert_equal saved, player.cards.in_hand.count
+    assert_selector ".table-app[data-live-table-move-value='#{@game.turn_number}']", wait: 10
+    assert_selector ".hand .slot", count: saved
+  end
+
   test "a move that arrives while a form is being sent still shows up" do
     sign_in(@viewer.user)
     visit game_path(@game)
@@ -186,6 +213,15 @@ class LiveTableTest < ApplicationSystemTestCase
   end
 
   private
+
+  def lose_updates
+    execute_script <<~JS
+      window.addEventListener("turbo:before-stream-render", (event) => {
+        event.preventDefault()
+        event.stopImmediatePropagation()
+      }, { capture: true })
+    JS
+  end
 
   def open_table_on_your_turn
     player = @game.active_player

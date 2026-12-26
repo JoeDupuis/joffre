@@ -25,7 +25,7 @@ class AccountDeletionsControllerTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_select ".flash-alert", /account is deleted/
     get settings_path
-    assert_redirected_to new_session_path
+    assert_redirected_to new_session_path(back: settings_path)
   end
 
   test "a wrong password deletes nothing" do
@@ -97,7 +97,7 @@ class AccountDeletionsControllerTest < ActionDispatch::IntegrationTest
     delete session_path
 
     get new_account_deletion_path(sign_in: 1)
-    assert_redirected_to new_session_path
+    assert_redirected_to new_session_path(back: new_account_deletion_path(sign_in: 1))
     post session_path, params: { email_address: @user.email_address, password: "password" }
     assert_redirected_to new_account_deletion_url(sign_in: 1)
 

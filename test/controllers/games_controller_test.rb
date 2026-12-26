@@ -14,7 +14,7 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
   test "should redirect to login when not authenticated" do
     sign_out
     get new_game_url
-    assert_redirected_to new_session_path
+    assert_redirected_to new_session_path(back: new_game_path)
   end
 
   test "should get index" do

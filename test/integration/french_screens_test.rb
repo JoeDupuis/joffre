@@ -24,7 +24,7 @@ class FrenchScreensTest < ActionDispatch::IntegrationTest
     post session_path, params: { email_address: "nobody@example.com", password: "nope" }, headers: { "Accept-Language" => "fr" }
     follow_redirect!(headers: { "Accept-Language" => "fr" })
 
-    assert_select ".flash-alert", "Essayez une autre adresse courriel ou un autre mot de passe."
+    assert_select ".flash-alert", "Le courriel ou le mot de passe n’est pas bon. Réessayez."
   end
 
   test "signed in screens are in french" do

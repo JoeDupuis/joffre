@@ -6,10 +6,9 @@ module Games
     before_action :require_player
 
     def create
-      card = Current.player.cards.find(play_params[:card_id])
-
       begin
-        @game.play_card!(card)
+        card = Current.player.cards.find_by(id: play_params[:card_id]) || raise(Game::OldTurn)
+        @game.play_card!(card, turn: turn_shown)
         respond_to do |format|
           format.html { redirect_to @game }
           format.json { head :no_content }
