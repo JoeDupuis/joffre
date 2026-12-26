@@ -68,7 +68,7 @@ class SignUpTest < ApplicationSystemTestCase
       "a@hoail.fr" => "a@hotmail.fr", "A.B@gmial.com" => "a.b@gmail.com", "a@gmail.con" => "a@gmail.com", "a@gmail.co" => "a@gmail.com",
       "a@hotmail.co" => "a@hotmail.com", "a@outlok.com" => "a@outlook.com", "a@yaho.ca" => "a@yahoo.ca", "a@videotron.com" => "a@videotron.ca", "a@sympatco.ca" => "a@sympatico.ca", "a@cogco.ca" => "a@cogeco.ca",
       "a@gmail.com" => nil, "a@hotmail.ca" => nil, "a@hotmail.be" => nil, "a@yahoo.co.uk" => nil, "a@hey.com" => nil, "a@mail.com" => nil,
-      "a@ymail.com" => nil, "a@live.ca" => nil, "a@bell.net" => nil, "a@example.com" => nil, "a@joffre.ca" => nil, "a@gmail" => nil, "" => nil
+      "a@ymail.com" => nil, "a@foxmail.com" => nil, "a@hanmail.net" => nil, "a@cloud.com" => nil, "a@jotmail.com" => "a@hotmail.com", "a@live.ca" => nil, "a@bell.net" => nil, "a@example.com" => nil, "a@joffre.ca" => nil, "a@gmail" => nil, "" => nil
     }
     found = evaluate_async_script("import('email_typo').then(({ suggestedAddress }) => arguments[1](arguments[0].map((address) => suggestedAddress(address))))", expected.keys)
     assert_equal expected, expected.keys.zip(found).to_h

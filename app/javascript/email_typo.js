@@ -9,7 +9,7 @@ const PROVIDERS = {
   cogeco: ["ca"]
 }
 const WORLDWIDE = ["hotmail", "outlook", "yahoo"]
-const REAL_LOOKALIKES = ["mail", "email", "ymail", "fmail", "zmail", "rocketmail"]
+const REAL_LOOKALIKES = ["mail", "email", "ymail", "fmail", "zmail", "foxmail", "hanmail", "cloud"]
 const CUT_SHORT = ["co", "cm", "om"]
 
 export function suggestedAddress(address) {
@@ -26,7 +26,11 @@ export function suggestedAddress(address) {
 function nearestProvider(name) {
   if (name in PROVIDERS) return name
 
-  return Object.keys(PROVIDERS).find((provider) => distance(name, provider) <= (provider.length > 6 ? 2 : 1))
+  return Object.keys(PROVIDERS).find((provider) => distance(name, provider) <= mistakesAllowed(name, provider))
+}
+
+function mistakesAllowed(name, provider) {
+  return provider.length > 6 && name[0] === provider[0] ? 2 : 1
 }
 
 function endingFor(provider, ending) {
