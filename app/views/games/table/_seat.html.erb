@@ -3,7 +3,7 @@
 <div class="seat -<%= seat.position %> <%= table.teammate?(player) ? "-us" : "-them" %> <%= "-active" if table.active_player == player %>" data-player="<%= player.id %>">
   <div class="token">
     <% unless player.user.bot? %>
-      <%= link_to "", person_path(player.user, game_id: table.game.id), class: "about", draggable: false, aria: { label: t("people.show.about", name: seat_name(player, table)) } %>
+      <%= link_to "", person_path(player.user, game_id: table.game.id), class: "about", draggable: false, aria: { label: t("people.show.about", name: person_name(player.user, table)) } %>
     <% end %>
     <%= avatar(player.user, table.names) do %>
       <% if table.dealer?(player) %>
@@ -16,10 +16,14 @@
       <% end %>
     <% end %>
     <span class="meta">
+<<<<<<< HEAD
       <span class="name <%= name_tightness(seat_name(player, table)) %>" dir="auto" title="<%= player.user.name %>"><%= dev_clickable_player_name(player, game: table.game, label: seat_name(player, table)) %></span>
       <% if player.user.bot? %>
         <span class="table-announcer"><%= t("games.table.bot") %></span>
       <% end %>
+=======
+      <span class="name <%= name_tightness(person_name(player.user, table)) %>" dir="auto" title="<%= player.user.name %>"><%= dev_clickable_player_name(player, game: table.game, label: person_name(player.user, table)) %></span>
+>>>>>>> origin/main
       <span class="role"><%= table.teammate?(player) ? t("games.table.your_team") : t("games.table.opponent") %></span>
       <% if player.away? %>
         <span class="table-announcer"><%= t("games.table.bot_plays_for", name: player.user.name) %></span>

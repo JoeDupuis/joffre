@@ -1,8 +1,13 @@
 module GamesHelper
   def seat_name(player, table)
-    return t("games.table.you") if player == table.you
+    person_name(table.person_in(player), table)
+  end
 
-    table.names.label(player.user)
+  def person_name(user, table)
+    return t("games.table.former_player") unless user
+    return t("games.table.you") if user == table.you.user
+
+    table.names.label(user)
   end
 
   def chat_data(game)
@@ -87,8 +92,9 @@ module GamesHelper
     return if move.nil? || (move.takes_trick? && table.last_trick_hidden?)
 
     player = table.seats.map(&:player).push(table.you).find { |seated| seated.id == move.player_id }
-    you = "#{"_bot" if move.by_bot?}#{"_you" if player == table.you}"
-    name = seat_name(player, table) if player
+    person = move.person_in(player) if player
+    you = "#{"_bot" if move.by_bot?}#{"_you" if person == table.you.user}"
+    name = person_name(person, table) if player
 
     case move.kind
     when "bid"
@@ -96,7 +102,7 @@ module GamesHelper
       amount ? t("games.replay.bid#{you}", name:, amount:) : t("games.replay.pass#{you}", name:)
     when "card"
       played = t("games.replay.card#{you}", name:, card: card_label(move.played_card))
-      move.takes_trick? ? "#{played} #{trick_taken_text(TrickSummary.from_snapshot(table.game, move.state["last_trick"]), table)}" : played
+      move.takes_trick? ? "#{played} #{trick_taken_text(move, table)}" : played
     when "deal"
       t("games.replay.deal", number: move.state["hand_number"])
     else
@@ -112,8 +118,9 @@ module GamesHelper
     end
   end
 
-  def trick_taken_text(trick, table)
-    trick.winner == table.you ? t("games.replay.takes_you") : t("games.replay.takes", name: seat_name(trick.winner, table))
+  def trick_taken_text(move, table)
+    winner = move.person_in(TrickSummary.from_snapshot(table.game, move.state["last_trick"]).winner)
+    winner == table.you.user ? t("games.replay.takes_you") : t("games.replay.takes", name: person_name(winner, table))
   end
 
   def bid_progress(table, points)

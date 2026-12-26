@@ -26,6 +26,16 @@ class TurnNotificationJobTest < ActiveJob::TestCase
     assert_equal "Full Game : à vous de jouer", JSON.parse(pushes.first[:message])["title"]
   end
 
+  test "writes to each device in its own language when the player never picked one" do
+    @subscription.update!(locale: "en")
+    PushSubscription.create!(user: @bidder.user, endpoint: "https://fcm.googleapis.com/fcm/send/french", p256dh_key: "key", auth_key: "auth", locale: "fr")
+
+    pushes = with_vapid_keys { capture_web_pushes { TurnNotificationJob.perform_now(@bidder) } }
+
+    titles = pushes.to_h { |push| [ push[:endpoint].split("/").last, JSON.parse(push[:message])["title"] ] }
+    assert_equal({ "bidder" => "Full Game: your turn", "french" => "Full Game : à vous de jouer" }, titles)
+  end
+
   test "mentions messages the player hasn't read" do
     2.times { @game.messages.create!(user: @game.players.where.not(id: @bidder.id).first.user, phrase: "still_there") }
 

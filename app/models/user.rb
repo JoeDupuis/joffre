@@ -201,11 +201,11 @@ class User < ApplicationRecord
     I18n.locale_available?(locale) ? locale : I18n.default_locale
   end
 
-  def push(**notification)
+  def push(**notification, &written)
     return false if suspended?
 
     delivered = push_subscriptions.to_a.count do |subscription|
-      subscription.deliver(**notification)
+      subscription.deliver(**(written ? I18n.with_locale(subscription.language, &written) : notification))
     rescue StandardError => error
       Rails.error.report(error, context: { push_subscription_id: subscription.id })
       false
