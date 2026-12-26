@@ -19,6 +19,22 @@ class NewGameTest < ApplicationSystemTestCase
     assert_selector "h1", text: "Friday night"
   end
 
+  test "a game starts with the name already filled in" do
+    name = find_field("Name").value
+    assert_includes I18n.t("games.names"), name
+    click_on "Create Game"
+
+    assert_selector "h1", text: name
+  end
+
+  test "typing replaces the name already filled in" do
+    find_field("Name").click
+    find_field("Name").native.send_keys("Friday night")
+    click_on "Create Game"
+
+    assert_selector "h1", text: /\AFriday night\z/
+  end
+
   test "a missing rule opens the fold again" do
     fill_in "Name", with: "Friday night"
     find("summary", text: "Customize the rules").click

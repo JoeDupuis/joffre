@@ -4,7 +4,7 @@
 
   <%= render "games/invitations/list", invitations: @invitations %>
 
-  <%= render "application/early_notice" if early_notice? %>
+  <%= render "application/early_notice" if early_notice? && android_card != "invitation" %>
 
   <% if @games.any? %>
     <div class="games-list">
