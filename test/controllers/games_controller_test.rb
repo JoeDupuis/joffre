@@ -11,6 +11,21 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "a new game has a name in the player's language" do
+    @user.update!(locale: "fr")
+    get new_game_url
+    assert_includes I18n.t("games.names", locale: :fr), css_select("input[name='game[name]']").sole["value"]
+
+    @user.update!(locale: "en")
+    get new_game_url
+    assert_includes I18n.t("games.names", locale: :en), css_select("input[name='game[name]']").sole["value"]
+  end
+
+  test "an erased name stays empty" do
+    post games_url, params: { game: { name: "" } }
+    assert_select "input[name='game[name]'][value='']"
+  end
+
   test "should redirect to login when not authenticated" do
     sign_out
     get new_game_url

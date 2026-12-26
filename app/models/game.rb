@@ -11,6 +11,7 @@ class Game < ApplicationRecord
   HOUSE_RULES = %w[ insult_penalty dealer_can_match bidder_wins_double_finish hide_last_trick ].freeze
   RULES = [ *%w[ turn_limit minimum_bid max_score all_players_pass_strategy ], *HOUSE_RULES ].freeze
   NAME_LIMIT = 60
+  NAMES_REMEMBERED = 10
   FINISHED_PAGE = 20
   CODE_CHARACTERS = [ *"A".."Z", *"2".."9" ].without("I", "L", "O").freeze
   enum :all_players_pass_strategy, { move_dealer: 0, dealer_must_bid: 1 }
@@ -45,6 +46,11 @@ class Game < ApplicationRecord
   def self.with_usual_rules(user)
     usual = user.owned_games.where.missing(:original).order(:id).last
     new(usual ? usual.slice(*RULES) : {})
+  end
+
+  def self.suggested_name(user)
+    recent = user.owned_games.order(id: :desc).limit(NAMES_REMEMBERED).pluck(:name)
+    (I18n.t("games.names") - recent).sample
   end
 
   def self.with_code(code)

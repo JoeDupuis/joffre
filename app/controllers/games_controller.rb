@@ -19,6 +19,7 @@ class GamesController < ApplicationController
 
   def new
     @game = Game.with_usual_rules(Current.user)
+    @game.name = Game.suggested_name(Current.user)
   end
 
   def create

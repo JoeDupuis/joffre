@@ -12,7 +12,7 @@
 
     <div class="form-field">
       <%= form.label :name %>
-      <%= form.text_field :name, required: true, autofocus: true, maxlength: Game::NAME_LIMIT, placeholder: t(".name_placeholder") %>
+      <%= form.text_field :name, required: true, maxlength: Game::NAME_LIMIT, placeholder: t(".name_placeholder"), data: { controller: "select-all", action: "focus->select-all#select" } %>
     </div>
 
     <%= tag.details class: "rule-fold", open: @game.rule_errors?, data: { controller: "rule-fold", action: "change->rule-fold#changed" } do %>
