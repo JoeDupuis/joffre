@@ -67,6 +67,17 @@ class ReplayTest < ActiveSupport::TestCase
     end
   end
 
+  test "the replay shows the dealer who matched the bid as the high bidder" do
+    @game = games(:bidding_game)
+    @game.update!(dealer_can_match: true)
+    @game.place_bid!(player: @game.current_bidder, amount: 7)
+    2.times { @game.place_bid!(player: @game.current_bidder, amount: nil) }
+    @game.place_bid!(player: @game.dealer, amount: 7)
+
+    past = PastTable.new(@game, @game.dealer, @game.moves.contract.last)
+    assert_equal [ @game.dealer, 7 ], [ past.high_bid.player, past.high_bid.amount ]
+  end
+
   test "a past table only holds your own cards" do
     play(2)
     table = PastTable.new(@game, @you, @game.moves.order(:number).last)

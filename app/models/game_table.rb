@@ -64,6 +64,10 @@ class GameTable
     seats.find { |seat| seat.position == position }&.player
   end
 
+  def person_in(player)
+    player.user
+  end
+
   def position_of(player)
     return :you if player == you
 

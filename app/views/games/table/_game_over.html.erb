@@ -26,6 +26,9 @@
         <div class="delta <%= them_score >= us_score ? "-up" : "-down" %>"><%= signed_points(them_score - us_score) %></div>
       </div>
     </div>
+    <% if table.game.won_by_bidding? %>
+      <p class="reason"><%= t("games.game_over.won_by_bidding", score: table.game.max_score) %></p>
+    <% end %>
     <% if table.last_trick %>
       <h3 class="section-title"><%= t("games.game_over.final_trick") %></h3>
       <%= render "games/table/final_trick", table:, trick: table.last_trick %>

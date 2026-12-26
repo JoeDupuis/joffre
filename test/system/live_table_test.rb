@@ -34,11 +34,13 @@ class LiveTableTest < ApplicationSystemTestCase
   test "a card tapped on a screen that is behind is not played, and the screen catches up" do
     player = open_table_on_your_turn
     lose_updates
+    hold_page_loads
     play_next_card
     play_next_card until @game.reload.active_player == player
     saved = player.cards.in_hand.count
 
-    execute_script "document.querySelector('.hand').requestSubmit(document.querySelector('.hand .slot.-playable:last-of-type'))"
+    execute_script "document.querySelector('.hand').requestSubmit([...document.querySelectorAll('.hand .slot.-playable')].at(-1))"
+    execute_script "window.releasePageLoads()"
 
     assert_text "This screen was behind, so your move didn't count."
     assert_equal saved, player.cards.in_hand.count
@@ -281,6 +283,18 @@ class LiveTableTest < ApplicationSystemTestCase
 
   def distance_from_menu_top(element)
     evaluate_script("arguments[0].getBoundingClientRect().top - document.querySelector('#table-menu').getBoundingClientRect().top", element)
+  end
+
+  def hold_page_loads
+    execute_script <<~JS
+      const released = new Promise((resolve) => { window.releasePageLoads = resolve })
+      const read = Response.prototype.text
+      Response.prototype.text = async function() {
+        const text = await read.call(this)
+        if (this.url.includes("/moves")) await released
+        return text
+      }
+    JS
   end
 
   def slow_down_page_loads(milliseconds)

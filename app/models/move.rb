@@ -29,6 +29,7 @@ class Move < ApplicationRecord
       status: game.status,
       hand_number: game.current_round_number,
       dealer_id: game.dealer.id,
+      users: game.ordered_players.to_h { |player| [ player.id, player.user_id ] },
       turn_id: (game.turn_player&.id unless game.between_turns?),
       trump: (game.trump_suit if game.playing?),
       scores: [ 1, 2 ].index_with { |team| game.team_total_score(team) },
@@ -75,6 +76,11 @@ class Move < ApplicationRecord
 
     played = takes_trick? ? state.dig("last_trick", "cards") : state["trick"]
     Card.new(suite: played.last["suite"], rank: played.last["rank"])
+  end
+
+  def person_in(player)
+    user_id = state.fetch("users", {}).fetch(player.id.to_s, player.user_id)
+    user_id == player.user_id ? player.user : User.find_by(id: user_id)
   end
 
   def bid_amount

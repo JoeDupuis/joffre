@@ -462,11 +462,12 @@ class Game < ApplicationRecord
 
   def round_summaries
     totals = Hash.new(0)
+    recorded = PlayedHand.bidders_in(self)
 
     round_scores.includes(bidder: :user).order(:number, :team).group_by(&:number).map do |number, rows|
       by_team = rows.index_by(&:team)
       by_team.each { |team, row| totals[team] += row.score }
-      RoundSummary.new(number:, rows: by_team, totals: totals.dup)
+      RoundSummary.new(number:, rows: by_team, totals: totals.dup, bid_by: recorded.fetch(number) { rows.first.bidder&.user })
     end
   end
 
@@ -484,6 +485,14 @@ class Game < ApplicationRecord
     return if team_one_score == team_two_score
 
     team_one_score > team_two_score ? 1 : 2
+  end
+
+  def won_by_bidding?
+    return false unless done? && bidder_wins_double_finish?
+
+    winner = team_total_score(winning_team)
+    loser = team_total_score(winning_team == 1 ? 2 : 1)
+    loser >= max_score && winner <= loser
   end
 
   def standard_rules?
