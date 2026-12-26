@@ -134,6 +134,12 @@
     margin: 0 0 var(--space-md);
     font-size: 1.1875rem;
   }
+
+  &.-junk {
+    padding: var(--space-md);
+    border: 2px solid var(--line);
+    border-radius: 12px;
+  }
 }
 
 .container.-narrow > form + .passkey-panel {
