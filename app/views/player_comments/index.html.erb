@@ -1,0 +1,15 @@
+<% content_for :level, "2" %>
+<% content_for :title, t(".title") %>
+<% content_for :head do %><meta name="turbo-cache-control" content="no-cache"><% end %>
+<div class="container">
+  <h1><%= t(".title") %></h1>
+
+  <% @comments.each do |kind, comments| %>
+    <section id="<%= kind %>">
+      <h2><%= t(".#{kind}") %></h2>
+      <%= render "error_reports/lists", reports: comments, empty: t(".empty"), nothing_new: t(".nothing_new") %>
+    </section>
+  <% end %>
+
+  <%= link_to t("settings.show.back_here"), settings_path, class: "button -secondary" %>
+</div>

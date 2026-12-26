@@ -49,8 +49,8 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Bigger cards", report.message
 
     @user.update!(admin: true)
-    get error_reports_url
-    assert_select ".game-item .title", text: "A player has an idea"
+    get player_comments_url
+    assert_select "#idea .report-card .message", text: "Bigger cards"
   end
 
   test "every screen has it in the corner, except its own form and signed-out pages" do

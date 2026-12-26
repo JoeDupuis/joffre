@@ -7,6 +7,15 @@ module ErrorReportsHelper
     report.message.presence || (t("error_reports.no_words") if report.written?)
   end
 
+  def with_new_count(label, reports)
+    count = reports.unseen.count
+    count.zero? ? label : safe_join([ label, tag.span(count, class: "count-badge", title: t("error_reports.lists.new")) ])
+  end
+
+  def reports_path_for(report)
+    report.written? ? player_comments_path : error_reports_path
+  end
+
   def error_facts(report, event)
     return [ report.source ].compact_blank unless event
 

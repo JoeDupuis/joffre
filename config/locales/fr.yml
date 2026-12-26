@@ -239,7 +239,24 @@ fr:
   error_keys:
     destroy:
       success: "La clé ne fonctionne plus."
+  acknowledgements:
+    create:
+      success: "C’est noté."
+  player_comments:
+    removed: "Commentaire retiré."
+    back: "Retour aux commentaires"
+    index:
+      title: "Commentaires des joueurs"
+      feedback: "Ce qui ne marche pas"
+      idea: "Idées"
+      empty: "Il n’y a rien pour l’instant."
+      nothing_new: "Il n’y a rien de nouveau."
   error_reports:
+    lists:
+      new: "À voir"
+      acknowledge: "J’ai vu"
+      acknowledge_all: "J’ai tout vu"
+      seen: "Ce que vous avez déjà vu (%{count})"
     feedback: "Message d’un joueur"
     idea: "Idée d’un joueur"
     no_words: "Envoyé sans message."
@@ -255,8 +272,8 @@ fr:
       back: "Retour aux erreurs"
     index:
       key_title: "Clé pour Claude"
-      key_hint: "Une clé permet à Claude de lire cette liste, sans rien changer."
-      key_on: "Claude peut lire cette liste avec votre clé."
+      key_hint: "Avec une clé, Claude peut lire les erreurs et les commentaires des joueurs. Il ne peut rien modifier."
+      key_on: "Avec votre clé, Claude peut lire les erreurs et les commentaires des joueurs."
       key_once: "Copiez-la maintenant. Elle ne sera plus affichée."
       key_create: "Créer une clé"
       key_replace: "Créer une nouvelle clé"
@@ -269,6 +286,7 @@ fr:
         other: "Arrivé %{count} fois"
       remove: "Retirer"
       empty: "Aucune erreur. Tout va bien."
+      nothing_new: "Il n’y a aucune nouvelle erreur."
     destroy:
       success: "Rapport retiré."
   account_deletions:
