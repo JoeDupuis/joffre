@@ -7,7 +7,7 @@ class Feature < ApplicationRecord
   has_many :groups, through: :feature_groups
   include ChosenPlayers
 
-  after_save_commit -> { AddAndroidTestersJob.perform_later }, if: -> { name == "android_test" && saved_change_to_everyone? && everyone? }
+  after_save_commit -> { AndroidTester.ask_everyone_waiting }, if: -> { name == "android_test" && on_for?(nil) }
 
   validates :name, inclusion: { in: NAMES }, uniqueness: true
 

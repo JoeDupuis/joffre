@@ -19,7 +19,7 @@ class AndroidTester < ApplicationRecord
   scope :waiting_first, -> { includes(:user).order(Arel.sql("added_at IS NOT NULL"), :updated_at) }
 
   scope :to_ask, -> { where(added_at: nil).merge(where(asked_at: nil).or(where(asked_at: ..ASKED_AGAIN.ago))) }
-  scope :forgotten, -> { where(added_at: nil, updated_at: ..FORGOTTEN.ago).where.not(asked_at: nil) }
+  scope :forgotten, -> { where(added_at: nil, updated_at: ..FORGOTTEN.ago) }
 
   def self.asked(testers)
     testers.each { |tester| where(id: tester.id, email_address: tester.email_address).update_all(asked_at: Time.current) }
@@ -27,6 +27,11 @@ class AndroidTester < ApplicationRecord
 
   def self.open?
     Feature.on?(:android_test)
+  end
+
+  def self.ask_everyone_waiting
+    where(added_at: nil).update_all(asked_at: nil, updated_at: Time.current)
+    AddAndroidTestersJob.perform_later
   end
 
   def self.room?
