@@ -4,6 +4,10 @@
   border-radius: 14px;
   box-shadow: 0 4px 0 rgba(4, 41, 44, 0.35);
 
+  .dashboard:has(> .android-card:not([hidden])) > & {
+    display: none;
+  }
+
   & > .title {
     margin: 0 0 4px;
     font-size: 1.3125rem;

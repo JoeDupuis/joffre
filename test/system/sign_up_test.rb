@@ -33,6 +33,47 @@ class SignUpTest < ApplicationSystemTestCase
     assert User.exists?(name: "Newcomer")
   end
 
+  test "a mistyped address is questioned before anything is sent" do
+    with_turnstile do |tokens|
+      open_sign_in
+      answer "ready"
+      fill_in "email_address", with: "newcomer@hotmial.com"
+      click_button "Continue with email"
+      assert_text "Did you mean newcomer@hotmail.com?"
+      assert_empty tokens
+
+      click_button "Yes, use this address"
+      assert_text "We sent an email to newcomer@hotmail.com"
+      assert_text "safe senders"
+      assert_equal [ "ready" ], tokens
+    end
+  end
+
+  test "an unusual address can be kept" do
+    with_turnstile do |tokens|
+      open_sign_in
+      fill_in "email_address", with: "newcomer@gmaik.com"
+      click_button "Continue with email"
+      click_button "No, keep mine"
+      assert_text "Checking that you're not a robot"
+      answer "kept"
+      assert_text "We sent an email to newcomer@gmaik.com"
+      assert_equal [ "kept" ], tokens
+    end
+  end
+
+  test "only addresses that look mistyped are questioned" do
+    visit new_session_path
+    expected = {
+      "a@hoail.fr" => "a@hotmail.fr", "A.B@gmial.com" => "a.b@gmail.com", "a@gmail.con" => "a@gmail.com", "a@gmail.co" => "a@gmail.com",
+      "a@hotmail.co" => "a@hotmail.com", "a@outlok.com" => "a@outlook.com", "a@yaho.ca" => "a@yahoo.ca", "a@videotron.com" => "a@videotron.ca", "a@sympatco.ca" => "a@sympatico.ca", "a@cogco.ca" => "a@cogeco.ca",
+      "a@gmail.com" => nil, "a@hotmail.ca" => nil, "a@hotmail.be" => nil, "a@yahoo.co.uk" => nil, "a@hey.com" => nil, "a@mail.com" => nil,
+      "a@ymail.com" => nil, "a@foxmail.com" => nil, "a@hanmail.net" => nil, "a@cloud.com" => nil, "a@jotmail.com" => "a@hotmail.com", "a@live.ca" => nil, "a@bell.net" => nil, "a@example.com" => nil, "a@joffre.ca" => nil, "a@gmail" => nil, "" => nil
+    }
+    found = evaluate_async_script("import('email_typo').then(({ suggestedAddress }) => arguments[1](arguments[0].map((address) => suggestedAddress(address))))", expected.keys)
+    assert_equal expected, expected.keys.zip(found).to_h
+  end
+
   test "typing the code is the last step with an account" do
     ask_for_user_one
     type_emailed_code

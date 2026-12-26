@@ -212,6 +212,7 @@ en:
       ten_seconds: "10 seconds left"
       waits_for_you: "The game is waiting for you"
       bot_plays_for_you: "A bot is playing for you"
+      bot: "Bot"
       bot_plays_for: "A bot is playing for %{name}"
       bot_played_for_you: "A bot played for you"
       stand_in_question: "Let a bot play for %{name}?"

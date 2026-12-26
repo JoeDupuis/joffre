@@ -55,7 +55,7 @@ class GameTable
   end
 
   def names
-    @names ||= PlayerNames.new(seats.filter_map { |seat| seat.player&.user })
+    @names ||= PlayerNames.new(seats.filter_map { |seat| seat.player&.user }, faces: true)
   end
 
   def player_at(position)

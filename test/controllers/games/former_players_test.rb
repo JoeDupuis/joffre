@@ -81,7 +81,7 @@ module Games
       get game_moves_url(@game, after: 1)
 
       assert_equal "#{@former.name} bids 7", css_select("template").first["data-caption"]
-      assert_equal [ @former.name, @bot.name ], css_select(".auction .who").map { |who| who.text.strip }
+      assert_equal [ @former.name, "Lucette" ], css_select(".auction .who").map { |who| who.text.strip }
     end
 
     private

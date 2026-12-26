@@ -688,6 +688,10 @@ fr:
     no_app: "Rien ne se passe? Touchez le menu ⋯, puis ouvrez cette page dans votre navigateur."
   sign_in_requests:
     expired: "Ce code a déjà servi ou a expiré. Demandez un nouveau courriel."
+    typo:
+      question: "Vouliez-vous écrire"
+      fix: "Oui, utiliser cette adresse"
+      keep: "Non, garder la mienne"
     human_check:
       waiting: "Nous vérifions que vous n’êtes pas un robot…"
       confirm: "Une dernière étape : confirmez que vous n’êtes pas un robot."
@@ -708,7 +712,8 @@ fr:
       opened_elsewhere: "Si le bouton s’ouvre ailleurs, un code y apparaît. Entrez-le ici."
       code: "Votre code"
       submit: "Continuer"
-      junk_html: "<strong>Vous ne trouvez pas le courriel? Regardez dans vos courriels indésirables.</strong> Le courriel vient de Joffre (%{sender}). Si vous le trouvez là, déplacez-le dans votre boîte de réception. Comme ça, les prochains risquent moins de se retrouver dans les indésirables."
+      junk_html: "<strong>Vous ne trouvez pas le courriel? Regardez dans vos courriels indésirables.</strong> Le courriel vient de Joffre (%{sender}). Si vous le trouvez là, indiquez que ce n’est pas un courriel indésirable. Comme ça, les prochains risquent moins de se retrouver dans les indésirables."
+      junk_microsoft_html: "<strong>Vous ne trouvez pas le courriel? Regardez dans vos courriels indésirables.</strong> Le courriel vient de Joffre (%{sender}). Si vous le trouvez là, choisissez « Ce n’est pas du courrier indésirable », puis ajoutez Joffre à vos expéditeurs approuvés. Comme ça, les prochains risquent moins de se retrouver dans les indésirables."
       hint: "Vous avez %{minutes} minutes pour vous connecter."
       back: "Changer d’adresse ou réessayer"
     update:

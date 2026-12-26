@@ -15,10 +15,10 @@
     </section>
   <% end %>
 
-  <% if early_notice? %>
-    <%= render "application/early_notice" %>
-  <% elsif (card = android_card) %>
+  <% if (card = android_card) %>
     <%= render "android_tests/card", state: card %>
+  <% elsif early_notice? %>
+    <%= render "application/early_notice" %>
   <% end %>
 
   <nav class="home-nav">
@@ -34,5 +34,9 @@
   <div class="user-info">
     <%= render "friend_links/share" %>
     <%= render "friend_links/code" %>
+  </div>
+
+  <div class="link-list -small">
+    <%= link_to t("pages.changelog.title"), changelog_path %>
   </div>
 </div>

@@ -4,6 +4,7 @@ class SignInLink < ApplicationRecord
   CODE_LENGTH = 6
   CODE_ATTEMPTS = 5
   EMAILS = %w[ link code both ].freeze
+  MICROSOFT = /@(hotmail|outlook|live|msn)\.[a-z.]+\z/
 
   belongs_to :user, optional: true
 
@@ -70,6 +71,10 @@ class SignInLink < ApplicationRecord
 
   def emailed?
     !email_address.nil?
+  end
+
+  def microsoft?
+    email_address.to_s.match?(MICROSOFT)
   end
 
   def account

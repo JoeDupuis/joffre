@@ -6,6 +6,9 @@
       <span class="who">
         <% if yours || message.user.bot? %>
           <b class="name" dir="auto"><%= name %></b>
+          <% if message.user.bot? %>
+            <span class="table-announcer"><%= t("games.table.bot") %></span>
+          <% end %>
         <% else %>
           <%= link_to name, person_path(message.user, game_id: @game.id), class: "name", dir: "auto", aria: { label: t("people.show.about", name:) } %>
         <% end %>

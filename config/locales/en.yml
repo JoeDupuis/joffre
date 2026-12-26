@@ -691,6 +691,10 @@ en:
     no_app: "Nothing happens? Tap the ⋯ menu, then open this page in your browser."
   sign_in_requests:
     expired: "That code was already used or has expired. Ask for a new email."
+    typo:
+      question: "Did you mean"
+      fix: "Yes, use this address"
+      keep: "No, keep mine"
     human_check:
       waiting: "Checking that you're not a robot…"
       confirm: "One more step: confirm that you're not a robot."
@@ -711,7 +715,8 @@ en:
       opened_elsewhere: "If the button opens somewhere else, it shows a code. Type it here."
       code: "Your code"
       submit: "Continue"
-      junk_html: "<strong>Can't find it? Look in your junk mail.</strong> It comes from Joffre (%{sender}). If it's there, move it to your inbox. That way, the next ones are less likely to land in junk mail."
+      junk_html: "<strong>Can't find it? Look in your junk mail.</strong> It comes from Joffre (%{sender}). If it's there, mark it as not junk. That way, the next ones are less likely to land in junk mail."
+      junk_microsoft_html: "<strong>Can't find it? Look in your junk mail.</strong> It comes from Joffre (%{sender}). If it's there, choose “It's not junk”, then add Joffre to your safe senders. That way, the next ones are less likely to land in junk mail."
       hint: "You have %{minutes} minutes to sign in."
       back: "Use another address or try again"
     update:

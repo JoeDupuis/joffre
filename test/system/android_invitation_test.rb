@@ -48,6 +48,21 @@ class AndroidInvitationTest < ApplicationSystemTestCase
     assert_no_selector ".android-card", visible: :all
   end
 
+  test "the message that Joffre is new never sits beside the invitation" do
+    Feature.named("early_notice").switch(true)
+    browse_as CHROME
+    visit root_path
+    assert_text "Try the Android app"
+
+    execute_script "window.morphed = false; addEventListener('turbo:morph', () => window.morphed = true); Turbo.session.refresh(location.href)"
+    assert_selector("body") { evaluate_script("window.morphed") }
+    assert_text "Try the Android app"
+    assert_no_text "Joffre is still new"
+
+    click_on "No thanks"
+    assert_text "Joffre is still new"
+  end
+
   test "an open invitation leaves once the app was opened elsewhere" do
     browse_as CHROME
     visit root_path
