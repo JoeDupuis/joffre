@@ -5,7 +5,7 @@
 <% group_choices = @groups.map { |group| [ group.name, group.id.to_s ] } %>
 <% switch_names = @features.to_h { |feature| [ feature, switch_name(feature) ] } %>
 <% switch_choices = switch_names.map { |feature, name| [ name, feature.name ] } %>
-<div class="container -wide" data-controller="player-table" data-action="turbo:render@document->player-table#restore">
+<div class="container -wide" data-controller="player-table picture" data-action="turbo:render@document->player-table#restore">
   <%= render "admin/nav" %>
   <h1><%= t(".title") %></h1>
   <p><%= t(".intro", count: @players.size) %></p>
@@ -61,10 +61,19 @@
           <tr id="<%= dom_id(player) %>" data-player-table-target="row" data-search="<%= [ player.name, player.email_address, player.user_code, player.id, *player.devices ].join(" ") %>" data-groups="<%= player.groups.map(&:id).join(" ") %>" data-switches="<%= [ *direct, *through.map(&:first) ].map(&:name).join(" ") %>">
             <td class="tick"><label><input type="checkbox" name="user_ids[]" value="<%= player.id %>" form="selection" autocomplete="off" aria-label="<%= t(".choose", name: player.name) %>" data-player-table-target="tick" data-action="click->player-table#tick"></label></td>
             <th scope="row" class="name" dir="auto" data-value="<%= player.name %>">
-              <%= player.name %>
-              <% if player.suspended? %>
-                <span class="status-badge"><%= t("player_reports.index.suspended") %></span>
-              <% end %>
+              <div class="person">
+                <% if player.photo_key %>
+                  <button type="button" class="picture" aria-label="<%= t(".see_picture", name: player.name) %>" data-action="picture#open" data-picture-src-param="<%= player_photo_path(player.photo_key) %>" data-picture-name-param="<%= player.name %>"><%= avatar(player) %></button>
+                <% else %>
+                  <%= avatar(player) %>
+                <% end %>
+                <div class="who">
+                  <span class="label"><%= player.name %></span>
+                  <% if player.suspended? %>
+                    <span class="status-badge"><%= t("player_reports.index.suspended") %></span>
+                  <% end %>
+                </div>
+              </div>
             </th>
             <td data-value="<%= player.devices.join(", ") %>"><%= player.devices.join(", ") %></td>
             <td class="wide">
@@ -93,4 +102,10 @@
     </table>
     <p class="nobody" data-player-table-target="nobody" hidden><%= t(".nobody") %></p>
   </div>
+
+  <dialog class="picture-dialog" aria-labelledby="picture-dialog-name" data-picture-target="dialog" data-action="click->picture#close">
+    <img class="photo" alt="" width="<%= Photo::SIZE %>" height="<%= Photo::SIZE %>" data-picture-target="image">
+    <h2 class="name" id="picture-dialog-name" dir="auto" data-picture-target="name"></h2>
+    <button type="button" class="button -secondary"><%= t(".close_picture") %></button>
+  </dialog>
 </div>

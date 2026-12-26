@@ -81,9 +81,27 @@ class PlayerAdminTest < ApplicationSystemTestCase
     assert_operator bottom, :<=, height
   end
 
+  test "tapping a picture shows it large" do
+    Photo.create!(user: users(:two), source: :own, image: picture)
+    users(:two).update!(photo_key: "helene")
+    visit players_path
+    assert_no_selector ".picture-dialog"
+
+    find("[aria-label='See Hélène’s picture']").click
+    within ".picture-dialog" do
+      assert_text "Hélène"
+      shown = find("img")
+      assert_equal player_photo_path("helene"), URI(shown[:src]).path
+      assert_operator shown.evaluate_script("this.getBoundingClientRect().width"), :>=, 256
+      click_on "Close"
+    end
+    assert_no_selector ".picture-dialog"
+    assert_text "0 ticked"
+  end
+
   private
 
   def names
-    all("tbody th").map(&:text)
+    all("tbody th .label").map(&:text)
   end
 end

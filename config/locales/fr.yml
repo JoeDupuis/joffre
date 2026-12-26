@@ -200,6 +200,8 @@ fr:
       add: "Ajouter"
       remove: "Retirer"
       nobody: "Aucun joueur trouvé."
+      see_picture: "Voir la photo de %{name}"
+      close_picture: "Fermer"
       number: "No"
       name: "Nom"
       devices: "Appareils"
