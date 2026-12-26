@@ -18,6 +18,8 @@ Rails.application.routes.draw do
   get "registration/new", to: redirect("/session/new")
   resource :locale, only: :update
   resources :error_reports, only: %i[index show destroy]
+  resources :player_comments, only: :index
+  resource :acknowledgement, only: :create
   resource :error_key, only: %i[create destroy]
   resources :glitches, only: :create
   resources :traces, only: :create

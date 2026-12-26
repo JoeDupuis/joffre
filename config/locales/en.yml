@@ -268,7 +268,24 @@ en:
   error_keys:
     destroy:
       success: "The key no longer works."
+  acknowledgements:
+    create:
+      success: "Marked as seen."
+  player_comments:
+    removed: "Comment removed."
+    back: "Back to the comments"
+    index:
+      title: "Player comments"
+      feedback: "Something’s broken"
+      idea: "Ideas"
+      empty: "Nothing here yet."
+      nothing_new: "Nothing new."
   error_reports:
+    lists:
+      new: "New"
+      acknowledge: "I've seen it"
+      acknowledge_all: "I've seen them all"
+      seen: "Already seen (%{count})"
     feedback: "A player wrote"
     idea: "A player has an idea"
     no_words: "Sent without a message."
@@ -284,8 +301,8 @@ en:
       back: "Back to the errors"
     index:
       key_title: "Key for Claude"
-      key_hint: "A key lets Claude read this list. It can't change anything."
-      key_on: "Claude can read this list with your key."
+      key_hint: "A key lets Claude read the errors and the player comments. It can't change anything."
+      key_on: "Claude can read the errors and the player comments with your key."
       key_once: "Copy it now. It won't be shown again."
       key_create: "Make a key"
       key_replace: "Make a new key"
@@ -298,6 +315,7 @@ en:
         other: "Happened %{count} times"
       remove: "Remove"
       empty: "No errors. All good."
+      nothing_new: "No new errors."
     destroy:
       success: "Error report removed."
   account_deletions:

@@ -1,0 +1,22 @@
+<%# locals: (reports:, empty:, nothing_new:) -%>
+<% fresh = reports.unseen.recent.limit(100).to_a %>
+<% seen = reports.seen.recent.limit(100).to_a %>
+<% if fresh.any? %>
+  <div class="report-heading">
+    <h3 class="title"><%= t("error_reports.lists.new") %><span class="count-badge"><%= fresh.size %></span></h3>
+    <%= render "error_reports/acknowledge", reports: fresh, label: t("error_reports.lists.acknowledge_all") if fresh.many? %>
+  </div>
+  <div class="games-list">
+    <%= render partial: "error_reports/card", collection: fresh, as: :report %>
+  </div>
+<% else %>
+  <p><%= seen.any? ? nothing_new : empty %></p>
+<% end %>
+<% if seen.any? %>
+  <details class="seen-reports">
+    <summary class="toggle"><%= t("error_reports.lists.seen", count: seen.size) %></summary>
+    <div class="games-list">
+      <%= render partial: "error_reports/card", collection: seen, as: :report %>
+    </div>
+  </details>
+<% end %>

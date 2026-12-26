@@ -11,25 +11,7 @@
     <% end %>
   </p>
 
-  <% if @error_reports.any? %>
-    <div class="games-list">
-      <% @error_reports.each do |report| %>
-        <div class="game-item">
-          <h3 class="title"><%= link_to error_title(report), error_report_path(report) %></h3>
-          <p class="info"><%= error_message(report) %></p>
-          <p class="info">
-            <%= t(".occurrences", count: report.occurrences) %> · <%= l(report.last_occurred_at, format: :long) %><%= " · #{report.source}" if report.source.present? %>
-          </p>
-          <% if (players = report.players.map(&:name)).any? %>
-            <p class="info"><%= players.to_sentence %></p>
-          <% end %>
-          <%= button_to t(".remove"), error_report_path(report), method: :delete, class: "text-button" %>
-        </div>
-      <% end %>
-    </div>
-  <% else %>
-    <p><%= t(".empty") %></p>
-  <% end %>
+  <%= render "error_reports/lists", reports: ErrorReport.automatic, empty: t(".empty"), nothing_new: t(".nothing_new") %>
 
   <section class="settings-panel error-key">
     <h2 class="title"><%= t(".key_title") %></h2>

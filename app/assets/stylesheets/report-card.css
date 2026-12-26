@@ -1,0 +1,73 @@
+.report-card {
+  & > .title {
+    font-size: 1.25rem;
+  }
+
+  & > * {
+    grid-column: 1 / -1;
+  }
+
+  & > .message {
+    margin: 4px 0 0;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  & > .actions {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    align-self: end;
+    justify-content: space-between;
+    gap: 0 var(--space-md);
+    margin-top: var(--space-sm);
+
+    & > form {
+      margin: 0;
+    }
+
+    & > form:only-child {
+      margin-left: auto;
+    }
+  }
+}
+
+.report-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm) var(--space-md);
+  margin: 0 0 var(--space-md);
+
+  & > .title {
+    margin: 0;
+  }
+
+  & > form {
+    margin: 0;
+  }
+}
+
+.seen-reports {
+  margin: 0 0 var(--space-lg);
+
+  & > .toggle {
+    width: fit-content;
+    min-height: 44px;
+    align-content: center;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+  }
+
+  &[open] > .toggle {
+    margin-bottom: var(--space-sm);
+  }
+}

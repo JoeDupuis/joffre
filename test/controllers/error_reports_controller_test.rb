@@ -21,7 +21,7 @@ class ErrorReportsControllerTest < ActionDispatch::IntegrationTest
     get settings_url
     assert_select "a[href='#{error_reports_path}']"
     get error_reports_url
-    assert_select ".game-item .info", text: "<b>boom</b>"
+    assert_select ".report-card .message", text: "<b>boom</b>"
 
     delete error_report_url(@report)
     assert_redirected_to error_reports_url
