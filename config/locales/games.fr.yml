@@ -180,6 +180,7 @@ fr:
         full: "Cette partie a déjà 4 joueurs."
         failure: "Ce lien ne mène à aucune partie. Vérifiez le code avec la personne qui l’a envoyé."
     table:
+      screen: "Écran : %{code}"
       time_left: "Temps restant"
       ten_seconds: "Il reste 10 secondes"
       waits_for_you: "La partie vous attend"
@@ -388,6 +389,7 @@ fr:
       playing: "En jeu"
     plays:
       not_your_turn: "Ce n’est pas à vous de jouer."
+      old_screen: "Votre écran était en retard, alors votre coup n’a pas compté. Voici où en est la partie."
       not_in_hand: "Cette carte n’est pas dans votre main."
       must_follow_suit: "Vous avez la couleur demandée, vous devez en jouer."
     finished:

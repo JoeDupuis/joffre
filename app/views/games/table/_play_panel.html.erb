@@ -17,6 +17,7 @@
   </div>
 
   <%= form_with url: game_plays_path(table.game), method: :post, class: "hand", html: { style: "--count: #{table.hand.size}" }, data: { action: "submit->live-table#play" } do %>
+    <%= hidden_field_tag :turn, table.move&.number.to_i, id: nil if your_turn %>
     <% table.hand.each_with_index do |card, index| %>
       <% if your_turn && table.playable_card_ids.include?(card.id) %>
         <%= button_tag name: "play[card_id]", value: card.id, class: "slot -playable", style: "--i: #{index}", aria: { label: card_label(card) }, data: { action: "pointerdown->hand#grab click->hand#click", hand_release_param: t("games.table.let_go", card: card_label(card)) } do %>

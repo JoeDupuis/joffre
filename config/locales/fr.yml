@@ -611,25 +611,12 @@ fr:
       mark_added: "Ajouté, envoyer le courriel"
       send_again: "Renvoyer le courriel"
       empty: "Personne n’a encore demandé."
-      task_title: "Ajout automatique"
-      task_off: "Désactivé. Collez ici la clé de la tâche Claude : chaque nouvelle adresse la démarrera."
-      task_on: "Activé. Chaque nouvelle adresse démarre la tâche Claude. La clé est enregistrée et ne s’affiche plus."
-      task_key: "Clé de la tâche"
-      task_save: "Activer"
-      task_replace: "Remplacer"
-      task_remove: "Désactiver"
       try_title: "Essayer l’invitation vous-même"
       try_hint: "Ouvrez cette page dans le navigateur d’un téléphone Android. Le bouton vous retire de cette liste, oublie que vous avez ouvert l’application et montre de nouveau l’invitation dans ce navigateur."
       try: "Recommencer comme un nouveau joueur"
     update:
       success: "Le courriel de bienvenue est parti."
       failure: "Rien n’a été envoyé : cette adresse a changé entre-temps."
-  tester_tasks:
-    create:
-      success: "L’ajout automatique est activé."
-      failure: "Rien n’a été enregistré : ce n’est pas la clé d’une tâche Claude."
-    destroy:
-      success: "L’ajout automatique est désactivé."
   android_tester_mailer:
     welcome:
       subject: "Votre application Joffre est prête"

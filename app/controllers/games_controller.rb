@@ -44,21 +44,27 @@ class GamesController < ApplicationController
 
   def update
     return head :not_found unless @game.players.exists?(user: Current.user, owner: true)
-    return head :unprocessable_entity unless @game.pending? && update_game_params[:status] == "bidding"
 
-    if @game.update(status: :bidding)
-      redirect_to @game, notice: success_message(@game)
-    else
-      redirect_to @game, alert: failure_message(@game)
+    @game.with_lock do
+      if !@game.pending? || update_game_params[:status] != "bidding"
+        head :unprocessable_entity
+      elsif @game.update(status: :bidding)
+        redirect_to @game, notice: success_message(@game)
+      else
+        redirect_to @game, alert: failure_message(@game)
+      end
     end
   end
 
   def destroy
     return head :not_found unless @game.players.exists?(user: Current.user, owner: true)
-    return redirect_to @game, alert: failure_message(@game) unless @game.pending?
 
-    @game.destroy
-    redirect_to games_path, notice: success_message(@game)
+    @game.with_lock do
+      next redirect_to @game, alert: failure_message(@game) unless @game.pending?
+
+      @game.destroy
+      redirect_to games_path, notice: success_message(@game)
+    end
   end
 
   private

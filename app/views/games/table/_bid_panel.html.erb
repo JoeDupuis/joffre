@@ -30,6 +30,7 @@
   <% if your_turn %>
     <% options = table.bid_options %>
     <%= form_with url: game_bids_path(table.game), method: :post, class: "bid-grid", html: { style: "--cols: #{bid_columns(options.size + (table.can_pass? ? 1 : 0))}" }, data: { action: "submit->live-table#bid" } do %>
+      <%= hidden_field_tag :turn, table.move&.number.to_i, id: nil %>
       <% if table.can_pass? %>
         <%= button_tag t("games.table.pass"), name: "bid[amount]", value: "", class: "bid-button -pass" %>
       <% end %>
