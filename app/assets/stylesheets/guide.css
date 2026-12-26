@@ -1,0 +1,614 @@
+html:has(.guide) {
+  background: var(--pine);
+}
+
+body:has(.guide) {
+  --accent: var(--gold);
+  --accent-ink: var(--pine);
+  --focus: var(--gold);
+  min-height: 100svh;
+  background: url("grain.svg"), radial-gradient(ellipse at top, #104443 0%, var(--pine) 75%) fixed;
+
+  & > .masthead {
+    padding-bottom: 6px;
+    color: var(--cream);
+    background: var(--pine);
+    border-bottom: 1px solid #ffdc8b59;
+
+    &::after {
+      display: none;
+    }
+
+    & > .wordmark {
+      color: var(--cream);
+      text-shadow: 1px 2px #aa402e;
+    }
+
+    & .settings-link,
+    & .link,
+    & .segmented .segment {
+      color: var(--cream);
+    }
+
+    & .segmented {
+      border: 1px solid #ffdc8b80;
+      border-radius: 22px;
+
+      & .segment.-on {
+        color: var(--pine);
+        background: var(--cream);
+      }
+    }
+  }
+}
+
+.guide {
+  --lesson-card-w: clamp(56px, 16vw, 96px);
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: clamp(18px, 4vw, 48px) clamp(10px, 3.4vw, 38px) 24px;
+  line-height: 1.4;
+  display: grid;
+  gap: clamp(20px, 4vw, 40px);
+
+  & [hidden] {
+    display: none !important;
+  }
+
+  & h1,
+  & h2,
+  & h3 {
+    font-weight: 700;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+
+  & h1 {
+    margin: 0;
+    font-size: clamp(1.95rem, 6.3vw, 3.4rem);
+  }
+
+  & h2 {
+    margin: 0 0 8px;
+    font-size: clamp(1.25rem, 2.6vw, 1.75rem);
+  }
+
+  & p {
+    margin: 0;
+  }
+
+  & > .intro {
+    position: relative;
+    padding-inline: 4px;
+
+    & p {
+      margin-top: 10px;
+      max-width: 55ch;
+      font-size: clamp(1.0625rem, 2.1vw, 1.25rem);
+      color: #e1efdd;
+    }
+
+    & a {
+      position: absolute;
+      top: -4px;
+      right: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      gap: 8px;
+      font-size: 1.0625rem;
+      font-weight: 600;
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  & > .specials {
+    display: flex;
+    gap: clamp(16px, 4vw, 28px);
+    align-items: center;
+    max-width: 620px;
+    justify-self: center;
+    padding: 4px 6px;
+
+    & > .zeros {
+      flex: none;
+      display: flex;
+      align-items: center;
+    }
+
+    & .playing-card {
+      width: clamp(64px, 13vw, 98px);
+      rotate: -7deg;
+
+      & + .playing-card {
+        margin-left: clamp(-29px, -3vw, -17px);
+        rotate: 6deg;
+      }
+    }
+
+    & h2 {
+      color: var(--gold);
+      font-size: clamp(1.1875rem, 2.4vw, 1.375rem);
+    }
+  }
+
+  & > .rules-panel {
+    scroll-margin-top: 16px;
+    border-radius: 20px;
+    margin: 0;
+    padding: clamp(18px, 4vw, 38px);
+    grid-column: 1 / -1;
+
+    & > .rules {
+      padding: 0;
+    }
+
+    & .rules > .section-title {
+      display: block;
+      font-size: clamp(1.5rem, 3.4vw, 2rem);
+      color: var(--pine);
+      margin: 0 0 16px;
+    }
+
+    & h4 {
+      margin-top: 18px;
+      font-size: 1.2rem;
+    }
+
+    & p,
+    & li {
+      margin: 4px 0;
+      color: #374745;
+      line-height: 1.48;
+      font-size: 1.0625rem;
+    }
+
+    & .example {
+      margin: 20px 0 0;
+      padding: 12px 16px;
+      background: #faedcd;
+      border-left: 4px solid #e5a430;
+      border-radius: 0 10px 10px 0;
+    }
+  }
+
+  & > footer {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: min(100%, 410px);
+
+    & > .guide-link {
+      margin-top: 10px;
+    }
+  }
+}
+
+.lesson {
+  min-width: 0;
+  width: 100%;
+  max-width: 620px;
+  justify-self: center;
+  padding: clamp(16px, 3.5vw, 30px) clamp(10px, 3.5vw, 30px);
+  display: flex;
+  flex-direction: column;
+  background: url("grain.svg"), radial-gradient(ellipse at center, #22765e, #155949 62%, #12423c);
+  border-radius: 22px;
+  border: 1px solid #e8ce884d;
+  box-shadow: inset 0 0 0 4px #10383266, 0 6px 20px #041e1e4d;
+  text-align: center;
+
+  & h2 {
+    color: var(--cream);
+  }
+
+  & .setup {
+    max-width: 38ch;
+    margin-inline: auto;
+    text-wrap: balance;
+    color: #e2efdc;
+
+    & strong {
+      display: block;
+      font-size: 1.45rem;
+      color: var(--gold);
+      line-height: 2.05;
+      font-variant-numeric: tabular-nums;
+    }
+
+    & [hidden] {
+      display: none;
+    }
+  }
+
+  & .tally {
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+    background: #062c2fba;
+    color: var(--cream);
+    border-radius: 12px;
+    margin: 16px 0 18px;
+    padding-block: 9px;
+    font-weight: 500;
+    font-size: 1rem;
+    line-height: 1.1;
+
+    & > span {
+      flex: 1;
+    }
+
+    & > span + span {
+      border-left: 1px solid #fff6df45;
+    }
+
+    & strong {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 3px;
+      font-weight: 700;
+      font-size: 1.5rem;
+      color: var(--gold);
+    }
+
+    & .trump {
+      color: var(--cream);
+      font-size: 1.1875rem;
+      min-height: 1.375em;
+
+      & .suit-pip {
+        width: 16px;
+        height: 16px;
+        background: #4fc18a;
+      }
+    }
+  }
+
+  & > .lesson-trick {
+    scroll-margin-block: 20px;
+    flex: auto;
+  }
+}
+
+.lesson-trick {
+  & > .cards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+
+    & .place {
+      min-width: 0;
+      padding: 0;
+      margin: 0;
+    }
+
+    & .label {
+      display: block;
+      font-size: clamp(0.875rem, 3.2vw, 1.0625rem);
+      font-weight: 500;
+      margin-bottom: 7px;
+      white-space: nowrap;
+    }
+
+    & .-yours .label {
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    & .frame {
+      width: var(--lesson-card-w);
+      max-width: 100%;
+      aspect-ratio: 2 / 3;
+      margin-inline: auto;
+      border-radius: 7% / 5%;
+      background: #053b3699;
+    }
+
+    & .frame:has([hidden]) {
+      outline: 2px dashed #fff6df66;
+      outline-offset: -2px;
+    }
+
+    & .-yours .frame:has([hidden]) {
+      outline-color: var(--gold);
+    }
+  }
+
+  &.-played .-winner .playing-card {
+    box-shadow: 0 0 0 4px var(--gold), 0 4px 7px #062722aa;
+  }
+
+  & .choice,
+  & .answer {
+    max-width: 44ch;
+    margin: clamp(18px, 3.6vw, 28px) auto 0;
+    text-wrap: pretty;
+  }
+
+  & .question,
+  & .explain {
+    font-weight: 600;
+    font-size: 1.125rem;
+    line-height: 1.32;
+    text-wrap: balance;
+  }
+
+  & .explain {
+    color: var(--gold);
+  }
+
+  & .options {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+    margin: 18px auto 5px;
+
+    & > button {
+      width: calc(var(--lesson-card-w) * 1.22);
+      padding: 0;
+      border: none;
+      border-radius: 7% / 5%;
+      background: none;
+      box-shadow: 0 4px 7px #062722aa;
+      touch-action: manipulation;
+      transition: transform 160ms;
+
+      &:focus-visible {
+        transform: translateY(-6px);
+        outline: 3px solid var(--gold);
+        outline-offset: 2px;
+      }
+    }
+  }
+
+  & .choice:has(.explain:not([hidden])) {
+    & button:first-child {
+      outline: 3px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    & button:last-child {
+      opacity: 0.68;
+    }
+  }
+
+  & .answer {
+    & h3 {
+      font-size: 1.375rem;
+      outline: none;
+      margin: 0 0 12px;
+      color: var(--gold);
+    }
+
+    & p + p {
+      margin-top: 8px;
+    }
+
+    & .quick-start .button {
+      margin-top: 16px;
+      min-height: 54px;
+      font-size: 1.25rem;
+    }
+
+    & > .button {
+      margin: 18px auto 0;
+
+      &.-secondary {
+        border: 0;
+        margin-top: 6px;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+    }
+  }
+}
+
+@media (hover: hover) {
+  .lesson-trick .options > button:hover {
+    transform: translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lesson-trick .options > button {
+    transition: none;
+  }
+}
+
+@media (max-width: 389px) {
+  .guide > .intro {
+    & h1 {
+      font-size: 1.6rem;
+    }
+
+    & a {
+      font-size: 1rem;
+      gap: 4px;
+      top: -7px;
+    }
+
+    & .icon {
+      width: 20px;
+    }
+  }
+
+  .lesson .tally {
+    font-size: 0.9375rem;
+  }
+}
+
+@media (max-height: 730px) and (max-width: 480px) {
+  .guide {
+    --lesson-card-w: clamp(54px, 9svh, 65px);
+    padding-block-start: 12px;
+    gap: 12px;
+
+    & > .intro p {
+      margin-top: 6px;
+      font-size: 1rem;
+      line-height: 1.28;
+    }
+  }
+
+  .lesson {
+    padding-block: 13px;
+
+    & .setup {
+      font-size: 1rem;
+      line-height: 1.2;
+    }
+
+    & .tally {
+      margin-block: 10px;
+      padding-block: 7px;
+    }
+  }
+
+  .lesson-trick {
+    & .choice,
+    & .options {
+      margin-top: 12px;
+    }
+
+    & .question {
+      font-size: 1.0625rem;
+    }
+  }
+}
+
+@media (min-width: 840px) {
+  .guide {
+    grid-template-columns: minmax(278px, 0.8fr) minmax(410px, 1.2fr);
+    grid-template-rows: 1fr auto;
+    gap: 32px clamp(20px, 4vw, 56px);
+
+    & > .intro {
+      align-self: end;
+
+      & > a {
+        position: static;
+        margin-top: 8px;
+        font-size: 1.1875rem;
+      }
+    }
+
+    & > .lesson {
+      grid-column: 2;
+      grid-row: 1 / 3;
+      min-height: 675px;
+    }
+
+    & > .specials {
+      flex-direction: column;
+      align-self: start;
+      text-align: center;
+      padding: 16px 8px;
+    }
+  }
+}
+
+@media (min-width: 640px) and (max-height: 520px) {
+  .guide {
+    --lesson-card-w: clamp(56px, 15svh, 76px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-block-start: 6px;
+    gap: 8px;
+
+    & > .intro {
+      align-self: stretch;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      column-gap: 16px;
+      padding: 0;
+
+      & h1 {
+        font-size: 1.65rem;
+      }
+
+      & p {
+        font-size: 1.0625rem;
+        grid-column: 1 / -1;
+        max-width: 100%;
+        margin-top: 0;
+      }
+
+      & a {
+        grid-column: 2;
+        grid-row: 1;
+        position: static;
+        margin-top: 0;
+      }
+    }
+
+    & > .lesson {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 4px 12px;
+      max-width: 940px;
+      min-height: 0;
+      padding: 8px 12px;
+
+      & h2 {
+        font-size: 1.25rem;
+        margin-bottom: 0;
+      }
+
+      & .setup {
+        font-size: 1rem;
+        line-height: 1.25;
+      }
+
+      & .tally {
+        grid-column: 2;
+        grid-row: 1 / 3;
+        margin: 0;
+      }
+    }
+
+    & > .specials {
+      align-self: center;
+      text-align: left;
+      flex-direction: row;
+    }
+  }
+
+  .lesson-trick {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: 1.2fr 1fr;
+    align-items: center;
+    gap: 16px;
+
+    & .label {
+      font-size: 0.9rem;
+    }
+
+    & > .cards {
+      width: 100%;
+    }
+
+    & .choice,
+    & .answer {
+      margin-top: 6px;
+    }
+
+    & .options {
+      margin-block: 8px 0;
+    }
+  }
+}

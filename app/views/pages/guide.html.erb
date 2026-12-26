@@ -1,11 +1,37 @@
 <% content_for :title, t(".title") %>
-<div class="container -narrow">
-  <h1><%= t(".title") %></h1>
-  <div class="rules-panel">
+<article class="guide">
+  <header class="intro">
+    <h1><%= t(".title") %></h1>
+    <p><%= t("lesson.intro") %></p>
+    <a href="#rules"><%= icon :book %><%= t("lesson.rules") %></a>
+  </header>
+
+  <% quick_play = authenticated? || (request.local? && User.local_player.present?) %>
+  <%= render "lesson", quick_play: %>
+
+  <aside class="specials">
+    <div class="zeros">
+      <% hero_cards.last(2).reverse_each do |card| %>
+        <%= render "games/table/card", card: %>
+      <% end %>
+    </div>
+    <div>
+      <h2><%= t("lesson.zeros") %></h2>
+      <p><%= t("lesson.bonus") %></p>
+    </div>
+  </aside>
+
+  <div id="rules" class="rules-panel">
     <%= render "games/table/rules", game: Game.new %>
+    <p class="example"><%= t("lesson.example") %></p>
   </div>
-  <%= link_to root_path, class: "guide-link" do %>
-    <%= icon :back %>
-    <%= t(".back") %>
-  <% end %>
-</div>
+
+  <footer>
+    <% if quick_play %>
+      <%= render "dashboard/quick_start" %>
+    <% end %>
+    <%= link_to root_path, class: "guide-link" do %>
+      <%= icon :back %><%= t(".back") %>
+    <% end %>
+  </footer>
+</article>

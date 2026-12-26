@@ -1,0 +1,17 @@
+<section class="lesson" data-controller="lesson" aria-labelledby="lesson-title">
+  <h2 id="lesson-title"><%= t("lesson.try") %></h2>
+  <p class="setup">
+    <span data-lesson-target="start"><%= t("lesson.story") %></span>
+    <strong data-lesson-target="sum" hidden></strong>
+  </p>
+  <div class="tally">
+    <span><%= t("games.table.trump") %><strong class="trump"><span class="suit-pip -green"></span><%= suit_name("green") %></strong></span>
+    <span><%= t("lesson.bid") %><strong>7</strong></span>
+    <span><%= t("lesson.points") %><strong data-lesson-target="points" aria-live="polite">3</strong></span>
+  </div>
+
+  <% partner = t("games.table.partner") %>
+  <% you = t("games.table.you") %>
+  <%= render "lesson_trick", cards: [ [ "Lucette", :blue, 4 ], [ partner, :blue, 7 ], [ "Réjean", :red, 0 ], [ you, :blue, 1 ] ], last: false, quick_play: %>
+  <%= render "lesson_trick", cards: [ [ partner, :brown, 6 ], [ "Réjean", :brown, 7 ], [ you, :green, 2 ], [ "Lucette", :brown, 0 ] ], last: true, quick_play: %>
+</section>

@@ -1,0 +1,44 @@
+<%= tag.div class: "lesson-trick", hidden: last, data: { lesson_target: "trick" } do %>
+  <ol class="cards" aria-label="<%= t("games.table.trick") %> <%= last ? 8 : 7 %>">
+    <% cards.each_with_index do |(name, suite, rank), index| %>
+      <% card = Card.new(suite:, rank:) %>
+      <% yours = index == (last ? 2 : 3) %>
+      <%= tag.li class: class_names("place", "-yours": yours, "-winner": index == (last ? 2 : 1), "-next": last && index == 3) do %>
+        <span class="label"><%= name %></span>
+        <div class="frame">
+          <%= tag.div class: "lesson-card", hidden: yours || (last && index == 3), role: "img", aria: { label: hand_card_label(card) } do %>
+            <%= render "games/table/card", card: %>
+          <% end %>
+        </div>
+      <% end %>
+    <% end %>
+  </ol>
+  <div class="choice">
+    <div aria-live="polite">
+      <p class="question"><%= t(last ? "lesson.last_prompt" : "lesson.prompt") %></p>
+      <% unless last %>
+        <p hidden class="explain"><%= t("lesson.again") %></p>
+      <% end %>
+    </div>
+    <div class="options">
+      <% (last ? [ [ :green, 2 ] ] : [ [ :blue, 1 ], [ :green, 2 ] ]).each do |suite, rank| %>
+        <% card = Card.new(suite:, rank:) %>
+        <button type="button" aria-label="<%= hand_card_label(card) %>" data-action="lesson#play" data-lesson-legal-param="<%= last || suite == :blue %>">
+          <%= render "games/table/card", card: %>
+        </button>
+      <% end %>
+    </div>
+  </div>
+  <div class="answer" hidden>
+    <h3 tabindex="-1"><%= t(last ? "lesson.made" : "lesson.won") %></h3>
+    <p><%= t(last ? "lesson.cost" : "lesson.why") %></p>
+    <% if last %>
+      <p><%= t("lesson.total") %></p>
+      <%= render "dashboard/quick_start" if quick_play %>
+    <% end %>
+    <button type="button" class="button <%= "-secondary" if last && quick_play %>" data-action="lesson#<%= last ? "restart" : "continue" %>">
+      <%= t(last ? "lesson.restart" : "lesson.next") %>
+      <%= icon :arrow unless last %>
+    </button>
+  </div>
+<% end %>
