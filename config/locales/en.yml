@@ -336,6 +336,9 @@ en:
       expires: "The link works for %{minutes} minutes."
       ignore: "If it wasn't you, ignore this email and nothing will be deleted."
   pages:
+    guide:
+      title: "How to play"
+      back: "Back to home"
     back: "Back"
     updated: "Last updated: %{date}"
     privacy:
@@ -557,7 +560,16 @@ en:
   arrivals:
     show:
       success: "Joffre has moved to joffre.ca. You’re still signed in."
+  quick_games:
+    name: "Game with bots"
+    play: "Play with bots"
+    create:
+      failure: "The game couldn’t start. Please try again."
   dashboard:
+    welcome:
+      title: "Four players, two teams"
+      intro: "The first team to 41 points wins."
+      friends: "Play with friends"
     index:
       title: "Welcome to Joffre"
       waiting_on_you: "Waiting on you"
@@ -681,6 +693,8 @@ en:
       use_email: "Use your email instead"
       use_password: "Sign in with a password"
     password:
+      profiles: "Choose a profile"
+      local: "Choose your profile to find your games or play with friends."
       title: "Sign in with a password"
       email_placeholder: "Enter your email address"
       password_placeholder: "Enter your password"

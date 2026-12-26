@@ -1,0 +1,5 @@
+<%= button_to quick_game_path, form_class: "quick-start", class: "button", params: (authenticated? ? {} : { local: 1 }) do %>
+  <%= icon :play %>
+  <%= t("quick_games.play") %>
+  <%= icon :arrow %>
+<% end %>

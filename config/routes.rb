@@ -26,6 +26,7 @@ Rails.application.routes.draw do
   resource :account_deletion, path: "account/deletion", only: %i[new create show destroy]
   get "privacy" => "pages#privacy"
   get "terms" => "pages#terms"
+  get "guide" => "pages#guide"
   get "changelog" => "pages#changelog"
   resource :settings, only: :show
   resource :word_filter, only: :update
@@ -56,6 +57,7 @@ Rails.application.routes.draw do
   get "photos/:key" => "photos#show", as: :player_photo
   resource :push_subscription, only: %i[create destroy]
   resources :passwords, param: :token
+  resource :quick_game, only: :create
   resources :games, only: [ :index, :new, :create, :show, :update, :destroy ] do
     scope module: :games do
       resources :bids, only: [ :create ]

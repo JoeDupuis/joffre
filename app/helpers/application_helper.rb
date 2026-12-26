@@ -19,6 +19,12 @@ module ApplicationHelper
     )
   end
 
+  def icon(name)
+    tag.svg(class: "icon", aria: { hidden: true }, width: 24, height: 24) do
+      tag.use(href: "#{image_path("marks.svg")}##{name}")
+    end
+  end
+
   def avatar(user, names = PlayerNames.new([ user ]), &block)
     tag.span(class: "avatar", aria: { hidden: true }) do
       safe_join([

@@ -1,13 +1,14 @@
 # Joffre · astra
 
-Start with `tmp/run/r bin/rails server -b 127.0.0.1 -p 3900` and open <http://127.0.0.1:3900>. The local players from `tmp/run/r bin/rails db:seed` are ready. Choose the password link for the player buttons.
+Start with `tmp/run/r bin/rails server -b 127.0.0.1 -p 3900` and open <http://127.0.0.1:3900>. The players from `tmp/run/r bin/rails db:seed` are ready. **Play with bots** uses Test User locally. **Play with friends** lets each browser choose a seeded profile. Sign out in Settings.
 
-I kept the rules, optional variants, four seats and bot strategies. The illustrated deck, Jost and Yellowtail (SIL OFL, licences in `app/assets/fonts`) came with Joffre. No external assets or dependencies added.
+I kept all rules, variants, four seats and bot strategies. Quick play uses the usual 41-point target with no timer and leaves your custom game settings alone. The illustrated deck, Jost and Yellowtail (SIL OFL, licences in `app/assets/fonts`) came with Joffre. I drew the river scene, icons and textures for this project. No outside assets or libraries added.
 
 ## Play log
 
-I played through the original in French and English at phone and desktop sizes. Centre taps hit neighbouring cards, development buttons covered the controls, and a new player had to find the bots well below the first screen.
+I played the original in both languages on phones and computers. Centre taps hit neighbours and finding the bots took a trip through sign-in, game creation and a long lobby.
 
-1. **Clear improvement.** Larger numbers and point values with separate tap targets worked through all eight plays at 360 px. The fan was easier to follow than two rows. Development tools no longer cover the table. Sign out in Settings.
+1. **Better.** Larger numbers, visible point values and separate tap targets worked through all eight plays at 360 px. The fan was easier to follow than two rows. Development controls no longer cover the table.
+2. **Better.** One tap now starts an untimed hand. The illustrated welcome explains the goal, puts both play options in reach and links to the rules. I played from here to the next deal in French and English.
 
-Screenshots are in `tmp/shots`. Tests use `PARALLEL_WORKERS=1 tmp/run/r bin/rails test` because the sandbox blocks the parallel test socket.
+Screenshots in `tmp/shots`. I use `PARALLEL_WORKERS=1 tmp/run/r bin/rails test` for the sandbox. Browser tests isolate each player's temporary profile and simulate passkey availability for virtual authenticators because the supplied test browser lacks those checks.

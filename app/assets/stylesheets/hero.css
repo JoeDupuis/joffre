@@ -1,58 +1,72 @@
+html:has(body > .hero) {
+  background: var(--pine);
+}
+
+body:has(> .hero) {
+  --accent: var(--gold);
+  --fg-dim: #d4e0d6;
+  min-height: 100svh;
+  background: url("grain.svg"), var(--pine);
+}
+
 .hero {
-  --card-w: clamp(76px, 22.5vw, 168px);
+  --height: clamp(280px, min(104vw, 56svh), 900px);
+  --card-w: min(19.5vw, var(--height) * 0.19);
 
   position: relative;
   z-index: var(--z-base);
-  padding: calc(18px + env(safe-area-inset-top)) max(var(--space-md), var(--side)) 0;
+  height: calc(var(--height) + env(safe-area-inset-top));
   text-align: center;
-  background: linear-gradient(180deg, transparent calc(100% - var(--card-w) * 0.62), rgba(4, 41, 44, 0.35) 0, transparent calc(100% - var(--card-w) * 0.62 + 34px)), linear-gradient(180deg, var(--wall) calc(100% - var(--card-w) * 0.62), transparent 0);
-
-  & > .edge {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: calc(var(--card-w) * 0.62);
-    height: 14px;
-    background: var(--edge);
-    overflow: hidden;
-
-    &::after {
-      content: "";
-      position: absolute;
-      inset: 0 auto 0 0;
-      width: 160px;
-      background: linear-gradient(100deg, transparent, #fff 45%, #fff 55%, transparent);
-      transform: translateX(-200px);
-    }
-  }
+  background: url("grain.svg"), url("river.svg") center bottom / 100% var(--height) no-repeat, #0e303d;
 
   & > .corner {
-    position: relative;
+    position: absolute;
+    top: calc(12px + env(safe-area-inset-top));
+    right: max(var(--space-md), var(--side));
     z-index: var(--z-base);
-    display: flex;
-    justify-content: flex-end;
+  }
 
-    @media (min-width: 700px) {
-      position: absolute;
-      top: calc(18px + env(safe-area-inset-top));
-      right: max(var(--space-md), (100vw - 1200px) / 2, var(--side));
+  & :is(.segmented, .settings-link) {
+    border-radius: 30px;
+    color: var(--cream);
+    background: #082e38aa;
+    border: 1px solid #ffe3ac73;
+    box-shadow: 0 2px 5px #041d2a3d;
+  }
+
+  & .segmented .segment {
+    color: var(--cream);
+    min-height: 42px;
+    min-width: 48px;
+    padding-inline: 12px;
+
+    &.-on {
+      background: var(--cream);
+      color: var(--pine);
     }
   }
 
   & > .wordmark {
-    padding: 0.12em 0.1em 0;
-    font-size: clamp(6rem, 30vw, 10.5rem);
+    position: relative;
+    top: calc(max(47px, var(--height) * 0.095) + env(safe-area-inset-top));
+    padding: 0.11em 0.1em 0;
+    font-size: min(27vw, var(--height) * 0.246);
     line-height: 0.95;
     width: fit-content;
     margin-inline: auto;
-    transform: rotate(-4deg);
+    transform: rotate(-5deg);
+    color: #fff4cd;
+    text-shadow: 0.008em 0.022em 0 #b74131, 0.016em 0.035em 0 #702e2b, 0.027em 0.05em 0.06em #09233866;
   }
 
   & > .fan {
-    position: relative;
+    position: absolute;
+    bottom: 2.5%;
+    left: 0;
+    right: 0;
     display: flex;
     justify-content: center;
-    padding: 14px 0 calc(var(--card-w) * 0.24);
+    padding-bottom: calc(var(--card-w) * 0.24);
 
     & > .slot {
       flex: none;
@@ -192,10 +206,6 @@ body:has(> .hero) {
 
 @media (prefers-reduced-motion: no-preference) {
   .hero {
-    & > .edge::after {
-      animation: edge-glint 9s 1.4s linear infinite;
-    }
-
     & .hat {
       transition: translate 0.38s cubic-bezier(0.3, 1.5, 0.5, 1), rotate 0.38s cubic-bezier(0.3, 1.5, 0.5, 1);
     }
@@ -213,11 +223,6 @@ body:has(> .hero) {
   }
 }
 
-@keyframes edge-glint {
-  0% { transform: translateX(-200px); }
-  14%, 100% { transform: translateX(calc(100vw + 40px)); }
-}
-
 @keyframes sign-write {
   from { clip-path: inset(-20% 100% -20% -5%); }
   to { clip-path: inset(-20% -10% -20% -5%); }
@@ -231,27 +236,60 @@ body:has(> .hero) {
   padding-top: var(--space-md);
 }
 
-.dashboard {
-  padding-top: var(--space-md);
-
-  & > h1 {
-    text-align: center;
-    font-size: clamp(1.625rem, 1.4rem + 1vw, 2.125rem);
+@media (max-width: 689px), (min-height: 551px) and (max-width: 899px), (aspect-ratio < 1/1) {
+  body:has(.dashboard) > .hero {
+    --height: clamp(250px, min(86vw, 42svh), 530px);
   }
 
-  & > .home-nav {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-12);
-    margin: 0 0 var(--space-lg);
+  body:has(.dashboard) .up-next-game ~ .up-next-game {
+    display: none;
+  }
+}
 
-    & > .button {
-      min-height: 60px;
-      padding-inline: var(--space-sm);
+@media (max-height: 600px) {
+  .hero {
+    --height: min(90vw, 50svh);
 
-      &:first-child {
-        grid-column: 1 / -1;
-      }
+    & > .corner {
+      top: calc(6px + env(safe-area-inset-top));
+      right: max(10px, var(--side));
+    }
+  }
+}
+
+@media (min-width: 900px) and (min-aspect-ratio: 1/1), (min-width: 690px) and (max-height: 550px) {
+  body:has(> .hero) {
+    --poster: min(58vw, calc(100vw - 408px));
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-left: var(--poster);
+    background: url("grain.svg"), radial-gradient(ellipse 48% 64% at 81% 43%, #165348, transparent), var(--pine);
+  }
+
+  .hero {
+    --height: min(100dvh, var(--poster));
+    background: url("grain.svg"), url("river.svg") center / 100% var(--height) no-repeat, linear-gradient(#0e303d 50%, var(--pine) 50%);
+    --card-w: min(calc(var(--poster) * 0.193), var(--height) * 0.19, 196px);
+    position: fixed;
+    inset: 0 auto 0 0;
+    height: 100dvh;
+    width: var(--poster);
+    border-right: 1px solid #ddae5e9e;
+    box-shadow: 10px 0 35px #001d1d40;
+
+    & > .corner {
+      top: max(20px, env(safe-area-inset-top));
+      right: 24px;
+    }
+
+    & > .wordmark {
+      font-size: min(calc(var(--poster) * 0.28), var(--height) * 0.238, 300px);
+      top: max(46px, 50% - var(--height) * 0.405);
+    }
+
+    & > .fan {
+      bottom: calc(50% - var(--height) * 0.465);
     }
   }
 }

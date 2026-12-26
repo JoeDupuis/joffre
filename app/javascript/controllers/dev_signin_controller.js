@@ -11,6 +11,7 @@ export default class extends Controller {
 
     emailField.value = email
     passwordField.value = "Xk9#mP7$qR2@"
+    form.elements.offer_passkey.value = ""
     form.submit()
   }
 }

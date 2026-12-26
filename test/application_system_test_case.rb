@@ -4,6 +4,13 @@ require_relative "test_helpers/shard_test_helper"
 require "capybara/selenium/driver_specializations/chrome_driver"
 
 Capybara::Selenium::Driver::ChromeDriver.prepend(Module.new do
+  def visit(path)
+    if ENV["OUTSIDE_CHROME"] && Capybara.session_name != :default
+      @without_passkeys ||= execute_cdp("Page.addScriptToEvaluateOnNewDocument", source: "delete window.PublicKeyCredential")
+    end
+    super
+  end
+
   def reset!
     super
   rescue Selenium::WebDriver::Error::InvalidArgumentError => error
@@ -49,6 +56,15 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   parallelize(workers: 1)
 
   driven_by :selenium, using: :headless_chrome, screen_size: WINDOW_SIZE do |options|
+    if ENV["OUTSIDE_CHROME"]
+      def options.as_json(...)
+        original = args.dup
+        super
+      ensure
+        self.args = original
+      end
+    end
+
     options.add_argument("--use-fake-device-for-media-stream")
     options.add_argument("--use-fake-ui-for-media-stream")
     options.add_argument("--mute-audio")
@@ -58,6 +74,22 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   end
 
   setup { Capybara.default_max_wait_time = 5 }
+
+  teardown do
+    page.driver.browser.execute_cdp("Page.removeScriptToEvaluateOnNewDocument", identifier: @passkey_support) if @passkey_support
+  end
+
+  def simulate_passkey_support(platform: false)
+    return unless ENV["OUTSIDE_CHROME"]
+
+    script = page.driver.browser.execute_cdp("Page.addScriptToEvaluateOnNewDocument", source: <<~JS)
+      window.PublicKeyCredential ??= {
+        isUserVerifyingPlatformAuthenticatorAvailable: async () => #{platform},
+        isConditionalMediationAvailable: async () => #{platform}
+      }
+    JS
+    @passkey_support = script.fetch("identifier")
+  end
 
   def queue_adapter_for_test
     NowOrNeverAdapter.new

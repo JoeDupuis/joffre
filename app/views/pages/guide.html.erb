@@ -1,0 +1,11 @@
+<% content_for :title, t(".title") %>
+<div class="container -narrow">
+  <h1><%= t(".title") %></h1>
+  <div class="rules-panel">
+    <%= render "games/table/rules", game: Game.new %>
+  </div>
+  <%= link_to root_path, class: "guide-link" do %>
+    <%= icon :back %>
+    <%= t(".back") %>
+  <% end %>
+</div>

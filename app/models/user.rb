@@ -52,6 +52,10 @@ class User < ApplicationRecord
     welcome.merge(where(email_address: identifier).or(where(user_code: identifier.upcase)))
   }
 
+  def self.local_player
+    welcome.find_by(email_address: "test@example.com", admin: false) if Rails.env.development?
+  end
+
   def self.with_friend_link(token)
     welcome.find_by(friend_link_token: token) if token.present?
   end

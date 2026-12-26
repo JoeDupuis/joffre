@@ -25,6 +25,7 @@ class SessionsController < ApplicationController
 
   def destroy
     terminate_session
-    redirect_to new_session_path, notice: success_message
+    destination = request.local? && User.local_player ? root_path : new_session_path
+    redirect_to destination, notice: success_message
   end
 end

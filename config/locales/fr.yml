@@ -307,6 +307,9 @@ fr:
       expires: "Le lien fonctionne pendant %{minutes} minutes."
       ignore: "Si ce n’est pas vous, ignorez ce courriel et rien ne sera supprimé."
   pages:
+    guide:
+      title: "Comment jouer"
+      back: "Retour à l’accueil"
     back: "Retour"
     updated: "Dernière mise à jour : %{date}"
     privacy:
@@ -554,7 +557,16 @@ fr:
   arrivals:
     show:
       success: "Joffre a déménagé à joffre.ca. Vous êtes toujours connecté."
+  quick_games:
+    name: "Partie avec des bots"
+    play: "Jouer avec des bots"
+    create:
+      failure: "La partie n’a pas pu commencer. Réessayez."
   dashboard:
+    welcome:
+      title: "Quatre joueurs, deux équipes"
+      intro: "La première équipe qui atteint 41 points gagne."
+      friends: "Jouer entre amis"
     index:
       title: "Bienvenue au Joffre"
       waiting_on_you: "On vous attend"
@@ -678,6 +690,8 @@ fr:
       use_email: "Utiliser plutôt votre courriel"
       use_password: "Se connecter avec un mot de passe"
     password:
+      profiles: "Choisir un profil"
+      local: "Choisissez votre profil pour retrouver vos parties ou jouer entre amis."
       title: "Connexion avec un mot de passe"
       email_placeholder: "Votre adresse courriel"
       password_placeholder: "Votre mot de passe"

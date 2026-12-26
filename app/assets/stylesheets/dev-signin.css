@@ -1,12 +1,5 @@
 .dev-signin {
-  border-top: 1px solid var(--line);
-  margin-top: var(--space-xl);
-  padding-top: var(--space-lg);
-
-  & h3 {
-    margin: 0 0 var(--space-12);
-    font-size: 1.125rem;
-  }
+  margin-bottom: var(--space-lg);
 }
 
 .dev-signin-buttons {
@@ -24,7 +17,7 @@
   border-radius: 12px;
   cursor: pointer;
   font-family: var(--font-ui);
-  font-size: 14px;
+  font-size: 1rem;
   font-weight: 600;
   line-height: 1.25;
   transition: background var(--transition-fast), border-color var(--transition-fast);

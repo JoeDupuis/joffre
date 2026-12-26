@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="play" viewBox="0 0 24 24">
+    <path d="M9 19 4 20 1 5l10-2 .6 3"/>
+    <rect x="9" y="5" width="12" height="16" rx="2" transform="rotate(10 15 13)"/>
+    <path d="m15.6 9 2.2 4.5-3.4 3.5-2.2-4.5z" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="book" viewBox="0 0 24 24">
+    <path d="M12 6C9 4 5 3.5 2 4v14c4-.5 7 0 10 2 3-2 6-2.5 10-2V4c-3-.5-7 0-10 2Zm0 0v14M6 8l2 .5M6 12l2 .5m8-4 2-.5m-2 4.5 2-.5"/>
+  </symbol>
+  <symbol id="people" viewBox="0 0 24 24">
+    <circle cx="9" cy="8" r="3.75"/>
+    <path d="M2 20v-.5c0-8 14-8 14 0v.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14c3 .8 4 2.7 4 6"/>
+  </symbol>
+  <symbol id="arrow" viewBox="0 0 24 24">
+    <path d="M3 12h17m-7.5-7 7.5 7-7.5 7"/>
+  </symbol>
+  <symbol id="back" viewBox="0 0 24 24">
+    <path d="M21 12H4m7.5-7L4 12l7.5 7"/>
+  </symbol>
+  <symbol id="add" viewBox="0 0 24 24">
+    <path d="M12 4v16M4 12h16"/>
+  </symbol>
+  <symbol id="join" viewBox="0 0 24 24">
+    <path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7M2 12h13m-5-5 5 5-5 5"/>
+  </symbol>
+  <symbol id="globe" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9.5"/>
+    <ellipse cx="12" cy="12" rx="4" ry="9.5"/>
+    <path d="M3 12h18"/>
+  </symbol>
+</svg>

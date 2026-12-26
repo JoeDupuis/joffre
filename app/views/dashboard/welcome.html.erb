@@ -1,0 +1,16 @@
+<% content_for :level, "0" %>
+<% content_for :hero, render("application/hero") %>
+
+<div class="welcome">
+  <h1><span class="sr-only">Joffre </span><%= t(".title") %></h1>
+  <p class="intro"><%= t(".intro") %></p>
+  <%= render "quick_start" %>
+  <%= link_to password_session_path, class: "button -secondary" do %>
+    <%= icon :people %>
+    <%= t(".friends") %>
+  <% end %>
+  <%= link_to guide_path, class: "guide-link" do %>
+    <%= icon :book %>
+    <%= t("pages.guide.title") %>
+  <% end %>
+</div>

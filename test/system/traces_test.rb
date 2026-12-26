@@ -50,6 +50,7 @@ class TracesTest < ApplicationSystemTestCase
   end
 
   test "a sign-in that ends quietly can be followed, before and after signing in" do
+    simulate_passkey_support
     with_traces do
       user = User.create!(name: "Alice", email_address: "alice@joffre.test", password: "password")
       visit password_session_path

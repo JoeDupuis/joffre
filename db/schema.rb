@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_220501) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_004000) do
   create_table "android_testers", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "email_address", null: false
@@ -141,6 +141,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_220501) do
     t.boolean "public", default: false, null: false
     t.datetime "starts_at"
     t.boolean "hide_last_trick", default: false, null: false
+    t.boolean "quick_play", default: false, null: false
     t.index ["game_code"], name: "index_games_on_game_code", unique: true
     t.index ["public", "status"], name: "index_games_on_public_and_status"
     t.index ["rematch_id"], name: "index_games_on_rematch_id"

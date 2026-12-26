@@ -42,8 +42,19 @@ class Game < ApplicationRecord
   before_validation :generate_game_code, on: :create
 
   def self.with_usual_rules(user)
-    usual = user.owned_games.where.missing(:original).order(:id).last
+    usual = user.owned_games.where(quick_play: false).where.missing(:original).order(:id).last
     new(usual ? usual.slice(*RULES) : {})
+  end
+
+  def self.start_with_bots!(user)
+    transaction do
+      game = new(name: I18n.t("quick_games.name"), quick_play: true)
+      game.players.build(user:, owner: true, dealer: true)
+      game.save!
+      game.seat_bots!(SEATS - 1)
+      game.update!(status: :bidding)
+      game
+    end
   end
 
   def self.with_code(code)
@@ -130,7 +141,7 @@ class Game < ApplicationRecord
       raise ArgumentError, "Not a player in this game" unless players.exists?(user:)
       return rejoin_rematch!(user) if rematch
 
-      update!(rematch: Game.create!(slice(*RULES).merge(name: name.first(NAME_LIMIT))))
+      update!(rematch: Game.create!(slice(*RULES).merge(name: name.first(NAME_LIMIT), quick_play:)))
       staying_together(ordered_players(dealer), user).each do |player|
         seat = rematch.players.create!(user: player.user, team: player.team, dealer: player.dealer?, owner: player.user == user, bots_settled_later: true)
         GameInviteNotificationJob.perform_later(seat) unless seat.owner? || seat.user.bot?

@@ -60,6 +60,7 @@ class PasskeysTest < ApplicationSystemTestCase
   end
 
   test "a passkey from another device is asked for from the password page" do
+    simulate_passkey_support
     visit password_session_path
     execute_script <<~JS
       navigator.credentials.get = async ({ publicKey }) => { window.asked = publicKey; throw new DOMException("No", "NotAllowedError") }
@@ -219,6 +220,7 @@ class PasskeysTest < ApplicationSystemTestCase
   end
 
   def with_authenticator(verified: true)
+    simulate_passkey_support(platform: verified)
     options = Selenium::WebDriver::VirtualAuthenticatorOptions.new(transport: :internal, resident_key: true, user_verification: true, user_verified: verified)
     authenticator = page.driver.browser.add_virtual_authenticator(options)
     yield
