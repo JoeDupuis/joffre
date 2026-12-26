@@ -23,6 +23,8 @@ class SignUpTest < ApplicationSystemTestCase
     open_sign_in(bot_check: false)
     ask_for_link
     assert_text "Check your email"
+    assert_text "Look in your junk mail"
+    assert_text "no-reply@joffre.ca"
 
     type_emailed_code
     fill_in "name", with: "Newcomer"

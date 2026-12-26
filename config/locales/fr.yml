@@ -714,10 +714,13 @@ fr:
       opened_elsewhere: "Si le bouton s’ouvre ailleurs, un code y apparaît. Entrez-le ici."
       code: "Votre code"
       submit: "Continuer"
-      hint: "Il fonctionne pendant %{minutes} minutes. Si vous ne voyez pas le courriel, regardez dans les indésirables."
+      junk_html: "<strong>Vous ne trouvez pas le courriel? Regardez dans vos courriels indésirables.</strong> Le courriel vient de Joffre (%{sender}). Si vous le trouvez là, déplacez-le dans votre boîte de réception. Comme ça, les prochains risquent moins de se retrouver dans les indésirables."
+      hint: "Vous avez %{minutes} minutes pour vous connecter."
       back: "Changer d’adresse ou réessayer"
     update:
       failure: "Ce code ne fonctionne pas. Vérifiez-le ou demandez un nouveau courriel."
+  application_mailer:
+    about: "Joffre est un jeu de cartes qui se joue en ligne à joffre.ca. Des questions? Écrivez-nous à contact@joffre.ca."
   sign_in_mailer:
     link:
       subject: "Votre lien de connexion à Joffre"

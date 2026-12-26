@@ -717,10 +717,13 @@ en:
       opened_elsewhere: "If the button opens somewhere else, it shows a code. Type it here."
       code: "Your code"
       submit: "Continue"
-      hint: "It works for %{minutes} minutes. If you don't see the email, look in your junk mail."
+      junk_html: "<strong>Can't find it? Look in your junk mail.</strong> It comes from Joffre (%{sender}). If it's there, move it to your inbox. That way, the next ones are less likely to land in junk mail."
+      hint: "You have %{minutes} minutes to sign in."
       back: "Use another address or try again"
     update:
       failure: "That code doesn't work. Check it, or ask for a new email."
+  application_mailer:
+    about: "Joffre is a card game you play online at joffre.ca. Questions? Write to contact@joffre.ca."
   sign_in_mailer:
     link:
       subject: "Your Joffre sign-in link"
