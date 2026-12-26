@@ -4,6 +4,7 @@ class AndroidTestsControllerTest < ActionDispatch::IntegrationTest
   ANDROID = { "User-Agent" => "Mozilla/5.0 (Linux; Android 16; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36" }.freeze
 
   setup do
+    Feature.named("android_test").switch(true)
     @user = users(:one)
     sign_in_as(@user)
   end
@@ -78,6 +79,24 @@ class AndroidTestsControllerTest < ActionDispatch::IntegrationTest
     get root_url, headers: ANDROID
     assert_select "#android_invitation"
     assert_equal [ users(:two) ], AndroidTester.all.map(&:user)
+  end
+
+  test "nothing shows and nobody can sign up while the test is closed" do
+    Feature.named("android_test").switch(false)
+    get root_url, headers: ANDROID
+    assert_select ".android-card", 0
+
+    get new_android_test_url
+    assert_redirected_to root_url
+    assert_no_difference("AndroidTester.count") { post android_test_url, params: { android_tester: { email_address: "a@gmail.com" } } }
+    assert_redirected_to root_url
+
+    [ nil, Time.current ].each do |added_at|
+      AndroidTester.where(user: @user).delete_all
+      AndroidTester.create!(user: @user, email_address: "a@gmail.com", added_at:)
+      get root_url, headers: ANDROID
+      assert_select ".android-card", 0
+    end
   end
 
   test "a bad address is refused" do

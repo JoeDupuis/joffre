@@ -6,7 +6,7 @@ module AndroidInvitationHelper
   end
 
   def android_card
-    return if !awaiting_android_app? || INSIDE_AN_APP.match?(request.user_agent)
+    return if !AndroidTester.open? || !awaiting_android_app? || INSIDE_AN_APP.match?(request.user_agent)
 
     tester = Current.user.android_tester
     return tester.added? ? "ready" : "waiting" if tester

@@ -1,6 +1,6 @@
 class AndroidTester < ApplicationRecord
-  LINK = "https://play.google.com/apps/internaltest/4701073083649624829"
-  LIMIT = 95
+  LINK = "https://play.google.com/apps/testing/ca.joffre.app"
+  LIMIT = 1900
   ADDRESS = /\A[a-z0-9][a-z0-9._+-]{0,63}@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}\z/
   ASKED_AGAIN = 3.hours
   FORGOTTEN = 1.day
@@ -25,6 +25,15 @@ class AndroidTester < ApplicationRecord
     testers.each { |tester| where(id: tester.id, email_address: tester.email_address).update_all(asked_at: Time.current) }
   end
 
+  def self.open?
+    Feature.on?(:android_test)
+  end
+
+  def self.ask_everyone_waiting
+    where(added_at: nil).update_all(asked_at: nil, updated_at: Time.current)
+    AddAndroidTestersJob.perform_later
+  end
+
   def self.room?
     count < LIMIT
   end
@@ -39,6 +48,8 @@ class AndroidTester < ApplicationRecord
   end
 
   def add!(address)
+    return false unless self.class.open?
+
     current = with_lock { email_address == address && update!(added_at: added_at || Time.current) }
     AndroidTesterMailer.welcome(user, address).deliver_later if current
     current

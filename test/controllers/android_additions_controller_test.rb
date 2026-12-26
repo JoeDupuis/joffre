@@ -4,6 +4,7 @@ class AndroidAdditionsControllerTest < ActionDispatch::IntegrationTest
   include ActionMailer::TestHelper
 
   setup do
+    Feature.named("android_test").switch(true)
     @tester = AndroidTester.create!(user: users(:two), email_address: "two@gmail.com")
     @link = @tester.for_claude[:link]
   end

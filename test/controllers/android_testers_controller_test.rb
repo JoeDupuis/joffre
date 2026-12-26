@@ -4,6 +4,7 @@ class AndroidTestersControllerTest < ActionDispatch::IntegrationTest
   include ActionMailer::TestHelper
 
   setup do
+    Feature.named("android_test").switch(true)
     @tester = AndroidTester.create!(user: users(:two), email_address: "two@gmail.com")
     users(:two).update!(locale: "fr")
     sign_in_as(users(:one))
@@ -44,6 +45,16 @@ class AndroidTestersControllerTest < ActionDispatch::IntegrationTest
     users(:two).update!(android_app_opened_at: Time.current)
     get android_testers_url
     assert_select "#android_tester_#{@tester.id} button", 0
+  end
+
+  test "nobody can be added while the test is closed" do
+    users(:one).update!(admin: true)
+    Feature.named("android_test").switch(false)
+    get android_testers_url
+    assert_select "#android_tester_#{@tester.id} button", 0
+
+    assert_no_enqueued_emails { patch android_tester_url(@tester), params: { email_address: "two@gmail.com" } }
+    assert_not @tester.reload.added?
   end
 
   test "an address changed in the meantime is not marked as added" do

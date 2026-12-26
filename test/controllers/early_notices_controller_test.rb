@@ -4,6 +4,7 @@ class EarlyNoticesControllerTest < ActionDispatch::IntegrationTest
   ANDROID = { "User-Agent" => "Mozilla/5.0 (Linux; Android 16; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36" }.freeze
 
   setup do
+    Feature.named("android_test").switch(true)
     @user = users(:one)
     sign_in_as(@user)
     Feature.named("early_notice").switch(true)
@@ -51,6 +52,16 @@ class EarlyNoticesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".early-notice", 0
 
     cookies[:android_invited] = "1"
+    [ root_url, games_url ].each do |url|
+      get url, headers: ANDROID
+      assert_select ".android-card", 0
+      assert_select ".early-notice"
+    end
+  end
+
+  test "Android players see the notice right away while the app test is closed" do
+    Feature.named("android_test").switch(false)
+    AndroidTester.create!(user: @user, email_address: "me@gmail.com", added_at: Time.current)
     [ root_url, games_url ].each do |url|
       get url, headers: ANDROID
       assert_select ".android-card", 0
