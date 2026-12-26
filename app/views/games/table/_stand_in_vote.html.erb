@@ -1,0 +1,29 @@
+<% game = table.game %>
+<% you = table.you %>
+<% missing = game.missing_player %>
+<% name = seat_name(missing, table) %>
+<% needed = game.stand_in_votes_needed %>
+<% voters = game.players.select(&:voted_for_stand_in?) %>
+<% wait = [ ((game.stand_in_vote_opens_at - Time.current) * 1000).ceil, 0 ].max %>
+<div class="stand-in" data-controller="later" data-later-wait-value="<%= wait %>">
+  <h4 class="subtitle"><%= t("games.stuck.stand_in_title") %></h4>
+  <%= tag.p t("games.stuck.stand_in_early", name:, count: Game::STAND_IN_WAIT.in_minutes.to_i), class: "hint", hidden: wait.zero?, data: { later_target: "before" } %>
+  <%= tag.div hidden: wait.positive?, data: { later_target: "after" } do %>
+    <p class="hint"><%= t("games.stuck.stand_in_hint", name:, needed:, count: needed) %></p>
+    <% if needed > 1 %>
+      <p class="votes">
+        <%= t("games.stuck.stand_in_votes", count: voters.size, needed:) %>
+        <% if voters.any? %>
+          · <%= voters.map { |player| seat_name(player, table) }.to_sentence %>
+        <% end %>
+      </p>
+    <% end %>
+    <div class="menu-actions">
+      <% if you.voted_for_stand_in? %>
+        <%= button_to t("games.stuck.withdraw_vote"), game_stand_in_vote_path(game), method: :delete, class: "overlay-button -ghost", form_class: "form" %>
+      <% else %>
+        <%= button_to t(needed > 1 ? "games.stuck.vote_for_stand_in" : "games.stuck.start_stand_in"), game_stand_in_vote_path(game), params: { player_id: missing.id }, class: "overlay-button", form_class: "form", data: { turbo_confirm: t("games.stuck.stand_in_confirm", name:) } %>
+      <% end %>
+    </div>
+  <% end %>
+</div>
