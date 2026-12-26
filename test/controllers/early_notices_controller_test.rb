@@ -67,6 +67,15 @@ class EarlyNoticesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".early-notice"
   end
 
+  test "a browser inside Messenger gets the notice, since it can't show the invitation" do
+    messenger = { "User-Agent" => "Mozilla/5.0 (Linux; Android 16; Pixel 7 Pro; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/140.0.0.0 Mobile Safari/537.36 [FB_IAB/Orca-Android;FBAV/520.0.0;]" }
+    [ root_url, games_url ].each do |url|
+      get url, headers: messenger
+      assert_select ".android-card", 0
+      assert_select ".early-notice"
+    end
+  end
+
   test "signed-out visitors can't close it" do
     sign_out
     delete early_notice_url

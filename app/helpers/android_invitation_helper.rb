@@ -1,10 +1,12 @@
 module AndroidInvitationHelper
+  INSIDE_AN_APP = /; wv\)|FBAN|FBAV|FB_IAB|Instagram/
+
   def awaiting_android_app?
     Current.user.android_app_opened_at.nil? && Passkey.device_name(request.user_agent) == "Android"
   end
 
   def android_card
-    return unless awaiting_android_app?
+    return if !awaiting_android_app? || INSIDE_AN_APP.match?(request.user_agent)
 
     tester = Current.user.android_tester
     return tester.added? ? "ready" : "waiting" if tester
