@@ -10,8 +10,9 @@ class StandInVoteTest < ApplicationSystemTestCase
   end
 
   test "the vote opens while the menu is up" do
-    @game.update_columns(turn_started_at: 5.minutes.ago + 8.seconds)
     open_table(users(:two))
+    @game.update_columns(turn_started_at: 5.minutes.ago + 8.seconds)
+    visit game_path(@game)
     find("button[aria-label='Menu']").click
     assert_text "you can vote to have a bot play"
     assert_no_button "Vote for a bot"
