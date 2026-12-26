@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <defs>
+    <g id="cheeks">
+      <ellipse cx="22" cy="40" rx="5" ry="3" fill="#ea8463"/>
+      <ellipse cx="50" cy="40" rx="5" ry="3" fill="#ea8463"/>
+      <path d="m37 32 2 6-4 1" fill="none" stroke="#bc5f46" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <g id="eyes" fill="#25222d">
+      <ellipse cx="27" cy="33" rx="2.4" ry="3.5"/>
+      <ellipse cx="45" cy="33" rx="2.4" ry="3.5"/>
+      <path d="M21 28q5-7 11-2l-1 2q-4-2-10 1zm20-2q5-4 10 2v1q-5-3-10-1z"/>
+    </g>
+    <g id="smile">
+      <path d="M28 44q9 2 16-1-6 13-16 1" fill="#8b3735"/>
+      <path d="m30 44.5 12-.5q-4 4-12 .5" fill="#fff6d7"/>
+    </g>
+    <g id="glasses" stroke="#202d3a" stroke-width="2.6" fill="none">
+      <circle cx="26" cy="34" r="8"/>
+      <circle cx="46" cy="34" r="8"/>
+      <path d="M34 33q2-2 4 0m-24-2 4 2m36 0 4-2"/>
+    </g>
+    <g id="head">
+      <path d="M16 32C4 27 9 46 17 43q4 10 12 12v9h14v-9q10-5 12-12c9 2 13-17 1-11l-2-17-37-2Z" fill="currentColor" stroke="#462d30" stroke-width="2"/>
+      <path d="M30 54q8 2 12 0v7q-7 0-12-7" fill="#b45942" opacity=".65"/>
+      <use xlink:href="#cheeks"/>
+    </g>
+    <g id="shirt">
+      <path d="M0 76Q5 59 28 56l8 8 8-8q22 4 28 20" fill="currentColor" stroke="#202d3a" stroke-width="2"/>
+      <path d="M22 58l6-3 8 7-6 8zm28 0-6-3-8 7 6 8z" fill="#fff2cc"/>
+    </g>
+  </defs>
+  <symbol id="gambler" viewBox="0 0 72 72">
+    <circle cx="36" cy="36" r="36" fill="#ffc75a"/>
+    <use xlink:href="#head" color="#ecaa74"/>
+    <path fill="#4d2e25" d="M12 30Q4 12 21 11l29 2q15 2 9 19l-6 7-2-17H21l-3 17z"/>
+    <path fill="#17715a" stroke="#20333b" stroke-linejoin="round" stroke-width="2" d="M9 21Q9 4 35 3q14 0 25 11l5 4-10 4H14Z"/>
+    <path fill="#16423b" d="M11 21q25-9 52-4l-8 6-42 2z"/>
+    <path fill="#fff5d4" opacity=".52" d="m14 14 9-6 15-2q-14 2-17 7z"/>
+    <use xlink:href="#eyes"/>
+    <path fill="#69342b" d="M27 44q6 18 18-1Z"/>
+    <path fill="#fff1ca" d="M29 45q7 7 14-1"/>
+    <path fill="#512c21" d="M36 41c-7-6-10 7-18 1q4 10 18 3 16 6 18-4c-6 6-13-5-18 0"/>
+    <use xlink:href="#shirt" color="#b53f27"/>
+    <path d="M21 60v13m31-12v12" stroke="#592e27" stroke-width="6"/>
+  </symbol>
+  <symbol id="sitter" viewBox="0 0 72 72">
+    <circle cx="36" cy="36" r="36" fill="#78c6ae"/>
+    <g fill="#f1e6cd" stroke="#59444a" stroke-width="2">
+      <circle cx="41" cy="11" r="12"/>
+      <path d="M12 32Q4 7 35 9t24 27L47 46H20Z"/>
+    </g>
+    <use xlink:href="#head" color="#ffd2a2"/>
+    <path d="M13 27Q12 10 35 11t22 18q-12-2-15-15-4 12-29 13" fill="#f6edda"/>
+    <path fill="#c29c89" d="M12 24q15 1 28-10-8 14-25 13l3 7zM42 14q4 11 15 12l-4 8-2-7q-9-5-9-13"/>
+    <use xlink:href="#eyes"/>
+    <use xlink:href="#glasses"/>
+    <use xlink:href="#smile"/>
+    <circle cx="13" cy="44" r="3.4" fill="#fff8c6" stroke="#946449"/>
+    <circle cx="59" cy="44" r="3.4" fill="#fff8c6" stroke="#946449"/>
+    <use xlink:href="#shirt" color="#984151"/>
+    <path d="M23 57q12 19 26 0" fill="none" stroke="#ffe5a9" stroke-linecap="round" stroke-dasharray=".1 5" stroke-width="4"/>
+  </symbol>
+  <symbol id="doubter" viewBox="0 0 72 72">
+    <circle cx="36" cy="36" r="36" fill="#86c4d4"/>
+    <use xlink:href="#head" color="#f9bb85"/>
+    <path fill="#dededd" d="m13 31 1-17 43 1 2 16-6 6-4-18-27-2-3 20z"/>
+    <path d="M13 19q2-20 28-17 18 2 18 18" fill="#b7452e" stroke="#522635" stroke-width="2"/>
+    <path d="M29 15q0-5 5-11l6 1-3 10zm15 1 1-10q6 5 6 11z" fill="#e86a41"/>
+    <rect x="10" y="13" width="51" height="10" rx="4" fill="#d6513c" stroke="#522635" stroke-width="2"/>
+    <path fill="#dce7e4" d="M15 39q4 1 7 6 16 8 29-1l5-7-3 12q-18 26-36-1z"/>
+    <use xlink:href="#eyes"/>
+    <use xlink:href="#glasses"/>
+    <path d="M30 45q5 5 12 0" stroke="#602e2d" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <use xlink:href="#shirt" color="#1c4261"/>
+  </symbol>
+  <symbol id="steady" viewBox="0 0 72 72">
+    <circle cx="36" cy="36" r="36" fill="#ed9a66"/>
+    <path fill="#482524" d="M16 56Q0 57 9 42q-8-10 1-16-5-12 12-15 7-13 18-6 14-5 16 8 13 3 8 17 7 6 0 13 6 18-12 14z"/>
+    <use xlink:href="#head" color="#efae7f"/>
+    <path fill="#632d25" d="M12 29Q7 18 20 15 22 4 36 8q9-5 16 6 11-1 8 17l-6 5q1-11-11-19-10 12-31 12"/>
+    <path fill="#a75236" d="M15 23q2-8 8-6 2-8 12-7l4 2q-13 1-14 7-6 0-10 4m30-10q9-1 13 12z"/>
+    <use xlink:href="#eyes"/>
+    <path d="M24 34q3-3 6 0m12 0q3-3 6 0" stroke="#35222e" stroke-linecap="round" stroke-width="2"/>
+    <use xlink:href="#smile"/>
+    <circle cx="13" cy="44" r="3" fill="#ffce55"/>
+    <circle cx="59" cy="44" r="3" fill="#ffce55"/>
+    <use xlink:href="#shirt" color="#175567"/>
+    <path d="M25 56q11 10 21 0l4 6-14 6-15-7z" fill="#f4ca76"/>
+  </symbol>
+  <symbol id="all_in" viewBox="0 0 72 72">
+    <circle cx="36" cy="36" r="36" fill="#ffbd87"/>
+    <path fill="#462236" stroke="#312334" stroke-width="2" d="M12 44Q0 35 11 23C2 12 15 5 23 9Q34-2 44 9C57 5 66 11 61 22Q71 30 61 42Q68 54 52 58H17Q3 54 12 44Z"/>
+    <use xlink:href="#head" color="#ad633d"/>
+    <path fill="#462236" d="M12 20Q27 1 52 10L60 27Q48 29 42 17Q37 26 12 28Z"/>
+    <path stroke="#a45a51" fill="none" stroke-width="3.5" stroke-linecap="round" d="M14 22Q27 21 34 12M50 16l5 5"/>
+    <path fill="#c13f44" stroke="#5e2530" stroke-width="1.5" d="M46 14Q44 2 55 4Q65 4 61 15Q65 26 53 22Q45 25 46 14Z"/>
+    <circle cx="54" cy="13" r="4" fill="#ffdc6a"/>
+    <use xlink:href="#eyes"/>
+    <path fill="#311d2b" d="M24 34l-4-5 8 3m20 2 4-5-8 3"/>
+    <use xlink:href="#smile"/>
+    <g stroke="#ffcc51" fill="none" stroke-width="2.5">
+      <ellipse cx="14" cy="46" rx="4" ry="6"/>
+      <ellipse cx="58" cy="46" rx="4" ry="6"/>
+    </g>
+    <use xlink:href="#shirt" color="#16736a"/>
+  </symbol>
+  <symbol id="odd" viewBox="0 0 72 72">
+    <circle cx="36" cy="36" r="36" fill="#9cd8bb"/>
+    <use xlink:href="#head" color="#ffcb92"/>
+    <path fill="#e7ae66" stroke="#7b4b39" stroke-width="2" d="M16 37C4 24 11 14 18 14Q24 4 32 9L49 2Q50 8 45 12L58 9Q54 13 56 15Q66 24 56 35L50 22Q35 30 20 24Z"/>
+    <path fill="#ffeaac" d="M19 18Q23 10 38 14Q25 15 19 18Z"/>
+    <use xlink:href="#eyes"/>
+    <path stroke="#204446" stroke-width="2.5" stroke-linejoin="round" d="M16 32H32V42H18Zm40-4L40 30L41 40L54 39ZM32 34l8-1" fill="#d2ffff" fill-opacity=".22"/>
+    <path stroke="#a14335" fill="none" stroke-linecap="round" stroke-width="2.5" d="M29 46Q38 50 44 44"/>
+    <use xlink:href="#shirt" color="#165773"/>
+    <path fill="#cb4734" stroke="#743221" stroke-width="1.5" d="M36 65l-9-4v10l9-3 9 3V61Z"/>
+  </symbol>
+</svg>

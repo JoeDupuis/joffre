@@ -850,6 +850,11 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
 
     get game_url(game)
 
+    assert_select ".score-pill thead th[scope=col]", text: "Score"
+    assert_select ".score-pill thead th.hand-number", text: "Hand 1"
+    assert_select ".score-pill tbody th[scope=row]", 2
+    assert_select ".seat.-partner .role", text: "Partner"
+    assert_select ".trick-count", text: "Trick 1 / 8"
     assert_select ".topbar .contract .name", text: "You"
     assert_select ".topbar .contract .amount", text: "· 8"
     assert_select ".topbar .trump-chip[title='Trump · Green'] .suit-pip.-green"

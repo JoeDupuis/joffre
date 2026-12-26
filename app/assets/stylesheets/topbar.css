@@ -4,194 +4,207 @@
   height: 28px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 2.8;
+  stroke-width: 2.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .topbar {
-  flex: 0 0 auto;
+  flex: none;
   min-height: calc(var(--topbar-h) + env(safe-area-inset-top));
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: calc(5px + env(safe-area-inset-top)) var(--pad) 5px;
-  background: var(--wall);
+  justify-content: center;
+  gap: 8px;
+  padding: calc(2px + env(safe-area-inset-top)) max(6px, var(--side)) 3px;
+  background: url("grain.svg"), linear-gradient(120deg, #092d31, #0b3536, #092d31);
+  box-shadow: 0 4px 14px #06292360;
+  border-bottom: 1px solid var(--rim);
+  color: var(--on-table);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
 
-  & > .back-link {
-    flex: 0 0 auto;
-    min-width: 40px;
-    height: 48px;
+  & > .back-link,
+  & > .icon-button {
+    flex: none;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    margin-inline: -6px -4px;
-    font-size: 17px;
-    font-weight: 600;
-    white-space: nowrap;
-    color: var(--wall-fg);
-    text-decoration: none;
+    min-width: 40px;
+    min-height: 44px;
+    padding: 0;
+    color: inherit;
+    background: transparent;
+    border: none;
     border-radius: 10px;
+    cursor: pointer;
 
     &:hover {
-      background: color-mix(in srgb, currentColor 9%, transparent);
+      background: #ffeac518;
     }
 
     &:active {
       transform: scale(0.94);
     }
-
-    & > .label {
-      display: none;
-    }
   }
 
-  & > .score-pill {
-    flex: 0 0 auto;
-    display: flex;
-    overflow: hidden;
-    border-radius: 10px;
-    box-shadow: inset 0 0 0 2px var(--wall-fg);
-    font-variant-numeric: tabular-nums;
+  & > .icon-button > .icon {
+    width: 25px;
+    height: 25px;
+  }
 
-    & > .team {
-      min-width: 54px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 4px 8px 3px;
-      line-height: 1.02;
-      color: var(--wall-fg);
+  & > .back-link {
+    font-size: 17px;
+    gap: 8px;
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
 
-      &.-us {
-        color: var(--us-fg);
-        background: var(--us);
-      }
-    }
-
-    & .label {
-      font-size: 13px;
-      font-weight: 500;
-      white-space: nowrap;
-
-      & > .round {
-        font-weight: 700;
-      }
-    }
-
-    & .value {
-      font-size: 24px;
-      font-weight: 700;
-    }
-
-    & > .separator {
+    & > .label {
       display: none;
     }
   }
 
   & > .status {
     flex: 1 1 auto;
+    max-width: 195px;
     min-width: 0;
-    line-height: 1.2;
+    padding-left: 4px;
   }
 
-  & .hand-number {
-    font-size: 13px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  & .contract {
+  & .goal {
     display: flex;
-    font-size: 18px;
-    font-weight: 700;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 3px;
+    white-space: nowrap;
+    color: #ebe8d5;
+    font-size: 15px;
+    overflow: hidden;
+
+    & > .full {
+      display: none;
+    }
+
+    & > .icon {
+      width: 17px;
+      height: 17px;
+      color: var(--gold);
+    }
   }
 
   & .bid {
-    min-width: 0;
-    max-width: 100%;
-    display: inline-flex;
+    display: flex;
     align-items: baseline;
     gap: 4px;
+    font-size: 18px;
+    font-weight: 600;
+    white-space: nowrap;
 
     & > .name {
       min-width: 0;
-      padding-inline-start: 0.2em;
-      margin-inline-start: -0.2em;
+      font-weight: 600;
       overflow: hidden;
       text-overflow: ellipsis;
-      white-space: nowrap;
-      font-weight: 600;
     }
 
     & > .amount {
-      flex: 0 0 auto;
-    }
-
-    & > .suit-pip {
       flex: none;
-      display: none;
-      align-self: center;
-      width: 16px;
-      height: 16px;
-      margin-left: 2px;
+      color: var(--gold);
+      font-weight: 700;
     }
   }
 
   & .meter {
-    max-width: 150px;
-    height: 6px;
-    margin-top: 2px;
-    background: linear-gradient(90deg, var(--wall-fg) calc(var(--with-trick) * 100%), color-mix(in srgb, var(--wall-fg) 24%, transparent) 0);
+    --progress: var(--without-trick);
+    max-width: 154px;
+    height: 5px;
+    margin-top: 4px;
+    background: linear-gradient(90deg, var(--gold) calc(var(--progress) * 100%), #fff3cb36 0);
     border-radius: 3px;
   }
 
   & > .trump-chip {
-    flex: 0 0 auto;
-    min-width: 48px;
+    flex: none;
+    min-width: 42px;
     height: 48px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 3px;
-    padding: 0 6px;
+    gap: 4px;
+    padding: 0 4px;
     color: var(--ink);
     background: var(--paper);
-    border-radius: 10px;
+    border-radius: 9px;
 
     & > .suit-pip {
-      width: 23px;
-      height: 23px;
+      width: 22px;
+      height: 22px;
     }
 
     & > .label {
       font-size: 13px;
       font-weight: 600;
       line-height: 1;
-      white-space: nowrap;
+    }
+
+    & > strong {
+      display: none;
     }
   }
+}
 
-  & > .icon-button {
-    flex: 0 0 auto;
-    width: 44px;
-    height: 44px;
-    display: grid;
-    place-items: center;
-    padding: 0;
-    font-size: 24px;
-    line-height: 1;
-    color: var(--wall-fg);
-    background: none;
+.score-pill {
+  flex: none;
+  border-collapse: separate;
+  border-spacing: 0 2px;
+  font-size: 14px;
+  text-align: center;
+  line-height: 1;
+
+  & th,
+  & td {
     border: none;
-    border-radius: 10px;
-    cursor: pointer;
+    padding: 1px 3px 2px;
+    min-width: 42px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
 
-    &:active {
-      transform: scale(0.94);
+  & thead th {
+    font-size: 13px;
+    color: #f6efd5;
+    font-weight: 500;
+  }
+
+  & .label {
+    border-radius: 5px 0 0 5px;
+  }
+
+  & .points {
+    border-radius: 0 5px 5px 0;
+    color: var(--gold);
+    font-size: 16px;
+    min-width: 48px;
+  }
+
+  & .value {
+    font-size: 19px;
+    font-weight: 700;
+  }
+
+  & .team {
+    color: var(--cream);
+    background: #042022;
+
+    &.-us {
+      color: var(--pine);
+      background: var(--gold);
+
+      & .points {
+        color: #23443a;
+      }
     }
   }
 }
@@ -201,52 +214,221 @@
   display: none;
 }
 
-.stage:not(.-collected) .topbar .meter {
-  background: linear-gradient(90deg, var(--wall-fg) calc(var(--without-trick) * 100%), color-mix(in srgb, var(--wall-fg) 24%, transparent) 0);
-}
-
-@container table (max-height: 459.98px) {
-  .topbar {
-    padding-block: 2px;
-
-    & .value {
-      font-size: 19px;
-    }
-
-    & > .trump-chip {
-      height: 40px;
-      flex-direction: row;
-    }
-
-    & .meter {
-      display: none;
-    }
-  }
-}
-
-@container table (min-width: 700px) {
-  .topbar > .back-link {
-    padding: 0 12px 0 8px;
-    margin-inline: -8px 0;
-
-    & > .label {
-      display: inline;
-    }
-  }
+.stage.-collected .topbar .meter {
+  --progress: var(--with-trick);
 }
 
 @container table (max-width: 389.98px) {
   .topbar {
-    gap: 7px;
+    padding-inline: max(3px, var(--side));
+    gap: 4px;
+
+    & > .status {
+      padding-left: 2px;
+    }
+
+    & .bid {
+      font-size: 16px;
+      gap: 3px;
+    }
+  }
+
+  .score-pill {
+    & th, & td {
+      min-width: 36px;
+      padding-inline: 2px;
+    }
+
+    & thead th {
+      font-size: 12px;
+    }
+
+    & .points {
+      min-width: 43px;
+    }
+  }
+}
+
+@container table (max-width: 344.98px) {
+  .topbar {
+    gap: 3px;
+
+    & .goal {
+      font-size: 14px;
+      gap: 3px;
+    }
+
+    & .bid {
+      font-size: 15px;
+    }
+
+    & > .back-link,
+    & > .icon-button {
+      min-width: 35px;
+    }
 
     & > .trump-chip {
+      min-width: 38px;
+      padding-inline: 3px;
+    }
+  }
+}
+
+@container table (min-width: 520px) {
+  .topbar {
+    padding-inline: var(--pad);
+    gap: clamp(14px, 2cqw, 28px);
+
+    & > .back-link {
+      margin-right: auto;
+    }
+
+    & > .icon-button {
+      margin-left: auto;
+      width: 44px;
+      border: 1px solid #ffebbe55;
+      background: #fff5e609;
+      border-radius: 50%;
+    }
+
+    & .goal {
+      font-size: 16px;
+    }
+
+    & .goal > .full {
+      display: inline;
+    }
+
+    & .goal > .brief {
       display: none;
     }
 
-    & .bid > .suit-pip {
+    & .bid {
+      font-size: 20px;
+    }
+  }
+
+  .score-pill {
+    & th, & td {
+      min-width: clamp(48px, 8cqw, 70px);
+    }
+
+    & thead th {
+      font-size: 15px;
+    }
+
+    & .label,
+    & .points {
+      font-size: 17px;
+    }
+
+    & .value {
+      font-size: 22px;
+    }
+  }
+}
+
+@container table (min-width: 780px) {
+  .topbar {
+    & > .back-link {
+      padding-inline: 8px 12px;
+    }
+
+    & > .back-link > .label {
       display: block;
-      width: 20px;
-      height: 20px;
+    }
+
+    & > .trump-chip {
+      height: 54px;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0 10px;
+      text-align: left;
+      padding: 5px 14px;
+
+      & > .suit-pip {
+        grid-row: 1 / 3;
+        width: 26px;
+        height: 26px;
+      }
+
+      & > .label {
+        font-size: 14px;
+      }
+
+      & > strong {
+        display: block;
+        font-size: 19px;
+      }
+    }
+  }
+}
+
+@container table (min-width: 980px) {
+  .topbar {
+    padding-block: calc(6px + env(safe-area-inset-top)) 6px;
+
+    & > .back-link {
+      min-width: 152px;
+    }
+
+    & > .icon-button {
+      margin-right: 108px;
+    }
+
+    & .bid {
+      font-size: 22px;
+    }
+  }
+}
+
+@container table (max-height: 459.98px) {
+  .topbar {
+    padding-block: env(safe-area-inset-top) 0;
+
+    & > .status {
+      flex: 0 1 auto;
+      min-width: 110px;
+    }
+
+    & > .back-link > .label,
+    & .meter {
+      display: none;
+    }
+
+    & .goal {
+      font-size: 13px;
+    }
+
+    & .bid {
+      font-size: 16px;
+    }
+
+    & > .trump-chip {
+      display: flex;
+      flex-direction: row;
+      height: 36px;
+      padding-inline: 6px;
+
+      & > strong {
+        display: none;
+      }
+    }
+  }
+
+  .score-pill {
+    & th,
+    & td {
+      padding-block: 0;
+    }
+
+    & .value,
+    & .points {
+      font-size: 16px;
+    }
+
+    & thead th {
+      font-size: 12px;
     }
   }
 }

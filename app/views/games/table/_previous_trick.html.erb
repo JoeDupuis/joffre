@@ -5,5 +5,5 @@
       <span class="card <%= "-winner" if card.player == trick.winner %>"><span class="suit-pip -<%= card.suite %>"></span><b><%= card.rank %></b></span>
     <% end %>
   </span>
-  <span class="who"><span class="name" dir="auto"><%= seat_name(trick.winner, table) %></span> <span class="points"><%= signed_points(trick.value) %></span></span>
+  <span class="who"><span class="name" dir="auto"><%= short_seat_name(trick.winner, table) %></span> <span class="points"><%= signed_points(trick.value) %></span></span>
 </div>

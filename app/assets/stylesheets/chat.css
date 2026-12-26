@@ -41,6 +41,13 @@
   --replay-bottom: 64px;
 }
 
+@container table (max-width: 699.98px) {
+  .stage:has(.chat-button:not([hidden])):not(:has(.mic-button:not([hidden]))) .replay-button {
+    right: calc(65px + var(--side));
+    bottom: 9px;
+  }
+}
+
 @container table (max-height: 459.98px) {
   .chat-button {
     bottom: calc(100% + 16px);

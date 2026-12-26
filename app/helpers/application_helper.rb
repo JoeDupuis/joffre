@@ -29,9 +29,19 @@ module ApplicationHelper
     tag.span(class: "avatar", aria: { hidden: true }) do
       safe_join([
         names.initials(user),
-        (image_tag(player_photo_path(user.photo_key), alt: "", class: "photo", draggable: false) if user.photo_key),
+        avatar_picture(user),
         (capture(&block) if block)
       ].compact)
+    end
+  end
+
+  def avatar_picture(user)
+    if user.photo_key
+      image_tag(player_photo_path(user.photo_key), alt: "", class: "photo", draggable: false)
+    elsif user.bot? && (style = Bot::STYLES[user.name])
+      tag.svg(class: "photo", viewBox: "0 0 72 72") do
+        tag.use(href: "#{image_path("faces.svg")}##{style}")
+      end
     end
   end
 

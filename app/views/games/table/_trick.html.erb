@@ -1,6 +1,11 @@
 <% cards = table.trick_cards_by_position %>
 <% last_trick = table.last_trick %>
 <% uncollected = table.uncollected_trick %>
+<% if table.playing? && cards.any? %>
+  <span class="trick-count <%= "-before" if uncollected %>">
+    <%= t("games.table.trick") %> <%= t("games.table.trick_of", number: table.trick_number - (uncollected ? 1 : 0), total: GameTable::TRICKS_PER_HAND) %>
+  </span>
+<% end %>
 <%= tag.div class: [ "trick", ("-last" if last_trick) ], data: { taken_by: (table.teammate?(uncollected.winner) ? "us" : "them" if uncollected), winner: uncollected&.winner&.id } do %>
   <% GameTable::TRICK_SLOTS.each do |position, compass| %>
     <% card = cards[position] %>
@@ -17,7 +22,7 @@
           <span class="points -negative"><%= signed_points(-Game::INSULT) %></span>
         <% end %>
       </div>
-      <span class="who"><%= seat_name(table.player_at(position), table) %></span>
+      <span class="who"><%= short_seat_name(table.player_at(position), table) %></span>
     </div>
   <% end %>
   <% if cards.empty? || (uncollected && table.hand.any?) %>

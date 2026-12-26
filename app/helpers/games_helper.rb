@@ -5,6 +5,11 @@ module GamesHelper
     table.names.label(player.user)
   end
 
+  def short_seat_name(player, table)
+    name = seat_name(player, table)
+    player.user.bot? ? name.delete_suffix(" Bot") : name
+  end
+
   def chat_data(game)
     {
       chat_url_value: game_messages_path(game),

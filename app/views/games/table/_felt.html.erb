@@ -8,7 +8,6 @@
       <%= render "games/table/trick", table: table if table.show_trick? %>
     </div>
   </div>
-  <span class="table-reference" aria-hidden="true"><%= table.reference %></span>
   <% if table.replayable? %>
     <button type="button" class="replay-button" data-action="live-table#replay" title="<%= t("games.replay.again") %>" aria-label="<%= t("games.replay.again") %>">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5M4.6 10a8 8 0 1 1-.4 4" /></svg>

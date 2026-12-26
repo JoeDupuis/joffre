@@ -70,8 +70,13 @@
   place-items: center;
   padding: 0;
   color: var(--on-table);
-  background: color-mix(in srgb, var(--table-deep) 75%, transparent);
-  border: none;
+  background: var(--pine);
+  border: 1px solid #fce6af66;
+
+  &:is(:hover, :focus-visible) {
+    color: var(--pine);
+    background: var(--gold);
+  }
   border-radius: 50%;
   cursor: pointer;
 
@@ -83,6 +88,14 @@
     stroke-width: 2.4;
     stroke-linecap: round;
     stroke-linejoin: round;
+  }
+}
+
+@container felt (min-width: 700px) and (min-height: 340px) {
+  .replay-button {
+    right: max(16px, 5cqw);
+    width: 52px;
+    height: 52px;
   }
 }
 

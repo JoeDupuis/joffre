@@ -6,49 +6,50 @@
     <% end %>
   <% end %>
 
-  <div class="score-pill">
-    <span class="team -us">
-      <span class="label">
-        <%= t("games.table.us") %>
-        <% if table.playing? %>
-          <%= render "games/table/round_points", table:, team: table.us %>
-        <% end %>
-      </span>
-      <span class="value"><%= score_text(table.score(table.us)) %></span>
-    </span>
-    <span class="separator"></span>
-    <span class="team -them">
-      <span class="label">
-        <%= t("games.table.opp") %>
-        <% if table.playing? %>
-          <%= render "games/table/round_points", table:, team: table.them %>
-        <% end %>
-      </span>
-      <span class="value"><%= score_text(table.score(table.them)) %></span>
-    </span>
-  </div>
+  <table class="score-pill">
+    <thead>
+      <tr>
+        <td></td>
+        <th scope="col"><%= t("games.table.score") %></th>
+        <th scope="col" class="hand-number"><%= t("games.table.hand_number", number: table.hand_number) %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% { us: table.us, them: table.them }.each do |side, team| %>
+        <tr class="team -<%= side %>">
+          <th scope="row" class="label"><%= t(side == :us ? "games.table.us" : "games.table.opp") %></th>
+          <td class="value"><%= score_text(table.score(team)) %></td>
+          <td class="points">
+            <% if table.playing? %>
+              <%= render "games/table/round_points", table:, team: %>
+            <% else %>
+              –
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
 
   <div class="status">
-    <div class="hand-number">
-      <%= t("games.table.hand_number", number: table.hand_number) %> · <%= t("games.table.to_goal", score: table.game.max_score) %>
+    <div class="goal" title="<%= t("games.table.to_goal", count: table.game.max_score) %>">
+      <%= icon :target %>
+      <span class="full"><%= t("games.table.to_goal", count: table.game.max_score) %></span>
+      <span class="brief"><%= t("games.table.target_points", count: table.game.max_score) %></span>
     </div>
     <div class="contract">
       <% if table.bidding? %>
         <span class="bid -pending"><%= t("games.table.bidding") %></span>
       <% elsif table.playing? && table.high_bid %>
-        <span class="bid">
-          <b class="name"><%= seat_name(table.high_bid.player, table) %></b>
+        <span class="bid" title="<%= t("games.score_history.bid") %>">
+          <b class="name"><%= short_seat_name(table.high_bid.player, table) %></b>
           <span class="amount">· <%= table.high_bid.amount %></span>
-          <% if table.trump %>
-            <span class="suit-pip -<%= table.trump %>" title="<%= t("games.table.trump_suit", suit: suit_name(table.trump)) %>"></span>
-          <% end %>
         </span>
-      <% else %>
-        <span class="bid -pending">—</span>
       <% end %>
     </div>
     <% if table.playing? && table.high_bid %>
-      <div class="meter" style="--with-trick: <%= bid_progress(table, table.round_points(table.high_bid.player.team)) %>; --without-trick: <%= bid_progress(table, table.collected_points(table.high_bid.player.team)) %>" aria-hidden="true"></div>
+      <% team = table.high_bid.player.team %>
+      <div class="meter" style="--with-trick: <%= bid_progress(table, table.round_points(team)) %>; --without-trick: <%= bid_progress(table, table.collected_points(team)) %>" aria-hidden="true"></div>
     <% end %>
   </div>
 
@@ -56,10 +57,11 @@
     <div class="trump-chip" title="<%= t("games.table.trump_suit", suit: suit_name(table.trump)) %>">
       <span class="suit-pip -<%= table.trump %>" aria-hidden="true"></span>
       <span class="label"><%= t("games.table.trump") %></span>
+      <strong><%= suit_name(table.trump) %></strong>
     </div>
   <% end %>
 
   <% unless table.game.over? %>
-    <button type="button" class="icon-button" aria-label="<%= t("games.table.menu") %>" aria-haspopup="dialog" data-action="table#openMenu">☰</button>
+    <button type="button" class="icon-button" aria-label="<%= t("games.table.menu") %>" aria-haspopup="dialog" data-action="table#openMenu"><%= icon :menu %></button>
   <% end %>
 </header>

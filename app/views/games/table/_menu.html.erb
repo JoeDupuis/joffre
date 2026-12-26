@@ -16,6 +16,7 @@
     <%= link_to new_problem_path(game_id: table.game.id), class: "overlay-button -feedback" do %>
       <%= render "problems/icon" %>
       <%= t("problems.new.title") %>
+      <small>#<%= table.reference %></small>
     <% end %>
 
     <h3 class="section-title"><%= t("settings.show.title") %></h3>

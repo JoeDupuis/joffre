@@ -24,6 +24,9 @@ class QuickGamesControllerTest < ActionDispatch::IntegrationTest
     assert Game.with_usual_rules(player).hide_last_trick?
     follow_redirect!
     assert_select ".table-app"
+    assert_select ".seat svg.photo use[href*='faces']", 3
+    assert_select ".seat .name .bot", 3
+    assert_select ".seat.-partner .role", text: "Partner"
   end
 
   test "requires a session outside the local development game" do

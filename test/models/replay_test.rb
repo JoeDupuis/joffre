@@ -67,6 +67,18 @@ class ReplayTest < ActiveSupport::TestCase
     end
   end
 
+  test "a matched bid still belongs to the dealer during replay" do
+    game = games(:bidding_game)
+    game.update!(dealer_can_match: true)
+    [ 7, nil, nil, 7 ].each { |amount| game.place_bid!(player: game.current_bidder, amount:) }
+
+    past = PastTable.new(game, game.dealer, game.moves.order(:number).last)
+
+    assert_equal game.dealer, game.highest_bid.player
+    assert_equal game.highest_bid.player, past.high_bid.player
+    assert_equal 7, past.high_bid.amount
+  end
+
   test "a past table only holds your own cards" do
     play(2)
     table = PastTable.new(@game, @you, @game.moves.order(:number).last)

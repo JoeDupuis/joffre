@@ -200,7 +200,14 @@ fr:
       dealer_mark: "B"
       round_points: "Points de cette main : %{points}"
       hand_number: "Main %{number}"
-      to_goal: "sur %{score}"
+      partner: "Partenaire"
+      score: "Score"
+      to_goal:
+        one: "Objectif de 1 point"
+        other: "Objectif de %{count} points"
+      target_points:
+        one: "1 pt"
+        other: "%{count} pts"
       bidding: "Mises…"
       trump: "Atout"
       trump_suit: "Atout · %{suit}"

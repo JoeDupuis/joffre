@@ -16,8 +16,9 @@
       <% end %>
     <% end %>
     <span class="meta">
-      <span class="name <%= name_tightness(seat_name(player, table)) %>" dir="auto" title="<%= player.user.name %>"><%= seat_name(player, table) %></span>
-      <span class="role"><%= table.teammate?(player) ? t("games.table.your_team") : t("games.table.opponent") %></span>
+      <% name = short_seat_name(player, table) %>
+      <span class="name <%= name_tightness(name) %>" dir="auto" title="<%= player.user.name %>"><%= name %><% if name != seat_name(player, table) %> <span class="bot">Bot</span><% end %></span>
+      <span class="role"><%= table.teammate?(player) ? t("games.table.partner") : t("games.table.opponent") %></span>
       <% if player.away? %>
         <span class="table-announcer"><%= t("games.table.bot_plays_for", name: player.user.name) %></span>
       <% end %>
@@ -25,8 +26,8 @@
   </div>
   <% cards_left = table.cards_left(player) %>
   <div class="fan" role="img" aria-label="<%= t("games.table.cards_left", count: cards_left) %>">
-    <% cards_left.times do %>
-      <span class="back" aria-hidden="true"></span>
+    <% cards_left.times do |index| %>
+      <span class="back" style="--offset: <%= index - (cards_left - 1) * 0.5 %>" aria-hidden="true"></span>
     <% end %>
     <span class="count"><%= cards_left %></span>
   </div>
