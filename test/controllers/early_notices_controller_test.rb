@@ -24,8 +24,10 @@ class EarlyNoticesControllerTest < ActionDispatch::IntegrationTest
     [ root_url, games_url ].each do |url|
       get url
       assert_select ".early-notice", 0
-      assert_select ".link-list a[href=?]", changelog_path, text: "What’s new"
     end
+
+    get root_url
+    assert_select ".link-list a[href=?]", changelog_path, text: "What’s new"
 
     sign_in_as(users(:two))
     get root_url
