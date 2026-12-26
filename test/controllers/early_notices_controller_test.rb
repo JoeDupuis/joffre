@@ -24,6 +24,7 @@ class EarlyNoticesControllerTest < ActionDispatch::IntegrationTest
     [ root_url, games_url ].each do |url|
       get url
       assert_select ".early-notice", 0
+      assert_select ".link-list a[href=?]", changelog_path, text: "What’s new"
     end
 
     sign_in_as(users(:two))
@@ -39,14 +40,31 @@ class EarlyNoticesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the Android invitation waits until the notice is closed" do
-    get root_url, headers: ANDROID
-    assert_select ".early-notice"
-    assert_select ".android-card", 0
+  test "the Android invitation comes first, then the notice" do
+    get games_url, headers: ANDROID
+    assert_select ".early-notice", 0
 
-    delete early_notice_url, headers: ANDROID
     get root_url, headers: ANDROID
     assert_select "#android_invitation"
+    assert_select ".early-notice", 0
+
+    cookies[:android_invited] = "1"
+    [ root_url, games_url ].each do |url|
+      get url, headers: ANDROID
+      assert_select ".android-card", 0
+      assert_select ".early-notice"
+    end
+  end
+
+  test "the way to the app comes before the notice on the home page only" do
+    AndroidTester.create!(user: @user, email_address: "me@gmail.com", added_at: Time.current)
+
+    get root_url, headers: ANDROID
+    assert_select "#android_ready"
+    assert_select ".early-notice", 0
+
+    get games_url, headers: ANDROID
+    assert_select ".early-notice"
   end
 
   test "signed-out visitors can't close it" do
