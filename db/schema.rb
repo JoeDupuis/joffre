@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_220501) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_002500) do
   create_table "android_testers", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "email_address", null: false
@@ -309,6 +309,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_220501) do
     t.string "user_agent"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "locale"
     t.index ["endpoint"], name: "index_push_subscriptions_on_endpoint", unique: true
     t.index ["session_id"], name: "index_push_subscriptions_on_session_id"
     t.index ["user_id"], name: "index_push_subscriptions_on_user_id"

@@ -59,7 +59,7 @@ class PastTable < GameTable
   end
 
   def high_bid
-    @high_bid ||= bids_by_player.values.select(&:amount).max_by(&:amount)
+    @high_bid ||= bids_by_player.values.select(&:amount).each_with_index.max_by { |bid, index| [ bid.amount, index ] }&.first
   end
 
   def trump

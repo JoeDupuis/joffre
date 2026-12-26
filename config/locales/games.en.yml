@@ -188,6 +188,7 @@ en:
       bot_played_for_you: "A bot played for you"
       back: "I'm back"
       cannot_outbid: "Only the dealer can match a bid of %{max}"
+      former_player: "Ex-player"
       insult_us: "Insult! Your team loses 5"
       insult_them: "Insult! They lose 5"
       you: "You"
@@ -270,6 +271,8 @@ en:
       missed_by: "%{name}’s team bid %{amount} and took only %{taken}."
       made_by_you: "Your team bid %{amount} and took %{taken}."
       missed_by_you: "Your team bid %{amount} and took only %{taken}."
+      made_by_former: "A former player’s team bid %{amount} and took %{taken}."
+      missed_by_former: "A former player’s team bid %{amount} and took only %{taken}."
       took: "Took"
       this_hand: "this hand"
       taken: "Points taken %{us}–%{them}"
@@ -282,6 +285,7 @@ en:
       you_win: "Your team wins"
       they_win: "Opponents win"
       final_score: "Final score %{us}–%{them}"
+      won_by_bidding: "Both teams reached %{score} in the same hand. With this table’s house rule, the team that bid wins."
       ended_kicker: "Game ended early"
       ended_title: "The table called it"
     menu:
@@ -352,6 +356,7 @@ en:
         - "The Brown 0 is worth −3 to whoever wins its trick."
         - "10 points are on the table each hand."
         - "Make the bid and score your take; fall short and your team loses the bid instead."
+        - "Why bid 12 when a hand has 10 points? If the other team wins only one trick, and the Brown 0 is in it, they get −2 and your team gets 12."
       goal: "First team to %{score} wins."
     status:
       ready: "Ready to start (4/4 players)"

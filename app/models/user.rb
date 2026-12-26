@@ -198,7 +198,7 @@ class User < ApplicationRecord
   end
 
   def notification_locale
-    I18n.locale_available?(locale) ? locale : I18n.default_locale
+    [ locale, push_subscriptions.where.not(locale: nil).order(:updated_at).last&.locale ].find { |choice| I18n.locale_available?(choice) } || I18n.default_locale
   end
 
   def push(**notification)
