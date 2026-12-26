@@ -4,6 +4,7 @@ class AndroidTestsControllerTest < ActionDispatch::IntegrationTest
   ANDROID = { "User-Agent" => "Mozilla/5.0 (Linux; Android 16; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36" }.freeze
 
   setup do
+    Feature.named("android_test").switch(true)
     @user = users(:one)
     sign_in_as(@user)
   end

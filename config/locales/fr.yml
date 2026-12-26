@@ -103,6 +103,7 @@ fr:
       bot_banter: "Les bots jasent à la table"
       odd_bot: "Rosaire, le bot étrange"
       early_notice: "Le message « Joffre est encore tout nouveau »"
+      android_test: "Le test de l’application Android est commencé"
     hints:
       glasses_cards: "Le zéro brun et le zéro rouge portent des lunettes. Sans cela, les joueurs voient les dessins d’origine."
       christmas_hats: "S’ajoute au zéro rouge que voit le joueur et change l’icône dans l’onglet du navigateur."
@@ -111,6 +112,7 @@ fr:
       bot_banter: "Dans les parties privées, à la fin d’une main, un bot taquine un adversaire qui a misé bas ou passé avec un gros jeu, au plus deux fois par partie. Aussi, Fernande presse les joueurs lents. Seuls ces joueurs le voient."
       odd_bot: "Dans les parties privées où tous les joueurs ont cet interrupteur, Rosaire prend un siège de bot, joue une carte étrange de temps en temps et écrit avec des fautes et des hoquets. Quand un joueur qui ne l’a pas arrive, un autre bot prend le siège."
       early_notice: "Dit aux joueurs connectés, à l’accueil et dans Mes parties, que le jeu est en début de développement. Chaque joueur le voit jusqu’à ce qu’il le ferme."
+      android_test: "Cette option s’active pour tout le monde à la fois, pas pour certaines personnes seulement. Quand vous l’activez, toutes les personnes en attente sont ajoutées au test sur Google Play et reçoivent le lien par courriel. Même quand elle est désactivée, les gens peuvent s’inscrire."
     index:
       title: "Interrupteurs"
       intro: "Cliquez sur une case pour activer ou désactiver un interrupteur. Le changement paraît à la prochaine page ouverte. « Tout le monde » comprend aussi les visiteurs qui ne sont pas connectés."
@@ -586,7 +588,7 @@ fr:
         "no": "Non merci"
       waiting:
         title: "Vous êtes sur la liste!"
-        text_html: "Vous recevrez le lien de l’application à %{email} dans les 24 heures."
+        text_html: "On vous enverra le lien de l’application par courriel à %{email} dès qu’elle sera prête."
       ready:
         title: "Votre application est prête"
         text_html: "Installez-la avec le compte %{email}."
@@ -603,6 +605,7 @@ fr:
     index:
       title: "Application Android"
       intro: "Places prises : %{count} sur %{limit}. Claude ajoute chaque adresse à la liste « Joffre testers » dans Play Console, puis le courriel de bienvenue part. Pour le faire vous-même, ajoutez d’abord l’adresse à la liste, puis touchez le bouton."
+      on_hold: "C’est en pause. Personne n’est ajouté et aucun courriel ne part tant que l’option « Le test de l’application Android est commencé » est désactivée."
       name: "Nom"
       email: "Courriel Google"
       asked: "Demandé"

@@ -1,11 +1,13 @@
 class Feature < ApplicationRecord
-  NAMES = %w[glasses_cards christmas_hats christmas_presents all_in_bot bot_banter odd_bot early_notice]
+  NAMES = %w[glasses_cards christmas_hats christmas_presents all_in_bot bot_banter odd_bot early_notice android_test]
   TIME_ZONE = "America/Vancouver"
 
   has_many :memberships, class_name: "FeatureMembership", dependent: :destroy
   has_many :feature_groups, dependent: :destroy
   has_many :groups, through: :feature_groups
   include ChosenPlayers
+
+  after_save_commit -> { AddAndroidTestersJob.perform_later }, if: -> { name == "android_test" && saved_change_to_everyone? && everyone? }
 
   validates :name, inclusion: { in: NAMES }, uniqueness: true
 

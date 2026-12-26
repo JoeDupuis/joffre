@@ -6,6 +6,8 @@ class AddAndroidTestersJob < ApplicationJob
   retry_on TesterTask::Unavailable, wait: SPACING, attempts: 3
 
   def perform
+    return unless AndroidTester.open?
+
     testers = AndroidTester.to_ask.to_a
     return if testers.empty? || !TesterTask.enabled?
 

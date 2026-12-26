@@ -5,6 +5,9 @@
   <%= render "admin/nav" %>
   <h1><%= t(".title") %></h1>
   <p><%= t(".intro", count: @testers.size, limit: AndroidTester::LIMIT) %></p>
+  <% unless AndroidTester.open? %>
+    <p><strong><%= t(".on_hold") %></strong></p>
+  <% end %>
 
   <% if @testers.any? %>
     <div class="admin-table">
@@ -26,7 +29,7 @@
                 <% if tester.added? %>
                   <%= l(tester.added_at.in_time_zone(Feature::TIME_ZONE).to_date) %>
                 <% end %>
-                <% unless tester.user.android_app_opened_at %>
+                <% if AndroidTester.open? && !tester.user.android_app_opened_at %>
                   <% label = t(tester.added? ? ".send_again" : ".mark_added") %>
                   <%= button_to label, android_tester_path(tester), method: :patch, params: { email_address: tester.email_address }, class: tester.added? ? "text-button" : "button -small", aria: { label: "#{label}: #{tester.user.name}" } %>
                 <% end %>

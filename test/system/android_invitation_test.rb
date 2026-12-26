@@ -5,6 +5,7 @@ class AndroidInvitationTest < ApplicationSystemTestCase
   WEB_VIEW = "Mozilla/5.0 (Linux; Android 16; Pixel 9; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/158.0.0.0 Mobile Safari/537.36"
 
   setup do
+    Feature.named("android_test").switch(true)
     users(:one).update!(password: "password")
     visit password_session_path
     fill_in "email_address", with: users(:one).email_address
