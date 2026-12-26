@@ -267,6 +267,10 @@ class Game < ApplicationRecord
     [ current_round_number, dealer.id, bids.count, cards.played.count ].join("-")
   end
 
+  def turn_number
+    moves.maximum(:number).to_i
+  end
+
   def between_turns?
     if bidding?
       all_players_passed? || bid_complete?

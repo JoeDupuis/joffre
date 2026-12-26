@@ -13,6 +13,11 @@ class PresenceChannel < ApplicationCable::Channel
     player&.still_waiting!
   end
 
+  def latest_move
+    seat = player
+    transmit({ move: seat.game.turn_number }) if seat
+  end
+
   private
 
   def player
