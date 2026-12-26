@@ -180,6 +180,7 @@ en:
         full: "This game already has 4 players."
         failure: "No game matches that link. Check the code with whoever sent it."
     table:
+      screen: "Screen: %{code}"
       time_left: "Time left"
       ten_seconds: "10 seconds left"
       waits_for_you: "The game is waiting for you"
