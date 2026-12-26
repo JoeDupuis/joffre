@@ -15,6 +15,16 @@ class PresenceChannelTest < ActionCable::Channel::TestCase
     assert_predicate @player.reload, :watching?
   end
 
+  test "tells the table which move is the latest" do
+    2.times { Move.record!(@player.game, :card, player: @player) }
+    stub_connection current_user: @player.user
+    subscribe game_id: @player.game_id
+
+    perform :latest_move
+
+    assert_equal({ "move" => 2 }, transmissions.last)
+  end
+
   test "rejects someone who is not in the game" do
     stub_connection current_user: users(:stranger_two)
     subscribe game_id: @player.game_id

@@ -83,6 +83,26 @@ class TurnClockTest < ActiveSupport::TestCase
     assert_equal @dealer, @game.reload.turn_player
   end
 
+  test "a player who wins the trick is alerted to lead if they put the phone away" do
+    winner = win_trick_as_dealer
+
+    assert_equal @dealer, @game.reload.turn_player
+    assert_enqueued_with(job: TurnNotificationJob, args: [ @dealer, @game.turn_key ], at: Player::PRESENCE_WINDOW.from_now)
+    assert_enqueued_jobs 1, only: TurnNotificationJob
+    assert_predicate winner.reload, :trick
+  end
+
+  test "the alert to lead stays silent once the player has led" do
+    win_trick_as_dealer
+    turn = @game.reload.turn_key
+    PushSubscription.create!(user: @dealer.user, endpoint: "https://fcm.googleapis.com/fcm/send/dealer", p256dh_key: "key", auth_key: "auth")
+    alert = -> { with_vapid_keys { capture_web_pushes { TurnNotificationJob.perform_now(@dealer, turn) } } }
+
+    assert_not_empty alert.call
+    @game.play_card!(@dealer.cards.in_hand.first)
+    assert_empty alert.call
+  end
+
   test "a reminder still knows its turn after waiting in the queue" do
     stored = ActiveJob::Arguments.deserialize(ActiveJob::Arguments.serialize([ @game.turn_ends_at ])).first
 
@@ -183,6 +203,19 @@ class TurnClockTest < ActiveSupport::TestCase
   end
 
   private
+
+  def win_trick_as_dealer
+    freeze_time
+    @game.place_bid!(player: @first, amount: 12)
+    @game.cards.destroy_all
+    leaders = [ @first, @second, @third ].each_with_index.map { |player, rank| @game.cards.create!(player:, suite: :red, rank:) }
+    winner = @game.cards.create!(player: @dealer, suite: :red, rank: 7)
+    [ @first, @second, @third, @dealer ].each_with_index { |player, rank| @game.cards.create!(player:, suite: :blue, rank:) }
+    leaders.each { |card| @game.play_card!(card) }
+    clear_enqueued_jobs
+    @game.play_card!(winner)
+    winner
+  end
 
   def miss_turn
     travel 6.minutes

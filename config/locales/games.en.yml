@@ -180,6 +180,7 @@ en:
         full: "This game already has 4 players."
         failure: "No game matches that link. Check the code with whoever sent it."
     table:
+      screen: "Screen: %{code}"
       time_left: "Time left"
       ten_seconds: "10 seconds left"
       waits_for_you: "The game is waiting for you"
@@ -369,6 +370,7 @@ en:
       playing: "Playing"
     plays:
       not_your_turn: "It's not your turn."
+      old_screen: "This screen was behind, so your move didn't count. Here is the game as it is now."
       not_in_hand: "That card is not in your hand."
       must_follow_suit: "You must follow suit."
     finished:

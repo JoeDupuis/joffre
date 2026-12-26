@@ -37,9 +37,9 @@ class PlayedHandTest < ActiveSupport::TestCase
     assert_equal seats.first(2).map { |seat| @game.team_total_score(seat.team) }, following.scores
   end
 
-  test "the number on the table leads to the hand and the last bid or card made" do
+  test "the code on the table leads to the hand and the last bid or card made" do
     you = @game.ordered_players.first
-    assert_equal "#{@game.id}-1-0", GameTable.new(@game, you).reference
+    assert_equal "#{@game.id}-1-0", ScreenCode.read(GameTable.new(@game, you).reference)
 
     @game.place_bid!(player: @game.current_bidder, amount: 7)
     3.times { @game.place_bid!(player: @game.current_bidder, amount: nil) }
@@ -47,22 +47,22 @@ class PlayedHandTest < ActiveSupport::TestCase
       @game.play_card!(@game.active_player.playable_cards.first)
       next if index == 31
 
-      assert_equal "#{@game.id}-1-#{PlayedHand.unfinished.sole.moves.last.number}", GameTable.new(@game.reload, you).reference
+      assert_equal "#{@game.id}-1-#{PlayedHand.unfinished.sole.moves.last.number}", ScreenCode.read(GameTable.new(@game.reload, you).reference)
     end
 
-    assert_equal "#{@game.id}-2-0", GameTable.new(@game.reload, you).reference
-    past = @game.moves.order(:number).select { |move| move.bid? || move.card? }.map { |move| PastTable.new(@game, you, move).reference }
+    assert_equal "#{@game.id}-2-0", ScreenCode.read(GameTable.new(@game.reload, you).reference)
+    past = @game.moves.order(:number).select { |move| move.bid? || move.card? }.map { |move| ScreenCode.read(PastTable.new(@game, you, move).reference) }
     assert_equal (1..36).map { |number| "#{@game.id}-1-#{number}" }, past
   end
 
-  test "the number on the table stays on the last hand once the game is won" do
+  test "the code on the table stays on the last hand once the game is won" do
     @game.update!(max_score: 1)
     @game.place_bid!(player: @game.current_bidder, amount: 6)
     3.times { @game.place_bid!(player: @game.current_bidder, amount: nil) }
     32.times { @game.play_card!(@game.active_player.playable_cards.first) }
 
     assert_predicate @game.reload, :done?
-    assert_equal "#{@game.id}-1-36", GameTable.new(@game, @game.ordered_players.first).reference
+    assert_equal "#{@game.id}-1-36", ScreenCode.read(GameTable.new(@game, @game.ordered_players.first).reference)
   end
 
   test "a hand everyone passed is kept before the cards are dealt again" do
