@@ -33,7 +33,7 @@ module Game::TurnClock
     humans.any? && humans.all?(&:away?)
   end
 
-  def start_turn!(except: nil)
+  def start_turn!(just_played: nil)
     player = turn_player
     timed = turn_time && player && !player.user.bot? && !player.away?
     update_columns(turn_ends_at: (turn_time.after([ Move.on_screen_at(self), Time.current ].max) if timed))
@@ -41,7 +41,7 @@ module Game::TurnClock
     if bot_turn?
       BotTurnJob.perform_later(self)
     elsif player && !player.away?
-      TurnNotificationJob.perform_later(player) unless player == except
+      alert_to_turn(player, just_played: player == just_played)
       set_alarms(player) if timed
       Bot::Banter.wait_for(self)
     end
@@ -55,7 +55,7 @@ module Game::TurnClock
       waiting = everyone_away?
       player.update_columns(missed_turns: 0)
       forget_seats
-      start_turn!(except: player) if in_progress? && (waiting || turn_player == player)
+      start_turn!(just_played: player) if in_progress? && (waiting || turn_player == player)
     end
     announce_move
   end
@@ -76,6 +76,12 @@ module Game::TurnClock
   end
 
   private
+
+  def alert_to_turn(player, just_played:)
+    return TurnNotificationJob.perform_later(player) unless just_played
+
+    TurnNotificationJob.set(wait: TurnNotificationJob::RECHECK_AFTER).perform_later(player, turn_key)
+  end
 
   def allow_for_restart!
     ready = Rails.configuration.x.booted_at + RESTART_GRACE

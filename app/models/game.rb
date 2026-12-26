@@ -295,7 +295,7 @@ class Game < ApplicationRecord
           update!(status: :playing)
           Move.record!(self, :contract)
         end
-        start_turn!(except: (player unless playing? || by_bot))
+        start_turn!(just_played: (player unless by_bot))
       end
 
       bid
@@ -379,7 +379,7 @@ class Game < ApplicationRecord
 
       line = Bot::Banter.after_hand(self) if all_cards_played?
       check_round_complete!
-      start_turn!(except: (card.player if playing? && !by_bot))
+      start_turn!(just_played: (card.player unless by_bot))
     end
 
     announce_move
