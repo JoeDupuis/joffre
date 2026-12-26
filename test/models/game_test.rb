@@ -15,6 +15,28 @@ class GameTest < ActiveSupport::TestCase
     assert game.save
   end
 
+  test "a suggested name skips the ones the player used recently" do
+    user = users(:stranger_two)
+    names = I18n.t("games.names")
+    recent = names.first(Game::NAMES_REMEMBERED)
+    recent.each { |name| Game.create!(name:, players: [ Player.new(user:, owner: true, dealer: true) ]) }
+
+    suggested = Array.new(200) { Game.suggested_name(user) }
+    assert_empty suggested & recent
+    assert_empty suggested - names
+  end
+
+  test "every suggested name can be saved and fits a small phone" do
+    I18n.available_locales.each do |locale|
+      names = I18n.t("games.names", locale:)
+      assert_operator names.uniq.size, :>, Game::NAMES_REMEMBERED
+      names.each do |name|
+        assert_equal name, Game.new(name:).name
+        assert_operator name.length, :<=, 24
+      end
+    end
+  end
+
   test "owner method returns the game owner" do
     user = users(:one)
     game = Game.new(name: "Test Game")
