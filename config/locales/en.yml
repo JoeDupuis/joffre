@@ -229,6 +229,8 @@ en:
       add: "Add"
       remove: "Remove"
       nobody: "Nobody matches."
+      see_picture: "See %{name}’s picture"
+      close_picture: "Close"
       number: "No."
       name: "Name"
       devices: "Devices"

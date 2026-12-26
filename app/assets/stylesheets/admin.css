@@ -235,10 +235,87 @@ body:has(.admin-bar.-sticky):not(:has(> .table-app)) > #flash-messages {
       overflow-wrap: anywhere;
 
       @media (max-width: 599px) {
-        min-width: 7.5rem;
-        max-width: 9rem;
+        min-width: 10rem;
+        max-width: 11rem;
+      }
+
+      & > .person {
+        display: flex;
+        align-items: center;
+        gap: var(--space-sm);
+
+        & > .picture {
+          flex: none;
+          padding: 0;
+          color: inherit;
+          font: inherit;
+          background: none;
+          border: none;
+          border-radius: 50%;
+          cursor: pointer;
+
+          &:focus-visible {
+            outline: 3px solid var(--focus);
+            outline-offset: 2px;
+          }
+        }
+
+        & > .avatar,
+        & > .picture > .avatar {
+          flex: none;
+          display: grid;
+          place-items: center;
+          width: 44px;
+          height: 44px;
+          color: var(--hi-fg);
+          font-size: 1.25rem;
+          font-weight: 700;
+          line-height: 1;
+          background: var(--hi);
+          border-radius: 50%;
+        }
+
+        & > .who {
+          min-width: 0;
+        }
       }
     }
+  }
+}
+
+.picture-dialog {
+  width: min(360px, 100vw - 24px);
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 18px;
+  overflow-y: auto;
+  border: none;
+  border-radius: 18px;
+  text-align: center;
+
+  &::backdrop {
+    background: rgba(8, 38, 41, 0.75);
+  }
+
+  & > .photo {
+    display: block;
+    width: min(100%, 100dvh - 180px);
+    min-width: 130px;
+    height: auto;
+    aspect-ratio: 1;
+    margin: 0 auto;
+    border-radius: 12px;
+  }
+
+  & > .name {
+    margin: 12px 0;
+    font-size: 1.25rem;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  & > .button {
+    margin: 0;
   }
 }
 
