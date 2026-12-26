@@ -41,21 +41,6 @@
     <p><%= t(".empty") %></p>
   <% end %>
 
-  <section class="settings-panel" id="tester_task">
-    <h2 class="title"><%= t(".task_title") %></h2>
-    <p class="hint"><%= t(@task ? ".task_on" : ".task_off") %></p>
-    <%= form_with url: tester_task_path do |form| %>
-      <div class="form-field">
-        <%= form.label :task_key, t(".task_key") %>
-        <%= form.password_field :task_key, required: true, autocomplete: "off" %>
-      </div>
-      <%= form.submit t(@task ? ".task_replace" : ".task_save") %>
-    <% end %>
-    <% if @task %>
-      <%= button_to t(".task_remove"), tester_task_path, method: :delete, class: "text-button" %>
-    <% end %>
-  </section>
-
   <h2><%= t(".try_title") %></h2>
   <p><%= t(".try_hint") %></p>
   <%= button_to t(".try"), android_visit_path, method: :delete, class: "button -secondary" %>

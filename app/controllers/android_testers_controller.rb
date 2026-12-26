@@ -3,7 +3,6 @@ class AndroidTestersController < ApplicationController
 
   def index
     @testers = AndroidTester.waiting_first
-    @task = TesterTask.current
     response.headers["Cache-Control"] = "no-store"
   end
 

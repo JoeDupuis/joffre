@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_220501) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_040000) do
   create_table "android_testers", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "email_address", null: false
@@ -361,12 +361,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_220501) do
     t.datetime "updated_at", null: false
     t.index ["other_id"], name: "index_silences_on_other_id"
     t.index ["user_id", "other_id"], name: "index_silences_on_user_id_and_other_id", unique: true
-  end
-
-  create_table "tester_tasks", force: :cascade do |t|
-    t.text "sealed_key", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
   end
 
   create_table "tricks", force: :cascade do |t|

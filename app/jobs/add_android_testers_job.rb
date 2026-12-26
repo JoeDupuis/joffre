@@ -6,14 +6,13 @@ class AddAndroidTestersJob < ApplicationJob
   retry_on TesterTask::Unavailable, wait: SPACING, attempts: 3
 
   def perform
-    task = TesterTask.current
     testers = AndroidTester.to_ask.to_a
-    return if task.nil? || testers.empty?
+    return if testers.empty? || !TesterTask.enabled?
 
     free_at = AndroidTester.maximum(:asked_at)&.+(SPACING)
     return self.class.set(wait_until: free_at).perform_later if free_at&.future?
 
-    task.start(testers)
+    TesterTask.start(testers)
     AndroidTester.asked(testers)
   end
 end

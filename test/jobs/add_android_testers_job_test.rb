@@ -3,12 +3,15 @@ require "test_helper"
 class AddAndroidTestersJobTest < ActiveJob::TestCase
   setup do
     @sent = sent = []
-    TesterTask.replace("sk-ant-key")
-    @original = TesterTask.instance_method(:start)
-    TesterTask.define_method(:start) { |testers| sent << testers.map(&:email_address) }
+    Rails.configuration.x.android_tester_task_key = "sk-ant-key"
+    @original = TesterTask.method(:start)
+    TesterTask.define_singleton_method(:start) { |testers| sent << testers.map(&:email_address) }
   end
 
-  teardown { TesterTask.define_method(:start, @original) }
+  teardown do
+    Rails.configuration.x.android_tester_task_key = nil
+    TesterTask.define_singleton_method(:start, @original)
+  end
 
   test "a new address starts the task, once" do
     perform_enqueued_jobs { AndroidTester.create!(user: users(:one), email_address: "one@gmail.com") }
@@ -57,8 +60,8 @@ class AddAndroidTestersJobTest < ActiveJob::TestCase
     assert_enqueued_with(job: AddAndroidTestersJob)
   end
 
-  test "nothing happens without a task" do
-    TesterTask.delete_all
+  test "nothing happens without a key" do
+    Rails.configuration.x.android_tester_task_key = nil
     AndroidTester.create!(user: users(:one), email_address: "one@gmail.com")
     travel 2.days
     assert_no_error_reported { FindForgottenTestersJob.perform_now }
