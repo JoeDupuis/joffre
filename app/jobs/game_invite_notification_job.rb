@@ -12,7 +12,7 @@ class GameInviteNotificationJob < ApplicationJob
     return unless game.pending? && owner
 
     user = player.user
-    notification = I18n.with_locale(user.notification_locale) do
+    user.push do
       {
         title: I18n.t("notifications.invite.title", game: game.name),
         body: I18n.t("notifications.invite.body", owner: owner.name),
@@ -20,6 +20,5 @@ class GameInviteNotificationJob < ApplicationJob
         tag: "game-#{game.id}"
       }
     end
-    user.push(**notification)
   end
 end

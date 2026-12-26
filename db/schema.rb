@@ -309,6 +309,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_040000) do
     t.string "user_agent"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "locale"
     t.index ["endpoint"], name: "index_push_subscriptions_on_endpoint", unique: true
     t.index ["session_id"], name: "index_push_subscriptions_on_session_id"
     t.index ["user_id"], name: "index_push_subscriptions_on_user_id"

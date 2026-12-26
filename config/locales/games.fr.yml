@@ -189,6 +189,7 @@ fr:
       bot_played_for_you: "Un bot a joué pour vous"
       back: "Je suis là"
       cannot_outbid: "Seul le brasseur peut égaler une mise de %{max}"
+      former_player: "Ex-joueur"
       insult_us: "Insulte! Votre équipe perd 5"
       insult_them: "Insulte! Ils perdent 5"
       you: "Vous"
@@ -271,6 +272,8 @@ fr:
       missed_by: "L’équipe de %{name} a misé %{amount} et a fait seulement %{taken}."
       made_by_you: "Votre équipe a misé %{amount} et a fait %{taken}."
       missed_by_you: "Votre équipe a misé %{amount} et a fait seulement %{taken}."
+      made_by_former: "L’équipe d’un ancien joueur a misé %{amount} et a fait %{taken}."
+      missed_by_former: "L’équipe d’un ancien joueur a misé %{amount} et a fait seulement %{taken}."
       took: "Fait"
       this_hand: "cette main"
       taken: "Points faits %{us}–%{them}"
@@ -283,6 +286,7 @@ fr:
       you_win: "Votre équipe gagne"
       they_win: "Les adversaires gagnent"
       final_score: "Score final %{us}–%{them}"
+      won_by_bidding: "Les deux équipes ont atteint %{score} dans la même main. Selon la règle maison de cette table, c’est l’équipe qui a pris la mise qui gagne."
       ended_kicker: "Partie arrêtée"
       ended_title: "La table a arrêté la partie"
     menu:
@@ -353,6 +357,7 @@ fr:
         - "Le 0 brun enlève 3 points à l’équipe qui gagne la levée."
         - "Il y a 10 points à prendre dans chaque main."
         - "Contrat réussi : l’équipe marque ses points. Contrat manqué : elle perd les points misés."
+        - "Pourquoi miser 12 si une main vaut seulement 10 points? Si les adversaires gagnent une seule levée et que le 0 brun est dedans, ils font −2 et votre équipe fait 12."
       goal: "La première équipe à %{score} gagne."
     status:
       ready: "Prête à commencer (4/4 joueurs)"

@@ -12,13 +12,13 @@ class TurnNoticeJob < ApplicationJob
 
     notice = :waiting if game.everyone_away?
 
-    I18n.with_locale(player.user.notification_locale) do
-      player.user.push(
+    player.user.push do
+      {
         title: I18n.t("notifications.#{notice}.title", game: game.name),
         body: I18n.t("notifications.#{notice}.body", count: Game::REMINDER.in_hours.to_i),
         path: Rails.application.routes.url_helpers.game_path(game),
         tag: "game-#{game.id}"
-      )
+      }
     end
   end
 end

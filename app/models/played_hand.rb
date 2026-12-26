@@ -32,6 +32,13 @@ class PlayedHand < ApplicationRecord
     game.played_hands.unfinished.order(:id).last
   end
 
+  def self.bidders_in(game)
+    PlayedMove.bid.includes(:user).joins(:played_hand).merge(played.where(game:))
+      .where("played_moves.seat = played_hands.declarer")
+      .select("played_moves.*, played_hands.number AS hand_number")
+      .to_h { |move| [ move.hand_number, move.user ] }
+  end
+
   def record!(kind, player:, value:, by_bot: false)
     bot = by_bot ? { bot_version: Bot::VERSION, bot_level: Bot.level_of(player).name, bot_style: Bot.style_of(player) } : {}
     moves.create!(

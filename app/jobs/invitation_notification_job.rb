@@ -9,7 +9,7 @@ class InvitationNotificationJob < ApplicationJob
 
     user = invitation.user
     game = invitation.game
-    notification = I18n.with_locale(user.notification_locale) do
+    user.push do
       {
         title: I18n.t("notifications.invitation.title", inviter: invitation.inviter.name),
         body: I18n.t("notifications.invitation.body", game: game.name),
@@ -17,6 +17,5 @@ class InvitationNotificationJob < ApplicationJob
         tag: "game-#{game.id}"
       }
     end
-    user.push(**notification)
   end
 end
