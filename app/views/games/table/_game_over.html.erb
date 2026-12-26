@@ -1,38 +1,41 @@
-<% us_score = table.score(table.us) %>
-<% them_score = table.score(table.them) %>
 <% you_won = table.game.done? && table.winning_team == table.us %>
 <% summaries = table.game.round_summaries %>
+<% summary = summaries.last %>
 <div id="game-over" class="overlay -game-over" role="dialog" aria-modal="true" aria-labelledby="game-over-title">
   <div class="head">
     <% if table.game.ended? %>
       <div class="kicker"><%= t("games.game_over.ended_kicker") %></div>
-      <h2 class="title" id="game-over-title"><%= t("games.game_over.ended_title") %></h2>
+      <h2 class="title" id="game-over-title" tabindex="-1"><%= t("games.game_over.ended_title") %></h2>
     <% else %>
-      <div class="kicker"><%= t("games.game_over.kicker", score: table.game.max_score) %></div>
-      <h2 class="title" id="game-over-title"><%= you_won ? t("games.game_over.you_win") : t("games.game_over.they_win") %></h2>
+      <div class="kicker"><%= t("games.table.to_goal", count: table.game.max_score) %></div>
+      <h2 class="title" id="game-over-title" tabindex="-1"><%= you_won ? t("games.game_over.you_win") : t("games.game_over.they_win") %></h2>
     <% end %>
-    <p class="lede"><%= t("games.game_over.final_score", us: score_text(us_score), them: score_text(them_score)) %></p>
+    <% if table.game.done? && table.game.bidder_wins_double_finish? && [ table.score(table.us), table.score(table.them) ].min >= table.game.max_score %>
+      <p class="lede"><%= t("games.game_over.double_finish", target: table.game.max_score) %></p>
+    <% end %>
   </div>
   <div class="body -scroll">
-    <div class="tally">
-      <div class="column -us <%= "-win" if you_won %>">
-        <div class="who"><%= t("games.table.us") %></div>
-        <div class="points"><%= score_text(us_score) %></div>
-        <div class="delta <%= us_score >= them_score ? "-up" : "-down" %>"><%= signed_points(us_score - them_score) %></div>
-      </div>
-      <div class="column -them <%= "-win" if table.game.done? && !you_won %>">
-        <div class="who"><%= t("games.table.opponents") %></div>
-        <div class="points"><%= score_text(them_score) %></div>
-        <div class="delta <%= them_score >= us_score ? "-up" : "-down" %>"><%= signed_points(them_score - us_score) %></div>
-      </div>
+    <div class="recap">
+      <%= render "games/table/tally", table:, summary: nil, final: true %>
+      <% if table.game.done? && summary&.bid_known? %>
+        <h3 class="section-title"><%= t("games.round_result.kicker", number: summary.number) %></h3>
+        <p class="last-bid"><%= bidding_result(summary, table) %></p>
+        <%= render("games/table/penalty", table:, summary:) unless summary.made? %>
+      <% end %>
     </div>
     <% if table.last_trick %>
-      <h3 class="section-title"><%= t("games.game_over.final_trick") %></h3>
-      <%= render "games/table/final_trick", table:, trick: table.last_trick %>
+      <div class="last-trick">
+        <h3 class="section-title"><%= t("games.game_over.final_trick") %></h3>
+        <%= render "games/table/final_trick", table:, trick: table.last_trick %>
+      </div>
     <% end %>
     <% if summaries.any? %>
       <h3 class="section-title"><%= t("games.menu.history") %></h3>
       <%= render "games/table/score_history", table:, summaries: %>
+    <% end %>
+    <%= link_to new_problem_path(game_id: table.game.id), class: "result-feedback" do %>
+      <%= render "problems/icon" %>
+      <%= t("problems.new.title") %>
     <% end %>
   </div>
   <div class="overlay-actions">

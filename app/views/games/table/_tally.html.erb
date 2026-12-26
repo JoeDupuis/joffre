@@ -1,0 +1,61 @@
+<% teams = { us: table.us, them: table.them } %>
+<% scores = teams.values.index_with { |team| final ? table.score(team) : summary.total(team) } %>
+<% winner = table.winning_team if final && table.game.done? %>
+<table class="tally">
+  <thead>
+    <tr>
+      <td></td>
+      <% teams.each do |side, team| %>
+        <th scope="col" class="who -<%= side %>">
+          <%= icon :cup if winner == team %>
+          <%= t(side == :us ? "games.table.us" : "games.table.opp") %>
+        </th>
+      <% end %>
+    </tr>
+  </thead>
+  <tbody>
+    <% if !final && summary.number > 1 %>
+      <tr>
+        <th scope="row"><%= t("games.round_result.before") %></th>
+        <% teams.each_value do |team| %>
+          <td class="before"><%= score_text(scores[team] - summary.score(team)) %></td>
+        <% end %>
+      </tr>
+    <% end %>
+    <% unless final %>
+      <tr>
+        <th scope="row"><%= t("games.round_result.taken") %></th>
+        <% teams.each_value do |team| %>
+          <td class="taken"><%= score_text(summary.points_taken(team).to_i) %></td>
+        <% end %>
+      </tr>
+      <tr>
+        <th scope="row"><%= t("games.round_result.this_hand") %></th>
+        <% teams.each do |side, team| %>
+          <td class="column -<%= side %>">
+            <span class="delta <%= summary.score(team).negative? ? "-down" : "-up" %>"><%= signed_points(summary.score(team)) %></span>
+          </td>
+        <% end %>
+      </tr>
+    <% end %>
+    <tr class="sum">
+      <th scope="row"><%= t(final ? "games.game_over.final_score" : "games.round_result.new_score") %></th>
+      <% teams.each do |side, team| %>
+        <td class="column -<%= side %> <%= "-win" if winner == team %>">
+          <strong class="points"><%= score_text(scores[team]) %></strong>
+        </td>
+      <% end %>
+    </tr>
+    <% if final %>
+      <tr class="gap">
+        <th scope="row"><%= t("games.game_over.difference") %></th>
+        <% teams.each do |side, team| %>
+          <% difference = scores[team] - scores[team == table.us ? table.them : table.us] %>
+          <td class="column -<%= side %> <%= "-win" if winner == team %>">
+            <span class="delta <%= difference.negative? ? "-down" : "-up" %>"><%= signed_points(difference) %></span>
+          </td>
+        <% end %>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

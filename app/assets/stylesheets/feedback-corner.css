@@ -51,7 +51,7 @@
     }
   }
 
-  .table-app:has(.overlay:not([hidden], .-game-over)) ~ & {
+  .table-app:has(.overlay:not([hidden])) ~ & {
     display: none;
   }
 

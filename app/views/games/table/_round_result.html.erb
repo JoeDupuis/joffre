@@ -1,43 +1,14 @@
-<% us = table.us %>
-<% them = table.them %>
-<% bidder_is_you = summary.bidder == table.you %>
-<% outcome = summary.made? ? "made" : "missed" %>
 <div id="round-result" class="overlay -round" role="dialog" aria-modal="true" aria-labelledby="round-result-title" hidden
      data-controller="round-result" data-round-result-time-value="<%= table.result_time.to_i %>" data-deal="<%= table.deal_number %>" data-round-result-read-value="<%= table.last_round_read? %>" data-round-result-key-value="joffre:game-<%= table.game.id %>:round-<%= summary.number %>">
   <div class="head">
     <div class="kicker"><%= t("games.round_result.kicker", number: summary.number) %></div>
-    <h2 class="title" id="round-result-title"><%= summary.made? ? t("games.round_result.made") : t("games.round_result.set") %></h2>
-    <p class="lede">
-      <%= t("games.round_result.#{outcome}_by#{"_you" if bidder_is_you}", name: seat_name(summary.bidder, table), amount: summary.bid_amount, taken: summary.points_taken(summary.bidding_team).to_i) %>
-    </p>
+    <h2 class="title" id="round-result-title" tabindex="-1"><%= summary.made? ? t("games.round_result.made") : t("games.round_result.set") %></h2>
+    <p class="lede"><%= bidding_result(summary, table) %></p>
   </div>
-  <div class="body">
-    <div class="tally">
-      <div class="column -us <%= "-win" if summary.score(us) >= summary.score(them) %>">
-        <div class="who"><%= t("games.table.us") %></div>
-        <div class="points"><%= score_text(summary.total(us)) %></div>
-        <div class="delta <%= summary.score(us).negative? ? "-down" : "-up" %>"><%= signed_points(summary.score(us)) %> <%= t("games.round_result.this_hand") %></div>
-      </div>
-      <div class="column -them <%= "-win" if summary.score(them) > summary.score(us) %>">
-        <div class="who"><%= t("games.table.opponents") %></div>
-        <div class="points"><%= score_text(summary.total(them)) %></div>
-        <div class="delta <%= summary.score(them).negative? ? "-down" : "-up" %>"><%= signed_points(summary.score(them)) %> <%= t("games.round_result.this_hand") %></div>
-      </div>
-    </div>
-    <div class="contract-bars">
-      <div class="bar -bid" style="--points: <%= summary.bid_amount %>">
-        <span class="label"><%= t("games.score_history.bid") %></span>
-        <span class="track"></span>
-        <b class="value"><%= summary.bid_amount %></b>
-      </div>
-      <div class="bar <%= summary.made? ? "-made" : "-missed" %>" style="--points: <%= summary.points_taken(summary.bidding_team).to_i.clamp(0, GameTable::MAX_BID) %>">
-        <span class="label"><%= t("games.round_result.took") %></span>
-        <span class="track"></span>
-        <b class="value"><%= summary.points_taken(summary.bidding_team).to_i %></b>
-      </div>
-    </div>
-    <div class="breakdown">
-      <span class="chip"><%= t("games.round_result.taken", us: summary.points_taken(us).to_i, them: summary.points_taken(them).to_i) %></span>
+  <div class="body -scroll">
+    <div class="recap">
+      <%= render "games/table/tally", table:, summary:, final: false %>
+      <%= render("games/table/penalty", table:, summary:) unless summary.made? %>
     </div>
     <% if table.last_trick %>
       <div class="last-trick">
@@ -46,5 +17,8 @@
       </div>
     <% end %>
   </div>
-  <button type="button" class="overlay-button -primary" data-action="round-result#dismiss"><%= t("games.round_result.next") %></button>
+  <% if table.result_time %>
+    <span class="countdown" role="timer" data-round-result-target="timer" data-template="<%= t("games.round_result.countdown", count: "SECONDS") %>"></span>
+  <% end %>
+  <button type="button" class="overlay-button -primary" data-action="round-result#dismiss"><%= t("games.round_result.next") %><%= icon :arrow %></button>
 </div>

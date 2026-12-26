@@ -5,6 +5,7 @@
   font-variant-numeric: tabular-nums;
 
   & th {
+    border: 0;
     padding: 4px 6px 6px;
     font-size: 15px;
     font-weight: 600;
@@ -14,9 +15,13 @@
 
   & td {
     padding: 6px;
-    vertical-align: baseline;
+    vertical-align: middle;
     border: 0;
     border-bottom: 1px solid var(--line);
+  }
+
+  & tbody th {
+    vertical-align: middle;
   }
 
   & .round {
@@ -91,16 +96,13 @@
       width: 1.4em;
     }
 
-    & .bid {
-      white-space: nowrap;
-    }
-
     & .bidder {
       max-width: 4.6em;
     }
 
     & .delta {
-      margin-right: 0;
+      display: block;
+      margin: 0;
     }
 
     & .total {

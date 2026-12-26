@@ -543,7 +543,9 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select ".overlay.-game-over .title", text: "Your team wins"
-    assert_select ".overlay.-game-over .lede", text: "Final score 48–−18"
+    assert_select ".overlay.-game-over .sum th", text: "Final score"
+    assert_select ".overlay.-game-over .column.-us .points", text: "48"
+    assert_select ".overlay.-game-over .column.-them .points", text: "−18"
     assert_select ".overlay.-game-over .column.-us.-win .delta.-up", text: "+66"
     assert_select ".overlay.-game-over a.overlay-button[href=?]", games_path
     assert_select ".overlay.-menu", 0
@@ -749,11 +751,54 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".overlay.-round[hidden][data-controller='round-result'][data-round-result-key-value='joffre:game-#{game.id}:round-1']"
     assert_select ".overlay.-round .kicker", text: "Hand 1"
     assert_select ".overlay.-round .title", text: "Bid made"
-    assert_select ".overlay.-round .lede", text: "Your team bid 8 and took 8."
-    assert_select ".overlay.-round .column.-us .delta.-up", text: "+8 this hand"
+    assert_select ".overlay.-round .lede", text: "Your team bid 8 and took 8 points."
+    assert_select ".overlay.-round .column.-us .delta.-up", text: "+8"
+    assert_select ".overlay.-round .column.-us .points", text: "8"
+    assert_select ".overlay.-round .penalty, .overlay.-round .countdown", 0
     assert_select ".overlay.-round button[data-action='round-result#dismiss']", text: "Next hand"
     assert_select ".overlay.-menu .score-history tbody tr", 1
     assert_select ".overlay.-menu .score-history td.points .total", text: "8"
+  end
+
+  test "a missed bid separates points taken from the change in score for each team" do
+    game = games(:bidding_game)
+    game.update!(turn_limit: :quick)
+    bidder = game.players.find_by!(user: users(:one))
+    other = 3 - bidder.team
+    game.round_scores.create!(number: 1, team: bidder.team, score: 3)
+    game.round_scores.create!(number: 1, team: other, score: 7)
+    game.round_scores.create!(number: 2, team: bidder.team, score: -8, points_taken: 1, bidder:, bid_amount: 8)
+    game.round_scores.create!(number: 2, team: other, score: 9, points_taken: 9, bidder:, bid_amount: 8)
+
+    get game_url(game)
+
+    assert_select "#round-result .title", text: "Bid missed"
+    assert_select "#round-result .lede", text: "Your team bid 8 and took 1 point."
+    assert_select "#round-result .tally" do
+      assert_equal %w[3 7], css_select(".before").map(&:text)
+      assert_equal %w[1 9], css_select(".taken").map(&:text)
+      assert_select ".column.-us .delta.-down", text: "−8"
+      assert_select ".column.-us .points", text: "−5"
+      assert_select ".column.-them .delta.-up", text: "+9"
+      assert_select ".column.-them .points", text: "16"
+    end
+    assert_select "#round-result .penalty", text: "Missing the bid costs your team 8 points."
+    assert_select "#round-result .countdown[role=timer]"
+  end
+
+  test "the result explains why a lower score wins with the double finish house rule" do
+    game = games(:playing_game)
+    game.update!(status: :done, bidder_wins_double_finish: true)
+    bidder = players(:playing_game_player_one)
+    game.round_scores.create!(number: 1, team: 1, score: 43, points_taken: 7, bidder:, bid_amount: 7)
+    game.round_scores.create!(number: 1, team: 2, score: 45, points_taken: 3, bidder:, bid_amount: 7)
+
+    get game_url(game)
+
+    assert_select "#game-over .title", text: "Your team wins"
+    assert_select "#game-over .lede", text: /Both teams reached/
+    assert_select "#game-over .column.-us.-win .points", text: "43"
+    assert_select "#game-over .column.-them .points", text: "45"
   end
 
   test "does not show a round summary before the first round is scored" do

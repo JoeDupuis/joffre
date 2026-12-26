@@ -166,6 +166,12 @@ module GamesHelper
     end
   end
 
+  def bidding_result(summary, table)
+    taken = summary.points_taken(summary.bidding_team).to_i
+    key = summary.bidder == table.you ? "by_you" : "by"
+    t("games.round_result.#{key}", name: short_seat_name(summary.bidder, table), amount: summary.bid_amount, count: taken.abs, taken: score_text(taken))
+  end
+
   def score_text(value)
     value.negative? ? "−#{value.abs}" : value.to_s
   end

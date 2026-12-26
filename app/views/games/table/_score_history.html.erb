@@ -10,10 +10,10 @@
   <tbody>
     <% summaries.each do |summary| %>
       <tr>
-        <td class="round"><%= summary.number %></td>
+        <th scope="row" class="round"><%= summary.number %></th>
         <td class="bid">
           <% if summary.bid_known? %>
-            <span class="bidder"><%= seat_name(summary.bidder, table) %></span>
+            <span class="bidder"><%= short_seat_name(summary.bidder, table) %></span>
             <span class="amount"><%= summary.bid_amount %></span>
             <span class="outcome <%= summary.made? ? "-made" : "-set" %>"><%= summary.made? ? t("games.score_history.made") : t("games.score_history.set") %></span>
           <% else %>

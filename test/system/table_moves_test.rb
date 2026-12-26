@@ -248,10 +248,13 @@ class TableMovesTest < ApplicationSystemTestCase
     open_table
 
     assert_selector "#round-result", wait: 5
+    assert_selector "#round-result-title:focus"
+    assert_selector ".handbar[inert]"
     sleep 1.5
     assert_equal "0", evaluate_script("document.querySelectorAll('.auction .amount').length").to_s
 
     click_on "Next hand"
+    assert_no_selector ".handbar[inert]"
     assert_selector ".replay-bar", text: "6", wait: 5
     assert_selector ".auction .amount", text: "6"
   end

@@ -1,6 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
+  static targets = ["timer"]
   static values = { key: String, read: Boolean, time: Number }
 
   connect() {
@@ -16,7 +17,20 @@ export default class extends Controller {
 
   keyValueChanged() {
     clearTimeout(this.timer)
-    if (this.timeValue > 0) this.timer = setTimeout(() => this.timeUp(), this.timeValue)
+    if (this.timeValue > 0) {
+      this.deadline = Date.now() + this.timeValue
+      this.tick()
+    }
+  }
+
+  tick() {
+    const remaining = this.deadline - Date.now()
+    if (remaining <= 0) return this.timeUp()
+
+    if (this.hasTimerTarget) {
+      this.timerTarget.textContent = this.timerTarget.dataset.template.replace("SECONDS", Math.ceil(remaining / 1000))
+    }
+    this.timer = setTimeout(() => this.tick(), Math.min(1000, remaining))
   }
 
   timeUp() {
@@ -25,6 +39,7 @@ export default class extends Controller {
   }
 
   dismiss() {
+    clearTimeout(this.timer)
     this.element.hidden = true
     try {
       localStorage.setItem(this.keyValue, "dismissed")
