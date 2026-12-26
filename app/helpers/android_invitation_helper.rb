@@ -4,7 +4,7 @@ module AndroidInvitationHelper
   end
 
   def android_card
-    return unless awaiting_android_app?
+    return unless AndroidTester.open? && awaiting_android_app?
 
     tester = Current.user.android_tester
     return tester.added? ? "ready" : "waiting" if tester

@@ -141,7 +141,7 @@ en:
       bot_banter: "In private games, at the end of a hand, a bot teases an opponent who bid low or passed with a great hand, at most twice a game. Also, Fernande hurries slow players. Only these players see it."
       odd_bot: "In private games where every player has this switch, Rosaire takes a bot seat, now and then plays an odd card, and writes with typos and hiccups. When a player without it joins, another bot takes the seat."
       early_notice: "Tells signed-in players, on the home page and My Games, that the game is in early development. Each player sees it until they close it."
-      android_test: "Works only for everyone. Turning it on adds everyone waiting to the test on Google Play and emails them the link. While it is off, people can still sign up."
+      android_test: "Works only for everyone. While it is off, players see nothing about the app, and nobody can sign up, be added or get an email. Turning it on brings back the invitation, adds everyone waiting to the test on Google Play and emails them the link."
     index:
       title: "Switches"
       intro: "Click a cell to turn a switch on or off. Changes show the next time a page opens. “Everyone” includes visitors who are signed out."
@@ -580,6 +580,7 @@ en:
   android_tests:
     change: "Change the address"
     get: "Get the app"
+    closed: "The Android app isn’t taking sign-ups right now."
     full: "All the places in the app test are taken for now."
     create:
       success: "Your address is saved."
@@ -591,7 +592,7 @@ en:
         "no": "No thanks"
       waiting:
         title: "You’re on the list!"
-        text_html: "We’ll send you the link to the app at %{email} as soon as it’s ready."
+        text_html: "You’ll get the link to the app at %{email} within 24 hours."
       ready:
         title: "Your app is ready"
         text_html: "Install it with the account %{email}."
@@ -608,7 +609,7 @@ en:
     index:
       title: "Android app"
       intro: "Places taken: %{count} of %{limit}. Claude adds each address to the list “Joffre testers” in Play Console, then the welcome email leaves. To do it yourself, add the address there first, then press the button."
-      on_hold: "On hold: nobody is added or emailed until the switch “Android app test is open” is on."
+      on_hold: "On hold: players see nothing about the app, and nobody can sign up, be added or get an email until the switch “Android app test is open” is on."
       name: "Name"
       email: "Google email"
       asked: "Asked"

@@ -1,6 +1,6 @@
 class AndroidTestsController < ApplicationController
   rate_limit to: 5, within: 1.day, by: -> { Current.user.id }, only: :create, with: -> { redirect_to root_path, alert: t("rate_limited") }
-  before_action :set_tester
+  before_action :require_open_test, :set_tester
 
   def new
     @tester.email_address ||= Current.user.email_address
@@ -17,6 +17,10 @@ class AndroidTestsController < ApplicationController
   end
 
   private
+
+  def require_open_test
+    redirect_to root_path, alert: t("android_tests.closed") unless AndroidTester.open?
+  end
 
   def set_tester
     @tester = Current.user.android_tester || AndroidTester.new(user: Current.user)
