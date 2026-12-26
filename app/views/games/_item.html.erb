@@ -1,37 +1,54 @@
-<% owner = game.players.find(&:owner?)&.user == Current.user %>
 <% seat = game.players.find { |player| player.user_id == Current.user.id } %>
-<div class="game-item <%= "-your-turn" if your_turn %>">
-  <h3 class="title"><%= link_to game.name, game %></h3>
-  <p class="status">
-    <% if your_turn %>
-      <span class="status-badge -active"><%= t("your_turn") %></span>
+<% preview = local_assigns[:preview] %>
+<%= tag.article id: dom_id(game), class: class_names("game-item", "listed-game", "-your-turn": your_turn) do %>
+  <%= link_to game, class: class_names("open-game", "up-next-game": preview) do %>
+    <% if preview %>
+      <h2 class="resume"><%= preview %> <%= icon :arrow %></h2>
     <% end %>
-    <% if game.in_progress? && seat&.away? %>
-      <span class="status-badge"><%= away_text(game) %></span>
+    <div class="table-info">
+      <h3 class="title" dir="auto"><%= game.name %></h3>
+      <% if game.players.many? %>
+        <span class="with"><%= other_player_names(game) %></span>
+      <% end %>
+    </div>
+    <span class="status">
+      <% if your_turn %>
+        <span class="status-badge -active"><%= t(game.bidding? ? "games.status.your_bid" : "games.status.your_play") %></span>
+      <% else %>
+        <span class="game-status -<%= game.status %>"><%= game_status_text(game, seat) %></span>
+      <% end %>
+      <% if game.in_progress? %>
+        <span class="deal"><%= t("games.table.hand_number", number: game.current_round_number) %></span>
+      <% elsif game.pending? && seat.owner? %>
+        <span class="status-badge"><%= t("games.index.owner") %></span>
+      <% end %>
+      <%= time_tag game.created_at, game.created_at.to_date.iso8601, data: { controller: "local-time" } unless preview %>
+    </span>
+    <%= render("games/score", game:) unless game.pending? %>
+    <% if game.in_progress? && seat.away? %>
+      <span class="away"><%= away_text(game) %></span>
     <% end %>
-    <span class="game-status -<%= game.status %>"><%= game_status_text(game) %></span>
-  </p>
-  <% if game.players.many? %>
-    <p class="with"><%= other_player_names(game) %></p>
-  <% end %>
-  <%= render("games/score", game:) unless game.pending? %>
-  <% if unread %>
-    <p class="unread"><%= render "games/messages/icon" %> <%= t("games.messages.unread", count: unread) %></p>
-  <% end %>
-  <p class="info">
-    <% unless game.public? %>
-      <strong><%= t("games.index.code") %></strong> <span class="code"><%= game.game_code %></span>
+    <% if unread %>
+      <span class="unread"><%= render "games/messages/icon" %> <%= t("games.messages.unread", count: unread) %></span>
     <% end %>
-    <span class="count"><%= t("games.index.settings", bid: game.minimum_bid, score: game.max_score) %></span>
-  </p>
-  <% if owner %>
-    <p class="info"><span class="status-badge"><%= t("games.index.owner") %></span></p>
+    <% if game.pending? && !preview %>
+      <span class="details"><%= t("games.index.settings", bid: game.minimum_bid, score: game.max_score) %></span>
+    <% end %>
   <% end %>
-  <% if game.over? %>
-    <%= button_to t("games.index.hide"), game_hiding_path(game), params: params.permit(:finished).to_h, class: "text-button" %>
-  <% elsif owner && game.pending? %>
-    <%= button_to t("games.index.delete"), game_path(game), method: :delete, class: "text-button -danger", data: { turbo_confirm: t("games.menu.delete_confirm", name: game.name) } %>
-  <% elsif game.pending? && seat %>
-    <%= button_to t("games.menu.give_up_seat"), games_player_path(seat), method: :delete, class: "text-button -danger", data: { turbo_confirm: t("games.menu.give_up_seat_confirm", name: game.name) } %>
+  <% if !preview && (game.over? || game.pending?) %>
+    <footer class="options">
+      <% if game.over? %>
+        <%= button_to t("games.index.hide"), game_hiding_path(game), params: params.permit(:finished).to_h, class: "text-button" %>
+      <% else %>
+        <% unless game.public? %>
+          <span><%= t("games.index.code") %> <strong class="code"><%= game.game_code %></strong></span>
+        <% end %>
+        <% if seat.owner? %>
+          <%= button_to t("games.index.delete"), game_path(game), method: :delete, class: "text-button -danger", data: { turbo_confirm: t("games.menu.delete_confirm", name: game.name) } %>
+        <% else %>
+          <%= button_to t("games.menu.give_up_seat"), games_player_path(seat), method: :delete, class: "text-button -danger", data: { turbo_confirm: t("games.menu.give_up_seat_confirm", name: game.name) } %>
+        <% end %>
+      <% end %>
+    </footer>
   <% end %>
-</div>
+<% end %>

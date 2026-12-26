@@ -19,6 +19,37 @@ body:has(> .hero) {
   text-align: center;
   background: url("grain.svg"), url("river.svg") center bottom / 100% var(--height) no-repeat, #0e303d;
 
+  & > .identity {
+    position: absolute;
+    top: max(12px, env(safe-area-inset-top));
+    left: max(16px, var(--side));
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--cream);
+    min-height: 44px;
+    font-size: 1rem;
+    font-weight: 600;
+    max-width: min(52%, calc(100% - 166px));
+
+    & > .avatar {
+      flex: none;
+      background: var(--gold);
+      color: var(--pine);
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      width: 32px;
+      height: 32px;
+    }
+
+    & .name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
   & > .corner {
     position: absolute;
     top: calc(12px + env(safe-area-inset-top));
@@ -238,17 +269,17 @@ body:has(> .hero) {
 
 @media (max-width: 689px), (min-height: 551px) and (max-width: 899px), (aspect-ratio < 1/1) {
   body:has(.dashboard) > .hero {
-    --height: clamp(250px, min(86vw, 42svh), 530px);
-  }
-
-  body:has(.dashboard) .up-next-game ~ .up-next-game {
-    display: none;
+    --height: clamp(208px, min(78vw, 34svh), 486px);
   }
 }
 
 @media (max-height: 600px) {
   .hero {
     --height: min(90vw, 50svh);
+
+    & > .identity {
+      top: calc(6px + env(safe-area-inset-top));
+    }
 
     & > .corner {
       top: calc(6px + env(safe-area-inset-top));
@@ -278,6 +309,11 @@ body:has(> .hero) {
     border-right: 1px solid #ddae5e9e;
     box-shadow: 10px 0 35px #001d1d40;
 
+    & > .identity {
+      top: max(20px, env(safe-area-inset-top));
+      left: max(24px, var(--side));
+    }
+
     & > .corner {
       top: max(20px, env(safe-area-inset-top));
       right: 24px;
@@ -295,44 +331,5 @@ body:has(> .hero) {
 }
 
 .up-next {
-  margin: 0 0 var(--space-lg);
-
-  & > .title {
-    margin: 0 0 var(--space-sm);
-    font-size: 1.125rem;
-    font-weight: 600;
-  }
-}
-
-.up-next-game {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0 var(--space-md);
-  margin: 0 0 var(--space-sm);
-  padding: 12px 14px 12px 24px;
-  color: var(--fg);
-  text-decoration: none;
-  background: linear-gradient(90deg, var(--sash) 10px, var(--paper) 0);
-  border-radius: 12px;
-  box-shadow: 0 3px 0 rgba(4, 41, 44, 0.35);
-
-  & > .name {
-    font-size: 1.25rem;
-    font-weight: 700;
-    line-height: 1.25;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  & > .with {
-    font-size: 0.9375rem;
-    line-height: 1.3;
-    color: var(--fg-dim);
-  }
-
-  & > .game-score {
-    grid-area: 1 / 2 / 3 / 3;
-  }
+  margin: 0 0 18px;
 }

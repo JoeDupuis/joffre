@@ -6,16 +6,13 @@
 
   <%= render "games/invitations/list", invitations: @invitations %>
 
-  <% if @your_turn_games.any? %>
+  <% if @resume %>
     <section class="up-next">
-      <h2 class="title"><%= t(".waiting_on_you") %></h2>
-      <% @your_turn_games.first(3).each do |game| %>
-        <%= render "games/up_next", game: %>
-      <% end %>
+      <%= render "games/item", game: @resume, your_turn: @your_turn_games.include?(@resume), preview: t(@resume.in_progress? ? ".resume" : ".my_games"), unread: nil %>
     </section>
   <% end %>
 
-  <%= render "quick_start" %>
+  <%= render "quick_start", another: @games.any?(&:quick_play?) %>
 
   <nav class="home-nav">
     <%= link_to games_path, class: "-secondary" do %>

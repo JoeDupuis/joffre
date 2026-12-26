@@ -405,8 +405,19 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     get games_url(finished: 20)
 
     assert_select ".game-item", text: /Game One.*Waiting for players \(2\/4\)/m
-    assert_select ".game-item", text: /Bidding Game.*Bidding: Team 1 0 – Team 2 0/m
-    assert_select ".game-item", text: /Playing Game.*Finished: Team 1 won 42 to 12/m
+    assert_select "#game_#{games(:bidding_game).id}" do
+      assert_select ".title", "Bidding Game"
+      assert_select ".game-status", "Bidding"
+      assert_select ".side .value", text: "0", count: 2
+      assert_select ".deal", "Hand 1"
+      assert_select ".code", 0
+    end
+    assert_select "#game_#{finished.id}" do
+      assert_select ".title", "Playing Game"
+      assert_select ".game-status", "You won"
+      assert_select ".-us .value", "42"
+      assert_select ".-them .value", "12"
+    end
   end
 
   test "index offers delete for pending games and removal for finished ones" do
@@ -540,7 +551,38 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
 
     get games_url(finished: 20)
 
-    assert_select ".game-item", text: /Finished: Team 2 won 48 to −18/
+    assert_select "#game_#{finished.id}" do
+      assert_select ".game-status", "Opponents won"
+      assert_select ".-us .value", "−18"
+      assert_select ".-them .value", "48"
+    end
+  end
+
+  test "the list follows the double finish rule when the winning team has fewer points" do
+    game = games(:playing_game)
+    game.update!(status: :done, max_score: 9, bidder_wins_double_finish: true)
+    us = players(:playing_game_player_one)
+    them = players(:playing_game_player_two)
+    [ [ 3, 7, them ], [ 6, 4, us ] ].each_with_index do |(ours, theirs, bidder), index|
+      [ ours, theirs ].each_with_index do |points, side|
+        game.round_scores.create!(number: index + 1, team: side + 1, score: points, points_taken: points, bidder:, bid_amount: 6)
+      end
+    end
+
+    get games_url(finished: 20)
+    assert_select "#game_#{game.id}" do
+      assert_select ".game-status", "You won"
+      assert_select ".-us .value", "9"
+      assert_select ".-them .value", "11"
+    end
+
+    sign_in_as(them.user)
+    get games_url(finished: 20)
+    assert_select "#game_#{game.id}" do
+      assert_select ".game-status", "Opponents won"
+      assert_select ".-us .value", "11"
+      assert_select ".-them .value", "9"
+    end
   end
 
   test "should show the end screen to the winning team of a done game" do
@@ -1025,7 +1067,17 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     get games_url
 
     assert_select ".game-item:first-child.-your-turn .title", text: game.name
-    assert_select ".game-item.-your-turn .status-badge", text: "Your turn"
+    assert_select ".game-item.-your-turn .status-badge", text: "Your turn to bid"
+    assert_select "#game_#{game.id} time[datetime='#{game.created_at.iso8601}']"
+  end
+
+  test "games list distinguishes a turn to play from a turn to bid" do
+    game = games(:playing_game)
+    sign_in_as(game.turn_player.user)
+
+    get games_url
+
+    assert_select "#game_#{game.id} .status-badge", text: "Your turn to play"
   end
 
   test "games list does not mark games waiting on someone else" do

@@ -94,6 +94,27 @@
 .dashboard {
   max-width: 600px;
 
+  & .quick-start .button {
+    font-size: clamp(1.15625rem, 2vw, 1.375rem);
+    text-wrap: balance;
+  }
+
+  & .up-next + .quick-start .button {
+    min-height: 56px;
+    color: var(--cream);
+    background: #fff6df0a;
+    border: 1px solid var(--gold);
+    box-shadow: none;
+
+    &:hover {
+      background: #fff6df20;
+    }
+
+    & .icon {
+      color: var(--gold);
+    }
+  }
+
   & > .user-info,
   & > .up-next,
   & > .invitations-section {
@@ -103,7 +124,7 @@
 
 .home-nav {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(6.5rem, 45%)), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(8rem, 45%)), 1fr));
   gap: 10px;
   margin: 20px 0 24px;
 

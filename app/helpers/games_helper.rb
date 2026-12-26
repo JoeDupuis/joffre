@@ -72,7 +72,11 @@ module GamesHelper
   end
 
   def other_player_names(game)
-    PlayerNames.new(game.players.map(&:user).without(Current.user)).to_sentence
+    others = game.players.map(&:user).without(Current.user)
+    names = PlayerNames.new(others)
+    return names.to_sentence unless game.quick_play? && others.all?(&:bot?)
+
+    others.map { |user| names.label(user).delete_suffix(" Bot") }.to_sentence
   end
 
   def team_scores_for(game)
@@ -142,27 +146,18 @@ module GamesHelper
     [ 1, 2 ].index_with { |team| game.round_scores.select { |score| score.team == team }.sum(&:score) }
   end
 
-  def game_status_text(game)
-    scores = team_scores(game)
-    one = score_text(scores[1])
-    two = score_text(scores[2])
+  def game_status_text(game, seat)
+    if game.pending?
+      return t("games.status.waiting", count: game.players.size) if game.players.size < Game::SEATS
 
-    if game.pending? && game.players.size == 4
-      t("games.status.ready")
-    elsif game.pending?
-      t("games.status.waiting", count: game.players.size)
+      t(game.teams_balanced? ? "games.status.ready" : "games.status.uneven")
     elsif game.done?
       winner = game.winning_team
-      if winner
-        loser = winner == 1 ? 2 : 1
-        t("games.status.won", team: winner, winner: score_text(scores[winner]), loser: score_text(scores[loser]))
-      else
-        t("games.status.finished", one:, two:)
-      end
-    elsif game.ended?
-      t("games.status.ended", one:, two:)
+      return t("games.status.finished") unless winner
+
+      t(winner == seat.team ? "games.status.won" : "games.status.lost")
     else
-      t("games.status.in_progress", status: t("games.status.#{game.status}"), one:, two:)
+      t("games.status.#{game.status}")
     end
   end
 

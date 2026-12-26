@@ -563,6 +563,7 @@ en:
   quick_games:
     name: "Game with bots"
     play: "Play with bots"
+    another: "New game with bots"
     create:
       failure: "The game couldn’t start. Please try again."
   dashboard:
@@ -572,7 +573,7 @@ en:
       friends: "Play with friends"
     index:
       title: "Welcome to Joffre"
-      waiting_on_you: "Waiting on you"
+      resume: "Resume game"
       my_games: "My Games"
       new_game: "New Game"
       join_game: "Join Game"

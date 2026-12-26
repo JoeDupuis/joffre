@@ -130,6 +130,11 @@ class User < ApplicationRecord
     games.merge(Player.where(hidden: false)).includes(:round_scores, players: :user).order(created_at: :desc)
   end
 
+  def unfinished_games_by_turn
+    listed_games.unfinished.reorder(Arel.sql("COALESCE(players.last_seen_at, players.created_at) DESC"), id: :desc)
+      .partition { |game| game.turn_player&.user_id == id }
+  end
+
   def finished_games
     listed_games.finished.reorder(updated_at: :desc, id: :desc)
   end

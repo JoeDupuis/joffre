@@ -9,9 +9,8 @@ class GamesController < ApplicationController
   read_consistently only: :index
 
   def index
-    games = Current.user.listed_games.unfinished.to_a
-    @your_turn_games = games.select { |game| game.turn_player&.user_id == Current.user.id }
-    @games = @your_turn_games + (games - @your_turn_games)
+    @your_turn_games, others = Current.user.unfinished_games_by_turn
+    @games = @your_turn_games + others
     @unread = Message.unread_by(Current.user).group(:game_id).count
     @invitations = Current.user.invitations_to_answer
     list_finished_games

@@ -7,6 +7,12 @@
       hero_paper_value: image_path("sprigs-cream.svg"),
       action: "turbo:before-morph-element->hero#keep turbo:before-morph-attribute->hero#keepClass"
     } do %>
+  <% if authenticated? %>
+    <div class="identity">
+      <%= avatar(Current.user) %>
+      <span class="name" dir="auto"><%= Current.user.name %></span>
+    </div>
+  <% end %>
   <div class="corner"><%= render authenticated? ? "settings/link" : "locales/buttons" %></div>
   <div class="wordmark" aria-hidden="true" data-hero-target="wordmark" data-action="click->hero#swing">Joffre</div>
   <div class="fan" aria-hidden="true" data-hero-target="fan">

@@ -8,8 +8,8 @@ class DashboardController < ApplicationController
     return render :welcome unless authenticated?
 
     @invitations = Current.user.invitations_to_answer
-    @your_turn_games = (@games = Current.user.listed_games.unfinished.to_a).select do |game|
-      game.turn_player&.user_id == Current.user.id
-    end
+    @your_turn_games, others = Current.user.unfinished_games_by_turn
+    @games = @your_turn_games + others
+    @resume = @games.find(&:in_progress?) || @games.first
   end
 end

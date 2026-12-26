@@ -560,6 +560,7 @@ fr:
   quick_games:
     name: "Partie avec des bots"
     play: "Jouer avec des bots"
+    another: "Nouvelle partie avec des bots"
     create:
       failure: "La partie n’a pas pu commencer. Réessayez."
   dashboard:
@@ -569,7 +570,7 @@ fr:
       friends: "Jouer entre amis"
     index:
       title: "Bienvenue au Joffre"
-      waiting_on_you: "On vous attend"
+      resume: "Reprendre la partie"
       my_games: "Mes parties"
       new_game: "Nouvelle partie"
       join_game: "Rejoindre une partie"
