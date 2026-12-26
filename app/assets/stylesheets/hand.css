@@ -256,3 +256,93 @@
     translate: -2px;
   }
 }
+
+.you-strip > .suit-tip,
+.won-flash {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  border-radius: 10px;
+  background: var(--cream);
+  color: var(--pine);
+  font-weight: 600;
+  font-size: clamp(16px, 2cqw, 19px);
+  line-height: 1.15;
+  padding: 6px 12px;
+  animation: turn-pop 240ms ease-out;
+
+  & .suit-pip {
+    flex: none;
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.won-flash {
+  font-weight: 700;
+
+  & > .tag {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  & > b {
+    color: var(--pine);
+    line-height: 1;
+    font-size: 1.18em;
+  }
+
+  & > .insult {
+    color: var(--bad);
+    font-size: 0.85em;
+  }
+}
+
+.stage.-collected .won-flash,
+.stage:not(.-collected) .won-flash ~ .hint,
+.you-strip > .turn-flag:is(.-message, :empty) ~ .suit-tip,
+.you-strip:has(.turn-flag.-message) > .won-flash {
+  display: none;
+}
+
+@container table (max-width: 480px) or (max-height: 459.98px) {
+  .you-strip:has(.suit-tip, .won-flash) {
+    gap: 6px;
+
+    & > .turn-flag,
+    & > .suit-tip,
+    & > .won-flash {
+      padding: 5px 9px;
+      font-size: 16px;
+      line-height: 1.12;
+      white-space: normal;
+      text-wrap: balance;
+    }
+
+    & > .suit-tip {
+      flex: none;
+    }
+
+    & > .turn-flag.-message {
+      font-size: 17px;
+    }
+
+    & > .won-flash .tag {
+      white-space: normal;
+    }
+  }
+}
+
+@container table (max-width: 359.98px) {
+  .you-strip:has(.suit-tip, .won-flash) {
+    & > .turn-flag,
+    & > .suit-tip,
+    & > .won-flash {
+      padding: 3px 8px;
+      font-size: 15px;
+    }
+  }
+}

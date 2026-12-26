@@ -23,6 +23,10 @@ class BotsTest < ApplicationSystemTestCase
     seat = game.players.find_by!(user: @user)
     assert_no_selector ".flash-alert", wait: 8
     assert_text "Your turn — make a bid"
+    find("button[aria-label='How to bid']").click
+    assert_selector "dialog#bid-guide", text: "The first card sets trump"
+    find("#bid-guide button[aria-label='Close']").click
+    assert_no_selector "dialog#bid-guide"
     game.highest_bid ? click_on("Pass") : click_on(game.minimum_bid.to_s)
 
     8.times do |played|

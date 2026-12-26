@@ -1,17 +1,37 @@
 <% your_turn = table.your_turn? %>
-<div class="play-panel" data-controller="hand" data-hand-refusal-value="<%= t("games.table.must_follow", suit: suit_name(table.led_suit)) if table.led_suit %>">
+<div class="play-panel" data-controller="hand" data-hand-refusal-value="<%= t("games.table.must_follow", suit: suit_name(table.led_suit).downcase) if table.led_suit %>">
   <div class="you-strip <%= "-active" if your_turn %>">
+    <% if (trick = table.uncollected_trick) %>
+      <span class="won-flash">
+        <span class="tag">
+          <%= trick.winner == table.you ? t("games.table.takes_it_you") : t("games.table.takes_it", name: short_seat_name(trick.winner, table)) %>
+        </span>
+        <b><%= signed_points(trick.value) %></b>
+        <% if trick.insulted_team %>
+          <span class="insult"><%= t(trick.insulted_team == table.us ? "games.table.insult_us" : "games.table.insult_them") %></span>
+        <% end %>
+      </span>
+    <% end %>
     <% if table.you.away? %>
       <%= render "games/table/away", table: %>
     <% elsif your_turn %>
-      <span class="turn-flag" data-hand-target="flag" data-turn="<%= t("games.table.your_turn_play") %>"><%= t("games.table.your_turn_play") %></span>
+      <span class="turn-flag" aria-live="polite" data-hand-target="flag" data-turn="<%= t("games.table.your_turn_play") %>"><%= t("games.table.your_turn_play") %></span>
+      <% if table.led_suit %>
+        <span class="suit-tip">
+          <% if table.hand.any? { |card| card.suite == table.led_suit } %>
+            <span class="suit-pip -<%= table.led_suit %>" aria-hidden="true"></span>
+            <%= t("games.table.follow.#{table.led_suit}") %>
+          <% else %>
+            <%= t("games.table.any_suit") %>
+          <% end %>
+        </span>
+      <% end %>
       <%= render "games/table/clock" if table.turn_left %>
     <% elsif table.bot_played_for_you? %>
       <span class="hint"><%= t("games.table.bot_played_for_you") %></span>
     <% elsif table.active_player && table.active_player != table.you %>
       <span class="hint"><%= t("games.table.waiting_play", name: seat_name(table.active_player, table)) %></span>
     <% end %>
-    <%= render "games/table/dealer_chip" if table.dealer?(table.you) %>
   </div>
 
   <%= form_with url: game_plays_path(table.game), method: :post, class: "hand", html: { style: "--count: #{table.hand.size}" }, data: { action: "submit->live-table#play" } do %>

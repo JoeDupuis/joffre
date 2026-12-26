@@ -1,0 +1,7 @@
+<header>
+  <h2 id="<%= id %>"><%= title %></h2>
+  <%= render "games/table/clock" if table.your_turn? && table.turn_left %>
+  <form method="dialog">
+    <button aria-label="<%= t("games.table.close") %>"><%= icon :close %></button>
+  </form>
+</header>

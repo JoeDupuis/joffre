@@ -7,6 +7,10 @@
     <% elsif your_turn %>
       <span class="turn-flag"><%= t("games.table.your_turn_bid") %></span>
       <%= render "games/table/clock" if table.turn_left %>
+      <button type="button" class="bid-guide" data-action="table#openNote" aria-haspopup="dialog" aria-controls="bid-guide" aria-label="<%= t("games.table.how_to_bid") %>">
+        <%= icon :help %>
+        <span><%= t("games.table.how_to_bid") %></span>
+      </button>
     <% elsif table.bot_played_for_you? %>
       <span class="hint"><%= t("games.table.bot_played_for_you") %></span>
     <% elsif your_bid %>
@@ -26,6 +30,7 @@
   </div>
 
   <% if your_turn %>
+    <%= render "games/table/bid_guide", table: %>
     <% options = table.bid_options %>
     <%= form_with url: game_bids_path(table.game), method: :post, class: "bid-grid", html: { style: "--cols: #{bid_columns(options.size + (table.can_pass? ? 1 : 0))}" }, data: { action: "submit->live-table#bid" } do %>
       <% if table.can_pass? %>

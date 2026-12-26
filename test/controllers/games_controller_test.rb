@@ -632,18 +632,18 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
 
     get game_url(game)
     assert_select ".trick.-last > .slot.-filled", 4
-    assert_select ".previous-trick", 0
+    assert_select ".previous-trick, dialog.table-note", 0
 
     game.players.update_all(cleared_move: game.moves.maximum(:number))
     get game_url(game)
     assert_select ".trick > .tag", text: /Trick\s*2 \/ 8/
-    assert_select ".trick .playing-card, .won-flash, .previous-trick, .replay-button", 0
+    assert_select ".trick .playing-card, .won-flash, .previous-trick, dialog.table-note, .replay-button", 0
 
     game.play_card!(game.reload.active_player.playable_cards.first)
     catch_up(game)
     get game_url(game)
     assert_select ".trick .playing-card", 1
-    assert_select ".previous-trick", 0
+    assert_select ".previous-trick, dialog.table-note", 0
   end
 
   test "hides the last trick once the next trick is led" do
@@ -663,6 +663,12 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".won-flash", 0
     assert_select ".previous-trick .cards .card", 4
     assert_select ".previous-trick .cards .card.-winner", 1
+    assert_select "button.previous-trick[aria-haspopup='dialog'][aria-controls='review-1-1']"
+    assert_select "dialog#review-1-1" do
+      assert_select ".final-trick .playing-card", 4
+      assert_select ".final-trick .-winner", 1
+      assert_select ".review-value b", text: "+1"
+    end
   end
 
   test "shows the final trick of the previous hand in the hand result, not on the table" do
@@ -788,6 +794,8 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".bid-grid button.bid-button.-special[value='12']", text: "12"
     assert_select ".bid-foot", text: "Bid the points your team will take · 6–12"
     assert_select ".bid-panel .hand .slot .playing-card", 8
+    assert_select ".bid-guide[aria-controls='bid-guide']"
+    assert_select "dialog#bid-guide", text: /If your team bids 7/
   end
 
   test "players waiting to bid see who is bidding and no bid grid" do
@@ -825,7 +833,9 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     get game_url(game)
 
     assert_select ".you-strip .turn-flag", text: "Your turn — play a card"
-    assert_select ".play-panel[data-hand-refusal-value='Must follow Blue']"
+    assert_select ".suit-tip", text: "Follow blue"
+    assert_select ".suit-tip .suit-pip.-blue"
+    assert_select ".play-panel[data-hand-refusal-value='You must play a blue card.']"
     assert_select "form.hand[action='#{game_plays_path(game)}'] button.slot.-playable[type=submit][name='play[card_id]']", 4
     assert_select "form.hand button.slot.-dim[type=button][data-action~='click->hand#refuse']", 4
     assert_select ".trick > .slot.-S.-filled", 0

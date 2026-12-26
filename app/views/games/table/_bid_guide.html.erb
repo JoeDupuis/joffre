@@ -1,0 +1,8 @@
+<% game = table.game %>
+<dialog class="table-note" id="bid-guide" aria-labelledby="bid-guide-title" data-action="click->table#dismissNote">
+  <%= render "games/table/note_title", title: t("games.table.how_to_bid"), id: "bid-guide-title", table: %>
+  <p><%= t("games.rules.bidding_body", min: game.minimum_bid, max: GameTable::MAX_BID) %></p>
+  <p class="example"><%= t("lesson.example") %></p>
+  <p><%= game.dealer_can_match? ? t("games.rules.dealer_can_match") : t("games.rules.maximum_ends_bidding", max: GameTable::MAX_BID) %> <%= t("games.rules.all_pass.#{game.all_players_pass_strategy}") %></p>
+  <p><%= t("games.table.first_trump") %></p>
+</dialog>

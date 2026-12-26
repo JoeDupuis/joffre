@@ -346,8 +346,8 @@ html[data-transition] .call-bar:not([hidden]) {
     bottom: calc(100% + 16px);
   }
 
-  .stage:has(.mic-button:not([hidden])) .replay-button {
-    right: 178px;
+  .stage:has(.mic-button:not([hidden])) .seating:not(.-bidding) ~ .replay-button {
+    right: 120px;
   }
 }
 
@@ -377,15 +377,6 @@ html[data-transition] .call-bar:not([hidden]) {
     & > .mic-button {
       right: auto;
       left: 8px;
-      padding: 0 12px;
-
-      & > .label {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-      }
     }
   }
 
@@ -398,6 +389,26 @@ html[data-transition] .call-bar:not([hidden]) {
     flex-wrap: wrap;
     gap: 2px 8px;
     padding-inline: 52px;
+
+    &:has(.bid-guide) {
+      flex-wrap: nowrap;
+      gap: 4px;
+
+      & > .turn-flag {
+        white-space: normal;
+        text-wrap: balance;
+        line-height: 1.1;
+      }
+
+      & > .turn-clock {
+        padding-inline: 6px;
+        font-size: 16px;
+      }
+    }
+  }
+
+  .handbar:not(:has(> .mic-button:not([hidden]))) .bid-panel > .you-strip:has(.bid-guide) {
+    padding-inline-start: 0;
   }
 }
 
@@ -411,5 +422,47 @@ html[data-transition] .call-bar:not([hidden]) {
 @container felt (max-height: 209.98px) {
   .seating.-bidding ~ .replay-button {
     display: none;
+  }
+}
+
+@container table (max-width: 560px) or (max-height: 459.98px) {
+  .mic-button {
+    padding: 0 12px;
+
+    & > .label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+
+  .bid-panel .you-strip:has(.turn-clock:not([hidden])) .dealer-chip {
+    display: none;
+  }
+}
+
+@container felt (max-width: 560px) and (min-height: 160px) and (max-height: 339.98px) {
+  .stage:has(.mic-button:not([hidden])) .seating:not(.-bidding) ~ .replay-button {
+    right: 120px;
+    bottom: 8px;
+  }
+}
+
+@container felt (max-width: 699.98px) and (min-height: 340px) {
+  .stage:has(.mic-button:not([hidden])) .seating:not(.-bidding) ~ .replay-button {
+    inset: 42px auto auto 8px;
+  }
+}
+
+@container felt (min-width: 700px) and (min-height: 340px) {
+  .stage:has(.chat-button:not([hidden])) .seating.-bidding ~ .replay-button {
+    right: 72px;
+    bottom: 6px;
+  }
+
+  .stage:has(.mic-button:not([hidden])) .seating.-bidding ~ .replay-button {
+    right: 224px;
   }
 }

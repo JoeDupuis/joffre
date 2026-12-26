@@ -1,0 +1,142 @@
+.table-note {
+  --focus: var(--table);
+  max-width: min(490px, 100vw - 24px);
+  max-height: calc(100svh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  padding: 0 clamp(16px, 4vw, 24px) 20px;
+  margin: auto;
+  border: 0;
+  border-radius: 18px;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: 0 20px 50px #041d21a6;
+  text-align: left;
+  font-size: clamp(17px, 2vw, 19px);
+  line-height: 1.4;
+  overscroll-behavior: contain;
+
+  &::backdrop {
+    background: #031a21b8;
+  }
+
+  &[open] {
+    animation: note-in 170ms ease-out;
+  }
+
+  & > header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--paper);
+    padding-block: 10px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #132c2b26;
+
+    & h2 {
+      color: var(--pine);
+      font-weight: 700;
+      margin: 0 auto 0 0;
+      font-size: clamp(23px, 5.6vw, 30px);
+      line-height: 1.1;
+    }
+
+    & button {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      background: #e5ede5;
+      border-radius: 50%;
+      border: none;
+      color: var(--pine);
+      cursor: pointer;
+    }
+  }
+
+  & p {
+    margin: 12px 0 0;
+  }
+
+  & .example {
+    padding: 12px;
+    border-radius: 10px;
+    background: #faedcd;
+  }
+
+  & .final-trick {
+    margin-top: 22px;
+  }
+
+  & .final-trick .who {
+    line-height: 1.2;
+  }
+}
+
+.review-suits {
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  font-weight: 500;
+  font-size: 16px;
+  color: #3f5656;
+
+  & b {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    align-items: center;
+    font-size: 20px;
+    color: var(--pine);
+  }
+
+  & .suit-pip {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.review-value {
+  color: var(--cream);
+  background: var(--pine);
+  margin-top: 14px;
+  border-radius: 12px;
+  padding: 8px 14px;
+  font-size: 18px;
+  font-weight: 500;
+
+  & > span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-block: 4px;
+
+    & + span {
+      border-top: 1px solid #f7f2de33;
+    }
+  }
+
+  & b {
+    color: var(--gold);
+    margin-left: auto;
+    font-size: 20px;
+  }
+
+  & .suit-pip {
+    width: 15px;
+    height: 15px;
+    background: color-mix(in srgb, var(--suit) 72%, var(--cream));
+  }
+}
+
+@keyframes note-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}

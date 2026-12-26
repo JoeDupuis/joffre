@@ -38,19 +38,5 @@
     <button type="button" class="collect" aria-label="<%= t("games.table.collect_trick") %>" data-action="live-table#collect"></button>
   <% end %>
 <% end %>
-<% if last_trick %>
-  <div class="won-flash">
-    <span class="tag">
-      <% if last_trick.winner == table.you %>
-        <%= t("games.table.takes_it_you") %>
-      <% else %>
-        <%= t("games.table.takes_it", name: seat_name(last_trick.winner, table)) %>
-      <% end %>
-      <% if last_trick.insulted_team %>
-        <span class="insult"><%= t(last_trick.insulted_team == table.us ? "games.table.insult_us" : "games.table.insult_them") %></span>
-      <% end %>
-    </span>
-  </div>
-<% end %>
 <% previous_trick = table.previous_trick || uncollected unless table.game.hide_last_trick? %>
-<%= render "games/table/previous_trick", table:, trick: previous_trick, uncollected: uncollected.present? if previous_trick %>
+<%= render "games/table/previous_trick", table:, trick: previous_trick, uncollected: uncollected.present? if previous_trick && previous_trick.cards.size == Game::SEATS %>

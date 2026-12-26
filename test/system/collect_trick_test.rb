@@ -55,6 +55,14 @@ class CollectTrickTest < ApplicationSystemTestCase
     assert_no_selector ".collected-cards"
     assert_selector ".trick > .tag", text: "2 / 8"
     assert_selector ".previous-trick .card", count: 4
+    find(".previous-trick").click
+    assert_selector "dialog.table-note .final-trick .playing-card", count: 4
+    assert_selector "dialog.table-note .final-trick .-winner .who", text: "You"
+    assert_selector "dialog.table-note .review-value > span:first-child", text: /Trick\s*\+1/
+    assert_selector "dialog.table-note .review-value > span:last-child b", exact_text: signed(1)
+    find("dialog.table-note header button").send_keys(:escape)
+    assert_no_selector "dialog.table-note"
+    assert_selector ".previous-trick:focus"
     assert_equal 4, @game.cards.played.count
 
     visit current_path
@@ -80,7 +88,7 @@ class CollectTrickTest < ApplicationSystemTestCase
     assert_equal [ 4 ], evaluate_script("window.slides")
     assert_no_selector ".collected-cards"
     assert_selector ".trick > .tag", text: "2 / 8"
-    assert_no_selector ".trick .playing-card, .won-flash, .previous-trick", visible: :all
+    assert_no_selector ".trick .playing-card, .won-flash, .previous-trick, dialog.table-note", visible: :all
     assert_no_selector ".replay-button"
 
     find(".hand .slot.-playable", match: :first).click

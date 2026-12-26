@@ -93,6 +93,12 @@
   }
 }
 
+@container table (max-height: 539.98px) {
+  .bid-panel > .bid-foot {
+    display: none;
+  }
+}
+
 @container table (max-height: 459.98px) {
   .bid-panel {
     & > .bid-grid {
@@ -102,14 +108,78 @@
     & > .bid-grid > .-pass {
       grid-column: span 2;
     }
-
-    & > .bid-foot {
-      display: none;
-    }
   }
 
   .bid-button {
     min-height: 40px;
     font-size: 21px;
+  }
+}
+
+.bid-guide {
+  flex: none;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: var(--cream);
+  font-size: 17px;
+  font-weight: 600;
+  border-radius: 12px;
+  padding: 0 8px;
+  min-width: 42px;
+  min-height: 42px;
+  margin-block: -5px;
+  cursor: pointer;
+
+  &:is(:hover, :focus-visible) {
+    color: var(--gold);
+    background: #082f3066;
+  }
+
+  & > .icon {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+@container table (max-width: 639.98px) {
+  .bid-guide {
+    padding: 0;
+
+    & > span {
+      display: none;
+    }
+  }
+
+  .bid-panel .you-strip > .turn-flag {
+    padding-inline: 10px;
+    font-size: 17px;
+  }
+}
+
+@container table (max-width: 420px) {
+  .bid-panel .you-strip:has(.bid-guide) {
+    gap: 4px;
+  }
+}
+
+@container table (max-width: 390px) {
+  .bid-panel .you-strip:has(.bid-guide) > .dealer-chip {
+    display: none;
+  }
+
+  .bid-panel .you-strip > .turn-flag {
+    font-size: 16px;
+    padding-inline: 8px;
+  }
+}
+
+@container table (max-height: 459.98px) {
+  .bid-guide {
+    margin-block: -7px;
+    font-size: 16px;
   }
 }

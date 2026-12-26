@@ -1,9 +1,9 @@
 <ul class="final-trick">
   <% trick.cards.each do |card| %>
     <% winner = card.player == trick.winner %>
-    <li class="entry <%= "-winner" if winner %>">
+    <li class="entry <%= "-winner" if winner %>" aria-label="<%= [ seat_name(card.player, table), card_label(card), (signed_points(trick.value) if winner) ].compact.join(", ") %>">
       <%= render "games/table/card", card: %>
-      <span class="who" dir="auto"><%= seat_name(card.player, table) %></span>
+      <span class="who" dir="auto"><%= short_seat_name(card.player, table) %></span>
       <% if winner %>
         <span class="points <%= "-negative" if trick.value.negative? %>"><%= signed_points(trick.value) %></span>
       <% end %>

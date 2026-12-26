@@ -147,9 +147,11 @@ export default class extends Controller {
   }
 
   say(text) {
+    clearTimeout(this.refusalTimer)
     if (!this.hasFlagTarget) return
 
     const message = text || this.flagTarget.dataset.turn
+    this.flagTarget.classList.toggle("-message", Boolean(text))
     if (this.flagTarget.textContent !== message) this.flagTarget.textContent = message
   }
 
@@ -160,7 +162,10 @@ export default class extends Controller {
     slot.classList.add("-shake")
     slot.addEventListener("animationend", () => slot.classList.remove("-shake"), { once: true })
 
-    if (this.refusalValue) this.say(this.refusalValue)
+    if (this.refusalValue) {
+      this.say(this.refusalValue)
+      this.refusalTimer = setTimeout(() => this.say(null), 2200)
+    }
   }
 
   speed(now) {

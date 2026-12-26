@@ -295,14 +295,6 @@
       font-size: 16px;
     }
 
-    & .goal > .full {
-      display: inline;
-    }
-
-    & .goal > .brief {
-      display: none;
-    }
-
     & .bid {
       font-size: 20px;
     }
@@ -325,6 +317,16 @@
     & .value {
       font-size: 22px;
     }
+  }
+}
+
+@container table (min-width: 560px) {
+  .topbar .goal > .full {
+    display: inline;
+  }
+
+  .topbar .goal > .brief {
+    display: none;
   }
 }
 

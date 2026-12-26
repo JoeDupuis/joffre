@@ -164,7 +164,7 @@
 }
 
 .stage:not(.-collected) :is(.trick[data-taken-by] > .tag, .previous-trick.-uncollected),
-.stage.-collected :is(.trick[data-taken-by] > :is(.slot, .collect), .trick[data-taken-by] ~ .won-flash) {
+.stage.-collected .trick[data-taken-by] > :is(.slot, .collect) {
   display: none;
 }
 
@@ -180,36 +180,6 @@
   }
 }
 
-.won-flash {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  display: grid;
-  place-items: center;
-  padding: 0 6px;
-  pointer-events: none;
-
-  & > .tag {
-    max-width: 100%;
-    padding: 8px 20px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: clamp(18px, var(--hand-w) * 0.26, 28px);
-    font-weight: 700;
-    color: var(--hi-fg);
-    background: var(--hi);
-    border-radius: 12px;
-    box-shadow: 0 6px 20px rgba(4, 41, 44, 0.5);
-    animation: won-pop 1.6s ease both;
-
-    & > .insult {
-      display: block;
-      font-size: 0.75em;
-    }
-  }
-}
-
 @keyframes trick-throw {
   from {
     opacity: 0;
@@ -219,27 +189,6 @@
   to {
     opacity: 1;
     transform: none;
-  }
-}
-
-@keyframes won-pop {
-  0% {
-    opacity: 0;
-    transform: scale(0.72);
-  }
-
-  12% {
-    opacity: 1;
-    transform: scale(1);
-  }
-
-  85% {
-    opacity: 1;
-  }
-
-  100% {
-    opacity: 0;
-    transform: scale(0.97);
   }
 }
 
@@ -291,7 +240,25 @@
   font-size: 14px;
   line-height: 1.15;
   color: var(--on-table);
-  pointer-events: none;
+  text-align: left;
+  cursor: pointer;
+
+  &:is(:hover, :focus-visible) {
+    border-color: var(--gold);
+    background: var(--pine);
+  }
+
+  & > .icon {
+    position: absolute;
+    right: -5px;
+    top: -6px;
+    width: 20px;
+    height: 20px;
+    padding: 2px;
+    background: var(--pine);
+    border: 1px solid #fbe6b788;
+    border-radius: 50%;
+  }
 
   & > .cards {
     order: -1;

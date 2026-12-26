@@ -1,9 +1,41 @@
-<div class="previous-trick <%= "-uncollected" if uncollected %>" role="img" aria-label="<%= t("games.table.previous_trick_label", cards: trick.cards.map { |card| card_label(card) }.to_sentence, name: seat_name(trick.winner, table)) %>">
+<% dialog_id = "review-#{table.hand_number}-#{table.trick_number - 1}" %>
+<button type="button" class="previous-trick <%= "-uncollected" if uncollected %>" data-action="table#openNote" aria-haspopup="dialog" aria-controls="<%= dialog_id %>" title="<%= t("games.table.review") %>" aria-label="<%= t("games.table.previous_trick_label", cards: trick.cards.map { |card| card_label(card) }.to_sentence, name: seat_name(trick.winner, table)) %>">
   <span class="label"><%= t("games.table.previous_trick") %></span>
+  <%= icon :expand %>
   <span class="cards">
     <% trick.cards.each do |card| %>
       <span class="card <%= "-winner" if card.player == trick.winner %>"><span class="suit-pip -<%= card.suite %>"></span><b><%= card.rank %></b></span>
     <% end %>
   </span>
   <span class="who"><span class="name" dir="auto"><%= short_seat_name(trick.winner, table) %></span> <span class="points"><%= signed_points(trick.value) %></span></span>
-</div>
+</button>
+
+<dialog class="table-note" id="<%= dialog_id %>" aria-labelledby="review-title" data-action="click->table#dismissNote">
+  <%= render "games/table/note_title", title: t("games.table.previous_trick"), id: "review-title", table: %>
+  <div class="review-suits">
+    <span><%= t("games.table.led_suit") %><b><span class="suit-pip -<%= trick.cards.first.suite %>"></span><%= suit_name(trick.cards.first.suite) %></b></span>
+    <span><%= t("games.table.trump") %><b><span class="suit-pip -<%= table.trump %>"></span><%= suit_name(table.trump) %></b></span>
+  </div>
+  <%= render "games/table/final_trick", table:, trick: %>
+  <% won_with = trick.cards.any? { |card| card.suite == table.trump } ? "trump" : "led" %>
+  <p>
+    <% if trick.winner == table.you %>
+      <%= t("games.table.won_with_#{won_with}_you") %>
+    <% else %>
+      <%= t("games.table.won_with_#{won_with}", name: short_seat_name(trick.winner, table)) %>
+    <% end %>
+  </p>
+  <div class="review-value">
+    <span><%= t("games.table.trick") %><b>+1</b></span>
+    <% specials = trick.cards.select(&:special_points) %>
+    <% specials.each do |card| %>
+      <span><span class="suit-pip -<%= card.suite %>"></span> <%= card_label(card) %><b><%= signed_points(card.special_points) %></b></span>
+    <% end %>
+    <% if specials.any? %>
+      <span><%= t("games.table.trick_total") %><b><%= signed_points(trick.value) %></b></span>
+    <% end %>
+    <% if trick.insulted_team %>
+      <span><%= t(trick.insulted_team == table.us ? "games.table.insult_us" : "games.table.insult_them") %></span>
+    <% end %>
+  </div>
+</dialog>
