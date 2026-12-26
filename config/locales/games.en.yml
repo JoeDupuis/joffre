@@ -188,6 +188,8 @@ en:
       bot: "Bot"
       bot_plays_for: "A bot is playing for %{name}"
       bot_played_for_you: "A bot played for you"
+      stand_in_question: "Let a bot play for %{name}?"
+      stand_in_yes: "Yes"
       back: "I'm back"
       cannot_outbid: "Only the dealer can match a bid of %{max}"
       former_player: "Ex-player"
@@ -300,6 +302,21 @@ en:
       delete_confirm: "Delete %{name} for everyone?"
     stuck:
       title: "Someone gone?"
+      stand_in_title: "Keep playing with a bot"
+      stand_in_early:
+        one: "Waiting for %{name}. After %{count} minute, you can vote to have a bot play for them."
+        other: "Waiting for %{name}. After %{count} minutes, you can vote to have a bot play for them."
+      stand_in_hint:
+        one: "Is %{name} gone? A bot can play for them until they come back."
+        other: "Is %{name} gone? A bot can play for them until they come back. It takes %{needed} votes."
+      stand_in_votes:
+        zero: "No votes for the bot yet"
+        one: "1 of %{needed} votes for the bot"
+        other: "%{count} of %{needed} votes for the bot"
+      vote_for_stand_in: "Vote for a bot"
+      start_stand_in: "Bring in a bot"
+      stand_in_confirm: "Have a bot play for %{name}? They can take their seat back any time."
+      end_title: "End the game"
       end_hint:
         one: "If a player has left for good, you can end the game. Your vote is enough."
         other: "If a player has left for good, the table can end the game. It ends once %{needed} players vote. Players away for a week or more don’t count."
@@ -324,6 +341,13 @@ en:
         failure: "You can't vote to end this game."
       destroy:
         success: "Your vote to end the game was taken back."
+        failure: "Your vote could not be taken back."
+    stand_in_votes:
+      create:
+        success: "Your vote for a bot is in."
+        failure: "You can't vote for a bot right now."
+      destroy:
+        success: "Your vote was taken back."
         failure: "Your vote could not be taken back."
     replacements:
       create:

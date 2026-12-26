@@ -66,6 +66,7 @@ Rails.application.routes.draw do
       resource :call, only: [ :show ]
       resource :return, only: [ :create ]
       resource :end_vote, only: [ :create, :destroy ]
+      resource :stand_in_vote, only: [ :create, :destroy ]
       resource :bot_proposal, only: [ :create, :update ]
       resource :rematch, only: [ :create ]
       resource :hiding, only: [ :create ]
