@@ -364,6 +364,7 @@ en:
       playing: "Playing"
     plays:
       not_your_turn: "It's not your turn."
+      old_screen: "This screen was behind, so your move didn't count. Here is the game as it is now."
       not_in_hand: "That card is not in your hand."
       must_follow_suit: "You must follow suit."
     finished:

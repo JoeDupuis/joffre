@@ -70,6 +70,51 @@ module Games
       assert_equal 0, game.bids.count, "Bids should be cleared"
     end
 
+    test "a card from an old screen does not count on a new turn" do
+      game = games(:playing_game)
+      player = game.active_player
+      sign_in_as(player.user)
+      old_turn = game.turn_number
+      3.times { play_next(game) }
+      play_next(game) until game.reload.active_player == player && game.turn_number > old_turn
+      card = player.cards.in_hand.first
+
+      assert_no_difference("Move.count") do
+        post game_plays_url(game), params: { turn: old_turn, play: { card_id: card.id } }, as: :json
+      end
+      assert_response :unprocessable_entity
+      assert_match "This screen was behind", CGI.unescapeHTML(response.parsed_body["message"])
+      assert_nil card.reload.trick_id
+
+      post game_plays_url(game), params: { turn: game.turn_number, play: { card_id: card.id } }, as: :json
+      assert_response :no_content
+    end
+
+    test "a card from an earlier hand is refused kindly" do
+      game = games(:playing_game)
+      player = game.active_player
+      card = player.cards.in_hand.first
+      sign_in_as(player.user)
+      32.times { play_next(game) }
+
+      post game_plays_url(game), params: { play: { card_id: card.id } }, as: :json
+
+      assert_response :unprocessable_entity
+      assert_match "This screen was behind", CGI.unescapeHTML(response.parsed_body["message"])
+    end
+
+    test "an app that is already open and sends no turn still plays" do
+      game = games(:playing_game)
+      player = game.active_player
+      sign_in_as(player.user)
+      card = player.cards.in_hand.first
+
+      post game_plays_url(game), params: { play: { card_id: card.id } }, as: :json
+
+      assert_response :no_content
+      assert_predicate card.reload, :trick
+    end
+
     test "should require authentication" do
       game = games(:playing_game)
       card = game.cards.in_hand.first
@@ -262,6 +307,13 @@ module Games
       expected_third_dealer_id = base_order.rotate(2).first.id
       third_dealer_id = game.dealer.id
       assert_equal expected_third_dealer_id, third_dealer_id, "Dealer should have rotated to third dealer"
+    end
+
+    private
+
+    def play_next(game)
+      game.reload
+      game.play_card!(game.active_player.playable_cards.first)
     end
   end
 end

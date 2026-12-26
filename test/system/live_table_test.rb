@@ -31,6 +31,21 @@ class LiveTableTest < ApplicationSystemTestCase
     assert_selector "#game-stream[connected]", visible: :all
   end
 
+  test "a card tapped on a screen that is behind is not played, and the screen catches up" do
+    player = open_table_on_your_turn
+    lose_updates
+    play_next_card
+    play_next_card until @game.reload.active_player == player
+    saved = player.cards.in_hand.count
+
+    execute_script "document.querySelector('.hand').requestSubmit(document.querySelector('.hand .slot.-playable:last-of-type'))"
+
+    assert_text "This screen was behind, so your move didn't count."
+    assert_equal saved, player.cards.in_hand.count
+    assert_selector ".table-app[data-live-table-move-value='#{@game.turn_number}']", wait: 10
+    assert_selector ".hand .slot", count: saved
+  end
+
   test "a move that arrives while a form is being sent still shows up" do
     sign_in(@viewer.user)
     visit game_path(@game)

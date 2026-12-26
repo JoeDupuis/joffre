@@ -7,6 +7,12 @@ module Game::TurnClock
 
   class TooLate < ArgumentError; end
 
+  class OldTurn < ArgumentError
+    def initialize(message = I18n.t("games.plays.old_screen"))
+      super
+    end
+  end
+
   included do
     enum :turn_limit, { unlimited: 0, quick: 1, slow: 2, relaxed: 3 }, validate: true
   end
@@ -101,6 +107,10 @@ module Game::TurnClock
 
   def check_bot_may_play!(player)
     raise TooLate, "This turn is not the bot's to play" unless turn_player == player && bot_turn?
+  end
+
+  def check_turn!(turn)
+    raise OldTurn if turn && turn != turn_number
   end
 
   def count_turn!(player, by_bot:)

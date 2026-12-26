@@ -279,9 +279,10 @@ class Game < ApplicationRecord
     end
   end
 
-  def place_bid!(player:, amount:, by_bot: false)
+  def place_bid!(player:, amount:, turn: nil, by_bot: false)
     line = nil
     bid = with_lock do
+      check_turn!(turn)
       check_bot_may_play!(player) if by_bot
       bid = bids.build(player: player, amount: amount)
 
@@ -361,9 +362,10 @@ class Game < ApplicationRecord
     order[cards_played]
   end
 
-  def play_card!(card, by_bot: false)
+  def play_card!(card, turn: nil, by_bot: false)
     line = nil
     with_lock do
+      check_turn!(turn)
       card.reload
       check_bot_may_play!(card.player) if by_bot
       raise ArgumentError, I18n.t("games.plays.not_your_turn") unless active_player == card.player
