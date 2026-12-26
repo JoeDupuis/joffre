@@ -9,6 +9,8 @@
       <%= render "games/table/clock" if table.turn_left %>
     <% elsif table.bot_played_for_you? %>
       <span class="hint"><%= t("games.table.bot_played_for_you") %></span>
+    <% elsif table.stand_in_question? %>
+      <%= render "games/table/stand_in_question", table: %>
     <% elsif your_bid %>
       <span class="hint"><%= your_bid.amount ? t("games.table.you_bid", amount: your_bid.amount) : t("games.table.you_passed") %></span>
     <% elsif table.active_player && table.active_player != table.you %>

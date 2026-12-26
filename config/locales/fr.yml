@@ -504,6 +504,9 @@ fr:
     away:
       title: "%{game} : un bot joue pour vous"
       body: "Ouvrez la partie et touchez « Je suis là » pour reprendre votre place."
+    stand_in_vote:
+      title: "%{game} : on continue avec un bot?"
+      body: "%{voter} propose qu’un bot joue à la place de %{name}. Ouvrez la partie pour voter."
     waiting:
       title: "%{game} : la partie vous attend"
       body: "Tout le monde est absent. Ouvrez la partie et touchez « Je suis là » pour continuer."

@@ -33,8 +33,6 @@ module Game::TurnClock
   end
 
   def everyone_away?
-    return false unless turn_time
-
     humans = players.joins(:user).merge(User.humans).to_a
     humans.any? && humans.all?(&:away?)
   end
@@ -42,7 +40,8 @@ module Game::TurnClock
   def start_turn!(just_played: nil)
     player = turn_player
     timed = turn_time && player && !player.user.bot? && !player.away?
-    update_columns(turn_ends_at: (turn_time.after([ Move.on_screen_at(self), Time.current ].max) if timed))
+    update_columns(turn_started_at: Time.current, asked_for_stand_in: false, turn_ends_at: (turn_time.after([ Move.on_screen_at(self), Time.current ].max) if timed))
+    players.where(voted_for_stand_in: true).update_all(voted_for_stand_in: false)
 
     if bot_turn?
       BotTurnJob.perform_later(self)

@@ -507,6 +507,9 @@ en:
     away:
       title: "%{game}: a bot is playing for you"
       body: "Open the game and tap “I'm back” to take over again."
+    stand_in_vote:
+      title: "%{game}: keep playing with a bot?"
+      body: "%{voter} wants a bot to play for %{name}. Open the game to vote."
     waiting:
       title: "%{game}: the game is waiting for you"
       body: "Everyone is away. Open the game and tap “I'm back” to go on."

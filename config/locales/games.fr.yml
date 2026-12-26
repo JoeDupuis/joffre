@@ -187,6 +187,8 @@ fr:
       bot_plays_for_you: "Un bot joue pour vous"
       bot_plays_for: "Un bot joue pour %{name}"
       bot_played_for_you: "Un bot a joué pour vous"
+      stand_in_question: "Un bot pour %{name}?"
+      stand_in_yes: "Oui"
       back: "Je suis là"
       cannot_outbid: "Seul le brasseur peut égaler une mise de %{max}"
       former_player: "Ex-joueur"
@@ -299,6 +301,21 @@ fr:
       delete_confirm: "Supprimer %{name} pour tout le monde?"
     stuck:
       title: "Un joueur a disparu?"
+      stand_in_title: "Continuer avec un bot"
+      stand_in_early:
+        one: "On attend %{name}. Au bout de %{count} minute, vous pourrez voter pour qu’un bot joue à sa place."
+        other: "On attend %{name}. Au bout de %{count} minutes, vous pourrez voter pour qu’un bot joue à sa place."
+      stand_in_hint:
+        one: "%{name} ne joue plus? Un bot peut jouer à sa place jusqu’à son retour."
+        other: "%{name} ne joue plus? Un bot peut jouer à sa place jusqu’à son retour. Il faut %{needed} votes pour ça."
+      stand_in_votes:
+        zero: "Aucun vote pour le bot"
+        one: "1 vote sur %{needed} pour le bot"
+        other: "%{count} votes sur %{needed} pour le bot"
+      vote_for_stand_in: "Voter pour un bot"
+      start_stand_in: "Faire jouer un bot"
+      stand_in_confirm: "Faire jouer un bot à la place de %{name}? %{name} pourra reprendre sa place n’importe quand."
+      end_title: "Arrêter la partie"
       end_hint:
         one: "Si un joueur est parti pour de bon, vous pouvez arrêter la partie. Votre vote suffit."
         other: "Si un joueur est parti pour de bon, la table peut arrêter la partie. Elle s’arrête dès que %{needed} joueurs votent. Les joueurs absents depuis une semaine ou plus ne comptent pas."
@@ -321,6 +338,13 @@ fr:
       create:
         success: "Votre vote pour arrêter la partie est enregistré."
         failure: "Vous ne pouvez pas voter pour arrêter cette partie."
+      destroy:
+        success: "Votre vote a été retiré."
+        failure: "Votre vote n’a pas pu être retiré."
+    stand_in_votes:
+      create:
+        success: "Votre vote pour un bot est enregistré."
+        failure: "Vous ne pouvez pas voter pour un bot en ce moment."
       destroy:
         success: "Votre vote a été retiré."
         failure: "Votre vote n’a pas pu être retiré."

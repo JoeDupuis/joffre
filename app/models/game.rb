@@ -6,6 +6,7 @@ class Game < ApplicationRecord
   INSULT = 5
   include TurnClock
   include PublicTable
+  include StandInVote
 
   HOUSE_RULES = %w[ insult_penalty dealer_can_match bidder_wins_double_finish hide_last_trick ].freeze
   RULES = [ *%w[ turn_limit minimum_bid max_score all_players_pass_strategy ], *HOUSE_RULES ].freeze
@@ -511,9 +512,9 @@ class Game < ApplicationRecord
   def change_seat!(player, user)
     waiting = in_progress? && everyone_away?
     players.update_all(voted_to_end: false) if user.bot?
-    player.update!(user:, missed_turns: 0, voted_to_end: false, last_seen_at: nil, cleared_move: 0, seen_move: moves.maximum(:number) || 0, read_message: messages.maximum(:id) || 0)
+    player.update!(user:, missed_turns: 0, voted_to_end: false, voted_for_stand_in: false, last_seen_at: nil, cleared_move: 0, seen_move: moves.maximum(:number) || 0, read_message: messages.maximum(:id) || 0)
     forget_seats
-    start_turn! if waiting || turn_player == player
+    waiting || turn_player == player ? start_turn! : stand_in_if_agreed!
   end
 
   def hand_over_ownership!(player)

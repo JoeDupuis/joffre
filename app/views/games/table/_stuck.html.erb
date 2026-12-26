@@ -2,6 +2,10 @@
 <% you = table.you %>
 <section class="stuck">
   <h3 class="section-title"><%= t("games.stuck.title") %></h3>
+  <% if game.may_vote_for_stand_in?(you) %>
+    <%= render "games/table/stand_in_vote", table: %>
+    <h4 class="subtitle"><%= t("games.stuck.end_title") %></h4>
+  <% end %>
   <p class="hint"><%= t("games.stuck.end_hint", needed: game.end_votes_needed, count: game.end_votes_needed) %></p>
   <% voters = game.players.select(&:voted_to_end?) %>
   <p class="votes">
