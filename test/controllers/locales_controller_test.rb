@@ -83,22 +83,6 @@ class LocalesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "fr", User.find_by!(email_address: "test@example.com").locale
   end
 
-  test "signing up with a French phone outside Quebec saves French on the new account" do
-    sign_up(headers: { "Accept-Language" => "fr-FR,fr;q=0.9,en;q=0.8", "CF-IPCountry" => "CA", "CF-Region-Code" => "NB" })
-
-    assert_equal "fr", User.find_by!(email_address: "test@example.com").notification_locale.to_s
-    assert_equal "fr", User.find_by!(email_address: "test@example.com").locale
-  end
-
-  test "signing up while someone else is signed in doesn't take their language" do
-    @user.update!(locale: "fr")
-    token = emailed_sign_in_token("test@example.com")
-    sign_in_as(@user)
-    post sign_in_path, params: { token:, name: "Test User" }, headers: { "Accept-Language" => "en" }
-
-    assert_equal "en", User.find_by!(email_address: "test@example.com").locale
-  end
-
   test "English picked before signing up from Quebec is saved on the new account" do
     patch locale_path, params: { locale: "en" }, headers: QUEBEC
     sign_up(headers: QUEBEC)

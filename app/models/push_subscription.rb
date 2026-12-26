@@ -27,6 +27,10 @@ class PushSubscription < ApplicationRecord
     ApplePush.device?(endpoint)
   end
 
+  def language
+    [ user.locale, locale ].find { |choice| I18n.locale_available?(choice) } || I18n.default_locale
+  end
+
   def deliver(title:, body:, path:, tag:)
     iphone_app? ? ApplePush.deliver(endpoint, title:, body:, path:, tag:) : deliver_web(title:, body:, path:, tag:)
     true

@@ -36,7 +36,7 @@ class PushSubscriptionsControllerTest < ActionDispatch::IntegrationTest
     subscribe("fr-CA,fr;q=0.9,en;q=0.8")
 
     assert_nil users(:two).reload.locale
-    assert_equal "fr", users(:two).notification_locale.to_s
+    assert_equal "fr", PushSubscription.find_by!(endpoint: ENDPOINT).language.to_s
   end
 
   test "a saved language wins over the phone's for alerts" do
@@ -44,7 +44,7 @@ class PushSubscriptionsControllerTest < ActionDispatch::IntegrationTest
     sign_in_as(users(:two))
     subscribe("fr-CA")
 
-    assert_equal "en", users(:two).reload.notification_locale.to_s
+    assert_equal "en", PushSubscription.find_by!(endpoint: ENDPOINT).language.to_s
   end
 
   test "alerts don't take the language someone else left on a shared device" do
@@ -55,7 +55,7 @@ class PushSubscriptionsControllerTest < ActionDispatch::IntegrationTest
     sign_in_as(users(:two))
     subscribe("en")
 
-    assert_equal "en", users(:two).notification_locale.to_s
+    assert_equal "en", PushSubscription.find_by!(endpoint: ENDPOINT).language.to_s
   end
 
   test "a device that turns alerts on again keeps only the new subscription" do

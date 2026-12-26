@@ -1,6 +1,6 @@
 module GamesHelper
   def seat_name(player, table)
-    person_name(player.user, table)
+    person_name(table.person_in(player), table)
   end
 
   def person_name(user, table)

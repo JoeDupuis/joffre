@@ -6,6 +6,10 @@ class PastTable < GameTable
     @move = move
   end
 
+  def person_in(player)
+    move.person_in(player)
+  end
+
   def past?
     true
   end

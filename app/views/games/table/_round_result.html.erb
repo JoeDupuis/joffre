@@ -1,6 +1,6 @@
 <% us = table.us %>
 <% them = table.them %>
-<% bidder = { nil => "_former", table.you.user => "_you" }[summary.bid_by] %>
+<% bidder = summary.bid_by ? ("_you" if summary.bid_by == table.you.user && summary.bidding_team == us) : "_former" %>
 <% outcome = summary.made? ? "made" : "missed" %>
 <div id="round-result" class="overlay -round" role="dialog" aria-modal="true" aria-labelledby="round-result-title" hidden
      data-controller="round-result" data-round-result-time-value="<%= table.result_time.to_i %>" data-deal="<%= table.deal_number %>" data-round-result-read-value="<%= table.last_round_read? %>" data-round-result-key-value="joffre:game-<%= table.game.id %>:round-<%= summary.number %>">
@@ -8,7 +8,7 @@
     <div class="kicker"><%= t("games.round_result.kicker", number: summary.number) %></div>
     <h2 class="title" id="round-result-title"><%= summary.made? ? t("games.round_result.made") : t("games.round_result.set") %></h2>
     <p class="lede">
-      <%= t("games.round_result.#{outcome}_by#{bidder}", name: person_name(summary.bid_by, table), amount: summary.bid_amount, taken: summary.points_taken(summary.bidding_team).to_i) %>
+      <%= t("games.round_result.#{outcome}_by#{bidder}", name: (table.names.label(summary.bid_by) if summary.bid_by), amount: summary.bid_amount, taken: summary.points_taken(summary.bidding_team).to_i) %>
     </p>
   </div>
   <div class="body">

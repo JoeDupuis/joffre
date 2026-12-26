@@ -198,14 +198,14 @@ class User < ApplicationRecord
   end
 
   def notification_locale
-    [ locale, push_subscriptions.where.not(locale: nil).order(:updated_at).last&.locale ].find { |choice| I18n.locale_available?(choice) } || I18n.default_locale
+    I18n.locale_available?(locale) ? locale : I18n.default_locale
   end
 
-  def push(**notification)
+  def push(**notification, &written)
     return false if suspended?
 
     delivered = push_subscriptions.to_a.count do |subscription|
-      subscription.deliver(**notification)
+      subscription.deliver(**(written ? I18n.with_locale(subscription.language, &written) : notification))
     rescue StandardError => error
       Rails.error.report(error, context: { push_subscription_id: subscription.id })
       false

@@ -37,6 +37,19 @@ module Games
       assert_select "#round-result .lede", text: /\A\s*#{@former.name}’s team bid 7/
     end
 
+    test "a bidder who comes back on the other team is named" do
+      play_hand
+      @game.replace_player!(@game.players.find(@bidder.id), @bot)
+      other = @game.players.where.not(team: @bidder.team).find_by!(owner: false)
+      other.update!(user: @former)
+      sign_out
+      sign_in_as(@former)
+
+      get game_url(@game)
+
+      assert_select "#round-result .lede", text: /\A\s*#{@former.name}’s team bid 7/
+    end
+
     test "a hand played before hands were recorded shows who has the seat" do
       play_hand
       @game.played_hands.each(&:destroy!)
@@ -68,6 +81,7 @@ module Games
       get game_moves_url(@game, after: 1)
 
       assert_equal "#{@former.name} bids 7", css_select("template").first["data-caption"]
+      assert_equal [ @former.name, @bot.name ], css_select(".auction .who").map { |who| who.text.strip }
     end
 
     private
