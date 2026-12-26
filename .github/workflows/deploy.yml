@@ -75,4 +75,3 @@ jobs:
           bin/kamal app exec --reuse "bin/rails photos:check photos:look_up"
           bin/kamal server exec "docker image prune --force --filter label=cell=joffre-photos"
           bin/kamal app exec --reuse "bin/rails traces:check"
-          bin/kamal app exec --reuse "bin/rails runner AddAndroidTestersJob.perform_later"
