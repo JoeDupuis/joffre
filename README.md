@@ -75,7 +75,7 @@ To restore one, stop the app, copy the chosen file over `storage/production.sqli
 
 Every hand is kept in `played_hands`, with its deal, dealer, rules, scores before the hand, contract and points, and every bid and card in `played_moves`. They are there to tune the bots and, later, to match players with bots of their level. Seats go from 0 to 3 in playing order, so seats 0 and 2 are partners, and `scores` and `points` list their team first. A card is a number from 0 to 31: its colour (blue, green, brown, red) times 8, plus its rank. A bid without a value is a pass. `actor` tells a person from a bot or a bot standing in for someone who is away; leave stand-ins out when looking at how a person plays. Deleting an account leaves the hands but removes the player from them.
 
-The small number near the top of the table, such as `312-3-21`, says where a screenshot comes from: the game's id, the hand's number, and how many bids and cards were made in that hand. The last one made is the played move with that number:
+The small code near the top of the table, such as `Screen: HZRRRB`, says where a screenshot comes from. `ScreenCode.read("HZRRRB")` turns it into `312-3-21`: the game's id, the hand's number (it starts again at 0 after 63), and how many bids and cards were made in that hand. Screenshots from December 25, 2026 show `312-3-21` itself. The last bid or card made is the played move with that number:
 
 ```ruby
 Game.find(312).played_hands.where(number: 3).last.moves.find_by(number: 21)
@@ -133,7 +133,7 @@ Three more kinds of files go to the same bucket the same way, with the same 30 d
 
 - `HHMM-errors.jsonl.gz`: every error report from the server and from browsers, with its message, backtrace, page, device, last steps, and the player and game as ids. The words of a "Feedback" message are left out; an admin reads those in the app. When the browser adds its steps to a server error, the same `event` is written a second time
 - `HHMM-logs.jsonl.gz`: a copy of what Rails logs. Submitted values, quoted text, emails, codes, tokens, network addresses and unusual parts of page addresses are hidden; record ids, bids and teams stay. `id` is the request or job id, the same as in the traces
-- `HHMM-hands.jsonl.gz`: every hand that is over, with the deal, the bids and the cards as in "Recorded hands". `table` is the start of the number shown on the table, such as `312-3`, and the last part of that number is the `number` of the move. Cards read `red-0`, players are ids
+- `HHMM-hands.jsonl.gz`: every hand that is over, with the deal, the bids and the cards as in "Recorded hands". `table` is the start of what `ScreenCode.read` says for the code on a screenshot, such as `312-3`, and the last part is the `number` of the move. Cards read `red-0`, players are ids
 
 The container's own output is unchanged and still goes to journald, unshortened. What Rails doesn't log itself (Thruster, Puma's start-up, a container that can't boot, the photo sidecar) is only there, and so are the last minutes if the app dies and doesn't come back.
 
@@ -172,7 +172,7 @@ WHERE kind = 'browser' AND (error IS NOT NULL OR message IS NOT NULL OR level IN
 -- the server log of one request
 SELECT time, level, text FROM logs WHERE id = '<id>' ORDER BY time;
 
--- the hand behind the number 312-3-21 on a screenshot
+-- the hand behind a screenshot whose code reads 312-3-21
 -- (two hands show up when everyone passed and the cards were dealt again)
 SELECT hand, status, move.* FROM (SELECT hand, status, unnest(moves) AS move FROM hands WHERE "table" = '312-3') ORDER BY hand, move.number;
 
