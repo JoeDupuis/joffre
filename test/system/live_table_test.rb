@@ -38,7 +38,7 @@ class LiveTableTest < ApplicationSystemTestCase
     play_next_card until @game.reload.active_player == player
     saved = player.cards.in_hand.count
 
-    execute_script "document.querySelector('.hand').requestSubmit(document.querySelector('.hand .slot.-playable:last-of-type'))"
+    execute_script "document.querySelector('.hand').requestSubmit([...document.querySelectorAll('.hand .slot.-playable')].at(-1))"
 
     assert_text "This screen was behind, so your move didn't count."
     assert_equal saved, player.cards.in_hand.count
