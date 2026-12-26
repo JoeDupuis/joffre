@@ -1,0 +1,21 @@
+.email-typo {
+  margin: 0 0 var(--space-md);
+  padding: var(--space-md);
+  border: 2px solid var(--line);
+  border-radius: 12px;
+
+  & > .question {
+    margin: 0 0 var(--space-sm);
+    font-size: 1.1875rem;
+    line-height: 1.45;
+  }
+
+  & > .question > .address {
+    overflow-wrap: anywhere;
+  }
+
+  & > .button,
+  & > .text-button {
+    width: 100%;
+  }
+}
