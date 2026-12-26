@@ -1,4 +1,5 @@
 require "test_helper"
+require Rails.root.join("tmp/run/outside_chrome").to_s if ENV["OUTSIDE_CHROME"]
 require_relative "test_helpers/shard_test_helper"
 require "capybara/selenium/driver_specializations/chrome_driver"
 
