@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_060000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_27_222000) do
   create_table "android_testers", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "email_address", null: false
@@ -62,6 +62,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_060000) do
     t.json "steps", default: [], null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "screen_code"
     t.index ["error_report_id"], name: "index_error_events_on_error_report_id"
     t.index ["game_id"], name: "index_error_events_on_game_id"
     t.index ["request_id"], name: "index_error_events_on_request_id"

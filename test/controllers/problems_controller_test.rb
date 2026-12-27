@@ -104,6 +104,30 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to settings_url
   end
 
+  test "a message from the table keeps the code that was on the screen" do
+    code = ScreenCode.write(@game.id, 2, 7)
+    get new_problem_url(game_id: @game.id, screen_code: code)
+    assert_select "input[type=hidden][name=screen_code][value='#{code}']"
+    post problem_url, params: { game_id: @game.id, screen_code: code, kind: "broken", message: "Wrong card" }
+
+    report = ErrorReport.last
+    assert_equal code, report.latest_event.screen_code
+    @user.update!(admin: true)
+    get error_report_url(report)
+    assert_select ".error-detail", text: /Screen: #{code}/
+    get error_report_url(report, format: :json)
+    assert_equal code, response.parsed_body["events"].first["screen_code"]
+  end
+
+  test "a code that isn't from the game is left out" do
+    [ ScreenCode.write(@game.id + 1, 2, 7), "AEIOU", "", "B" * 500 ].each do |code|
+      get new_problem_url(game_id: @game.id, screen_code: code)
+      assert_select "input[name=screen_code]", 0
+      post problem_url, params: { game_id: @game.id, screen_code: code }
+      assert_nil ErrorReport.last.latest_event.screen_code
+    end
+  end
+
   test "someone else's game is left out" do
     other = Game.where.not(id: @user.games).first
     post problem_url, params: { game_id: other.id }

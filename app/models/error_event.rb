@@ -70,6 +70,8 @@ class ErrorEvent < ApplicationRecord
       occurrences: report.occurrences,
       user: user_id,
       game: game_id,
+      screen_code:,
+      table: (ScreenCode.read(screen_code) if screen_code),
       page: Redactor.clean_path(page),
       device:,
       user_agent:,

@@ -13,7 +13,7 @@
       <%= t("games.menu.back") %>
     <% end %>
     <p class="seat-kept"><%= t("games.menu.seat_kept") %></p>
-    <%= link_to new_problem_path(game_id: table.game.id), class: "overlay-button -feedback" do %>
+    <%= link_to new_problem_path(game_id: table.game.id), class: "overlay-button -feedback", data: { feedback_link: true } do %>
       <%= render "problems/icon" %>
       <%= t("problems.new.title") %>
     <% end %>

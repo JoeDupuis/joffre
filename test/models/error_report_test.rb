@@ -150,6 +150,17 @@ class ErrorReportTest < ActiveSupport::TestCase
     end
   end
 
+  test "copies for the bucket say which hand and card a comment is about" do
+    with_traces do
+      ErrorReport.record_message(:feedback, "Wrong card", user: users(:one), screen_code: ScreenCode.write(312, 3, 21))
+      ErrorReport.record_message(:idea, "Bigger cards", user: users(:one))
+
+      feedback, idea = copies
+      assert_equal [ "HZRRRB", "312-3-21", "[hidden]" ], feedback.values_at("screen_code", "table", "message")
+      assert_empty idea.slice("screen_code", "table")
+    end
+  end
+
   private
 
   def copies
