@@ -6,6 +6,12 @@ class ApplicationControllerTest < ActionDispatch::IntegrationTest
 
   setup { @user = users(:one) }
 
+  test "older browsers get the page" do
+    get new_session_path, headers: { "User-Agent" => "Mozilla/5.0 (iPhone; CPU iPhone OS 15_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.6 Mobile/15E148 Safari/604.1" }
+
+    assert_response :success
+  end
+
   test "saved user locale wins over the Accept-Language header" do
     @user.update!(locale: "fr")
     sign_in_as(@user)

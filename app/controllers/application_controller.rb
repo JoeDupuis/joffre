@@ -2,8 +2,6 @@ class ApplicationController < ActionController::Base
   include Authentication
   include MovedAddress
   include NoticeI18n
-  # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
-  allow_browser versions: :modern
 
   around_action :switch_locale
 
