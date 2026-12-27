@@ -19,6 +19,27 @@ class LiveTableTest < ApplicationSystemTestCase
     assert_text "Your turn — play a card", wait: 10
   end
 
+  test "a table left right after the game starts is live again on return" do
+    sign_in(@viewer.user)
+    click_on "New Game"
+    fill_in "Name", with: "There and back"
+    click_on "Create Game"
+    click_on "Fill empty seats"
+    assert_text "Bots added."
+    click_on "Start Game"
+    assert_selector "#sightings-stream[connected]", visible: :all
+    assert_selector ".table-app"
+    table = page.current_path
+
+    execute_script "Turbo.visit('/people/#{users(:two).id}')"
+    assert_no_selector ".table-app"
+    execute_script "Turbo.visit(arguments[0])", table
+
+    assert_selector ".table-app"
+    assert_selector "#game-stream[connected]", visible: :all
+    assert_selector "#sightings-stream[connected]", visible: :all
+  end
+
   test "a table that missed an update catches up by itself" do
     sign_in(@viewer.user)
     visit game_path(@game)

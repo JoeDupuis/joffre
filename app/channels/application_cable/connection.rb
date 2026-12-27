@@ -24,10 +24,21 @@ module ApplicationCable
     end
 
     def handle_channel_command(payload)
-      super unless payload["command"] == "unsubscribe" && subscriptions.identifiers.exclude?(payload["identifier"])
+      return if payload["command"] == "unsubscribe" && subscriptions.identifiers.exclude?(payload["identifier"])
+      return confirm_again(payload["identifier"]) if payload["command"] == "subscribe" && confirmed?(payload["identifier"])
+
+      super
     end
 
     private
+      def confirmed?(identifier)
+        subscriptions.send(:subscriptions)[identifier]&.send(:subscription_confirmation_sent?)
+      end
+
+      def confirm_again(identifier)
+        transmit identifier: identifier, type: ActionCable::INTERNAL[:message_types][:confirmation]
+      end
+
       def dispatch_next_message
         dispatch_websocket_message(@messages.pop)
       ensure
