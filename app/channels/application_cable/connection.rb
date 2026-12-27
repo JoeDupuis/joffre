@@ -9,7 +9,8 @@ module ApplicationCable
     def connect
       set_current_user || reject_unauthorized_connection
       @connected_at = Time.current
-      @leaving = Concurrent::Set.new
+      @messages = Thread::Queue.new
+      @unhandled = Concurrent::AtomicFixnum.new
       trace("connect")
     end
 
@@ -17,21 +18,20 @@ module ApplicationCable
       trace("disconnect", ms: ((Time.current - @connected_at) * 1000).round) if @connected_at
     end
 
-    def handle_channel_command(payload)
-      return super unless payload["command"] == "unsubscribe"
+    def receive(message)
+      @messages << message
+      send_async :dispatch_next_message if @unhandled.increment == 1
+    end
 
-      unsubscribe_once(payload["identifier"]) { super }
+    def handle_channel_command(payload)
+      super unless payload["command"] == "unsubscribe" && subscriptions.identifiers.exclude?(payload["identifier"])
     end
 
     private
-      def unsubscribe_once(identifier)
-        return unless @leaving.add?(identifier)
-
-        begin
-          yield if subscriptions.identifiers.include?(identifier)
-        ensure
-          @leaving.delete(identifier)
-        end
+      def dispatch_next_message
+        dispatch_websocket_message(@messages.pop)
+      ensure
+        send_async :dispatch_next_message if @unhandled.decrement.positive?
       end
 
       def trace(name, **fields)

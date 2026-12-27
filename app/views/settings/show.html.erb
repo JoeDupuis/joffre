@@ -35,7 +35,8 @@
     <p class="hint"><%= t(".signed_in_as", email: Current.user.email_address) %></p>
     <%= link_to t(".edit_account"), edit_account_path, class: "button -secondary" %>
     <% if Current.user.admin? %>
-      <%= link_to t(".error_reports"), error_reports_path, class: "button -secondary" %>
+      <%= link_to with_new_count(t("player_comments.index.title"), ErrorReport.written), player_comments_path, class: "button -secondary" %>
+      <%= link_to with_new_count(t(".error_reports"), ErrorReport.automatic), error_reports_path, class: "button -secondary" %>
       <%= link_to t("player_reports.index.title"), player_reports_path, class: "button -secondary" %>
       <%= link_to t("features.index.title"), features_path, class: "button -secondary" %>
       <%= link_to t("players.index.title"), players_path, class: "button -secondary" %>

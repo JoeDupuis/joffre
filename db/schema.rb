@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_050000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_060000) do
   create_table "android_testers", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "email_address", null: false
@@ -80,6 +80,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_050000) do
     t.datetime "updated_at", null: false
     t.integer "kind", default: 0, null: false
     t.datetime "alerted_at"
+    t.datetime "acknowledged_at"
     t.index ["fingerprint"], name: "index_error_reports_on_fingerprint", unique: true
   end
 

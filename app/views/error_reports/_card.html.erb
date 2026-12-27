@@ -1,0 +1,20 @@
+<%# locals: (report:, report_counter: nil, report_iteration: nil) -%>
+<% players = report.players.map(&:name) %>
+<div class="game-item report-card" id="<%= dom_id(report) %>">
+  <h4 class="title" dir="auto"><%= link_to report.written? ? players.first || t("player_reports.index.no_account") : error_title(report), error_report_path(report) %></h4>
+  <p class="message" dir="auto"><%= error_message(report) %></p>
+  <% if report.written? %>
+    <p class="info"><%= l(report.last_occurred_at, format: :long) %></p>
+  <% else %>
+    <p class="info">
+      <%= t("error_reports.index.occurrences", count: report.occurrences) %> · <%= l(report.last_occurred_at, format: :long) %><%= " · #{report.source}" if report.source.present? %>
+    </p>
+    <% if players.any? %>
+      <p class="info"><%= players.to_sentence %></p>
+    <% end %>
+  <% end %>
+  <div class="actions">
+    <%= render "error_reports/acknowledge", reports: [ report ], label: t("error_reports.lists.acknowledge") if report.unseen? %>
+    <%= button_to t("error_reports.index.remove"), error_report_path(report), method: :delete, class: "text-button" %>
+  </div>
+</div>

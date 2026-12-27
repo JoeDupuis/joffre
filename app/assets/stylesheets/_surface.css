@@ -23,6 +23,7 @@
 .people-list,
 .admin-bar,
 .admin-table,
+.picture-dialog,
 .container.-narrow > form,
 .overlay {
   --fg: var(--ink);

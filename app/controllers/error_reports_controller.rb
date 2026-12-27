@@ -17,8 +17,8 @@ class ErrorReportsController < ApplicationController
   end
 
   def destroy
-    ErrorReport.find(params[:id]).destroy!
-    redirect_to error_reports_path, notice: success_message
+    report = ErrorReport.find(params[:id]).destroy!
+    redirect_to helpers.reports_path_for(report), notice: report.written? ? t("player_comments.removed") : success_message
   end
 
   private

@@ -10,14 +10,24 @@ class ErrorReport < ApplicationRecord
   UNEXPECTED = %w[ ActiveRecord::RecordInvalid ActiveRecord::RecordNotSaved ActionController::InvalidAuthenticityToken ].freeze
 
   enum :kind, { server: 0, browser: 1, feedback: 2, visitor: 3, idea: 4 }
+  WRITTEN = %w[ feedback idea ].freeze
 
   has_many :events, class_name: "ErrorEvent", dependent: :delete_all
 
   validates :fingerprint, :error_class, :last_occurred_at, presence: true
 
   scope :recent, -> { order(last_occurred_at: :desc) }
+  scope :written, -> { where(kind: WRITTEN) }
+  scope :automatic, -> { where.not(kind: WRITTEN) }
+
+  scope :unseen, -> { where(acknowledged_at: nil).or(where(arel_table[:last_occurred_at].gt(arel_table[:acknowledged_at]))) }
+  scope :seen, -> { where(arel_table[:last_occurred_at].lteq(arel_table[:acknowledged_at])) }
 
   class << self
+    def acknowledge(time = Time.current)
+      unseen.update_all(acknowledged_at: time)
+    end
+
     def expected?(error)
       UNEXPECTED.exclude?(error.class.name) && ActionDispatch::ExceptionWrapper.status_code_for_exception(error.class.name) < 500
     end
@@ -88,8 +98,12 @@ class ErrorReport < ApplicationRecord
     ErrorNotificationJob.perform_later(self) if alert
   end
 
+  def unseen?
+    acknowledged_at.nil? || last_occurred_at > acknowledged_at
+  end
+
   def written?
-    feedback? || idea?
+    WRITTEN.include?(kind)
   end
 
   def latest_event
@@ -125,6 +139,6 @@ class ErrorReport < ApplicationRecord
   end
 
   def too_many_alerts?
-    self.class.where.not(kind: %i[feedback idea]).where(alerted_at: 1.hour.ago..).count >= SERIOUS_ALERTS_PER_HOUR
+    self.class.automatic.where(alerted_at: 1.hour.ago..).count >= SERIOUS_ALERTS_PER_HOUR
   end
 end

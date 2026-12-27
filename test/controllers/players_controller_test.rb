@@ -72,6 +72,15 @@ class PlayersControllerTest < ActionDispatch::IntegrationTest
     assert_select "#selection_to option[selected][value='group-#{group.id}']", 1
   end
 
+  test "shows each player's picture, or initials without one" do
+    Photo.take(users(:two), picture_upload)
+
+    get players_url
+    assert_select "#user_#{users(:two).id} button.picture[data-picture-src-param='#{player_photo_path(users(:two).reload.photo_key)}'] img", 1
+    assert_select "#user_#{users(:one).id} button.picture", 0
+    assert_select "#user_#{users(:one).id} .avatar", users(:one).name.first.upcase
+  end
+
   test "only admins get in" do
     users(:one).update!(admin: false)
     get players_url

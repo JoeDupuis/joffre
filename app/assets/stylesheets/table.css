@@ -181,11 +181,24 @@ body:has(> .table-app) {
     right: calc(8px + var(--side));
     left: auto;
   }
+
+  .seating.-bidding ~ .table-reference {
+    top: auto;
+    right: auto;
+    bottom: 0;
+    left: calc(8px + var(--side));
+  }
 }
 
 @container felt (max-height: 339.98px) and (max-width: 560px) {
-  .seating:not(.-bidding) ~ .table-reference {
+  .table-reference {
     top: 74px;
+  }
+}
+
+@container felt (max-height: 84.98px) {
+  .seating.-bidding ~ .table-reference {
+    display: none;
   }
 }
 

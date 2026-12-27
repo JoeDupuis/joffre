@@ -306,6 +306,30 @@ class TableMovesTest < ApplicationSystemTestCase
     end
   end
 
+  test "the screen code stays clear of the bids on a small phone" do
+    @game = games(:bidding_game)
+    3.times { |raise| @game.place_bid!(player: @game.current_bidder, amount: 6 + raise) }
+    @you = @game.current_bidder
+    @you.user.update!(password: "password")
+    page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: 360, height: 640, deviceScaleFactor: 1, mobile: false)
+    open_table
+
+    assert_selector ".seat .bubble", count: 3
+    covered = evaluate_script(<<~JS)
+      (() => {
+        const code = document.querySelector(".table-reference").getBoundingClientRect()
+        return [...document.querySelectorAll(".seat .token, .seat .bubble, .auction *")].filter((element) => {
+          const box = element.getBoundingClientRect()
+          return box.left < code.right && box.right > code.left && box.top < code.bottom && box.bottom > code.top
+        }).length
+      })()
+    JS
+    assert_equal 0, covered
+    assert_selector ".table-reference"
+  ensure
+    page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
+  end
+
   private
 
   def sign_in

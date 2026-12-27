@@ -1,0 +1,2 @@
+<%# locals: (reports:, label:) -%>
+<%= button_to label, acknowledgement_path, params: { ids: reports.map(&:id), seen_until: reports.map(&:last_occurred_at).max.iso8601(6) }, class: "link-button -small" %>
