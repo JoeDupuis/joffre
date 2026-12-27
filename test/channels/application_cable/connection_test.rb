@@ -14,6 +14,12 @@ class ApplicationCable::ConnectionTest < ActionCable::Connection::TestCase
     end
   end
 
+  class SlowChannel < ActionCable::Channel::Base
+    def subscribed
+      defer_subscription_confirmation!
+    end
+  end
+
   setup do
     cookies.signed[:session_id] = users(:one).sessions.create!.id
     connect
@@ -86,11 +92,29 @@ class ApplicationCable::ConnectionTest < ActionCable::Connection::TestCase
     end
   end
 
+  test "asking again for an open stream is confirmed again" do
+    assert_equal 2, confirmations_after_asking_again(ActionCable::Channel::Base)
+  end
+
+  test "asking again for a stream that is still opening is not confirmed early" do
+    assert_equal 0, confirmations_after_asking_again(SlowChannel)
+  end
+
   test "a message to a missing stream is still reported" do
     assert_error_reported(RuntimeError) { command("message") }
   end
 
   private
+
+  def confirmations_after_asking_again(channel)
+    sent = []
+    connection.define_singleton_method(:transmit) { |message| sent << message }
+    identifier = { channel: channel.name }.to_json
+    @streams[identifier] = channel.new(connection, identifier).tap(&:subscribe_to_channel)
+    connection.handle_channel_command("command" => "subscribe", "identifier" => identifier)
+
+    sent.count { |message| message[:type] == "confirm_subscription" }
+  end
 
   def command(name)
     connection.handle_channel_command("command" => name, "identifier" => "table", "data" => "{}")
