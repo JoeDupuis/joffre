@@ -156,8 +156,8 @@ class ErrorReportTest < ActiveSupport::TestCase
       ErrorReport.record_message(:idea, "Bigger cards", user: users(:one))
 
       feedback, idea = copies
-      assert_equal [ "HZRRRB", "312-3-21", "[hidden]" ], feedback.values_at("screen_code", "table", "message")
-      assert_empty idea.slice("screen_code", "table")
+      assert_equal [ "HZRRRB", "312-3", 21, "[hidden]" ], feedback.values_at("screen_code", "table", "move", "message")
+      assert_empty idea.slice("screen_code", "table", "move")
     end
   end
 

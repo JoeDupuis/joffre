@@ -41,7 +41,7 @@ FROM read_json(
   columns = {
     time: 'TIMESTAMPTZ', release: 'VARCHAR', report: 'BIGINT', event: 'BIGINT', kind: 'VARCHAR', name: 'VARCHAR', message: 'VARCHAR',
     source: 'VARCHAR', occurrences: 'BIGINT', "user": 'BIGINT', game: 'BIGINT', page: 'VARCHAR', device: 'VARCHAR', user_agent: 'VARCHAR',
-    screen: 'VARCHAR', id: 'VARCHAR', backtrace: 'VARCHAR[]', steps: 'STRUCT(ago INTEGER, "text" VARCHAR)[]'
+    screen: 'VARCHAR', screen_code: 'VARCHAR', "table": 'VARCHAR', move: 'INTEGER', id: 'VARCHAR', backtrace: 'VARCHAR[]', steps: 'STRUCT(ago INTEGER, "text" VARCHAR)[]'
   }
 ) WHERE event IS NOT NULL
 QUALIFY row_number() OVER (PARTITION BY event ORDER BY len(steps) DESC NULLS LAST) = 1;
