@@ -21,13 +21,13 @@ class PlayerCommentsControllerTest < ActionDispatch::IntegrationTest
 
     get player_comments_url
     assert_select ".report-card", 2
-    assert_select "#feedback .report-card .title", text: users(:two).name
+    assert_select "#feedback .report-card .title", text: "##{@problem.id} #{users(:two).name}"
     assert_select "#feedback .report-card .message", text: "<b>My turn</b> never came"
     assert_select "#idea .report-card .message", text: "Bigger cards"
 
     get error_reports_url
     assert_select ".game-item", 1
-    assert_select ".game-item .title", text: "RuntimeError"
+    assert_select ".game-item .title", text: "##{@error.id} RuntimeError"
 
     get error_reports_url(format: :json)
     assert_equal [ @error, @problem, @idea ].map(&:id).sort, response.parsed_body.pluck("id").sort
@@ -38,7 +38,7 @@ class PlayerCommentsControllerTest < ActionDispatch::IntegrationTest
     @idea.events.update_all(user_id: nil)
 
     get player_comments_url
-    assert_select "#idea .report-card .title", text: "This account no longer exists."
+    assert_select "#idea .report-card .title", text: "##{@idea.id} This account no longer exists."
   end
 
   test "opening or removing a comment leads back to the comments" do
