@@ -1,0 +1,29 @@
+.store-badge {
+  display: block;
+
+  & > img {
+    display: block;
+    width: auto;
+    height: 48px;
+  }
+}
+
+.store-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin: var(--space-lg) 0 0;
+
+  :root:is(.-iphone-app, .-android-app) &,
+  .app-card:not([hidden]) ~ & {
+    display: none;
+  }
+
+  & > .title {
+    flex: 0 0 100%;
+    margin: 0;
+    font-size: 1.0625rem;
+    text-align: center;
+  }
+}

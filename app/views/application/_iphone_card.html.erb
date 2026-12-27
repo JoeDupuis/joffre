@@ -11,9 +11,7 @@
     <h2 class="title"><%= t("iphone_card.signed_out.title") %></h2>
     <p class="text"><%= t("iphone_card.signed_out.text") %></p>
     <div class="actions">
-      <%= link_to IphoneApp::STORE_LINK, class: "store" do %>
-        <%= image_tag "app-store-#{I18n.locale}.svg", alt: t("iphone_card.signed_out.badge"), height: 48 %>
-      <% end %>
+      <%= render "application/app_store_badge" %>
     </div>
   <% end %>
 <% end %>
