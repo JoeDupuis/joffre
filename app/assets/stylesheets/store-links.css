@@ -13,7 +13,7 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 12px;
-  margin: 0 0 var(--space-lg);
+  margin: var(--space-lg) 0 0;
 
   :root:is(.-iphone-app, .-android-app) &,
   .app-card:not([hidden]) ~ & {
