@@ -83,6 +83,18 @@ class ChatTest < ApplicationSystemTestCase
     end
   end
 
+  test "the chat button closes the open chat" do
+    on(:you) do
+      open_game(@you)
+      find(".chat-button[aria-expanded=false]").click
+      assert_selector ".chat"
+      find(".chat-button[aria-expanded=true]").click
+      assert_no_selector ".chat"
+      find(".chat-button[aria-expanded=false]").click
+      assert_selector ".chat"
+    end
+  end
+
   test "a message that can't be sent stays in the box" do
     on(:you) do
       open_game(@you)
@@ -103,6 +115,8 @@ class ChatTest < ApplicationSystemTestCase
       click_on "Table talk"
       click_on "One minute"
       assert_selector ".message.-you", text: "One minute"
+      find(".chat-opener").click
+      assert_no_selector ".chat"
     end
 
     on(:partner) do

@@ -39,8 +39,8 @@ export default class extends Controller {
     const { signal } = this.listeners
     document.addEventListener("chat:talk", () => this.sync(), { signal })
     document.addEventListener("visibilitychange", () => this.sync(), { signal })
-    document.addEventListener("turbo:render", () => this.showCount(), { signal })
-    document.addEventListener("turbo:morph", () => this.showCount(), { signal })
+    document.addEventListener("turbo:render", () => this.updateOpeners(), { signal })
+    document.addEventListener("turbo:morph", () => this.updateOpeners(), { signal })
     document.addEventListener("turbo:before-cache", () => this.leavePage(), { signal })
     window.addEventListener("pageshow", (event) => event.persisted && this.sync(), { signal })
     window.addEventListener("online", () => this.sync(), { signal })
@@ -108,6 +108,11 @@ export default class extends Controller {
     this.arrange()
   }
 
+  toggle() {
+    if (this.isOpen) this.close()
+    else this.open()
+  }
+
   open() {
     this.panelTarget.hidden = false
     this.remember(true)
@@ -136,7 +141,19 @@ export default class extends Controller {
 
   arrange() {
     if (this.hasBehindTarget) this.behindTarget.inert = this.isOpen && !this.docked.matches
+    this.showExpanded()
     this.fitKeyboard()
+  }
+
+  updateOpeners() {
+    this.showCount()
+    this.showExpanded()
+  }
+
+  showExpanded() {
+    if (!this.hasPanelTarget) return
+
+    this.openerTargets.forEach((opener) => opener.setAttribute("aria-expanded", this.isOpen))
   }
 
   fitKeyboard() {
