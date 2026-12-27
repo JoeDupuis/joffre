@@ -1,9 +1,13 @@
+import java.time.LocalDate
+import java.time.ZoneId
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
+
+val christmas = LocalDate.now(ZoneId.of("America/Toronto")) <= LocalDate.of(2027, 1, 6)
 
 android {
     namespace = "io.dupuis.joffre"
@@ -15,6 +19,7 @@ android {
         targetSdk = 36
         versionCode = providers.environmentVariable("JOFFRE_BUILD").map { 100 + it.toInt() }.getOrElse(100)
         versionName = "1.0"
+        manifestPlaceholders["icon"] = if (christmas) "@mipmap/ic_launcher_christmas" else "@mipmap/ic_launcher"
     }
 
     buildTypes {
