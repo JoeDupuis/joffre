@@ -78,6 +78,7 @@ class ProblemsTest < ApplicationSystemTestCase
   end
 
   test "a player says what went wrong from the table" do
+    code = find(".table-reference")["data-screen-code"]
     find(".topbar [data-action='table#openMenu']").click
     within("#table-menu") { click_on "Feedback" }
     choose "Something’s broken"
@@ -87,8 +88,26 @@ class ProblemsTest < ApplicationSystemTestCase
     assert_text "Thank you! We got it."
     assert_selector "#table-felt"
     report = ErrorReport.sole
-    assert_equal "The cards jumped", report.message
+    assert_equal [ "The cards jumped", code ], [ report.message, report.latest_event.screen_code ]
     assert report.latest_event.steps.any? { |_, step| step.include?("table#openMenu") }
+  end
+
+  test "a comment carries the code that was on the screen when the form was opened" do
+    page.driver.browser.manage.window.resize_to(1400, 1400)
+    seen = ScreenCode.write(@game.id, 1, 6)
+    %w[ #table-menu .feedback-corner ].each do |place|
+      visit game_path(@game)
+      assert_selector "#game-stream[connected]", visible: :all
+      execute_script <<~JS, place, seen
+        document.querySelector("[data-screen-code]").dataset.screenCode = arguments[1]
+        document.querySelector(`${arguments[0]} a[data-feedback-link], ${arguments[0]}[data-feedback-link]`).click()
+      JS
+      choose "Something’s broken"
+      click_on "Send"
+
+      assert_text "Thank you! We got it."
+      assert_equal seen, ErrorReport.last.latest_event.screen_code, place
+    end
   end
 
   test "the corner button opens the form from the table on a computer and stays off the table on phones" do

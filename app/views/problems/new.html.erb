@@ -4,6 +4,7 @@
 
   <%= form_with url: problem_path, data: { problem_details: true } do |form| %>
     <%= form.hidden_field :game_id, value: @game.id if @game %>
+    <%= form.hidden_field :screen_code, value: screen_code if screen_code %>
     <%= form.hidden_field :from, value: origin if origin %>
     <fieldset class="choice-list">
       <legend class="legend"><%= t(".about") %></legend>

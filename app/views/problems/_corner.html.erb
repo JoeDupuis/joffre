@@ -1,4 +1,4 @@
-<%= link_to feedback_path_from_here, class: "feedback-corner", title: t("problems.new.title") do %>
+<%= link_to feedback_path_from_here, class: "feedback-corner", title: t("problems.new.title"), data: { feedback_link: true } do %>
   <%= render "problems/icon" %>
   <span class="label"><%= t("problems.new.title") %></span>
 <% end %>

@@ -1,4 +1,6 @@
 class ProblemsController < ApplicationController
+  SCREEN_CODE_LIMIT = 20
+
   allow_suspended_access
   before_action :set_game
   rate_limit to: 5, within: 10.minutes, by: -> { Current.user.id }, only: :create, with: -> { redirect_to place, alert: t("rate_limited") }
@@ -17,7 +19,8 @@ class ProblemsController < ApplicationController
       user_agent: request.user_agent,
       screen: details["screen"].to_s,
       release: details["release"].to_s,
-      steps: details["steps"]
+      steps: details["steps"],
+      screen_code:
     )
     redirect_to place, notice: success_message
   end
@@ -44,7 +47,12 @@ class ProblemsController < ApplicationController
 
     { root_path => "settings.show.back", settings_path => "settings.show.back_here" }.fetch(place, "problems.new.back")
   end
-  helper_method :place, :origin, :back_label
+
+  def screen_code
+    code = params[:screen_code].to_s.first(SCREEN_CODE_LIMIT).upcase
+    code if @game && ScreenCode.read(code)&.start_with?("#{@game.id}-")
+  end
+  helper_method :place, :origin, :back_label, :screen_code
 
   def parsed_details
     details = JSON.parse(params[:details].to_s.first(GlitchesController::SIZE_LIMIT))

@@ -58,6 +58,7 @@ class ErrorEvent < ApplicationRecord
 
   def row_for_bucket
     report = error_report
+    table, _, move = ScreenCode.read(screen_code)&.rpartition("-") if screen_code.present?
     {
       time: created_at.utc.iso8601(3),
       release: release.presence,
@@ -70,6 +71,9 @@ class ErrorEvent < ApplicationRecord
       occurrences: report.occurrences,
       user: user_id,
       game: game_id,
+      screen_code:,
+      table:,
+      move: move&.to_i,
       page: Redactor.clean_path(page),
       device:,
       user_agent:,

@@ -261,6 +261,18 @@
   document.addEventListener("pointerdown", tapped, { capture: true })
   document.addEventListener("click", (event) => event.detail === 0 && tapped(event), { capture: true })
 
+  function sendScreenCode({ target }) {
+    const link = target instanceof Element && target.closest("a[data-feedback-link]")
+    const code = document.querySelector("[data-screen-code]")?.dataset.screenCode
+    if (!link || !code) return
+
+    const address = new URL(link.href)
+    address.searchParams.set("screen_code", code)
+    link.href = address
+  }
+
+  for (const press of [ "click", "auxclick", "contextmenu" ]) document.addEventListener(press, sendScreenCode, { capture: true })
+
   document.addEventListener("turbo:load", () => note(`page ${location.pathname}`))
 
   document.addEventListener("turbo:fetch-request-error", ({ detail: { request, error } }) => {
