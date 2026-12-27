@@ -23,7 +23,9 @@ This is a rails project using the default stack:
 - Always make sure it passes tests, linter and static analysis before considering the task done or submitting a PR. Run them in parallel.
 
 # Changelog
-- When a change is visible to players, add a line for it in the same PR: a new file `config/changelog/YYYY-MM-DD-short-name.yml` (the day it ships, Vancouver time), holding a list of `en` and `fr` (Quebec French) texts. It shows on `/changelog`.
+- When a change is visible to players, add a line for it in the same PR: a new file `config/changelog/YYYY-MM-DD-HHMM-short-name.yml`, holding a list of `en` and `fr` (Quebec French) texts. It shows on `/changelog`, newest first.
+- Get the start of the name from `TZ=America/Vancouver date +%F-%H%M`; the time sets the order within the day. Always make a new file, never add to an existing one. In a file with several lines, the newest goes first.
+- Right before merging, rename the file with the current time if the day has changed or if `main` has a newer line.
 - Write one plain sentence for players. Leave out admin pages, security fixes, and anything behind a feature switch (`Feature::NAMES`) that isn't on for everyone. If you can't tell, leave it out.
 
 # French
