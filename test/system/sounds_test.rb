@@ -83,6 +83,7 @@ class SoundsTest < ApplicationSystemTestCase
 
     find(".bid-button:not(.-pass)", match: :first).click
     assert_played "bid"
+    wait_for_bid_by(bidder)
 
     game.reload.place_bid!(player: game.current_bidder, amount: nil)
     assert_played "bid", "pass"
@@ -104,6 +105,12 @@ class SoundsTest < ApplicationSystemTestCase
       window.played = []
       document.addEventListener("sounds:play", (event) => window.played.push(event.detail.name))
     JS
+  end
+
+  def wait_for_bid_by(player)
+    deadline = Time.current + 5
+    sleep 0.05 until player.bids.any? || Time.current > deadline
+    assert player.bids.any?
   end
 
   def assert_played(*names)
