@@ -99,6 +99,24 @@ class AndroidTestsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "with the switch on for one player, only that player is invited and can sign up" do
+    feature = Feature.named("android_test")
+    feature.switch(false)
+    feature.add([ @user ])
+    get root_url, headers: ANDROID
+    assert_select "#android_invitation"
+    get root_url
+    assert_select ".android-card", 0
+    post android_test_url, params: { android_tester: { email_address: "one@gmail.com" } }
+    assert @user.reload.android_tester
+
+    sign_in_as(users(:two))
+    get root_url, headers: ANDROID
+    assert_select ".android-card", 0
+    assert_no_difference("AndroidTester.count") { post android_test_url, params: { android_tester: { email_address: "two@gmail.com" } } }
+    assert_redirected_to root_url
+  end
+
   test "a bad address is refused" do
     post android_test_url, params: { android_tester: { email_address: "nope" } }
     assert_response :unprocessable_entity

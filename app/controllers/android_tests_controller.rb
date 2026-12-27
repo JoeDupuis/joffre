@@ -19,7 +19,7 @@ class AndroidTestsController < ApplicationController
   private
 
   def require_open_test
-    redirect_to root_path, alert: t("android_tests.closed") unless AndroidTester.open?
+    redirect_to root_path, alert: t("android_tests.closed") unless AndroidTester.open_to?(Current.user)
   end
 
   def set_tester

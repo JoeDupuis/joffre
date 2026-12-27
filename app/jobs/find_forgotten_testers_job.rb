@@ -5,9 +5,9 @@ class FindForgottenTestersJob < ApplicationJob
 
   def perform
     AddAndroidTestersJob.perform_later
-    return unless AndroidTester.open? && TesterTask.enabled?
+    return unless TesterTask.enabled?
 
-    count = AndroidTester.forgotten.count
+    count = AndroidTester.invited.forgotten.count
     Rails.error.report(StillWaiting.new("#{count} Android testers have waited more than a day"), handled: true) if count.positive?
   end
 end

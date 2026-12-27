@@ -112,7 +112,7 @@ fr:
       bot_banter: "Dans les parties privées, à la fin d’une main, un bot taquine un adversaire qui a misé bas ou passé avec un gros jeu, au plus deux fois par partie. Aussi, Fernande presse les joueurs lents. Seuls ces joueurs le voient."
       odd_bot: "Dans les parties privées où tous les joueurs ont cet interrupteur, Rosaire prend un siège de bot, joue une carte étrange de temps en temps et écrit avec des fautes et des hoquets. Quand un joueur qui ne l’a pas arrive, un autre bot prend le siège."
       early_notice: "Dit aux joueurs connectés, à l’accueil et dans Mes parties, que le jeu est en début de développement. Chaque joueur le voit jusqu’à ce qu’il le ferme."
-      android_test: "Cette option s’active seulement pour tout le monde à la fois. Quand elle est désactivée, les joueurs ne voient aucune mention de l’application. Personne ne peut s’inscrire ni être ajouté au test, et aucun courriel ne part. Quand vous l’activez, l’invitation revient. Toutes les personnes en attente sont alors ajoutées au test sur Google Play et reçoivent le lien par courriel."
+      android_test: "Les joueurs qui n’ont pas cette option ne voient aucune mention de l’application. Ils ne peuvent pas s’inscrire ni être ajoutés au test, et ne reçoivent aucun courriel. Si vous l’activez pour quelques joueurs, elle marche seulement pour eux. Si vous l’activez pour tout le monde, l’invitation revient. Toutes les personnes en attente sont alors ajoutées au test sur Google Play et reçoivent le lien par courriel."
     index:
       title: "Interrupteurs"
       intro: "Cliquez sur une case pour activer ou désactiver un interrupteur. Le changement paraît à la prochaine page ouverte. « Tout le monde » comprend aussi les visiteurs qui ne sont pas connectés."
@@ -626,7 +626,7 @@ fr:
     index:
       title: "Application Android"
       intro: "Places prises : %{count} sur %{limit}. Claude ajoute chaque adresse à la liste « Joffre testers » dans Play Console, puis le courriel de bienvenue part. Pour le faire vous-même, ajoutez d’abord l’adresse à la liste, puis touchez le bouton."
-      on_hold: "C’est en pause. Tant que l’option « Le test de l’application Android est commencé » est désactivée, les joueurs ne voient aucune mention de l’application. Personne ne peut s’inscrire ni être ajouté au test, et aucun courriel ne part."
+      on_hold: "C’est en pause. L’option « Le test de l’application Android est commencé » n’est pas activée pour tout le monde. Les joueurs qui ne l’ont pas ne voient aucune mention de l’application. Ils ne peuvent pas s’inscrire ni être ajoutés au test, et ne reçoivent aucun courriel."
       name: "Nom"
       email: "Courriel Google"
       asked: "Demandé"
