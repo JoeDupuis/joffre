@@ -1,5 +1,5 @@
 <%# locals: (state:) -%>
-<%= tag.section id: "android_#{state}", class: "android-card", hidden: true, data: {
+<%= tag.section id: "android_#{state}", class: "app-card", hidden: true, data: {
       controller: "android-card",
       android_card_once_value: state == "invitation",
       action: "turbo:morph-element->android-card#show visibilitychange@document->android-card#remember turbo:before-render@document->android-card#leave",

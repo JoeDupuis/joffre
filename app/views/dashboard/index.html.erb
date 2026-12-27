@@ -17,8 +17,9 @@
 
   <% if (card = android_card) %>
     <%= render "android_tests/card", state: card %>
-  <% elsif early_notice? %>
-    <%= render "application/early_notice" %>
+  <% else %>
+    <%= render "application/iphone_card" if iphone_card? %>
+    <%= render "application/early_notice" if early_notice? %>
   <% end %>
 
   <nav class="home-nav">

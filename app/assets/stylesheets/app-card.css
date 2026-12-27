@@ -1,4 +1,4 @@
-.android-card {
+.app-card {
   display: grid;
   grid-template-columns: 56px minmax(0, 1fr);
   align-content: start;
@@ -8,7 +8,8 @@
   border-radius: 14px;
   box-shadow: 0 4px 0 rgba(4, 41, 44, 0.35);
 
-  &[hidden] {
+  &[hidden],
+  :root.-iphone-app & {
     display: none;
   }
 
@@ -47,6 +48,22 @@
 
     & > .button {
       flex: 1 1 auto;
+    }
+
+    & > .button_to,
+    & > .button_to > .text-button {
+      margin: 0;
+    }
+
+    & > .store {
+      display: block;
+      margin: 6px 0;
+
+      & > img {
+        display: block;
+        width: auto;
+        height: 48px;
+      }
     }
   }
 }

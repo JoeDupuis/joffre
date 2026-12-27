@@ -54,7 +54,7 @@ class EarlyNoticesControllerTest < ActionDispatch::IntegrationTest
     cookies[:android_invited] = "1"
     [ root_url, games_url ].each do |url|
       get url, headers: ANDROID
-      assert_select ".android-card", 0
+      assert_select ".app-card", 0
       assert_select ".early-notice"
     end
   end
@@ -64,7 +64,7 @@ class EarlyNoticesControllerTest < ActionDispatch::IntegrationTest
     AndroidTester.create!(user: @user, email_address: "me@gmail.com", added_at: Time.current)
     [ root_url, games_url ].each do |url|
       get url, headers: ANDROID
-      assert_select ".android-card", 0
+      assert_select ".app-card", 0
       assert_select ".early-notice"
     end
   end
@@ -84,7 +84,7 @@ class EarlyNoticesControllerTest < ActionDispatch::IntegrationTest
     messenger = { "User-Agent" => "Mozilla/5.0 (Linux; Android 16; Pixel 7 Pro; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/140.0.0.0 Mobile Safari/537.36 [FB_IAB/Orca-Android;FBAV/520.0.0;]" }
     [ root_url, games_url ].each do |url|
       get url, headers: messenger
-      assert_select ".android-card", 0
+      assert_select ".app-card", 0
       assert_select ".early-notice"
     end
   end

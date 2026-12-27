@@ -702,6 +702,16 @@ fr:
       failure: "Le courriel ou le mot de passe n’est pas bon. Réessayez."
     destroy:
       success: "Vous êtes déconnecté."
+  iphone_card:
+    signed_out:
+      title: "Jouez à Joffre dans l’application"
+      text: "Elle fonctionne sur l’iPhone et l’iPad, et elle vous avertit quand c’est votre tour."
+      badge: "Télécharger dans l’App Store"
+    signed_in:
+      title: "Joffre a son application"
+      text: "Jouez dans l’application plutôt que sur le site. Elle vous avertit quand c’est votre tour."
+      get: "Télécharger"
+      close: "Non merci"
   real_browser:
     open: "Ouvrir dans Joffre ou votre navigateur"
     open_app: "Ouvrir dans l’application Joffre"

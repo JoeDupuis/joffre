@@ -705,6 +705,16 @@ en:
       failure: "Try another email address or password."
     destroy:
       success: "You have been logged out successfully."
+  iphone_card:
+    signed_out:
+      title: "Play Joffre in the app"
+      text: "It’s made for your iPhone and iPad, and tells you when it’s your turn."
+      badge: "Download on the App Store"
+    signed_in:
+      title: "Joffre has an app"
+      text: "Use it instead of the website: it tells you when it’s your turn."
+      get: "Get the app"
+      close: "No thanks"
   real_browser:
     open: "Open in Joffre or your browser"
     open_app: "Open in the Joffre app"
