@@ -25,8 +25,15 @@ class AndroidTester < ApplicationRecord
     testers.each { |tester| where(id: tester.id, email_address: tester.email_address).update_all(asked_at: Time.current) }
   end
 
-  def self.open?
-    Feature.on?(:android_test)
+  def self.open_to?(user)
+    Feature.on?(:android_test, user)
+  end
+
+  def self.invited
+    feature = Feature.find_by(name: "android_test")
+    return none if feature.nil? || feature.over?
+
+    feature.everyone? ? all : where(user_id: feature.chosen_ids)
   end
 
   def self.ask_everyone_waiting
@@ -48,7 +55,7 @@ class AndroidTester < ApplicationRecord
   end
 
   def add!(address)
-    return false unless self.class.open?
+    return false unless self.class.open_to?(user)
 
     current = with_lock { email_address == address && update!(added_at: added_at || Time.current) }
     AndroidTesterMailer.welcome(user, address).deliver_later if current

@@ -74,6 +74,24 @@ class AddAndroidTestersJobTest < ActiveJob::TestCase
     assert_equal [ [ "one@gmail.com", "two@gmail.com" ] ], @sent.map(&:sort)
   end
 
+  test "the switch on for one player asks for and reports that player only" do
+    feature = Feature.named("android_test")
+    feature.switch(false)
+    waiting = AndroidTester.create!(user: users(:two), email_address: "two@gmail.com")
+    perform_enqueued_jobs { feature.add([ users(:one) ]) }
+    AndroidTester.create!(user: users(:one), email_address: "one@gmail.com")
+
+    perform_enqueued_jobs { AddAndroidTestersJob.perform_now }
+    assert_equal [ [ "one@gmail.com" ] ], @sent
+    assert_no_enqueued_jobs(only: ActionMailer::MailDeliveryJob) { assert_not waiting.add!("two@gmail.com") }
+    assert_nil waiting.reload.asked_at
+
+    AndroidTester.find_by!(user: users(:one)).add!("one@gmail.com")
+    travel 2.days
+    assert_no_error_reported { perform_enqueued_jobs { FindForgottenTestersJob.perform_now } }
+    assert_equal 1, @sent.size
+  end
+
   test "opening the test doesn't report the people who waited for it" do
     Feature.named("android_test").switch(false)
     AndroidTester.create!(user: users(:one), email_address: "one@gmail.com")
