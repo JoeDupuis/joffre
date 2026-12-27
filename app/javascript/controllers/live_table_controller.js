@@ -14,6 +14,7 @@ const REQUEST_TIMEOUT = 15000
 const LONGEST_RETRY = 15000
 const WORRYING_RETRY = 8000
 const COLLECT_TIME = 620
+const CLEAR_TIME = 240
 const THROW_TIME = 300
 const FASTEST_THROW = 130
 
@@ -365,18 +366,18 @@ export default class extends Controller {
     this.advance()
   }
 
-  collectTrick() {
+  collectTrick({ quickly = false } = {}) {
     const trick = this.uncollectedTrick
     if (!trick) return
 
-    this.slideToWinner(trick)
+    this.slideToWinner(trick, quickly)
     play("sweep")
     this.keepCleared(this.shown)
     this.markCollected()
     if (this.forgetfulValue) this.report(this.shown)
   }
 
-  slideToWinner(trick) {
+  slideToWinner(trick, quickly) {
     const stage = this.element.querySelector(".stage")
     const score = stage.querySelector(`.score-pill .team.-${trick.dataset.takenBy}`)
     const winner = stage.querySelector(`.seat[data-player="${trick.dataset.winner}"] .avatar`)
@@ -401,10 +402,17 @@ export default class extends Controller {
     })
 
     stage.append(layer)
-    const slides = presentsOn() ? sendParcel(layer, collected, pile, goal) : collected.map(({ copy, x, y }, index) => {
+    const wrapped = presentsOn() && !quickly
+    const slides = wrapped ? sendParcel(layer, collected, pile, goal) : collected.map(({ copy, x, y }, index) => {
       layer.append(copy)
 
       const to = (point) => `translate(${point.x - x}px, ${point.y - y}px)`
+      if (quickly) {
+        return copy.animate([
+          { transform: "none", opacity: 1 },
+          { transform: `${to(goal)} rotate(${index * 5 - 20}deg) scale(0.22)`, opacity: 0 }
+        ], { duration: CLEAR_TIME, easing: "ease-in", fill: "forwards" }).finished
+      }
       return copy.animate([
         { transform: "none", easing: "ease-out" },
         { transform: `${to(pile)} rotate(${index * 5 - 8}deg)`, offset: 0.32, easing: "ease-in" },
@@ -415,7 +423,7 @@ export default class extends Controller {
 
     Promise.allSettled(slides).then(() => layer.remove())
     for (const element of [score, winner].filter(Boolean)) {
-      element.animate([ { scale: 1 }, { scale: 1.16 }, { scale: 1 } ], { duration: 260, delay: this.collectTime * 0.86, easing: "ease-out" })
+      element.animate([ { scale: 1 }, { scale: 1.16 }, { scale: 1 } ], { duration: 260, delay: (quickly ? CLEAR_TIME : this.collectTime) * 0.86, easing: "ease-out" })
     }
   }
 
@@ -541,7 +549,8 @@ export default class extends Controller {
   }
 
   throwCard(hand, slot, card) {
-    this.collectTrick()
+    this.element.querySelectorAll(".collected-cards").forEach((layer) => layer.remove())
+    this.collectTrick({ quickly: true })
     play("card", { buzz: true })
     const { from, speed } = slot.thrown || { from: card.getBoundingClientRect(), speed: 0 }
     const start = { ...this.middleOf(from), width: card.offsetWidth }

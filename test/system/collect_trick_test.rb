@@ -218,6 +218,27 @@ class CollectTrickTest < ApplicationSystemTestCase
     assert_no_selector ".collected-cards"
   end
 
+  test "with the presents look your old cards are gone by the time your next card lands" do
+    Feature.named("christmas_presents").switch(true)
+    play(4)
+    open_table_as(winner)
+    execute_script <<~JS
+      new MutationObserver(() => {
+        const layer = document.querySelector(".collected-cards")
+        if (!layer || window.clearing) return
+        window.clearing = Math.max(...layer.getAnimations({ subtree: true }).map((animation) => animation.effect.getComputedTiming().endTime))
+        window.wrapped = Boolean(layer.querySelector(".gift-parcel"))
+      }).observe(document.querySelector(".stage"), { childList: true })
+    JS
+
+    find(".hand .slot.-playable", match: :first).click
+
+    assert_selector ".trick > .slot.-filled", count: 1
+    assert_no_selector ".collected-cards"
+    assert_operator evaluate_script("window.clearing"), :<=, 300
+    assert_not evaluate_script("window.wrapped")
+  end
+
   test "a trick somebody else won leaves when they lead" do
     play(4)
     open_table_as(@game.players.where.not(team: winner.team).first)
