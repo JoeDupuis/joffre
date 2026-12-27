@@ -11,14 +11,14 @@ class AndroidTestsControllerTest < ActionDispatch::IntegrationTest
 
   test "the invitation is only for Android browsers that haven't shown it" do
     get root_url
-    assert_select ".android-card", 0
+    assert_select ".app-card", 0
 
     get root_url, headers: ANDROID
     assert_select "#android_invitation[hidden]"
 
     cookies[:android_invited] = "1"
     get root_url, headers: ANDROID
-    assert_select ".android-card", 0
+    assert_select ".app-card", 0
   end
 
   test "opening the app is remembered and ends the invitation everywhere" do
@@ -36,7 +36,7 @@ class AndroidTestsControllerTest < ActionDispatch::IntegrationTest
     end
 
     get root_url, headers: ANDROID
-    assert_select ".android-card", 0
+    assert_select ".app-card", 0
     assert_select "[data-controller=android-visit]", 0
   end
 
@@ -84,7 +84,7 @@ class AndroidTestsControllerTest < ActionDispatch::IntegrationTest
   test "nothing shows and nobody can sign up while the test is closed" do
     Feature.named("android_test").switch(false)
     get root_url, headers: ANDROID
-    assert_select ".android-card", 0
+    assert_select ".app-card", 0
 
     get new_android_test_url
     assert_redirected_to root_url
@@ -95,7 +95,7 @@ class AndroidTestsControllerTest < ActionDispatch::IntegrationTest
       AndroidTester.where(user: @user).delete_all
       AndroidTester.create!(user: @user, email_address: "a@gmail.com", added_at:)
       get root_url, headers: ANDROID
-      assert_select ".android-card", 0
+      assert_select ".app-card", 0
     end
   end
 
@@ -106,13 +106,13 @@ class AndroidTestsControllerTest < ActionDispatch::IntegrationTest
     get root_url, headers: ANDROID
     assert_select "#android_invitation"
     get root_url
-    assert_select ".android-card", 0
+    assert_select ".app-card", 0
     post android_test_url, params: { android_tester: { email_address: "one@gmail.com" } }
     assert @user.reload.android_tester
 
     sign_in_as(users(:two))
     get root_url, headers: ANDROID
-    assert_select ".android-card", 0
+    assert_select ".app-card", 0
     assert_no_difference("AndroidTester.count") { post android_test_url, params: { android_tester: { email_address: "two@gmail.com" } } }
     assert_redirected_to root_url
   end
@@ -127,7 +127,7 @@ class AndroidTestsControllerTest < ActionDispatch::IntegrationTest
   test "nobody new is invited once the places are taken" do
     replacing(AndroidTester, :room?, -> { false }) do
       get root_url, headers: ANDROID
-      assert_select ".android-card", 0
+      assert_select ".app-card", 0
 
       post android_test_url, params: { android_tester: { email_address: "a@gmail.com" } }
       assert_redirected_to root_url

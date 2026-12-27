@@ -13,6 +13,8 @@
       passkey_unavailable_value: t("passkeys.browser.unavailable"),
       passkey_optional_value: !remembered
     } do %>
+  <%= render "application/iphone_card" if iphone_card? %>
+
   <h1><%= t("sessions.new.title") %></h1>
   <%= tag.p @link_preview.title, class: "join-hint" if @link_preview %>
 

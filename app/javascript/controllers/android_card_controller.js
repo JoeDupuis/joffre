@@ -27,7 +27,7 @@ export default class extends Controller {
     if (!this.onceValue) return
 
     const wanted = newBody.querySelector("[data-controller='android-visit']")
-    if (!wanted || newBody.querySelector(".android-card:not(#android_invitation)")) this.element.remove()
+    if (!wanted || newBody.querySelector(".app-card:not(#android_invitation)")) this.element.remove()
   }
 
   dismiss() {

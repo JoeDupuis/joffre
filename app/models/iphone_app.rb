@@ -1,4 +1,6 @@
 class IphoneApp
+  STORE_ID = "6851938980"
+  STORE_LINK = "https://apps.apple.com/ca/app/id#{STORE_ID}"
   PATHS = %w[ /join/* /games/* /sign-in /email-change /passwords/* ].freeze
 
   class << self

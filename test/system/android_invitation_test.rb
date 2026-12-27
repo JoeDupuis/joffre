@@ -45,7 +45,7 @@ class AndroidInvitationTest < ApplicationSystemTestCase
     assert_text "Try the Android app"
     visit root_path
     assert_selector ".home-nav"
-    assert_no_selector ".android-card", visible: :all
+    assert_no_selector ".app-card", visible: :all
   end
 
   test "the message that Joffre is new never sits beside the invitation" do
@@ -69,7 +69,7 @@ class AndroidInvitationTest < ApplicationSystemTestCase
     assert_text "Try the Android app"
     users(:one).update!(android_app_opened_at: Time.current)
     execute_script "Turbo.session.refresh(location.href)"
-    assert_no_selector ".android-card", visible: :all
+    assert_no_selector ".app-card", visible: :all
   end
 
   test "the way to the app survives the back button" do
@@ -88,7 +88,7 @@ class AndroidInvitationTest < ApplicationSystemTestCase
     browse_as CHROME
     visit root_path
     click_on "No thanks"
-    assert_no_selector ".android-card", visible: :all
+    assert_no_selector ".app-card", visible: :all
   end
 
   test "the app never shows it and remembers the player" do
@@ -103,7 +103,7 @@ class AndroidInvitationTest < ApplicationSystemTestCase
     browse_as CHROME
     visit root_path
     assert_selector ".home-nav"
-    assert_no_selector ".android-card", visible: :all
+    assert_no_selector ".app-card", visible: :all
   end
 
   private

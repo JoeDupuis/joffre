@@ -1,0 +1,19 @@
+<%= tag.section id: "iphone_card", class: "app-card", hidden: !surely_iphone?, data: { controller: "iphone-card", action: "turbo:morph-element->iphone-card#show" } do %>
+  <%= image_tag "/hat.png", alt: "", class: "icon", width: 56, height: 56 %>
+  <% if authenticated? %>
+    <h2 class="title"><%= t("iphone_card.signed_in.title") %></h2>
+    <p class="text"><%= t("iphone_card.signed_in.text") %></p>
+    <div class="actions">
+      <%= link_to t("iphone_card.signed_in.get"), IphoneApp::STORE_LINK, class: "button" %>
+      <button type="button" class="text-button" data-action="iphone-card#dismiss"><%= t("iphone_card.signed_in.close") %></button>
+    </div>
+  <% else %>
+    <h2 class="title"><%= t("iphone_card.signed_out.title") %></h2>
+    <p class="text"><%= t("iphone_card.signed_out.text") %></p>
+    <div class="actions">
+      <%= link_to IphoneApp::STORE_LINK, class: "store" do %>
+        <%= image_tag "app-store-#{I18n.locale}.svg", alt: t("iphone_card.signed_out.badge"), height: 48 %>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>
