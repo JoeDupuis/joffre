@@ -17,6 +17,6 @@ module IphoneInvitationHelper
   end
 
   def on_the_way_home?
-    [ nil, root_path ].include?(place_to_return_to)
+    [ nil, root_path ].include?(place_to_return_to&.split("?")&.first)
   end
 end

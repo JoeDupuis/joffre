@@ -5,7 +5,7 @@
     <p class="text"><%= t("iphone_card.signed_in.text") %></p>
     <div class="actions">
       <%= link_to t("iphone_card.signed_in.get"), IphoneApp::STORE_LINK, class: "button" %>
-      <button type="button" class="text-button" data-action="iphone-card#dismiss"><%= t("iphone_card.signed_in.close") %></button>
+      <%= button_to t("iphone_card.signed_in.close"), iphone_invitation_path, method: :delete, class: "text-button" %>
     </div>
   <% else %>
     <h2 class="title"><%= t("iphone_card.signed_out.title") %></h2>

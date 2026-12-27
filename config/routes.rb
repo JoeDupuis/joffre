@@ -32,6 +32,7 @@ Rails.application.routes.draw do
   resource :settings, only: :show
   resource :word_filter, only: :update
   resource :early_notice, only: :destroy
+  resource :iphone_invitation, only: :destroy
   resources :people, only: :show do
     scope module: :people do
       resource :mute, only: %i[create destroy]

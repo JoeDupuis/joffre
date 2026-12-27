@@ -25,7 +25,8 @@ class IphoneInvitationsTest < ActionDispatch::IntegrationTest
       assert_select "#iphone_card .store", 0
     end
 
-    cookies[:iphone_invited] = "1"
+    delete iphone_invitation_url
+    assert_redirected_to root_url
     get root_url, headers: SAFARI
     assert_select "#iphone_card", 0
   end
@@ -47,6 +48,13 @@ class IphoneInvitationsTest < ActionDispatch::IntegrationTest
   test "someone who follows a link to a game isn't sent away from it" do
     get new_session_url(back: games_path), headers: SAFARI
     assert_select "#iphone_card", 0
+  end
+
+  test "a tracking code on the address doesn't hide it" do
+    get root_url(fbclid: "abc"), headers: SAFARI
+    assert_redirected_to new_session_url
+    get new_session_url, headers: SAFARI
+    assert_select "#iphone_card", 1
   end
 
   test "the badge follows the language" do
