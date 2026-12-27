@@ -55,15 +55,8 @@
       margin: 0;
     }
 
-    & > .store {
-      display: block;
+    & > .store-badge {
       margin: 6px 0;
-
-      & > img {
-        display: block;
-        width: auto;
-        height: 48px;
-      }
     }
   }
 }

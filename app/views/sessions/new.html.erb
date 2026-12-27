@@ -38,4 +38,6 @@
   <div class="link-list -small">
     <%= link_to t("sessions.new.use_password"), password_session_path(back: place_to_return_to) %>
   </div>
+
+  <%= render "application/store_links" if store_links? %>
 <% end %>
