@@ -1,6 +1,6 @@
 <% content_for :level, "3" %>
 <div class="container">
-  <h1><%= error_title(@error_report) %></h1>
+  <h1>#<%= @error_report.id %> <%= error_title(@error_report) %></h1>
 
   <div class="info-panel error-detail">
     <p><strong><%= error_message(@error_report) %></strong></p>

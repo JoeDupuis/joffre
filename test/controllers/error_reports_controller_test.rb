@@ -22,6 +22,9 @@ class ErrorReportsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href='#{error_reports_path}']"
     get error_reports_url
     assert_select ".report-card .message", text: "<b>boom</b>"
+    assert_select ".report-card .title a", text: "##{@report.id} RuntimeError"
+    get error_report_url(@report)
+    assert_select "h1", text: "##{@report.id} RuntimeError"
 
     delete error_report_url(@report)
     assert_redirected_to error_reports_url
