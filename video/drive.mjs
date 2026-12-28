@@ -87,7 +87,7 @@ await until("password page", () => evaluate("Boolean(document.querySelector('[na
 await evaluate("document.querySelector('[name=email_address]').value = 'julie@example.com'; document.querySelector('[name=password]').value = 'password'; document.querySelector('[name=password]').form.requestSubmit()")
 await until("signed in", () => evaluate("!location.pathname.startsWith('/session')"))
 await evaluate(`Turbo.visit('/games/${game}')`)
-const hide = "document.head.insertAdjacentHTML('beforeend', '<style>.dev-badge, .dev-signout, [class*=dev-], .feedback-corner { display: none !important }</style>')"
+const hide = "document.head.insertAdjacentHTML('beforeend', '<style>[class*=dev-], .branch-indicator, .feedback-corner { display: none !important }</style>')"
 await until("table", () => evaluate("Boolean(document.querySelector('.call-button:not([hidden]):not([disabled])'))"))
 await evaluate(hide)
 await sleep(4000)
