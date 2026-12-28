@@ -15,7 +15,7 @@ env:
 
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: macos-26-intel
 
     steps:
       - name: Checkout code
@@ -44,7 +44,7 @@ jobs:
   testflight:
     needs: build
     if: github.ref == 'refs/heads/main'
-    runs-on: macos-26
+    runs-on: macos-26-intel
     environment: production
 
     steps:
