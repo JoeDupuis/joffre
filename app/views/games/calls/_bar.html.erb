@@ -16,6 +16,7 @@
     <%= t("games.call.join") %>
   </button>
   <button type="button" class="close" aria-label="<%= t("games.table.close") %>" data-call-bar-target="close" data-action="call-bar#close" hidden>✕</button>
+  <span class="spoken" role="alert" data-call-bar-target="spoken"></span>
 </div>
 <%= tag.div id: "call-question", class: "call-question", role: "alertdialog", hidden: true, aria: { modal: true, labelledby: "call-question-title", describedby: "call-question-why" }, data: { controller: "call-question", title: t("games.call.still_on"), question: t("games.call.question.title"), names: t("games.call.names", names: "NAMES"), alone: t("games.call.alone"), hang_up: t("games.call.leave") } do %>
   <div class="card">

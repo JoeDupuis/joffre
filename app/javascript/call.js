@@ -18,6 +18,8 @@ const ALONE_FROM_THE_START = 600000
 const QUIET = 600000
 const GAME_OVER = 600000
 const UNTOUCHED = 1800000
+const UNTOUCHED_WHILE_TALKING = 7200000
+const JUST_TALKED = 120000
 const ANSWER_WITHIN = 60000
 const START_KEY = "joffre:start-call"
 const VOICE = { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }
@@ -53,7 +55,7 @@ export function state(room = call) {
 }
 
 export function bar() {
-  if (call) return { room: call, away: call !== onScreen, inCall: true, problem: onScreen?.problem }
+  if (call) return { room: call, away: call !== onScreen && !onScreen?.problem, inCall: true, problem: onScreen?.problem }
   if (onScreen?.problem) return { room: onScreen, problem: onScreen.problem }
   if (lost) return { room: lost, away: true, problem: lost.problem }
   if (onScreen && !onScreen.lobby && !onScreen.brushedOff && others(onScreen).length > 0) return { room: onScreen }
@@ -548,8 +550,9 @@ function checkUp() {
 
 function reasonToAsk(now, over) {
   if (now - clock.voice > QUIET) return "quiet"
-  if (over && now - clock.over > GAME_OVER) return "over"
-  if (now - clock.touch > UNTOUCHED) return "untouched"
+  const talkingInTheBackground = document.hidden && now - clock.voice < JUST_TALKED
+  if (over && !talkingInTheBackground && now - clock.over > GAME_OVER) return "over"
+  if (now - clock.touch > (talkingInTheBackground ? UNTOUCHED_WHILE_TALKING : UNTOUCHED)) return "untouched"
   return null
 }
 

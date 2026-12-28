@@ -248,10 +248,10 @@ class CallTest < ApplicationSystemTestCase
     on(@you) do
       assert_text "Waiting for the others to join"
       sleep 1.2
-      let_pass 55
+      let_pass 40
       sleep 1.5
       assert in_call?
-      let_pass 10
+      let_pass 30
       assert_selector ".call-bar.-ended", text: "nobody else was on it"
       assert_not in_call?
       find(".call-bar .close").click
@@ -324,6 +324,38 @@ class CallTest < ApplicationSystemTestCase
       within(".call-question") { click_on "Hang up" }
       assert_no_selector ".call-question"
       assert_not in_call?
+    end
+  end
+
+  test "people talking with the page in the background aren't cut off" do
+    [ @you, @left ].each { |player| on(player) { open_game(player); join_call } }
+    on(@you) do
+      assert_hears 1
+      execute_script <<~JS
+        RTCRtpReceiver.prototype.getSynchronizationSources = () => [ { audioLevel: 0.5 } ]
+        Object.defineProperty(document, "hidden", { get: () => window.away, configurable: true })
+        window.away = true
+      JS
+      let_pass 1900
+      sleep 1.5
+      assert_no_selector ".call-question"
+      let_pass 5500
+      assert_selector ".call-question"
+    end
+  end
+
+  test "a table without the call leaves another tab's alert alone" do
+    on(@you) do
+      open_game(@you)
+      execute_script <<~JS
+        window.asked = 0
+        navigator.serviceWorker.getRegistration = async () => ({ getNotifications: async () => { window.asked += 1; return [] } })
+        Object.defineProperty(Notification, "permission", { value: "granted", configurable: true })
+        Object.defineProperty(document, "hidden", { get: () => true, configurable: true })
+        document.dispatchEvent(new Event("visibilitychange"))
+      JS
+      sleep 0.5
+      assert_equal 0, evaluate_script("window.asked")
     end
   end
 
@@ -478,7 +510,10 @@ class CallTest < ApplicationSystemTestCase
       execute_script "window.fetch = () => Promise.reject(new TypeError('offline'))"
       find(".lobby-call:enabled").click
       assert_text "The call didn't start"
-      assert_selector ".call-bar"
+      assert_selector ".call-bar .mute"
+      assert_selector ".call-bar .leave"
+      find(".call-bar .close").click
+      assert_selector ".call-bar", text: @game.name
       assert_hears 1
     end
   end

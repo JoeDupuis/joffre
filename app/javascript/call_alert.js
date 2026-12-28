@@ -2,6 +2,7 @@ import { leave, state } from "call"
 
 const TAG = "call"
 let told = ""
+let showing = false
 let work = Promise.resolve()
 
 function tell() {
@@ -23,8 +24,10 @@ async function notify(alert, wanted) {
 
   const registration = await navigator.serviceWorker?.getRegistration("/")
   if (!registration || wanted !== told) return
+  if (!alert && !showing) return
   if (!alert || !await registration.pushManager?.getSubscription()) return clear(registration)
 
+  showing = true
   await registration.showNotification(alert.title, {
     body: alert.body,
     tag: TAG,
@@ -38,11 +41,13 @@ async function notify(alert, wanted) {
 }
 
 async function clear(registration) {
+  showing = false
   const shown = await registration.getNotifications({ tag: TAG })
   shown.forEach((notification) => notification.close())
 }
 
 document.addEventListener("call:change", tell)
 document.addEventListener("visibilitychange", tell)
+window.addEventListener("pagehide", () => showing && navigator.serviceWorker?.controller?.postMessage({ callOver: true }))
 window.addEventListener("joffre:hang-up", leave)
 navigator.serviceWorker?.addEventListener("message", ({ data }) => data?.hangUp && leave())

@@ -296,6 +296,19 @@
     background: var(--table-deep);
   }
 
+  & > .spoken {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  &.-problem.-live > .leave {
+    gap: 0;
+    font-size: 0;
+  }
+
   & > .mute {
     padding: 0 12px;
     background: rgba(4, 41, 44, 0.35);

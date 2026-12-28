@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 import { bar, dismiss, hush, join, leave, state, toggleMute } from "call"
 
 export default class extends Controller {
-  static targets = ["back", "name", "status", "mute", "leave", "join", "close"]
+  static targets = ["back", "name", "status", "mute", "leave", "join", "close", "spoken"]
   static values = { silenced: Array }
 
   connect() {
@@ -40,16 +40,18 @@ export default class extends Controller {
   show() {
     const shown = bar()
     this.element.hidden = !shown
+    this.write(this.spokenTarget, shown?.problem ? this.statusTarget.dataset[shown.problem] : "")
     if (!shown) return
 
     const { room, away, inCall, problem } = shown
     const { muted, joining, people } = state(room)
-    this.muteTarget.hidden = !inCall || Boolean(problem)
+    this.muteTarget.hidden = !inCall
     this.leaveTarget.hidden = !inCall
     this.joinTarget.hidden = Boolean(inCall) || Boolean(problem)
     this.joinTarget.disabled = joining
     this.closeTarget.hidden = Boolean(inCall) && !problem
     this.element.classList.toggle("-problem", Boolean(problem))
+    this.element.classList.toggle("-live", Boolean(inCall))
     this.element.classList.toggle("-ended", [ "nobody", "unanswered" ].includes(problem))
     if (away) this.backTarget.href = room.page
     else this.backTarget.removeAttribute("href")
