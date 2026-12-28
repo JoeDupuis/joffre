@@ -1,0 +1,7 @@
+<button type="button" class="lobby-call" data-call-target="join" data-action="call#join" hidden>
+  <%= render "games/calls/phone" %>
+  <span class="words">
+    <span class="who" data-call-target="status" data-nobody="" data-names="<%= t("games.call.names", names: "NAMES") %>" hidden></span>
+    <span class="label" data-start="<%= t("games.new.call") %>" data-join="<%= t("games.call.join_call") %>"></span>
+  </span>
+</button>

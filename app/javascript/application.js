@@ -4,6 +4,7 @@ import "loading_bar"
 import "refresh_queue"
 import "screen_transitions"
 import "sounds"
+import "call_alert"
 import "controllers"
 
 if ("serviceWorker" in navigator) {

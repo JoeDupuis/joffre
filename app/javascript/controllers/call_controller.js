@@ -1,9 +1,9 @@
 import { Controller } from "@hotwired/stimulus"
-import { join, leave, state, stopWatching, supported, toggleMute, watch } from "call"
+import { join, state, stopWatching, supported, watch } from "call"
 
 export default class extends Controller {
-  static targets = ["box", "status", "join", "leave", "problem", "mute"]
-  static values = { game: Number, url: String, user: Number, name: String, page: String, muted: String, open: String }
+  static targets = ["box", "status", "join"]
+  static values = { game: Number, url: String, user: Number, name: String, page: String }
 
   connect() {
     this.listeners = new AbortController()
@@ -12,7 +12,7 @@ export default class extends Controller {
     document.addEventListener("turbo:morph", () => this.show(), { signal })
     document.addEventListener("turbo:render", () => this.show(), { signal })
     if (supported) {
-      this.table = { game: this.gameValue, url: this.urlValue, user: this.userValue, name: this.nameValue, page: this.pageValue }
+      this.table = { game: this.gameValue, url: this.urlValue, user: this.userValue, name: this.nameValue, page: this.pageValue, lobby: this.isLobby, over: this.isOver }
       this.room = watch(this.table)
     }
     this.show()
@@ -23,7 +23,7 @@ export default class extends Controller {
     if (supported) stopWatching(this.table)
   }
 
-  boxTargetConnected() {
+  joinTargetConnected() {
     if (this.listeners) this.show()
   }
 
@@ -31,47 +31,35 @@ export default class extends Controller {
     join()
   }
 
-  leave() {
-    leave()
-  }
-
-  mute() {
-    toggleMute()
-  }
-
   show() {
-    if (!this.hasBoxTarget) return
-
-    const { inCall, joining, muted, problem, people } = state(this.room || null)
+    const { inCall, joining, people } = state(this.room || null)
+    const others = people.length > 0
+    if (this.room) this.room.over = this.isOver
     this.element.classList.toggle("-in-call", inCall)
-    this.element.classList.toggle("-call-on", !inCall && people.length > 0)
-    this.boxTargets.forEach((box) => box.hidden = !supported)
+    this.boxTargets.forEach((box) => box.hidden = !supported || inCall)
     this.joinTargets.forEach((button) => {
-      button.hidden = inCall
+      button.hidden = !supported || inCall
       button.disabled = joining
+      const label = button.querySelector(".label")
+      this.write(label, others ? label.dataset.join : label.dataset.start)
     })
-    this.leaveTargets.forEach((button) => button.hidden = !inCall)
-    this.statusTargets.forEach((status) => this.write(status, this.status(status, inCall, people)))
-    this.problemTargets.forEach((element) => {
-      this.write(element, problem ? element.dataset[problem] : "")
-      element.hidden = !problem
-    })
-
-    this.muteTargets.forEach((button) => {
-      button.hidden = !inCall
-      button.classList.toggle("-off", muted)
-      button.ariaPressed = String(muted)
-      this.write(button.querySelector(".label"), muted ? this.mutedValue : this.openValue)
+    this.statusTargets.forEach((status) => {
+      this.write(status, others ? status.dataset.names.replace("NAMES", () => this.list(people)) : status.dataset.nobody)
+      status.hidden = !status.textContent
     })
     this.showSeats(people)
   }
 
-  status(element, inCall, people) {
-    const { nobody, alone, names } = element.dataset
-    if (people.length === 0) return inCall ? alone : nobody
+  get isLobby() {
+    return !this.element.matches(".table-app")
+  }
 
-    const list = new Intl.ListFormat(document.documentElement.lang).format(new Set(people.map(({ name }) => name)))
-    return names.replace("NAMES", () => list)
+  get isOver() {
+    return Boolean(this.element.querySelector("#game-over"))
+  }
+
+  list(people) {
+    return new Intl.ListFormat(document.documentElement.lang).format(new Set(people.map(({ name }) => name)))
   }
 
   showSeats(people) {

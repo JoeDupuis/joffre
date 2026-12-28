@@ -1,12 +1,13 @@
 <div class="game-lobby">
   <h1><%= @game.name %></h1>
 
+  <%= render "games/calls/lobby_button" if Current.player %>
+
   <%= render "application/real_browser", url: join_game_url(@game.game_code) %>
 
   <%= render "team_picker", game: @game %>
 
   <% if Current.player %>
-    <%= render "games/calls/box" %>
     <%= tag.button type: "button", class: "button -secondary chat-opener", hidden: !TableTalk.new(@game, Current.player).open?, data: { chat_target: "opener", action: "chat#toggle" } do %>
       <%= render "games/messages/icon" %>
       <%= t("games.messages.title") %>
