@@ -45,6 +45,7 @@ class CallService : Service() {
 
     override fun onTaskRemoved(rootIntent: Intent?) {
         current = null
+        ask(this, 0)
         stopSelf()
     }
 
@@ -92,7 +93,7 @@ class CallService : Service() {
         private fun ask(context: Context, wanted: Int) {
             val manager = NotificationManagerCompat.from(context)
             val call = current
-            if (wanted == rings) return
+            if (wanted == rings && wanted > 0) return
 
             rings = wanted
             if (call?.question == null || wanted == 0) manager.cancel(QUESTION_ID) else manager.notify(QUESTION_ID, question(context, call, call.question))
@@ -115,11 +116,11 @@ class CallService : Service() {
         }
 
         fun stop(context: Context) {
+            ask(context, 0)
             if (current == null) return
 
             current = null
             running = false
-            ask(context, 0)
             context.stopService(Intent(context, CallService::class.java))
         }
 

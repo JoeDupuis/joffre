@@ -57,11 +57,20 @@ final class Calls: NSObject {
             await card.update(content, alertConfiguration: loud ? alert : nil)
         } else if ActivityAuthorizationInfo().areActivitiesEnabled {
             card = try? Activity.request(attributes: CallCard(), content: content)
+            watch(card)
             if loud { await ask(call) }
         } else if loud {
             await ask(call)
         }
         canAsk?(await reachable())
+    }
+
+    private func watch(_ card: Activity<CallCard>?) {
+        guard let card else { return }
+
+        Task {
+            for await state in card.activityStateUpdates where state != .active { canAsk?(await reachable()) }
+        }
     }
 
     private func reachable() async -> Bool {
