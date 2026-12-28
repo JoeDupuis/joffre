@@ -63,23 +63,63 @@ class Bot::Brain
   private
 
   def first_choice
-    return @level.imagines.choose(table(@view.hand)) if @level.simple?
+    return @level.imagines.choose(table(@view.hand), except: wasted_trumps) if @level.simple?
 
     slips? && values.many? ? second_best(values) : favourite(values)
   end
 
   def next_choice(refused)
-    return @level.imagines.choose(table(@view.hand), except: refused.sum { |card| 1 << card }) if @level.simple?
+    return @level.imagines.choose(table(@view.hand), except: refused.sum(wasted_trumps) { |card| 1 << card }) if @level.simple?
 
     favourite(values.except(*refused))
   end
 
   def values
-    @values ||= card_values
+    @values ||= card_values.reject { |card, _| wasted_trumps[card] == 1 }
   end
 
   def favourite(values)
     values.max_by { |card, value| value - cost(card) }.first
+  end
+
+  def wasted_trumps
+    return 0 if @view.trump.nil?
+
+    @wasted_trumps ||= begin
+      deal = table(@view.hand)
+      plain = deal.legal & ~Bot::View::ZEROS
+      trumps = plain & all_trumps
+      wasted = trumps != plain && (@view.trick.empty? ? only_partner_has_trumps? : partner_surely_takes?(deal))
+      wasted ? trumps : 0
+    end
+  end
+
+  def only_partner_has_trumps?
+    trumps_out? && opponents.all? { |seat| @view.voids[seat][@view.trump] }
+  end
+
+  def partner_surely_takes?(deal)
+    return false unless deal.best_seat == (@view.seat + 2) & 3
+
+    (@view.trick.size + 1..3).map { |index| (@view.leader + index) & 3 }.none? { |seat| can_beat?(seat, @view.trick[(deal.best_seat - @view.leader) & 3]) }
+  end
+
+  def can_beat?(seat, card)
+    suit = card >> 3
+    higher = (card + 1..(card | 7)).any? { |other| @view.unseen[other] == 1 } && !@view.voids[seat][suit]
+    higher || (suit != @view.trump && trumps_out? && !@view.voids[seat][@view.trump])
+  end
+
+  def trumps_out?
+    (@view.unseen & all_trumps).positive?
+  end
+
+  def all_trumps
+    0xff << (@view.trump * 8)
+  end
+
+  def opponents
+    [ (@view.seat + 1) & 3, (@view.seat + 3) & 3 ]
   end
 
   def table(hand)
