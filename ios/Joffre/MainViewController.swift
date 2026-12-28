@@ -65,6 +65,10 @@ final class MainViewController: UIViewController {
 
         NotificationCenter.default.addObserver(self, selector: #selector(cameBack), name: UIApplication.didBecomeActiveNotification, object: nil)
         Alerts.shared.trusts = { [weak self] in self?.ours($0) ?? false }
+        Calls.shared.trusts = { [weak self] in self?.ours($0) ?? false }
+        CallLine.hangUp = { [weak self] in await self?.hangUp() }
+        CallLine.stay = { [weak self] in await self?.stay() }
+        Calls.shared.canAsk = { [weak self] in self?.page.evaluateJavaScript("if (window.joffreCall) window.joffreCall.asks = \($0)") }
         load(address)
         Alerts.shared.moved = { [weak self] in self?.page.evaluateJavaScript("window.dispatchEvent(new Event('joffre:alerts'))") }
         Alerts.shared.open = { [weak self] in self?.visit($0) }
@@ -88,6 +92,7 @@ final class MainViewController: UIViewController {
         settings.userContentController.addUserScript(WKUserScript(source: script, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         settings.userContentController.add(self, name: "joffreApp")
         settings.userContentController.addScriptMessageHandler(Alerts.shared, contentWorld: .page, name: "joffreAlerts")
+        settings.userContentController.add(Calls.shared, name: "joffreCall")
 
         let page = WKWebView(frame: .zero, configuration: settings)
         page.navigationDelegate = self
@@ -134,6 +139,28 @@ final class MainViewController: UIViewController {
         } else {
             page.callAsyncJavaScript("Turbo.visit(path)", arguments: ["path": path], in: nil, in: .page)
         }
+    }
+
+    private func hangUp() async {
+        tellPage("hang-up")
+        for _ in 0..<20 where Calls.shared.ongoing { try? await Task.sleep(for: .milliseconds(100)) }
+        if Calls.shared.ongoing { cutCall() }
+        await Calls.shared.settle()
+    }
+
+    private func stay() async {
+        tellPage("stay")
+        for _ in 0..<20 where Calls.shared.asking { try? await Task.sleep(for: .milliseconds(100)) }
+        await Calls.shared.settle()
+    }
+
+    private func tellPage(_ answer: String) {
+        page.evaluateJavaScript("window.dispatchEvent(new Event('joffre:\(answer)'))")
+    }
+
+    private func cutCall() {
+        page.setMicrophoneCaptureState(.none)
+        Calls.shared.end()
     }
 
     private func ours(_ url: URL?) -> Bool {
@@ -249,6 +276,7 @@ extension MainViewController: WKNavigationDelegate {
 
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         pageReady = false
+        Calls.shared.end()
         if let url = webView.url, ours(url) { address = url }
     }
 
@@ -267,6 +295,7 @@ extension MainViewController: WKNavigationDelegate {
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         pageReady = false
         pageLost = true
+        Calls.shared.end()
         if UIApplication.shared.applicationState == .active { reopen() }
     }
 

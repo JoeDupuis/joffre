@@ -10,6 +10,7 @@
     <string name="retry">Try again</string>
     <string name="alerts">Turn alerts</string>
     <string name="calls">Voice calls</string>
+    <string name="call_questions">Still on the call?</string>
 
     <color name="cream">#fbf3df</color>
     <color name="yellow">#f4cd62</color>

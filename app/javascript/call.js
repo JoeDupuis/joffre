@@ -20,7 +20,10 @@ const GAME_OVER = 600000
 const UNTOUCHED = 1800000
 const UNTOUCHED_WHILE_TALKING = 7200000
 const JUST_TALKED = 120000
+const AWAY = 300000
+const STILL_AWAY = 1800000
 const ANSWER_WITHIN = 60000
+const RING_AGAIN_AFTER = 30000
 const START_KEY = "joffre:start-call"
 const VOICE = { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }
 
@@ -41,6 +44,7 @@ let joinedAt = 0
 let timers = []
 let question = null
 let clock = null
+let reachable = () => false
 
 export const supported = Boolean(window.RTCPeerConnection && navigator.mediaDevices?.getUserMedia)
 
@@ -50,6 +54,7 @@ export function state(room = call) {
     joining: Boolean(attempt && attempt.room === room),
     muted,
     question: call && call === room ? question : null,
+    rings: question && call === room ? clock.rings : 0,
     people: room?.people ? others(room).map(({ player, name, muted, talking, link }) => ({ player, name, muted, talking, silenced: Boolean(link?.audio.muted), connected: link?.pc.connectionState === "connected" })) : []
   }
 }
@@ -159,7 +164,7 @@ export async function join() {
     iceServers = details.ice_servers
     joinedAt = details.now
     question = null
-    clock = { alone: performance.now(), met: others(room).length > 0, voice: performance.now(), touch: performance.now(), over: null, energy: null }
+    clock = { alone: performance.now(), met: others(room).length > 0, voice: performance.now(), touch: performance.now(), over: null, energy: null, away: document.hidden ? performance.now() + AWAY : null }
     if (!microphone) {
       muted = false
       use(stream)
@@ -196,8 +201,13 @@ export function stay() {
 
   if (question === "over") clock.over = Infinity
   clock.voice = clock.touch = performance.now()
+  if (document.hidden) clock.away = performance.now() + STILL_AWAY
   question = null
   changed()
+}
+
+export function canReach(check) {
+  reachable = check
 }
 
 export function toggleMute() {
@@ -537,7 +547,7 @@ function checkUp() {
     clock.alone = now
   } else if (now - clock.alone > (clock.met ? ALONE_AFTER_OTHERS : ALONE_FROM_THE_START)) return endFor("nobody")
 
-  if (question) return now - clock.asked > ANSWER_WITHIN && endFor("unanswered")
+  if (question) return waitForAnswer(now)
 
   const over = Boolean(onScreen === call && call.over)
   if (over && clock.over === null) clock.over = now
@@ -545,11 +555,21 @@ function checkUp() {
   if (!question) return
 
   clock.asked = now
+  clock.rings = 1
+  changed()
+}
+
+function waitForAnswer(now) {
+  if (now - clock.asked > ANSWER_WITHIN) return endFor("unanswered")
+  if (clock.rings > 1 || now - clock.asked < RING_AGAIN_AFTER) return
+
+  clock.rings += 1
   changed()
 }
 
 function reasonToAsk(now, over) {
   if (now - clock.voice > QUIET) return "quiet"
+  if (clock.away && now > clock.away && reachable()) return "away"
   const talkingInTheBackground = document.hidden && now - clock.voice < JUST_TALKED
   if (over && !talkingInTheBackground && now - clock.over > GAME_OVER) return "over"
   if (now - clock.touch > (talkingInTheBackground ? UNTOUCHED_WHILE_TALKING : UNTOUCHED)) return "untouched"
@@ -565,6 +585,16 @@ function touched() {
   if (clock) clock.touch = performance.now()
 }
 
+function movedAway() {
+  if (!clock) return
+
+  clock.away = document.hidden ? performance.now() + AWAY : null
+  if (document.hidden || question !== "away") return
+
+  question = null
+  changed()
+}
+
 function changed() {
   document.dispatchEvent(new CustomEvent("call:change"))
 }
@@ -573,6 +603,7 @@ document.addEventListener("pointerdown", touched, { capture: true, passive: true
 document.addEventListener("keydown", touched, { capture: true })
 document.addEventListener("visibilitychange", () => {
   touched()
+  movedAway()
   takeMicrophoneBack()
   if (!document.hidden && call) call.people.forEach(({ link }) => link?.audio.play().catch(() => {}))
 })

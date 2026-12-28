@@ -28,6 +28,8 @@
     openSettings: () => window.webkit.messageHandlers.joffreAlerts.postMessage({ action: "settings" })
   }
 
+  window.joffreCall = { show: (alert) => window.webkit.messageHandlers.joffreCall.postMessage({ alert }) }
+
   document.addEventListener("turbo:before-render", ({ detail }) => show(detail.newBody))
   document.addEventListener("turbo:load", () => show(document.body))
   document.addEventListener("DOMContentLoaded", () => {

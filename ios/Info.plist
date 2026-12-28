@@ -17,6 +17,8 @@
 	<string>Joffre uses the camera to take your profile photo.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Joffre uses the microphone for voice calls with the other players.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

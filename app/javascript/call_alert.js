@@ -1,4 +1,4 @@
-import { leave, state } from "call"
+import { canReach, leave, state, stay } from "call"
 
 const TAG = "call"
 let told = ""
@@ -6,11 +6,11 @@ let showing = false
 let work = Promise.resolve()
 
 function tell() {
-  const { inCall, people, question } = state()
+  const { inCall, people, question, rings } = state()
   const words = document.getElementById("call-question")?.dataset
   const names = [ ...new Set(people.map(({ name }) => name)) ]
   const who = names.length > 0 ? words?.names.replace("NAMES", () => new Intl.ListFormat(document.documentElement.lang).format(names)) : words?.alone
-  const alert = inCall && words ? { title: question ? words.question : words.title, body: who, hangUp: words.hangUp, question: Boolean(question) } : null
+  const alert = inCall && words ? { title: question ? words.question : words.title, body: question ? words.warning : who, hangUp: words.hangUp, stay: words.stay, question: Boolean(question), rings } : null
   const next = JSON.stringify([ alert, document.hidden ])
   if (next === told) return
 
@@ -35,7 +35,7 @@ async function notify(alert, wanted) {
     silent: !alert.question,
     renotify: alert.question,
     requireInteraction: true,
-    actions: [ { action: "hang-up", title: alert.hangUp } ],
+    actions: [ ...(alert.question ? [ { action: "stay", title: alert.stay } ] : []), { action: "hang-up", title: alert.hangUp } ],
     data: { path: window.location.pathname }
   })
 }
@@ -46,8 +46,13 @@ async function clear(registration) {
   shown.forEach((notification) => notification.close())
 }
 
+canReach(() => window.joffreCall ? Boolean(window.joffreCall.asks) : showing)
 document.addEventListener("call:change", tell)
 document.addEventListener("visibilitychange", tell)
 window.addEventListener("pagehide", () => showing && navigator.serviceWorker?.controller?.postMessage({ callOver: true }))
 window.addEventListener("joffre:hang-up", leave)
-navigator.serviceWorker?.addEventListener("message", ({ data }) => data?.hangUp && leave())
+window.addEventListener("joffre:stay", stay)
+navigator.serviceWorker?.addEventListener("message", ({ data }) => {
+  if (data?.hangUp) leave()
+  if (data?.stay) stay()
+})

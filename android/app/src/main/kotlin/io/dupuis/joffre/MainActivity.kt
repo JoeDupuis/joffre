@@ -94,7 +94,7 @@ class MainActivity : AppCompatActivity() {
     private var crashes = 0
     private var openedAt = 0L
 
-    private val hangUp: () -> Unit = { page?.evaluateJavascript("window.dispatchEvent(new Event('joffre:hang-up'))", null) ?: endCall() }
+    private val tellPage: (String) -> Unit = { page?.evaluateJavascript("window.dispatchEvent(new Event('joffre:$it'))", null) ?: endCall() }
 
     private var pendingMedia: PermissionRequest? = null
     private var pendingFiles: ValueCallback<Array<Uri>>? = null
@@ -170,7 +170,7 @@ class MainActivity : AppCompatActivity() {
             ?: address
         Alerts.moved = { page?.evaluateJavascript("window.dispatchEvent(new Event('joffre:alerts'))", null) }
         Alerts.renew(this)
-        CallService.hangUp = hangUp
+        CallService.tellPage = tellPage
         openPage()
     }
 
@@ -213,7 +213,7 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         if (isFinishing) Alerts.moved = null
         dropPage()
-        if (CallService.hangUp === hangUp) CallService.hangUp = null
+        if (CallService.tellPage === tellPage) CallService.tellPage = null
         super.onDestroy()
     }
 
@@ -327,15 +327,19 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun endCall() {
-        if (CallService.hangUp === hangUp) CallService.stop(this)
+        if (CallService.tellPage === tellPage) CallService.stop(this)
     }
 
     private fun showCall(alert: JSONObject?) {
         if (alert == null) return endCall()
 
-        val watching = lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
-        CallService.show(this, alert, silent = watching || !alert.optBoolean("question"))
+        CallService.show(this, alert, watching = lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))
+        sayIfCallsCanAsk()
         askToShowCalls()
+    }
+
+    private fun sayIfCallsCanAsk() {
+        page?.evaluateJavascript("if (window.joffreCall) window.joffreCall.asks = ${CallService.canAsk(this)}", null)
     }
 
     private fun askToShowCalls() {
@@ -346,6 +350,7 @@ class MainActivity : AppCompatActivity() {
         pendingAlerts = {
             if (canExplainAlerts()) getPreferences(MODE_PRIVATE).edit { putBoolean(ASKED_FOR_CALLS, true) }
             CallService.refresh(this)
+            sayIfCallsCanAsk()
         }
         askForAlerts.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
@@ -431,7 +436,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.offline_words).text = words.getString(R.string.offline)
         findViewById<TextView>(R.id.retry).text = words.getString(R.string.retry)
         Alerts.nameChannel(this, words.getString(R.string.alerts))
-        CallService.nameChannel(this, words.getString(R.string.calls))
+        CallService.nameChannels(this, words.getString(R.string.calls), words.getString(R.string.call_questions))
     }
 
     private fun showProblem() {

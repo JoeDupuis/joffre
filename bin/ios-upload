@@ -9,6 +9,7 @@ require "tmpdir"
 
 ITEM = "Joffre iPhone signing"
 BUNDLE_ID = "ca.joffre.app"
+CARD_ID = "#{BUNDLE_ID}.call"
 CAPABILITIES = %w[PUSH_NOTIFICATIONS ASSOCIATED_DOMAINS]
 DOMAINS = %w[applinks:joffre.ca applinks:joffre.dupuis.io]
 API = "https://api.appstoreconnect.apple.com"
@@ -19,8 +20,8 @@ class Apple
   end
 
   def team
-    bundle = get("/v1/bundleIds", "filter[identifier]" => BUNDLE_ID).find { |it| it.dig("attributes", "identifier") == BUNDLE_ID }
-    bundle ||= post("/v1/bundleIds", type: "bundleIds", attributes: { identifier: BUNDLE_ID, name: "Joffre", platform: "IOS" })
+    bundle = register(BUNDLE_ID, "Joffre")
+    register(CARD_ID, "Joffre call card")
     allow_capabilities(bundle["id"])
     bundle.dig("attributes", "seedId")
   end
@@ -34,6 +35,11 @@ class Apple
   end
 
   private
+    def register(identifier, name)
+      get("/v1/bundleIds", "filter[identifier]" => identifier).find { |it| it.dig("attributes", "identifier") == identifier } ||
+        post("/v1/bundleIds", type: "bundleIds", attributes: { identifier:, name:, platform: "IOS" })
+    end
+
     def allow_capabilities(bundle)
       allowed = get("/v1/bundleIds/#{bundle}/bundleIdCapabilities", {}).map { |it| it.dig("attributes", "capabilityType") }
       (CAPABILITIES - allowed).each do |capability|
