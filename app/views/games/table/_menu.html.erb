@@ -2,7 +2,7 @@
 <div id="table-menu" class="overlay -menu" role="dialog" aria-modal="true" aria-labelledby="menu-title" hidden data-table-target="menu">
   <div class="head">
     <div class="kicker"><%= t("games.table.menu") %></div>
-    <h2 class="title" id="menu-title"><%= table.game.name %></h2>
+    <h2 class="title" id="menu-title"><%= table.game.name_for(table.you.user) %></h2>
     <button type="button" class="close" aria-label="<%= t("games.table.close") %>" data-action="table#closeMenu">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg>
     </button>

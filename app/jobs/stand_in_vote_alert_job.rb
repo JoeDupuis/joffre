@@ -11,7 +11,7 @@ class StandInVoteAlertJob < ApplicationJob
 
     player.user.push do
       {
-        title: I18n.t("notifications.stand_in_vote.title", game: game.name),
+        title: I18n.t("notifications.stand_in_vote.title", game: game.name_for(player.user)),
         body: I18n.t("notifications.stand_in_vote.body", voter: voter.user.name, name: missing.user.name),
         path: Rails.application.routes.url_helpers.game_path(game),
         tag: "game-#{game.id}"
