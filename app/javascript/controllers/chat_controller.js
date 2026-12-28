@@ -242,7 +242,7 @@ export default class extends Controller {
 
     const news = first ? [] : added.filter((item) => !this.isYours(item) && item.dataset.fresh === "true" && this.idOf(item) > this.read)
     if (news.length > 0) this.announce(news)
-    if (!first && !this.isOpen) added.filter((item) => this.isYours(item) && item.dataset.fresh === "true").slice(-1).forEach((item) => this.showBubble(item))
+    if (!first && !this.isOpen && this.hasBehindTarget) added.filter((item) => this.isYours(item) && item.dataset.fresh === "true").slice(-1).forEach((item) => this.showBubble(item))
     this.markRead()
     this.showCount()
     this.removeReadBubbles()
@@ -381,6 +381,7 @@ export default class extends Controller {
     body.set("after", this.last)
     body.set("token", this.tokenFor(written ?? event.submitter?.value))
     this.sending = true
+    this.dispatch("sending")
     this.panelTarget.ariaBusy = "true"
     this.problemTarget.hidden = true
 

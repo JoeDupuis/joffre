@@ -124,6 +124,28 @@ class ChatTest < ApplicationSystemTestCase
     end
   end
 
+  test "a hold the phone interrupts leaves nothing over the table" do
+    on(:you) do
+      open_game(@you)
+      touch(".chat-button", "pointerdown")
+      assert_selector ".quick-replies-shade"
+      touch(".chat-button", "pointercancel")
+      assert_no_selector ".quick-replies-shade"
+      assert_no_selector ".quick-replies"
+    end
+  end
+
+  test "someone slow to play brings phrases about waiting" do
+    @game.update_columns(turn_started_at: 1.minute.ago)
+    waiting = @game.ordered_players.find { |player| player != @game.active_player }
+    waiting.user.update!(password: "password")
+    on(:you) do
+      open_game(waiting)
+      find(".chat-button").hover
+      assert_selector ".quick-replies .reply", text: "No rush!"
+    end
+  end
+
   test "pointing at the chat button with a mouse offers replies and three in a row need a pause" do
     on(:you) do
       open_game(@you)
@@ -171,8 +193,13 @@ class ChatTest < ApplicationSystemTestCase
     on(:you) do
       open_game(@you)
       click_on "Table talk"
+      execute_script "const real = window.fetch; window.fetch = async (...request) => { await new Promise((done) => setTimeout(done, 600)); return real(...request) }"
       click_on "One minute"
-      assert_selector ".message.-you", text: "One minute"
+      find(".chat .close").click
+      assert_no_selector ".chat"
+      assert_selector ".message.-you", text: "One minute", visible: :all
+      assert_no_selector ".chat"
+      click_on "Table talk"
       find(".chat-opener").click
       assert_no_selector ".chat"
     end

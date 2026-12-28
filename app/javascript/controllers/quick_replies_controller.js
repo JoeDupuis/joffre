@@ -19,13 +19,27 @@ export default class extends Controller {
 
   connect() {
     this.sentAt = []
+    this.releasedAt = 0
+    this.readWait()
     this.tipTimer = setTimeout(() => this.offerTip(), TIP_EVERY)
   }
 
   disconnect() {
     clearTimeout(this.tipTimer)
     this.cancel()
-    this.close()
+  }
+
+  leavePage() {
+    this.hideTip()
+    this.cancel()
+  }
+
+  readWait() {
+    const waited = this.hasTableTarget ? this.tableTarget.dataset.waited : ""
+    if (waited === this.waited) return
+
+    this.waited = waited
+    this.waitingSince = waited ? Date.now() - Number(waited) : null
   }
 
   hover(event) {
@@ -50,10 +64,10 @@ export default class extends Controller {
   }
 
   press(event) {
+    this.held = false
     if (event.pointerType === "mouse" || !event.isPrimary) return
 
     const opener = event.currentTarget
-    this.held = false
     clearTimeout(this.waiting)
     this.waiting = setTimeout(() => {
       if (!this.open(opener, true)) return
@@ -87,8 +101,9 @@ export default class extends Controller {
   cancel() {
     clearTimeout(this.waiting)
     clearTimeout(this.leaving)
-    this.pointed?.classList.remove("-pointed")
+    this.held = false
     this.pointed = null
+    this.close()
   }
 
   keep(event) {
@@ -103,10 +118,11 @@ export default class extends Controller {
     }
 
     this.cancel()
-    this.close()
   }
 
   sent() {
+    if (!this.menu) return
+
     this.sentAt = [ ...this.sentAt, Date.now() ].slice(-BURST)
     this.close()
   }
@@ -154,8 +170,7 @@ export default class extends Controller {
     if (overlay) return overlay.querySelector(".reply-options")
     if (!this.hasTableTarget) return null
 
-    const since = Number(this.tableTarget.dataset.since)
-    const slow = since > 0 && Date.now() - since > SLOW_AFTER
+    const slow = this.waitingSince && Date.now() - this.waitingSince > SLOW_AFTER
     return (slow && this.tableTarget.querySelector("[data-moment=slow]")) || this.tableTarget.querySelector(".reply-options")
   }
 

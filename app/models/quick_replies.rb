@@ -31,6 +31,10 @@ class QuickReplies
     @table.active_player.present? && @table.active_player != @table.you && @table.game.turn_started_at.present?
   end
 
+  def waited
+    ((Time.current - @table.game.turn_started_at) * 1000).round
+  end
+
   private
 
   def zero_moment
