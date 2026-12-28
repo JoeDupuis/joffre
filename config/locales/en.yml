@@ -545,10 +545,10 @@ en:
     public_table:
       arrival:
         title: "%{name} sat down at your table"
-        body: "%{game}: come say hello."
+        body: "Come say hello."
       proposal:
         title: "%{name} wants to start now with bots"
-        body: "%{game}: say yes, or keep waiting."
+        body: "Say yes, or keep waiting."
     invitation:
       title: "%{inviter} invited you to play"
       body: "Join or decline: %{game}"

@@ -45,6 +45,33 @@ class PublicSeatsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#way-in a", text: "Back to my table"
   end
 
+  test "a public game goes by the people in it, never by the name of the button that starts one" do
+    game = Matchmaking.new.seat!(users(:one))
+    get games_path
+    assert_select ".game-item .title", text: "Your table"
+
+    Matchmaking.new.seat!(users(:two))
+    get games_path
+    assert_select ".game-item:has(a[href='#{game_path(game)}'])" do
+      assert_select ".title", text: "With User Two"
+      assert_select ".with", count: 0
+    end
+
+    game.reload.propose_bots!(users(:one))
+    game.agree_to_bots!(users(:two))
+    game.players.update_all(dealer: false)
+    game.players.find_by(user: users(:one)).then { |you| game.ordered_players(you)[3].update!(dealer: true) }
+    get root_path
+    assert_select "a.up-next-game[href=?]", game_path(game), count: 1 do
+      assert_select ".name", text: /\AWith .*User Two/
+      assert_select ".continue", text: "Continue"
+    end
+    assert_select ".up-next-game", text: /Public Game/, count: 0
+
+    get game_path(game)
+    assert_select "#menu-title", text: /\AWith .*User Two/
+  end
+
   test "a page from before the two kinds became one still finds a seat" do
     post public_seats_path, params: { pace: "slow" }
     assert_redirected_to users(:one).public_game

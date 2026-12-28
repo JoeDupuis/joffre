@@ -16,6 +16,13 @@ module Game::PublicTable
     public? ? I18n.t("games.public.name") : super
   end
 
+  def name_for(user)
+    return name unless public?
+
+    others = players.map(&:user).without(user)
+    others.any? ? I18n.t("games.public.with", names: PlayerNames.new(others).to_sentence) : I18n.t("games.public.your_table")
+  end
+
   def asking?
     starts_at.present? && proposer.present?
   end

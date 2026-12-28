@@ -1,5 +1,8 @@
 <%= link_to game, class: "up-next-game" do %>
-  <span class="name"><%= game.name %></span>
-  <span class="with"><%= other_player_names(game) %></span>
+  <span class="name"><%= game.name_for(Current.user) %></span>
+  <% unless game.public? %>
+    <span class="with"><%= other_player_names(game) %></span>
+  <% end %>
   <%= render "games/score", game: %>
+  <span class="continue"><%= t("games.continue") %></span>
 <% end %>
