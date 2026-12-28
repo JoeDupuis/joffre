@@ -32,7 +32,7 @@ async function connect() {
 }
 const evaluate = (expression) => new Promise((resolve, reject) => {
   const id = ++next
-  const late = setTimeout(() => reject(new Error(`no answer: ${expression}`)), 30000)
+  const late = setTimeout(() => reject(new Error(`no answer: ${expression}`)), 6000)
   answers.set(id, ({ result }) => {
     clearTimeout(late)
     if (result?.exceptionDetails) return reject(new Error(JSON.stringify(result.exceptionDetails)))
@@ -41,7 +41,8 @@ const evaluate = (expression) => new Promise((resolve, reject) => {
   socket.send(JSON.stringify({ id, method: "Runtime.evaluate", params: { expression, awaitPromise: true, returnByValue: true, userGesture: true } }))
 })
 async function until(what, check, seconds = 60) {
-  for (let i = 0; i < seconds * 2; i++) {
+  const end = Date.now() + seconds * 1000
+  while (Date.now() < end) {
     if (await Promise.resolve().then(check).catch(() => false)) return log("ok:", what)
     await sleep(500)
   }
@@ -68,6 +69,7 @@ async function tapPage(selector) {
   tap(Math.round(spot.x), Math.round(spot.y + top()))
 }
 const people = () => evaluate(`import("call").then(({ state }) => JSON.stringify(state()))`).then(JSON.parse)
+process.on('uncaughtException', (error) => { log(String(error)); try { shot('error') } catch {} process.exit(1) })
 const nextTo = (text) => until(`"${text}" in the notifications`, () => find(text), 20)
 
 log("installing")

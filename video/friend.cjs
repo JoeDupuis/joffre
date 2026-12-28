@@ -13,8 +13,8 @@ const [ , , game, name = "marc", mobile ] = process.argv
   await page.waitForSelector(".call-button:not([hidden])")
   if (process.env.JOIN === "after") {
     console.log("waiting")
-    await page.waitForFunction(() => import("call").then(({ state }) => window.friends = document.querySelector(".call-bar:not([hidden])")), null, { timeout: 600000 })
-    await page.waitForTimeout(3000)
+    await page.waitForSelector(".call-bar:not([hidden]) .join", { timeout: 600000 })
+    await page.waitForTimeout(2500)
   }
   if (process.env.JOIN !== "no") {
     await page.click(".call-button")

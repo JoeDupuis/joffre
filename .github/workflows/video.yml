@@ -11,7 +11,7 @@ permissions:
 jobs:
   video:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:
@@ -53,6 +53,8 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_7
+          ram-size: 6144M
+          cores: 4
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           working-directory: video
