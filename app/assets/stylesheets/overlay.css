@@ -75,6 +75,8 @@
       display: -webkit-box;
       -webkit-box-orient: vertical;
       -webkit-line-clamp: 2;
+      padding-bottom: 0.12em;
+      margin-bottom: -0.12em;
       overflow: hidden;
       overflow-wrap: anywhere;
     }
