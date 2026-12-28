@@ -9,6 +9,7 @@
     <string name="offline">Can\'t reach Joffre. Check your internet, then try again.</string>
     <string name="retry">Try again</string>
     <string name="alerts">Turn alerts</string>
+    <string name="calls">Voice calls</string>
 
     <color name="cream">#fbf3df</color>
     <color name="yellow">#f4cd62</color>

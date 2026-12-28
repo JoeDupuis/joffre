@@ -94,6 +94,8 @@ class MainActivity : AppCompatActivity() {
     private var crashes = 0
     private var openedAt = 0L
 
+    private val hangUp: () -> Unit = { page?.evaluateJavascript("window.dispatchEvent(new Event('joffre:hang-up'))", null) ?: endCall() }
+
     private var pendingMedia: PermissionRequest? = null
     private var pendingFiles: ValueCallback<Array<Uri>>? = null
     private var photo: Uri? = null
@@ -168,6 +170,7 @@ class MainActivity : AppCompatActivity() {
             ?: address
         Alerts.moved = { page?.evaluateJavascript("window.dispatchEvent(new Event('joffre:alerts'))", null) }
         Alerts.renew(this)
+        CallService.hangUp = hangUp
         openPage()
     }
 
@@ -194,6 +197,7 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         if (page == null && !offline.isVisible) openPage()
+        CallService.start(this)
     }
 
     override fun onStop() {
@@ -209,6 +213,7 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         if (isFinishing) Alerts.moved = null
         dropPage()
+        if (CallService.hangUp === hangUp) CallService.hangUp = null
         super.onDestroy()
     }
 
@@ -244,6 +249,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun dropPage() {
+        endCall()
         page?.let {
             pageHolder.removeView(it)
             it.destroy()
@@ -306,6 +312,7 @@ class MainActivity : AppCompatActivity() {
             }
             "share" -> share(message.optString("title"), listOf(message.optString("text"), message.optString("url")).filter(String::isNotBlank).joinToString("\n"))
             "alert settings" -> openAlertSettings()
+            "call" -> showCall(message.optJSONObject("alert"))
             "seen" -> Alerts.clear(this, message.getString("tag"))
             "alerts" -> answerAlerts(message.getString("action"), message.getString("key")) { permission, subscription ->
                 reply.postMessage(
@@ -317,6 +324,30 @@ class MainActivity : AppCompatActivity() {
                 )
             }
         }
+    }
+
+    private fun endCall() {
+        if (CallService.hangUp === hangUp) CallService.stop(this)
+    }
+
+    private fun showCall(alert: JSONObject?) {
+        if (alert == null) return endCall()
+
+        val watching = lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+        CallService.show(this, alert, silent = watching || !alert.optBoolean("question"))
+        askToShowCalls()
+    }
+
+    private fun askToShowCalls() {
+        val asked = getPreferences(MODE_PRIVATE).getBoolean(ASKED_FOR_CALLS, false)
+        if (asked || pendingAlerts != null || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || has(Manifest.permission.POST_NOTIFICATIONS)) return
+        if (!lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
+
+        pendingAlerts = {
+            if (canExplainAlerts()) getPreferences(MODE_PRIVATE).edit { putBoolean(ASKED_FOR_CALLS, true) }
+            CallService.refresh(this)
+        }
+        askForAlerts.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 
     private fun answerAlerts(action: String, key: String, answer: (String, JSONObject?) -> Unit) {
@@ -400,6 +431,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.offline_words).text = words.getString(R.string.offline)
         findViewById<TextView>(R.id.retry).text = words.getString(R.string.retry)
         Alerts.nameChannel(this, words.getString(R.string.alerts))
+        CallService.nameChannel(this, words.getString(R.string.calls))
     }
 
     private fun showProblem() {
@@ -478,6 +510,7 @@ class MainActivity : AppCompatActivity() {
 
         override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
             pageReady = false
+            endCall()
         }
 
         override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
@@ -553,6 +586,7 @@ class MainActivity : AppCompatActivity() {
     companion object {
         private const val FORMER_HOST = "joffre.dupuis.io"
         private const val LANGUAGE = "language"
+        private const val ASKED_FOR_CALLS = "asked for calls"
         private const val DARK = 0.3
         private val HEX = Regex("#[0-9a-fA-F]{6}")
         private const val ADDRESS = "address"

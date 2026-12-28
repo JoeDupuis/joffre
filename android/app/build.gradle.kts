@@ -18,7 +18,7 @@ android {
         minSdk = 28
         targetSdk = 36
         versionCode = providers.environmentVariable("JOFFRE_BUILD").map { 100 + it.toInt() }.getOrElse(100)
-        versionName = "1.0"
+        versionName = "1.1"
         manifestPlaceholders["icon"] = if (christmas) "@mipmap/ic_launcher_christmas" else "@mipmap/ic_launcher"
     }
 
