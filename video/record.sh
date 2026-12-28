@@ -1,4 +1,5 @@
 game=$(cat game.txt)
+[ -n "$FLAGS" ] && adb shell "echo '_ $FLAGS' > /data/local/tmp/webview-command-line; chmod 644 /data/local/tmp/webview-command-line"
 adb logcat > logcat-all.log &
 logs=$!
 CHANNEL=chrome JOIN=after SHOT=friend.png node friend.cjs "$game" marc > friend.log 2>&1 &

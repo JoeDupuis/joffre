@@ -12,6 +12,14 @@ jobs:
   video:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: raster, api: 35, gpu: swiftshader_indirect, flags: "--disable-gpu-rasterization" }
+          - { name: swangle, api: 35, gpu: swangle_indirect, flags: "" }
+          - { name: lavapipe, api: 35, gpu: lavapipe, flags: "" }
+          - { name: older, api: 34, gpu: swiftshader_indirect, flags: "--disable-gpu-rasterization" }
     steps:
       - uses: actions/checkout@v7
         with:
@@ -47,22 +55,24 @@ jobs:
           cd video && npm init -y > /dev/null && npm install --silent playwright-core
           curl -s --retry 20 --retry-connrefused --retry-delay 1 -o /dev/null http://localhost:3000/up
       - name: Record
+        env:
+          FLAGS: ${{ matrix.flags }}
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
           profile: pixel_7
           ram-size: 6144M
           cores: 4
           disable-animations: false
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-snapshot -noaudio -no-boot-anim
           working-directory: video
           script: bash record.sh
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: video
+          name: video-${{ matrix.name }}
           path: |
             video/out
             video/*.log
