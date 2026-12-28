@@ -160,6 +160,20 @@ class LiveTableTest < ApplicationSystemTestCase
     assert_equal 1, player.cards.find(card).trick.sequence
   end
 
+  test "letting go of a card that a click already played does nothing more" do
+    player = open_table_on_your_turn
+    execute_script "window.crashes = []; window.addEventListener('error', (event) => window.crashes.push(event.message))"
+
+    touch(0, hold: true)
+    assert_selector ".hand .slot.-held", count: 1
+    execute_script "document.querySelector('.hand .slot.-held').click()"
+    assert_selector ".hand .slot", count: 7
+    let_go
+
+    assert_saved_hand_of 7, player
+    assert_empty evaluate_script("window.crashes")
+  end
+
   test "a short flick up plays a card" do
     player = open_table_on_your_turn
 
