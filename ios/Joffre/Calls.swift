@@ -9,10 +9,12 @@ final class Calls: NSObject {
     private static let question = "call question"
 
     var trusts: ((URL?) -> Bool)?
+    var canAsk: ((Bool) -> Void)?
 
     private(set) var ongoing = false
+    private(set) var asking = false
     private var card: Activity<CallCard>?
-    private var asking = false
+    private var rung = 0
     private var work: Task<Void, Never>?
 
     func start() {
@@ -28,36 +30,44 @@ final class Calls: NSObject {
         await work?.value
     }
 
-    private func show(_ call: CallCard.ContentState?) {
+    private func show(_ call: CallCard.ContentState?, rings: Int = 0) {
         ongoing = call != nil
+        asking = call?.question == true
         let before = work
         work = Task {
             await before?.value
-            await put(call)
+            await put(call, rings: rings)
         }
     }
 
-    private func put(_ call: CallCard.ContentState?) async {
+    private func put(_ call: CallCard.ContentState?, rings: Int) async {
         guard let call else {
             card = nil
-            asking = false
+            rung = 0
             forgetQuestion()
             return await CallCard.endAll()
         }
 
         let content = ActivityContent(state: call, staleDate: nil)
-        let rings = call.question && !asking && UIApplication.shared.applicationState != .active
-        asking = call.question
-        if !asking { forgetQuestion() }
+        let loud = rings > rung && UIApplication.shared.applicationState != .active
+        rung = rings
+        if rings == 0 { forgetQuestion() }
         if let card, card.activityState == .active {
             let alert = AlertConfiguration(title: "\(call.title)", body: "\(call.body)", sound: .default)
-            await card.update(content, alertConfiguration: rings ? alert : nil)
+            await card.update(content, alertConfiguration: loud ? alert : nil)
         } else if ActivityAuthorizationInfo().areActivitiesEnabled {
             card = try? Activity.request(attributes: CallCard(), content: content)
-            if rings { await ask(call) }
-        } else if rings {
+            if loud { await ask(call) }
+        } else if loud {
             await ask(call)
         }
+        canAsk?(await reachable())
+    }
+
+    private func reachable() async -> Bool {
+        if card?.activityState == .active { return true }
+
+        return await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .authorized
     }
 
     private func ask(_ call: CallCard.ContentState) async {
@@ -87,6 +97,7 @@ extension Calls: WKScriptMessageHandler {
         guard message.frameInfo.isMainFrame, trusts?(message.frameInfo.request.url) == true, let request = message.body as? [String: Any] else { return }
         guard let alert = request["alert"] as? [String: Any], let title = alert["title"] as? String, let hangUp = alert["hangUp"] as? String else { return end() }
 
-        show(CallCard.ContentState(title: title, body: alert["body"] as? String ?? "", hangUp: hangUp, question: alert["question"] as? Bool ?? false))
+        let question = alert["question"] as? Bool ?? false
+        show(CallCard.ContentState(title: title, body: alert["body"] as? String ?? "", hangUp: hangUp, stay: alert["stay"] as? String ?? "", question: question), rings: question ? alert["rings"] as? Int ?? 1 : 0)
     }
 }

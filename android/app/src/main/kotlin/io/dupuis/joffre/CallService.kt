@@ -22,7 +22,7 @@ class CallService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action == HANG_UP) hangUp?.invoke()
+        intent?.action?.let { tellPage?.invoke(it) }
 
         val call = current
         if (call == null) {
@@ -53,24 +53,49 @@ class CallService : Service() {
         super.onDestroy()
     }
 
-    private data class Call(val title: String, val body: String, val silent: Boolean)
+    private data class Call(val title: String, val body: String, val question: Question?)
+    private data class Question(val stay: String, val hangUp: String)
 
     companion object {
         private const val CHANNEL = "calls"
-        private const val HANG_UP = "hang up"
+        private const val QUESTIONS = "call questions"
+        private const val HANG_UP = "hang-up"
+        private const val STAY = "stay"
         private const val ID = 1
+        private const val QUESTION_ID = 2
         private var current: Call? = null
         private var running = false
-        var hangUp: (() -> Unit)? = null
+        private var rings = 0
+        var tellPage: ((String) -> Unit)? = null
 
-        fun nameChannel(context: Context, name: String) {
-            val channel = NotificationChannel(CHANNEL, name, NotificationManager.IMPORTANCE_DEFAULT)
-            NotificationManagerCompat.from(context).createNotificationChannel(channel)
+        fun nameChannels(context: Context, calls: String, questions: String) {
+            val channel = NotificationChannel(CHANNEL, calls, NotificationManager.IMPORTANCE_DEFAULT)
+            val loud = NotificationChannel(QUESTIONS, questions, NotificationManager.IMPORTANCE_HIGH)
+            loud.enableVibration(true)
+            loud.vibrationPattern = longArrayOf(0, 400, 200, 400, 200, 400)
+            NotificationManagerCompat.from(context).createNotificationChannels(listOf(channel, loud))
         }
 
-        fun show(context: Context, alert: JSONObject, silent: Boolean) {
-            current = Call(alert.getString("title"), alert.optString("body"), silent)
+        fun canAsk(context: Context): Boolean {
+            val manager = NotificationManagerCompat.from(context)
+            return manager.areNotificationsEnabled() && manager.getNotificationChannel(QUESTIONS)?.importance != NotificationManager.IMPORTANCE_NONE
+        }
+
+        fun show(context: Context, alert: JSONObject, watching: Boolean) {
+            val question = if (alert.optBoolean("question") && alert.has("stay")) Question(alert.getString("stay"), alert.getString("hangUp")) else null
+            current = Call(alert.getString("title"), alert.optString("body"), question)
             refresh(context)
+            ask(context, if (watching) 0 else alert.optInt("rings"))
+        }
+
+        @SuppressLint("MissingPermission")
+        private fun ask(context: Context, wanted: Int) {
+            val manager = NotificationManagerCompat.from(context)
+            val call = current
+            if (wanted == rings) return
+
+            rings = wanted
+            if (call?.question == null || wanted == 0) manager.cancel(QUESTION_ID) else manager.notify(QUESTION_ID, question(context, call, call.question))
         }
 
         @SuppressLint("MissingPermission")
@@ -94,12 +119,12 @@ class CallService : Service() {
 
             current = null
             running = false
+            ask(context, 0)
             context.stopService(Intent(context, CallService::class.java))
         }
 
         private fun notification(context: Context, call: Call): Notification {
             val open = Intent(context, MainActivity::class.java)
-            val end = Intent(context, CallService::class.java).setAction(HANG_UP)
             val caller = Person.Builder()
                 .setName(call.title)
                 .setIcon(IconCompat.createWithResource(context, R.mipmap.ic_launcher))
@@ -110,14 +135,33 @@ class CallService : Service() {
                 .setColor(ContextCompat.getColor(context, R.color.teal))
                 .setContentTitle(call.title)
                 .setContentText(call.body)
-                .setStyle(NotificationCompat.CallStyle.forOngoingCall(caller, PendingIntent.getService(context, 0, end, PendingIntent.FLAG_IMMUTABLE)))
+                .setStyle(NotificationCompat.CallStyle.forOngoingCall(caller, answer(context, HANG_UP)))
                 .setCategory(NotificationCompat.CATEGORY_CALL)
                 .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
                 .setShowWhen(false)
                 .setOngoing(true)
-                .setSilent(call.silent)
+                .setSilent(true)
                 .setContentIntent(PendingIntent.getActivity(context, 0, open, PendingIntent.FLAG_IMMUTABLE))
                 .build()
         }
+
+        private fun question(context: Context, call: Call, words: Question): Notification {
+            val open = Intent(context, MainActivity::class.java)
+            return NotificationCompat.Builder(context, QUESTIONS)
+                .setSmallIcon(R.drawable.alert)
+                .setColor(ContextCompat.getColor(context, R.color.teal))
+                .setContentTitle(call.title)
+                .setContentText(call.body)
+                .setCategory(NotificationCompat.CATEGORY_REMINDER)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setOngoing(true)
+                .addAction(0, words.stay, answer(context, STAY))
+                .addAction(0, words.hangUp, answer(context, HANG_UP))
+                .setContentIntent(PendingIntent.getActivity(context, 0, open, PendingIntent.FLAG_IMMUTABLE))
+                .build()
+        }
+
+        private fun answer(context: Context, action: String) =
+            PendingIntent.getService(context, 0, Intent(context, CallService::class.java).setAction(action), PendingIntent.FLAG_IMMUTABLE)
     }
 }

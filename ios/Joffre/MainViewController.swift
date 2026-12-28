@@ -67,6 +67,8 @@ final class MainViewController: UIViewController {
         Alerts.shared.trusts = { [weak self] in self?.ours($0) ?? false }
         Calls.shared.trusts = { [weak self] in self?.ours($0) ?? false }
         CallLine.hangUp = { [weak self] in await self?.hangUp() }
+        CallLine.stay = { [weak self] in await self?.stay() }
+        Calls.shared.canAsk = { [weak self] in self?.page.evaluateJavaScript("if (window.joffreCall) window.joffreCall.asks = \($0)") }
         load(address)
         Alerts.shared.moved = { [weak self] in self?.page.evaluateJavaScript("window.dispatchEvent(new Event('joffre:alerts'))") }
         Alerts.shared.open = { [weak self] in self?.visit($0) }
@@ -140,14 +142,20 @@ final class MainViewController: UIViewController {
     }
 
     private func hangUp() async {
-        tellPageToHangUp()
+        tellPage("hang-up")
         for _ in 0..<20 where Calls.shared.ongoing { try? await Task.sleep(for: .milliseconds(100)) }
         if Calls.shared.ongoing { cutCall() }
         await Calls.shared.settle()
     }
 
-    private func tellPageToHangUp() {
-        page.evaluateJavaScript("window.dispatchEvent(new Event('joffre:hang-up'))")
+    private func stay() async {
+        tellPage("stay")
+        for _ in 0..<20 where Calls.shared.asking { try? await Task.sleep(for: .milliseconds(100)) }
+        await Calls.shared.settle()
+    }
+
+    private func tellPage(_ answer: String) {
+        page.evaluateJavaScript("window.dispatchEvent(new Event('joffre:\(answer)'))")
     }
 
     private func cutCall() {

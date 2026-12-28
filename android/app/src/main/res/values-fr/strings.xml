@@ -8,4 +8,5 @@
     <string name="retry">Réessayer</string>
     <string name="alerts">Alertes quand c’est à vous</string>
     <string name="calls">Appels vocaux</string>
+    <string name="call_questions">Êtes-vous encore là?</string>
 </resources>

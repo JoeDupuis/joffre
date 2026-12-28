@@ -20,7 +20,9 @@ struct CallCardWidget: Widget {
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) { PhoneMark(size: 40) }
                 DynamicIslandExpandedRegion(.center) { CallWords(call: context.state) }
-                DynamicIslandExpandedRegion(.bottom) { HangUpButton(words: context.state.hangUp, wide: true) }
+                DynamicIslandExpandedRegion(.bottom) {
+                    if context.state.question { Answers(call: context.state) } else { HangUpButton(words: context.state.hangUp, wide: true) }
+                }
             } compactLeading: {
                 Image(systemName: "phone.fill").foregroundStyle(.green)
             } compactTrailing: {
@@ -37,11 +39,14 @@ struct CallBanner: View {
     let call: CallCard.ContentState
 
     var body: some View {
-        HStack(spacing: 12) {
-            PhoneMark(size: 44)
-            CallWords(call: call)
-            Spacer(minLength: 8)
-            HangUpButton(words: call.hangUp)
+        VStack(spacing: 12) {
+            HStack(spacing: 12) {
+                PhoneMark(size: 44)
+                CallWords(call: call)
+                Spacer(minLength: 8)
+                if !call.question { HangUpButton(words: call.hangUp) }
+            }
+            if call.question { Answers(call: call) }
         }
         .padding(16)
     }
@@ -73,19 +78,43 @@ struct PhoneMark: View {
     }
 }
 
+struct Answers: View {
+    let call: CallCard.ContentState
+
+    var body: some View {
+        HStack(spacing: 10) {
+            CallButton(words: call.stay, icon: "phone.fill", color: .call, wide: true, intent: StayIntent())
+            HangUpButton(words: call.hangUp, wide: true)
+        }
+    }
+}
+
 struct HangUpButton: View {
     let words: String
     var wide = false
 
     var body: some View {
-        Button(intent: HangUpIntent()) {
-            Label { Text(verbatim: words) } icon: { Image(systemName: "phone.down.fill") }
+        CallButton(words: words, icon: "phone.down.fill", color: .hangUp, wide: wide, intent: HangUpIntent())
+    }
+}
+
+struct CallButton<Intent: AppIntent>: View {
+    let words: String
+    let icon: String
+    let color: Color
+    let wide: Bool
+    let intent: Intent
+
+    var body: some View {
+        Button(intent: intent) {
+            Label { Text(verbatim: words) } icon: { Image(systemName: icon) }
                 .font(.subheadline.weight(.bold))
                 .foregroundStyle(.white)
                 .lineLimit(1)
+                .minimumScaleFactor(0.75)
                 .padding(.horizontal, 14)
                 .frame(maxWidth: wide ? .infinity : nil, minHeight: 44)
-                .background(Color.hangUp, in: Capsule())
+                .background(color, in: Capsule())
         }
         .buttonStyle(.plain)
         .fixedSize(horizontal: !wide, vertical: false)

@@ -6,6 +6,7 @@ struct CallCard: ActivityAttributes {
         var title: String
         var body: String
         var hangUp: String
+        var stay: String
         var question: Bool
     }
 
@@ -17,6 +18,7 @@ struct CallCard: ActivityAttributes {
 @MainActor
 enum CallLine {
     static var hangUp: (() async -> Void)?
+    static var stay: (() async -> Void)?
 }
 
 struct HangUpIntent: LiveActivityIntent {
@@ -26,6 +28,17 @@ struct HangUpIntent: LiveActivityIntent {
     @MainActor
     func perform() async throws -> some IntentResult {
         if let hangUp = CallLine.hangUp { await hangUp() } else { await CallCard.endAll() }
+        return .result()
+    }
+}
+
+struct StayIntent: LiveActivityIntent {
+    static let title: LocalizedStringResource = "Stay on the call"
+    static let isDiscoverable = false
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        if let stay = CallLine.stay { await stay() } else { await CallCard.endAll() }
         return .result()
     }
 }

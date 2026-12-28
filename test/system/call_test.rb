@@ -344,6 +344,41 @@ class CallTest < ApplicationSystemTestCase
     end
   end
 
+  test "asks after five minutes away when the app can show the question, then waits half an hour" do
+    [ @you, @left ].each { |player| on(player) { open_game(player); join_call } }
+    on(@you) do
+      assert_hears 1
+      execute_script <<~JS
+        window.told = []
+        window.joffreCall = { asks: true, show: (call) => window.told.push(call) }
+        RTCRtpReceiver.prototype.getSynchronizationSources = () => [ { audioLevel: 0.5 } ]
+        Object.defineProperty(document, "hidden", { get: () => window.away, configurable: true })
+        window.away = true
+        document.dispatchEvent(new Event("visibilitychange"))
+      JS
+      let_pass 240
+      sleep 1.5
+      assert_no_selector ".call-question"
+      let_pass 70
+      assert_selector ".call-question"
+      assert_equal [ "Still on the call?", "Stay on the call", 1 ], evaluate_script("[ window.told.at(-1).title, window.told.at(-1).stay, window.told.at(-1).rings ]")
+      let_pass 31
+      Timeout.timeout(5) { sleep 0.1 until evaluate_script("window.told.at(-1).rings") == 2 }
+
+      execute_script "window.dispatchEvent(new Event('joffre:stay'))"
+      assert_no_selector ".call-question"
+      let_pass 1700
+      sleep 1.5
+      assert_no_selector ".call-question"
+      let_pass 110
+      assert_selector ".call-question"
+
+      execute_script "window.away = false; document.dispatchEvent(new Event('visibilitychange'))"
+      assert_no_selector ".call-question"
+      assert in_call?
+    end
+  end
+
   test "a table without the call leaves another tab's alert alone" do
     on(@you) do
       open_game(@you)

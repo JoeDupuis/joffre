@@ -27,14 +27,15 @@ async function closeCallAlert() {
   alerts.forEach((alert) => alert.close())
 }
 
-async function hangUp() {
+async function tellPages(message) {
   const windows = await self.clients.matchAll({ type: "window" })
-  windows.forEach((client) => client.postMessage({ hangUp: true }))
+  windows.forEach((client) => client.postMessage(message))
 }
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close()
-  if (event.action === "hang-up") return event.waitUntil(hangUp())
+  if (event.action === "hang-up") return event.waitUntil(tellPages({ hangUp: true }))
+  if (event.action === "stay") return event.waitUntil(tellPages({ stay: true }))
 
   const path = event.notification.data?.path || "/"
 
