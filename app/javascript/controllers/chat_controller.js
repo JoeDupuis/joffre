@@ -499,7 +499,10 @@ export default class extends Controller {
   placeAbove(bubble, handbar) {
     const stage = this.behindTarget
     bubble.style.left = `${(stage.offsetWidth - bubble.offsetWidth) / 2}px`
-    bubble.style.top = `${handbar.offsetTop - bubble.offsetHeight - BUBBLE_GAP}px`
+    const call = handbar.querySelector(".call-button")
+    const right = bubble.offsetLeft + bubble.offsetWidth
+    const level = call?.offsetHeight && call.offsetTop < 0 && right > call.offsetLeft && bubble.offsetLeft < call.offsetLeft + call.offsetWidth ? call.offsetTop : 0
+    bubble.style.top = `${handbar.offsetTop + level - bubble.offsetHeight - BUBBLE_GAP}px`
   }
 
   placeOver(bubble, overlay) {
