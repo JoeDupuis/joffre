@@ -1,5 +1,5 @@
-<div class="table-app" data-controller="table live-table turn-clock presence chat call" data-presence-game-value="<%= table.game.id %>"
-     data-action="keydown.esc@window->table#closeMenu round-result:dismissed->live-table#resultRead live-table:clock->turn-clock#set presence:move->live-table#compareMove"
+<div class="table-app" data-controller="table live-table turn-clock presence chat quick-replies call" data-presence-game-value="<%= table.game.id %>"
+     data-action="keydown.esc@window->table#closeMenu round-result:dismissed->live-table#resultRead live-table:clock->turn-clock#set presence:move->live-table#compareMove chat:sending->quick-replies#sent turbo:before-cache@document->quick-replies#leavePage turbo:morph@document->quick-replies#readWait"
      data-turn-clock-left-value="<%= table.turn_left || -1 %>"
      data-turn-clock-limit-value="<%= table.game.turn_limit %>"
      data-turn-clock-warning-value="<%= t("games.table.ten_seconds") %>"
@@ -21,17 +21,16 @@
 
     <div class="handbar">
       <%= render "games/table/panel", table: %>
-      <%= tag.button type: "button", class: "chat-button", hidden: !TableTalk.new(table.game, table.you).open?, aria: { label: t("games.messages.title") }, data: { chat_target: "opener", action: "chat#toggle" } do %>
-        <%= render "games/messages/icon" %>
-        <span class="count-badge" data-chat-target="count" hidden></span>
-      <% end %>
+      <%= render "games/table/chat_button", table: %>
       <%= render "games/calls/button" unless table.game.public? %>
+      <p class="reply-tip" aria-hidden="true" data-quick-replies-target="tip" hidden><%= t("games.messages.hold") %></p>
       <div class="replay-bar" data-live-table-target="bar" hidden>
         <span class="caption" data-live-table-target="caption"><%= t("games.replay.away") %></span>
         <button type="button" class="skip" data-action="live-table#skip"><%= t("games.replay.skip") %></button>
       </div>
     </div>
 
+    <%= render "games/table/replies", table: %>
     <%= render "games/table/results", table: %>
     <%= render "games/table/menu", table: table unless table.game.over? %>
   </div>

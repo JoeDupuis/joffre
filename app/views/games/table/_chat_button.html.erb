@@ -1,0 +1,4 @@
+<%= tag.button type: "button", class: "chat-button", hidden: !TableTalk.new(table.game, table.you).open?, aria: { label: t("games.messages.title") }, data: { chat_target: "opener", quick_replies_target: "opener", action: "pointerenter->quick-replies#hover pointerleave->quick-replies#leave pointerdown->quick-replies#press pointermove->quick-replies#slide pointerup->quick-replies#release pointercancel->quick-replies#cancel contextmenu->quick-replies#keep click->quick-replies#click click->chat#toggle" } do %>
+  <%= render "games/messages/icon" %>
+  <span class="count-badge" data-chat-target="count" hidden></span>
+<% end %>

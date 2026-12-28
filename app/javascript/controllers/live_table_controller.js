@@ -5,7 +5,7 @@ import { state } from "call"
 import { presentsOn } from "gifts/drawing"
 import { PARCEL_TIME, sendParcel } from "gifts/parcel"
 
-const PARTS = ["table-topbar", "table-felt", "table-panel", "table-results", "table-menu"]
+const PARTS = ["table-topbar", "table-felt", "table-panel", "table-replies", "table-results", "table-menu"]
 const AWAY_AFTER = 5000
 const AWAKE_FOR = 3 * 60 * 1000
 const OPENING_HOLD = 900

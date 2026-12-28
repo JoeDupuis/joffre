@@ -242,6 +242,7 @@ export default class extends Controller {
 
     const news = first ? [] : added.filter((item) => !this.isYours(item) && item.dataset.fresh === "true" && this.idOf(item) > this.read)
     if (news.length > 0) this.announce(news)
+    if (!first && !this.isOpen && this.hasBehindTarget) added.filter((item) => this.isYours(item) && item.dataset.fresh === "true").slice(-1).forEach((item) => this.showBubble(item))
     this.markRead()
     this.showCount()
     this.removeReadBubbles()
@@ -380,6 +381,7 @@ export default class extends Controller {
     body.set("after", this.last)
     body.set("token", this.tokenFor(written ?? event.submitter?.value))
     this.sending = true
+    this.dispatch("sending")
     this.panelTarget.ariaBusy = "true"
     this.problemTarget.hidden = true
 
@@ -389,6 +391,7 @@ export default class extends Controller {
     if (problem) {
       this.problemTarget.textContent = problem
       this.problemTarget.hidden = false
+      if (!this.isOpen) this.open()
       return
     }
 
@@ -438,21 +441,27 @@ export default class extends Controller {
   }
 
   get tableIsBusy() {
-    return this.element.dataset.liveTableBehindValue === "true" || Boolean(this.behindTarget.querySelector(".overlay:not([hidden])"))
+    return this.element.dataset.liveTableBehindValue === "true" || Boolean(this.behindTarget.querySelector(".overlay:not([hidden], #round-result, #game-over)"))
   }
 
   showBubble(message) {
     const stage = this.behindTarget
-    const seat = stage.querySelector(`.seat.-${message.dataset.position}`)
+    const yours = this.isYours(message)
+    const seat = yours ? stage.querySelector(".handbar") : stage.querySelector(`.seat.-${message.dataset.position}`)
     if (!seat) return
 
-    const short = stage.querySelector(".felt").clientHeight < SHORT_FELT
-    stage.querySelectorAll(short ? ".chat-bubble" : `.chat-bubble[data-position="${message.dataset.position}"]`).forEach((bubble) => bubble.remove())
+    const overlay = stage.querySelector(".overlay:not([hidden])")
+    const short = !overlay && !yours && stage.querySelector(".felt").clientHeight < SHORT_FELT
+    stage.querySelectorAll(short ? ".chat-bubble:not(.-yours)" : overlay && !yours ? ".chat-bubble.-over:not(.-yours)" : `.chat-bubble[data-position="${message.dataset.position}"]`).forEach((bubble) => bubble.remove())
 
     const text = message.querySelector(".text").textContent
     const bubble = document.createElement("button")
     bubble.type = "button"
-    bubble.className = short ? "chat-bubble -top" : "chat-bubble"
+    bubble.className = "chat-bubble"
+    bubble.classList.toggle("-top", short)
+    bubble.classList.toggle("-over", Boolean(overlay))
+    bubble.classList.toggle("-yours", yours)
+    bubble.classList.toggle("-emoji", message.dataset.emoji === "true")
     bubble.dataset.action = "chat#open"
     bubble.dataset.position = message.dataset.position
     bubble.dataset.id = message.dataset.id
@@ -467,7 +476,9 @@ export default class extends Controller {
     bubble.append(name, words)
     stage.append(bubble)
 
-    if (short) this.placeInBar(bubble)
+    if (overlay) this.placeOver(bubble, overlay)
+    else if (yours) this.placeAbove(bubble, seat)
+    else if (short) this.placeInBar(bubble)
     else this.placeUnder(bubble, seat.querySelector(".token") || seat)
     setTimeout(() => bubble.remove(), BUBBLE_TIME + text.length * BUBBLE_TIME_PER_LETTER)
   }
@@ -483,6 +494,23 @@ export default class extends Controller {
     bubble.style.left = `${left}px`
     bubble.style.top = `${(box.bottom - frame.top) / zoom + BUBBLE_GAP}px`
     bubble.style.setProperty("--tail", `${middle - left}px`)
+  }
+
+  placeAbove(bubble, handbar) {
+    const stage = this.behindTarget
+    bubble.style.left = `${(stage.offsetWidth - bubble.offsetWidth) / 2}px`
+    const call = handbar.querySelector(".call-button")
+    const right = bubble.offsetLeft + bubble.offsetWidth
+    const level = call?.offsetHeight && call.offsetTop < 0 && right > call.offsetLeft && bubble.offsetLeft < call.offsetLeft + call.offsetWidth ? call.offsetTop : 0
+    bubble.style.top = `${handbar.offsetTop + level - bubble.offsetHeight - BUBBLE_GAP}px`
+  }
+
+  placeOver(bubble, overlay) {
+    const top = overlay.offsetTop - bubble.offsetHeight - BUBBLE_MARGIN
+    const left = overlay.offsetLeft
+    const right = this.behindTarget.offsetWidth - left - overlay.offsetWidth
+    bubble.style.top = `${Math.max(3, top)}px`
+    bubble.style[bubble.classList.contains("-yours") ? "left" : "right"] = `${bubble.classList.contains("-yours") ? left : right}px`
   }
 
   placeInBar(bubble) {
@@ -502,6 +530,6 @@ export default class extends Controller {
   }
 
   removeReadBubbles() {
-    this.element.querySelectorAll(".chat-bubble").forEach((bubble) => this.idOf(bubble) <= this.read && bubble.remove())
+    this.element.querySelectorAll(".chat-bubble:not(.-yours)").forEach((bubble) => this.idOf(bubble) <= this.read && bubble.remove())
   }
 }
