@@ -4,7 +4,7 @@ class CallTest < ApplicationSystemTestCase
   HEARS = "import('call').then(({ state }) => arguments[0](state().people.filter(({ connected }) => connected).length))"
 
   def self.expected_seconds(_test)
-    8
+    4
   end
 
   VOICE = <<~JS

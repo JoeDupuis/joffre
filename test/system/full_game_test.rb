@@ -6,7 +6,7 @@ class FullGameTest < ApplicationSystemTestCase
   MAX_HANDS = 12
 
   def self.expected_seconds(test)
-    test.include?("whole_game") ? 60 : 15
+    test.include?("whole_game") ? 100 : 20
   end
 
   setup do

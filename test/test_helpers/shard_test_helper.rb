@@ -1,6 +1,6 @@
 module ShardTestHelper
   def expected_seconds(_test)
-    4
+    3
   end
 
   def runnable_methods

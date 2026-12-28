@@ -1,6 +1,10 @@
 require "application_system_test_case"
 
 class CollectTrickTest < ApplicationSystemTestCase
+  def self.expected_seconds(_test)
+    6
+  end
+
   WATCH_SLIDES = <<~JS
     window.slides = []
     new MutationObserver((changes) => changes.forEach(({ addedNodes }) => addedNodes.forEach((node) => {

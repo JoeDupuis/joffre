@@ -1,6 +1,10 @@
 require "application_system_test_case"
 
 class PublicGamesTest < ApplicationSystemTestCase
+  def self.expected_seconds(_test)
+    9
+  end
+
   setup do
     @ana, @bo, @cy = %w[Ana Bo Cy].map do |name|
       User.create!(name:, email_address: "#{name.downcase}@joffre.test", password: "password")

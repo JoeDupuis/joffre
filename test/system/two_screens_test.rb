@@ -1,6 +1,10 @@
 require "application_system_test_case"
 
 class TwoScreensTest < ApplicationSystemTestCase
+  def self.expected_seconds(_test)
+    6
+  end
+
   setup do
     @pace = Rails.configuration.x.table_pace
     Rails.configuration.x.table_pace = 1
