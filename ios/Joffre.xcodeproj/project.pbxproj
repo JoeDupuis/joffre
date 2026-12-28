@@ -9,11 +9,23 @@
 		A10000000000000000000002 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A10000000000000000000003 /* Joffre.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Joffre.xcconfig; sourceTree = "<group>"; };
 		A10000000000000000000004 /* Joffre */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Joffre; sourceTree = "<group>"; };
+		A10000000000000000000020 /* CallCard.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CallCard.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000021 /* CallCard-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "CallCard-Info.plist"; sourceTree = "<group>"; };
+		A10000000000000000000022 /* CallCard */ = {isa = PBXFileSystemSynchronizedRootGroup; path = CallCard; sourceTree = "<group>"; };
+		A10000000000000000000023 /* Shared */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Shared; sourceTree = "<group>"; };
+		A10000000000000000000024 /* CallCard.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A10000000000000000000020 /* CallCard.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A10000000000000000000025 /* Embed Foundation Extensions */ = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = ""; dstSubfolderSpec = 13; files = (A10000000000000000000024 /* CallCard.appex in Embed Foundation Extensions */, ); name = "Embed Foundation Extensions"; runOnlyForDeploymentPostprocessing = 0; };
+		A10000000000000000000026 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A10000000000000000000027 /* PBXContainerItemProxy */ = {isa = PBXContainerItemProxy; containerPortal = A1000000000000000000000A /* Project object */; proxyType = 1; remoteGlobalIDString = A10000000000000000000029; remoteInfo = CallCard; };
+		A10000000000000000000028 /* PBXTargetDependency */ = {isa = PBXTargetDependency; target = A10000000000000000000029 /* CallCard */; targetProxy = A10000000000000000000027 /* PBXContainerItemProxy */; };
 		A10000000000000000000005 = {
 			isa = PBXGroup;
 			children = (
 				A10000000000000000000004 /* Joffre */,
+				A10000000000000000000023 /* Shared */,
+				A10000000000000000000022 /* CallCard */,
 				A10000000000000000000002 /* Info.plist */,
+				A10000000000000000000021 /* CallCard-Info.plist */,
 				A10000000000000000000003 /* Joffre.xcconfig */,
 				A10000000000000000000006 /* Products */,
 			);
@@ -23,6 +35,7 @@
 			isa = PBXGroup;
 			children = (
 				A10000000000000000000001 /* Joffre.app */,
+				A10000000000000000000020 /* CallCard.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -35,18 +48,40 @@
 			buildPhases = (
 				A10000000000000000000007 /* Sources */,
 				A10000000000000000000008 /* Resources */,
+				A10000000000000000000025 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A10000000000000000000028 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				A10000000000000000000004 /* Joffre */,
+				A10000000000000000000023 /* Shared */,
+			);
+			name = Joffre;
+			productName = Joffre;
+			productReference = A10000000000000000000001 /* Joffre.app */;
+			productType = "com.apple.product-type.application";
+		};
+		A10000000000000000000029 /* CallCard */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A1000000000000000000002C /* Build configuration list for PBXNativeTarget "CallCard" */;
+			buildPhases = (
+				A10000000000000000000026 /* Sources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				A10000000000000000000004 /* Joffre */,
+				A10000000000000000000022 /* CallCard */,
+				A10000000000000000000023 /* Shared */,
 			);
-			name = Joffre;
-			productName = Joffre;
-			productReference = A10000000000000000000001 /* Joffre.app */;
-			productType = "com.apple.product-type.application";
+			name = CallCard;
+			productName = CallCard;
+			productReference = A10000000000000000000020 /* CallCard.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 		A1000000000000000000000A /* Project object */ = {
 			isa = PBXProject;
@@ -69,6 +104,7 @@
 			projectRoot = "";
 			targets = (
 				A10000000000000000000009 /* Joffre */,
+				A10000000000000000000029 /* CallCard */,
 			);
 		};
 		A1000000000000000000000D /* Debug */ = {
@@ -80,6 +116,7 @@
 				ENABLE_TESTABILITY = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.2;
+				JOFFRE_APP_ID = ca.joffre.app.dev;
 				JOFFRE_OTHER_SITE = "http://127.0.0.1:3000";
 				JOFFRE_SITE = "http://localhost:3000";
 				ONLY_ACTIVE_ARCH = YES;
@@ -98,6 +135,7 @@
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.2;
+				JOFFRE_APP_ID = ca.joffre.app;
 				JOFFRE_OTHER_SITE = "https://joffre.dupuis.io";
 				JOFFRE_SITE = "https://joffre.ca";
 				SDKROOT = iphoneos;
@@ -116,8 +154,8 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Joffre dev";
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = ca.joffre.app.dev;
+				MARKETING_VERSION = 1.1;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(JOFFRE_APP_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -133,12 +171,57 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Joffre;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = ca.joffre.app;
+				MARKETING_VERSION = 1.1;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(JOFFRE_APP_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
+		};
+		A1000000000000000000002A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "CallCard-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Joffre;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				MARKETING_VERSION = 1.1;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(JOFFRE_APP_ID).call";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A1000000000000000000002B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "CallCard-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Joffre;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				MARKETING_VERSION = 1.1;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(JOFFRE_APP_ID).call";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		A1000000000000000000002C /* Build configuration list for PBXNativeTarget "CallCard" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1000000000000000000002A /* Debug */,
+				A1000000000000000000002B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
 		};
 		A1000000000000000000000B /* Build configuration list for PBXNativeTarget "Joffre" */ = {
 			isa = XCConfigurationList;

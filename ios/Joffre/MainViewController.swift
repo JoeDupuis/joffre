@@ -65,6 +65,8 @@ final class MainViewController: UIViewController {
 
         NotificationCenter.default.addObserver(self, selector: #selector(cameBack), name: UIApplication.didBecomeActiveNotification, object: nil)
         Alerts.shared.trusts = { [weak self] in self?.ours($0) ?? false }
+        Calls.shared.trusts = { [weak self] in self?.ours($0) ?? false }
+        CallLine.hangUp = { [weak self] in await self?.hangUp() }
         load(address)
         Alerts.shared.moved = { [weak self] in self?.page.evaluateJavaScript("window.dispatchEvent(new Event('joffre:alerts'))") }
         Alerts.shared.open = { [weak self] in self?.visit($0) }
@@ -88,6 +90,7 @@ final class MainViewController: UIViewController {
         settings.userContentController.addUserScript(WKUserScript(source: script, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         settings.userContentController.add(self, name: "joffreApp")
         settings.userContentController.addScriptMessageHandler(Alerts.shared, contentWorld: .page, name: "joffreAlerts")
+        settings.userContentController.add(Calls.shared, name: "joffreCall")
 
         let page = WKWebView(frame: .zero, configuration: settings)
         page.navigationDelegate = self
@@ -133,6 +136,15 @@ final class MainViewController: UIViewController {
             page.evaluateJavaScript("window.scrollTo({ top: 0, behavior: 'smooth' })")
         } else {
             page.callAsyncJavaScript("Turbo.visit(path)", arguments: ["path": path], in: nil, in: .page)
+        }
+    }
+
+    private func hangUp() async {
+        do {
+            _ = try await page.evaluateJavaScript("window.dispatchEvent(new Event('joffre:hang-up'))")
+        } catch {
+            await page.setMicrophoneCaptureState(.none)
+            Calls.shared.end()
         }
     }
 
@@ -249,6 +261,7 @@ extension MainViewController: WKNavigationDelegate {
 
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         pageReady = false
+        Calls.shared.end()
         if let url = webView.url, ours(url) { address = url }
     }
 
@@ -267,6 +280,7 @@ extension MainViewController: WKNavigationDelegate {
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         pageReady = false
         pageLost = true
+        Calls.shared.end()
         if UIApplication.shared.applicationState == .active { reopen() }
     }
 
