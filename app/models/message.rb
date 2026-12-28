@@ -13,7 +13,7 @@ class Message < ApplicationRecord
   validates :body, presence: true, unless: :phrase
   validates :body, absence: true, if: :phrase
   validates :body, absence: true, if: -> { game&.public? }
-  validates :phrase, inclusion: { in: ->(message) { message.user&.bot? ? Bot::Banter::LINES : PHRASES } }, allow_nil: true
+  validates :phrase, inclusion: { in: ->(message) { message.user&.bot? ? Bot::Banter::LINES : PHRASES | QuickReplies::ALL } }, allow_nil: true
 
   before_create :remember_hand
   after_create_commit :tell_the_table
@@ -32,6 +32,10 @@ class Message < ApplicationRecord
     return I18n.t("games.messages.phrases.#{phrase}") if phrase
 
     reader.hide_bad_words? ? BadWords.hide(body) : body
+  end
+
+  def emoji?
+    QuickReplies::EMOJIS.include?(phrase)
   end
 
   def fresh?

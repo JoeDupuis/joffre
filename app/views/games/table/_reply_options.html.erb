@@ -1,0 +1,13 @@
+<%# locals: (game:, moment:, emojis: true) -%>
+<%= form_with url: game_messages_path(game), class: "reply-options", html: { hidden: true }, data: { moment:, action: "chat#send quick-replies#sent" } do %>
+  <% QuickReplies::MOMENTS.fetch(moment).each do |phrase| %>
+    <%= button_tag t("games.messages.phrases.#{phrase}"), name: "message[phrase]", value: phrase, class: "reply" %>
+  <% end %>
+  <% if emojis %>
+    <div class="emojis">
+      <% QuickReplies::EMOJIS.each do |emoji| %>
+        <%= button_tag t("games.messages.phrases.#{emoji}"), name: "message[phrase]", value: emoji, class: "emoji" %>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

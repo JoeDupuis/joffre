@@ -27,6 +27,10 @@
   border-radius: 50%;
   box-shadow: 0 2px 5px rgba(4, 41, 44, 0.45);
   cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 
   & > .count-badge {
     position: absolute;
@@ -141,6 +145,76 @@
       min-width: 0;
       white-space: nowrap;
       text-overflow: ellipsis;
+    }
+  }
+}
+
+.chat-bubble {
+  &.-emoji > .text {
+    font-size: 36px;
+    line-height: 1.1;
+  }
+
+  &.-emoji.-top {
+    align-items: center;
+
+    & > .name {
+      flex: 0 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    & > .text {
+      flex: none;
+      font-size: 22px;
+    }
+  }
+
+  &.-yours {
+    color: var(--us-fg);
+    background: var(--us);
+
+    &::before {
+      top: auto;
+      bottom: -8px;
+      left: 50%;
+      border: 9px solid transparent;
+      border-bottom: 0;
+      border-top-color: var(--us);
+    }
+  }
+
+  &.-over {
+    z-index: 42;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    max-width: min(260px, 62cqw);
+
+    &.-emoji > .text {
+      font-size: 26px;
+    }
+
+    &::before {
+      display: none;
+    }
+
+    &:not(.-yours) > .name {
+      position: static;
+      min-width: 0;
+      width: auto;
+      height: auto;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      clip-path: none;
+    }
+
+    & > .text {
+      flex: none;
+      max-width: 100%;
     }
   }
 }

@@ -1,0 +1,9 @@
+<% replies = QuickReplies.new(table) %>
+<div id="table-replies" hidden data-quick-replies-target="table" data-since="<%= (table.game.turn_started_at.to_f * 1000).to_i if replies.slow? %>">
+  <% unless table.over? %>
+    <%= render "games/table/reply_options", game: table.game, moment: replies.moment, emojis: replies.emojis? %>
+    <% if replies.slow? %>
+      <%= render "games/table/reply_options", game: table.game, moment: :slow, emojis: replies.emojis? %>
+    <% end %>
+  <% end %>
+</div>
