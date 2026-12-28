@@ -1,6 +1,4 @@
 class Passkey < ApplicationRecord
-  DEVICES = { "iPhone" => /iPhone/, "iPad" => /iPad/, "Android" => /Android/, "Mac" => /Macintosh/, "Windows" => /Windows/, "Chromebook" => /CrOS/, "Linux" => /Linux/ }
-
   belongs_to :user
 
   validates :external_id, presence: true, uniqueness: true
@@ -9,10 +7,6 @@ class Passkey < ApplicationRecord
   scope :at, ->(host) { where(host:) }
 
   class << self
-    def device_name(user_agent)
-      DEVICES.find { |_, pattern| pattern.match?(user_agent.to_s) }&.first
-    end
-
     def creation_options(user, relying_party:)
       relying_party.options_for_registration(
         user: { id: user.passkey_handle!, name: user.email_address, display_name: user.name },
@@ -44,6 +38,6 @@ class Passkey < ApplicationRecord
   end
 
   def device
-    self.class.device_name(user_agent)
+    Device.new(user_agent).name
   end
 end

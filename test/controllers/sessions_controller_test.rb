@@ -69,6 +69,25 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert session_cookie
   end
 
+  test "an older sign in learns right away if it is in the app or a browser" do
+    iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X)"
+    sign_in_as(@user)
+    session = Current.session
+    session.update!(user_agent: iphone)
+
+    get root_path, headers: { "User-Agent" => iphone }
+    assert_equal iphone, session.reload.user_agent
+
+    cookies["opened_in"] = "app"
+    get root_path, headers: { "User-Agent" => iphone }
+    assert_equal [ "iPhone app" ], @user.reload.devices
+
+    cookies.delete("opened_in")
+    travel 2.days
+    get root_path, headers: { "User-Agent" => iphone }
+    assert_equal [ "iPhone app" ], @user.reload.devices
+  end
+
   test "signing out on a day the sign in is renewed still signs out" do
     sign_in_as(@user)
     travel 2.days

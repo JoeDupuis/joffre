@@ -40,7 +40,7 @@ module Authentication
     end
 
     def keep_signed_in
-      remember_session(Current.session) if Current.session.renew
+      remember_session(Current.session) if Current.session.renew(Device.agent_of(request))
     end
 
     def remember_session(session)
@@ -79,7 +79,7 @@ module Authentication
     def start_new_session_for(user)
       user.update(locale: cookies[:picked_locale]) if cookies[:picked_locale]
       cookies.delete(:picked_locale)
-      user.sessions.create!(user_agent: request.user_agent, ip_address: request.remote_ip).tap do |session|
+      user.sessions.create!(user_agent: Device.agent_of(request), ip_address: request.remote_ip).tap do |session|
         Current.session = session
         remember_session(session)
       end

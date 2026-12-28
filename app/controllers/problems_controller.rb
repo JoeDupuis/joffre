@@ -16,7 +16,7 @@ class ProblemsController < ApplicationController
       user: Current.user,
       game: @game,
       page: place,
-      user_agent: request.user_agent,
+      user_agent: Device.agent_of(request),
       screen: details["screen"].to_s,
       release: details["release"].to_s,
       steps: details["steps"],

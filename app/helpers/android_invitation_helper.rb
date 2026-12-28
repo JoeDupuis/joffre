@@ -2,7 +2,7 @@ module AndroidInvitationHelper
   INSIDE_AN_APP = /; wv\)|FBAN|FBAV|FB_IAB|Instagram/
 
   def awaiting_android_app?
-    Current.user.android_app_opened_at.nil? && Passkey.device_name(request.user_agent) == "Android"
+    Current.user.android_app_opened_at.nil? && Device.new(request.user_agent).name == "Android"
   end
 
   def android_card

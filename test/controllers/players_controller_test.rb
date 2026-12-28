@@ -54,6 +54,18 @@ class PlayersControllerTest < ActionDispatch::IntegrationTest
     assert_select "#user_#{player.id}[data-search$='Android Windows iPad']", 1
   end
 
+  test "tells the app from a browser, and drops the older sign-ins that could not" do
+    iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X)"
+    player = users(:two)
+    player.sessions.create!(user_agent: "Joffre/app #{iphone}", updated_at: 1.day.ago)
+    player.sessions.create!(user_agent: "Joffre/browser #{iphone}", updated_at: 2.days.ago)
+    player.sessions.create!(user_agent: iphone, updated_at: 3.days.ago)
+    player.sessions.create!(user_agent: "Mozilla/5.0 (Linux; Android 10; K)", updated_at: 4.days.ago)
+
+    get players_url
+    assert_select "#user_#{player.id} [data-value='iPhone app, iPhone browser, Android']", 1
+  end
+
   test "says which switches have ended and which are on for everyone" do
     Feature.named("glasses_cards").switch(true)
     Feature.named("bot_banter").add([ users(:two) ])

@@ -14,7 +14,7 @@ class GlitchesController < ApplicationController
       steps: params[:steps],
       user: Current.user,
       game: ErrorEvent.game_on(params[:page], Current.user),
-      user_agent: request.user_agent,
+      user_agent: Device.agent_of(request),
       created_at: ErrorEvent.seconds(params[:ago]).seconds.ago
     )
     head :no_content

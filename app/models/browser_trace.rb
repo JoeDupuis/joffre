@@ -25,7 +25,7 @@ class BrowserTrace
     def record(sent, user:, user_agent:)
       return if user.nil? && user_agent.to_s.match?(BOT)
 
-      device = ErrorEvent.device_from(user_agent)
+      device = Device.new(user_agent).description
       shared = SHARED.to_h { |name, pattern| [ name, sent[name.to_s].to_s[pattern] ] }
       Array(sent["rows"]).first(user ? MOST_ROWS : MOST_VISITOR_ROWS).each do |row|
         next unless row.is_a?(Hash) && row["name"].in?(NAMES)

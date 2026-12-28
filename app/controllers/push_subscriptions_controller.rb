@@ -6,7 +6,7 @@ class PushSubscriptionsController < ApplicationController
       session: Current.session,
       p256dh_key: subscription_params[:p256dh_key],
       auth_key: subscription_params[:auth_key],
-      user_agent: request.user_agent,
+      user_agent: Device.agent_of(request),
       locale: accept_language_locale
     )
 

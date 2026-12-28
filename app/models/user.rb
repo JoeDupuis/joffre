@@ -107,7 +107,9 @@ class User < ApplicationRecord
   end
 
   def devices
-    [ *sessions, *passkeys, *push_subscriptions ].sort_by(&:updated_at).reverse.filter_map { |sign_in| Passkey.device_name(sign_in.user_agent) }.uniq
+    known = [ *sessions, *passkeys, *push_subscriptions ].sort_by(&:updated_at).reverse.map { |sign_in| Device.new(sign_in.user_agent) }
+    told_apart = known.select(&:marked?).map(&:name)
+    known.reject { |device| !device.marked? && told_apart.include?(device.name) }.filter_map(&:label).uniq
   end
 
   def suspended?

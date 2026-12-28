@@ -13,7 +13,7 @@ class TracesController < ApplicationController
   def create
     return head :content_too_large if request.content_length.to_i > (Current.user ? SIZE_LIMIT : SIGNED_OUT_SIZE_LIMIT)
 
-    BrowserTrace.record(request.request_parameters, user: Current.user&.id, user_agent: request.user_agent)
+    BrowserTrace.record(request.request_parameters, user: Current.user&.id, user_agent: Device.agent_of(request))
     head :no_content
   end
 

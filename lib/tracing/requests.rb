@@ -28,7 +28,7 @@ module Tracing
       trace[:path] = request.route_uri_pattern&.delete_suffix("(.:format)") if controller
       trace[:game] = Tracing.game_in(request.path)
       trace[:user] = Current.session&.user_id
-      trace[:device] = ErrorEvent.device_from(request.user_agent)
+      trace[:device] = Device.new(Device.agent_of(request)).description
       trace[:format] = request.format&.symbol
       trace[:turbo] = request.headers["X-Turbo-Request-Id"].to_s[ID]
       trace[:prefetch] = true if request.headers["X-Sec-Purpose"] == "prefetch"
