@@ -13,15 +13,9 @@ struct CallCardBundle: WidgetBundle {
 struct CallCardWidget: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: CallCard.self) { context in
-            HStack(spacing: 12) {
-                PhoneMark(size: 44)
-                CallWords(call: context.state)
-                Spacer(minLength: 8)
-                HangUpButton(words: context.state.hangUp)
-            }
-            .padding(16)
-            .activityBackgroundTint(.felt)
-            .activitySystemActionForegroundColor(.white)
+            CallBanner(call: context.state)
+                .activityBackgroundTint(.felt)
+                .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) { PhoneMark(size: 40) }
@@ -36,6 +30,20 @@ struct CallCardWidget: Widget {
             }
             .keylineTint(.green)
         }
+    }
+}
+
+struct CallBanner: View {
+    let call: CallCard.ContentState
+
+    var body: some View {
+        HStack(spacing: 12) {
+            PhoneMark(size: 44)
+            CallWords(call: call)
+            Spacer(minLength: 8)
+            HangUpButton(words: call.hangUp)
+        }
+        .padding(16)
     }
 }
 
