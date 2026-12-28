@@ -1,0 +1,66 @@
+name: Call video
+
+on:
+  push:
+    branches: [ claude/project-thread-p8caug ]
+    paths: [ "video/**" ]
+
+permissions:
+  contents: read
+
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: .ruby-version
+          bundler-cache: true
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: 8.14.3
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Allow KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Build the app
+        run: |
+          cd android && gradle --no-daemon -q assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../video/app.apk
+      - name: Start Joffre
+        run: |
+          bin/rails db:schema:load db:fixtures:load
+          bin/rails runner video/prepare.rb > video/game.txt
+          (bin/rails server -p 3000 > video/server.log 2>&1 &)
+          cd video && npm init -y > /dev/null && npm install --silent playwright-core
+          curl -s --retry 20 --retry-connrefused --retry-delay 1 -o /dev/null http://localhost:3000/up
+      - name: Record
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          working-directory: video
+          script: bash record.sh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: video
+          path: |
+            video/out
+            video/*.log
