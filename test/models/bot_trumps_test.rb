@@ -33,6 +33,14 @@ class BotTrumpsTest < ActiveSupport::TestCase
     assert_equal 0, wasted(hand: [ GREEN + 1, GREEN + 4, RED + 0 ], trick: [ BLUE + 7, BLUE + 1 ])
   end
 
+  test "a bot may trump rather than throw a card nobody can beat" do
+    assert_equal 0, wasted(hand: [ GREEN + 1, GREEN + 4, RED + 7 ], trick: [ BLUE + 7, BLUE + 1 ])
+  end
+
+  test "a bot may lead the highest trump left" do
+    assert_equal 1 << (GREEN + 4), wasted(hand: [ GREEN + 4, GREEN + 6, BROWN + 2 ], leader: 1)
+  end
+
   test "a trick is sure when the partner is ahead and the bot plays last" do
     assert_equal (1 << (GREEN + 1)) | (1 << (GREEN + 4)), wasted(trick: [ BLUE + 1, BLUE + 5, BLUE + 2 ], leader: 2)
   end

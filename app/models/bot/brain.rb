@@ -87,15 +87,15 @@ class Bot::Brain
 
     @wasted_trumps ||= begin
       deal = table(@view.hand)
-      plain = deal.legal & ~Bot::View::ZEROS
-      trumps = plain & all_trumps
-      wasted = trumps != plain && (@view.trick.empty? ? only_partner_has_trumps? : partner_surely_takes?(deal))
-      wasted ? trumps : 0
+      trumps, others = cards_in(deal.legal & ~Bot::View::ZEROS).partition { |card| card >> 3 == @view.trump }
+      wasted = @view.trick.empty? ? trumps_only_the_partner_can_beat(trumps) : trumps
+      sure = @view.trick.empty? || partner_surely_takes?(deal)
+      sure && others.any? { |card| higher_unseen?(card) } ? wasted.sum { |card| 1 << card } : 0
     end
   end
 
-  def only_partner_has_trumps?
-    trumps_out? && opponents.all? { |seat| @view.voids[seat][@view.trump] }
+  def trumps_only_the_partner_can_beat(trumps)
+    opponents.all? { |seat| @view.voids[seat][@view.trump] } ? trumps.select { |card| higher_unseen?(card) } : []
   end
 
   def partner_surely_takes?(deal)
@@ -106,16 +106,19 @@ class Bot::Brain
 
   def can_beat?(seat, card)
     suit = card >> 3
-    higher = (card + 1..(card | 7)).any? { |other| @view.unseen[other] == 1 } && !@view.voids[seat][suit]
-    higher || (suit != @view.trump && trumps_out? && !@view.voids[seat][@view.trump])
+    (higher_unseen?(card) && !@view.voids[seat][suit]) || (suit != @view.trump && trumps_out? && !@view.voids[seat][@view.trump])
+  end
+
+  def higher_unseen?(card)
+    (card + 1..(card | 7)).any? { |other| @view.unseen[other] == 1 }
   end
 
   def trumps_out?
-    (@view.unseen & all_trumps).positive?
+    (@view.unseen >> (@view.trump * 8) & 0xff).positive?
   end
 
-  def all_trumps
-    0xff << (@view.trump * 8)
+  def cards_in(hand)
+    (0...32).select { |card| hand[card] == 1 }
   end
 
   def opponents
