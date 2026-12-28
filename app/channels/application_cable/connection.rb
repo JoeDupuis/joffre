@@ -47,7 +47,7 @@ module ApplicationCable
 
       def trace(name, **fields)
         @trace_id ||= SecureRandom.uuid
-        Tracing.note("cable", name, id: @trace_id, user: current_user.id, device: ErrorEvent.device_from(request.user_agent), **fields)
+        Tracing.note("cable", name, id: @trace_id, user: current_user.id, device: Device.new(Device.agent_of(request)).description, **fields)
       end
 
       def set_current_user

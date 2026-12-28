@@ -14,7 +14,7 @@ class PasskeysController < ApplicationController
 
   def create
     passkey = finish_ceremony do |credential, challenge|
-      Passkey.register(Current.user, credential, challenge:, relying_party:, user_agent: request.user_agent)
+      Passkey.register(Current.user, credential, challenge:, relying_party:, user_agent: Device.agent_of(request))
     end
 
     if passkey&.persisted?

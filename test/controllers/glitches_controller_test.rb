@@ -9,15 +9,6 @@ class GlitchesControllerTest < ActionDispatch::IntegrationTest
     @user = players(:playing_game_player_one).user
   end
 
-  test "the device says which app's own browser it was" do
-    iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)"
-
-    assert_equal "iPhone, Safari 18.1", ErrorEvent.device_from("#{iphone} Version/18.1 Mobile/15E148 Safari/604.1")
-    assert_equal "iPhone, Messenger", ErrorEvent.device_from("#{iphone} Mobile/22B83 [FBAN/MessengerForiOS;FBAV/484.0]")
-    assert_equal "iPhone, Facebook", ErrorEvent.device_from("#{iphone} Mobile/22B83 [FBAN/FBIOS;FBAV/484.0]")
-    assert_equal "Android, Chrome 158", ErrorEvent.device_from(AGENT)
-  end
-
   test "saves who hit it, where, on what and what they did" do
     sign_in_as(@user)
     report_glitch(page: "/games/#{@game.id}", steps: [ [ 4, "tap button.slot" ], [ 1, "GET /sign-in?token=secret 500" ], "junk" ], release: "abc", screen: "400x800", ago: 60)
@@ -31,6 +22,16 @@ class GlitchesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Android, Chrome 158", event.device
     assert_equal [ [ 4, "tap button.slot" ], [ 1, "GET /sign-in 500" ] ], event.steps
     assert_in_delta 60, Time.current - event.created_at, 5
+  end
+
+  test "tells the app from a browser" do
+    cookies["opened_in"] = "app"
+    report_glitch
+    assert_equal "Android app, web view 158", ErrorReport.last.latest_event.device
+
+    cookies["opened_in"] = "browser"
+    report_glitch
+    assert_equal "Android browser, Chrome 158", ErrorReport.last.latest_event.device
   end
 
   test "signed out players are caught too" do

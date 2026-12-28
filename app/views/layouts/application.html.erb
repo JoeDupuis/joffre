@@ -9,6 +9,7 @@
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
     <script>if (window.webkit?.messageHandlers?.joffreApp) document.documentElement.classList.add("-iphone-app"); else if (window.joffreApp) document.documentElement.classList.add("-android-app")</script>
+    <script>document.cookie = `opened_in=${/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1 ? "ipad-" : ""}${window.webkit?.messageHandlers?.joffreApp || window.joffreApp ? "app" : "browser"}; path=/; max-age=31536000; samesite=lax`</script>
 
     <%= yield :head %>
 
