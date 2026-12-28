@@ -46,5 +46,9 @@
       </div>
     <% end %>
   </div>
+  <% unless table.past? %>
+    <%= render "games/table/chat_button", table: %>
+    <%= render "games/table/reply_options", game: table.game, moment: :hand_over %>
+  <% end %>
   <button type="button" class="overlay-button -primary" data-action="round-result#dismiss"><%= t("games.round_result.next") %></button>
 </div>

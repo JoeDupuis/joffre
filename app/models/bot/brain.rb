@@ -5,6 +5,8 @@ class Bot::Brain
   TRUMP_PRICE = 3
   PICTURES = 100
   LIKELY = 0.5
+  BIG_BID = 10
+  FAIR_CHANCE = 0.25
 
   attr_reader :level
 
@@ -42,11 +44,16 @@ class Bot::Brain
 
     return count_cards(options) if @level.bids == :counting
 
+    return Game::MAXIMUM_BID if goes_for_everything?(options)
+
     values = bid_values(options)
     favourite = best_bid(values)
     nerve = partner_holds_the_bid? ? 0 : @style.nerve_today(@random)
     jump = favourite ? @style.jump * @random.rand * 2 : 0
-    best_bid(values.to_h { |amount, value| [ amount, amount ? value + nerve + (jump * (amount - options.compact.first)) : value ] })
+    hopes = values.to_h { |amount, value| [ amount, amount ? value + nerve + (jump * (amount - options.compact.first)) : value ] }
+    return best_bid(hopes) if best_bid(hopes).to_i < BIG_BID
+
+    best_bid(hopes.to_h { |amount, hope| [ amount, long_shot?(amount) ? [ values[amount], hope ].min : hope ] })
   end
 
   def bid_values(options = @view.bid_options(@style.raises))
@@ -165,6 +172,22 @@ class Bot::Brain
       end
     end
     options.to_h { |amount| [ amount, totals[amount] / @level.bid_worlds ] }
+  end
+
+  def goes_for_everything?(options)
+    @style.all_or_nothing && !partner_holds_the_bid? && options.include?(Game::MAXIMUM_BID) && !long_shot?(Game::MAXIMUM_BID)
+  end
+
+  def imagined_points
+    lead = Instinct.opening(@view.hand)
+    @imagined_points ||= worlds(PICTURES).map do |hands|
+      deal = Deal.new(hands: hands.dup, leader: @view.seat, insult: @view.insult)
+      @level.imagines.finish(deal.play(lead)).points[@view.team]
+    end
+  end
+
+  def long_shot?(amount)
+    amount.to_i >= BIG_BID && imagined_points.count { |points| points >= amount } < FAIR_CHANCE * PICTURES
   end
 
   def partner_holds_the_bid?

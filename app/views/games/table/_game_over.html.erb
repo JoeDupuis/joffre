@@ -38,6 +38,8 @@
       <%= render "games/table/score_history", table:, summaries: %>
     <% end %>
   </div>
+  <%= render "games/table/chat_button", table: %>
+  <%= render "games/table/reply_options", game: table.game, moment: :game_over %>
   <div class="overlay-actions">
     <% if table.game.public? %>
       <%= button_to t("games.public.play_again"), public_seats_path, class: "overlay-button -primary", form: { data: { starts_playing: true } }, form_class: "form" %>

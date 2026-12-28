@@ -95,6 +95,86 @@ class ChatTest < ApplicationSystemTestCase
     end
   end
 
+  test "holding the chat button on a phone sends a reply without opening the chat" do
+    on(:partner) { open_game(@partner) }
+    on(:you) do
+      open_game(@you)
+      touch(".chat-button", "pointerdown")
+      assert_selector ".quick-replies .reply", minimum: 4
+      touch(".chat-button", "pointermove", over: ".quick-replies .emoji[value=laugh]")
+      assert_selector ".quick-replies .emoji.-pointed[value=laugh]"
+      touch(".chat-button", "pointerup", over: ".quick-replies .emoji[value=laugh]")
+      execute_script "document.querySelector('.chat-button').dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }))"
+      assert_selector ".chat-bubble.-yours", text: "😂"
+      assert_no_selector ".quick-replies"
+      assert_no_selector ".chat"
+    end
+
+    on(:partner) { assert_selector ".chat-bubble[data-position=partner]", text: "😂" }
+  end
+
+  test "a short tap on a phone still opens the chat" do
+    on(:you) do
+      open_game(@you)
+      touch(".chat-button", "pointerdown")
+      touch(".chat-button", "pointerup")
+      find(".chat-button").click
+      assert_selector ".chat"
+      assert_no_selector ".quick-replies"
+    end
+  end
+
+  test "a hold the phone interrupts leaves nothing over the table" do
+    on(:you) do
+      open_game(@you)
+      touch(".chat-button", "pointerdown")
+      assert_selector ".quick-replies-shade"
+      touch(".chat-button", "pointercancel")
+      assert_no_selector ".quick-replies-shade"
+      assert_no_selector ".quick-replies"
+    end
+  end
+
+  test "someone slow to play brings phrases about waiting" do
+    @game.update_columns(turn_started_at: 1.minute.ago)
+    waiting = @game.ordered_players.find { |player| player != @game.active_player }
+    waiting.user.update!(password: "password")
+    on(:you) do
+      open_game(waiting)
+      find(".chat-button").hover
+      assert_selector ".quick-replies .reply", text: "No rush!"
+    end
+  end
+
+  test "pointing at the chat button with a mouse offers replies and three in a row need a pause" do
+    on(:you) do
+      open_game(@you)
+      3.times do |sent|
+        find(".topbar").hover
+        assert_no_selector ".quick-replies"
+        find(".chat-button").hover
+        find(".quick-replies .emoji[value=clap]").click
+        assert_selector ".message.-you", count: sent + 1, visible: :all
+      end
+      find(".topbar").hover
+      find(".chat-button").hover
+      assert_selector ".quick-replies .reply:disabled", minimum: 4
+      find(".chat-button").click
+      assert_selector ".chat"
+      assert_no_selector ".quick-replies"
+    end
+  end
+
+  test "bidding offers no emojis" do
+    @game.update_columns(status: Game.statuses[:bidding])
+    on(:you) do
+      open_game(@you)
+      find(".chat-button").hover
+      assert_selector ".quick-replies .reply", text: "Good luck!"
+      assert_no_selector ".quick-replies .emoji"
+    end
+  end
+
   test "a message that can't be sent stays in the box" do
     on(:you) do
       open_game(@you)
@@ -113,8 +193,13 @@ class ChatTest < ApplicationSystemTestCase
     on(:you) do
       open_game(@you)
       click_on "Table talk"
+      execute_script "const real = window.fetch; window.fetch = async (...request) => { await new Promise((done) => setTimeout(done, 600)); return real(...request) }"
       click_on "One minute"
-      assert_selector ".message.-you", text: "One minute"
+      find(".chat .close").click
+      assert_no_selector ".chat"
+      assert_selector ".message.-you", text: "One minute", visible: :all
+      assert_no_selector ".chat"
+      click_on "Table talk"
       find(".chat-opener").click
       assert_no_selector ".chat"
     end
@@ -198,6 +283,14 @@ class ChatTest < ApplicationSystemTestCase
   end
 
   private
+
+  def touch(button, type, over: button)
+    execute_script(<<~JS, find(button), type, find(over))
+      const [ button, type, over ] = arguments
+      const box = over.getBoundingClientRect()
+      button.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerType: "touch", isPrimary: true, clientX: box.left + box.width / 2, clientY: box.top + box.height / 2 }))
+    JS
+  end
 
   def on(name, &)
     using_session(name, &)

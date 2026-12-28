@@ -3,6 +3,7 @@
     <%= render "games/table/topbar", table: %>
     <%= render "games/table/felt", table: %>
     <%= render "games/table/panel", table: %>
+    <%= render "games/table/replies", table: table unless table.past? %>
     <%= render "games/table/results", table: %>
     <%= render "games/table/menu", table: table unless table.past? || table.over? %>
   <% end %>
