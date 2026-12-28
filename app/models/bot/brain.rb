@@ -53,7 +53,7 @@ class Bot::Brain
     hopes = values.to_h { |amount, value| [ amount, amount ? value + nerve + (jump * (amount - options.compact.first)) : value ] }
     return best_bid(hopes) if best_bid(hopes).to_i < BIG_BID
 
-    best_bid(hopes.to_h { |amount, hope| [ amount, long_shot?(amount) ? values[amount] : hope ] })
+    best_bid(hopes.to_h { |amount, hope| [ amount, long_shot?(amount) ? [ values[amount], hope ].min : hope ] })
   end
 
   def bid_values(options = @view.bid_options(@style.raises))

@@ -25,6 +25,16 @@ class BotBigBidsTest < ActiveSupport::TestCase
     assert_not brain.send(:goes_for_everything?, [ nil, 8, 9, 10, 11, 12 ])
   end
 
+  test "a bot in a doubtful mood does not prefer a long shot" do
+    brain = brain([ BLUE + 7, BROWN + 7, GREEN + 7, RED + 3, RED + 4, RED + 5, RED + 6, RED + 7 ], style: :doubter, bids: [ nil, 9, nil ], bid: 9, declarer: 1)
+    gloomy = Bot::Style[:doubter].with(nerve: -1.8..-1.8)
+    brain.instance_variable_set(:@style, gloomy)
+    brain.define_singleton_method(:bid_values) { |_| { nil => 0.0, 10 => 5.0, 11 => 4.0, 12 => -9.0 } }
+    brain.define_singleton_method(:long_shot?) { |amount| amount.to_i > 10 }
+
+    assert_equal 10, brain.bid
+  end
+
   private
 
   def brain(hand, seed: 1, style: :all_in, **options)
