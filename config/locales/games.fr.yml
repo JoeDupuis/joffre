@@ -27,6 +27,7 @@ fr:
       - "Bas de laine"
       - "Jour de congé"
       - "Tourtière au four"
+    continue: "Continuer"
     call:
       title: "Appel vocal"
       nobody: "Pour toute la table"
@@ -87,6 +88,8 @@ fr:
         hiccup_game: "Bellle game, mes amiss ...hic"
     public:
       name: "Partie publique"
+      with: "Avec %{names}"
+      your_table: "Votre table"
       anyone: "Jouez avec d’autres joueurs de Joffre, même sans les connaître."
       back: "Retour à l’accueil"
       rules: "Les règles habituelles : la première équipe à %{score} gagne, les mises commencent à %{bid}."

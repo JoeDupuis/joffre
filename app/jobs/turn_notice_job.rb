@@ -14,7 +14,7 @@ class TurnNoticeJob < ApplicationJob
 
     player.user.push do
       {
-        title: I18n.t("notifications.#{notice}.title", game: game.name),
+        title: I18n.t("notifications.#{notice}.title", game: game.name_for(player.user)),
         body: I18n.t("notifications.#{notice}.body", count: Game::REMINDER.in_hours.to_i),
         path: Rails.application.routes.url_helpers.game_path(game),
         tag: "game-#{game.id}"
