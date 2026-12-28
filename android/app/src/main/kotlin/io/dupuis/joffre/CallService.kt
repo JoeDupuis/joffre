@@ -55,7 +55,7 @@ class CallService : Service() {
     }
 
     private data class Call(val title: String, val body: String, val question: Question?)
-    private data class Question(val stay: String, val hangUp: String)
+    private data class Question(val title: String, val body: String, val stay: String, val hangUp: String)
 
     companion object {
         private const val CHANNEL = "calls"
@@ -83,8 +83,10 @@ class CallService : Service() {
         }
 
         fun show(context: Context, alert: JSONObject, watching: Boolean) {
-            val question = if (alert.optBoolean("question") && alert.has("stay")) Question(alert.getString("stay"), alert.getString("hangUp")) else null
-            current = Call(alert.getString("title"), alert.optString("body"), question)
+            val title = alert.getString("title")
+            val body = alert.optString("body")
+            val question = if (alert.optBoolean("question") && alert.has("stay")) Question(title, body, alert.getString("stay"), alert.getString("hangUp")) else null
+            current = current?.takeIf { question != null }?.copy(question = question) ?: Call(title, body, question)
             refresh(context)
             ask(context, if (watching) 0 else alert.optInt("rings"))
         }
@@ -92,11 +94,11 @@ class CallService : Service() {
         @SuppressLint("MissingPermission")
         private fun ask(context: Context, wanted: Int) {
             val manager = NotificationManagerCompat.from(context)
-            val call = current
+            val question = current?.question
             if (wanted == rings && wanted > 0) return
 
             rings = wanted
-            if (call?.question == null || wanted == 0) manager.cancel(QUESTION_ID) else manager.notify(QUESTION_ID, question(context, call, call.question))
+            if (question == null || wanted == 0) manager.cancel(QUESTION_ID) else manager.notify(QUESTION_ID, notification(context, question))
         }
 
         @SuppressLint("MissingPermission")
@@ -146,18 +148,18 @@ class CallService : Service() {
                 .build()
         }
 
-        private fun question(context: Context, call: Call, words: Question): Notification {
+        private fun notification(context: Context, question: Question): Notification {
             val open = Intent(context, MainActivity::class.java)
             return NotificationCompat.Builder(context, QUESTIONS)
                 .setSmallIcon(R.drawable.alert)
                 .setColor(ContextCompat.getColor(context, R.color.teal))
-                .setContentTitle(call.title)
-                .setContentText(call.body)
+                .setContentTitle(question.title)
+                .setContentText(question.body)
                 .setCategory(NotificationCompat.CATEGORY_REMINDER)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setOngoing(true)
-                .addAction(0, words.stay, answer(context, STAY))
-                .addAction(0, words.hangUp, answer(context, HANG_UP))
+                .addAction(0, question.stay, answer(context, STAY))
+                .addAction(0, question.hangUp, answer(context, HANG_UP))
                 .setContentIntent(PendingIntent.getActivity(context, 0, open, PendingIntent.FLAG_IMMUTABLE))
                 .build()
         }

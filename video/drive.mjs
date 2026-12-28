@@ -4,6 +4,8 @@ import { spawn } from "node:child_process"
 
 const APP = "ca.joffre.app.dev"
 const [ , , game ] = process.argv
+const marks = {}
+let began = 0
 mkdirSync("out", { recursive: true })
 const adb = (...args) => execFileSync("adb", args, { maxBuffer: 1 << 26, timeout: 60000 }).toString()
 const shell = (...args) => adb("shell", ...args)
@@ -59,7 +61,8 @@ function nodes() {
   } catch (error) { log("dump failed", String(error).slice(0, 200)); return [] }
 }
 const find = (text) => nodes().find((node) => node.text.toLowerCase() === text.toLowerCase() || node.label.toLowerCase() === text.toLowerCase())
-const tap = (x, y) => shell("input", "tap", String(x), String(y))
+const taps = []
+const tap = (x, y) => { if (began) taps.push({ at: (Date.now() - began) / 1000, x, y }); shell("input", "tap", String(x), String(y)) }
 function top() {
   const holder = shell("dumpsys", "activity", "top").match(/FrameLayout\{[^}]*?(\d+),(\d+)-\d+,\d+[^}]*page_holder/)
   return holder ? Number(holder[2]) : 0
@@ -89,15 +92,15 @@ await until("password page", () => evaluate("Boolean(document.querySelector('[na
 await evaluate("document.querySelector('[name=email_address]').value = 'julie@example.com'; document.querySelector('[name=password]').value = 'password'; document.querySelector('[name=password]').form.requestSubmit()")
 await until("signed in", () => evaluate("!location.pathname.startsWith('/session')"))
 await evaluate(`Turbo.visit('/games/${game}')`)
-const hide = "document.head.insertAdjacentHTML('beforeend', '<style>[class*=dev-], .branch-indicator, .feedback-corner { display: none !important }</style>')"
+const hide = "document.head.insertAdjacentHTML('beforeend', '<style>[class*=dev-signout], .branch-indicator, .feedback-corner { display: none !important }</style>')"
 await until("table", () => evaluate("Boolean(document.querySelector('.call-button:not([hidden]):not([disabled])'))"))
 await evaluate(hide)
 await sleep(4000)
-shell("service", "call", "notification", "1")
+for (const key of shell("cmd", "notification", "list").split("\n").map((line) => line.trim()).filter((line) => line.includes("|android|"))) try { shell(`cmd notification snooze --for 1800000 '${key}'`) } catch (error) { log(String(error).slice(0, 200)) }
+await sleep(4000)
 shot("table")
 
-const marks = {}
-const began = Date.now()
+began = Date.now()
 const mark = (name) => { marks[name] = (Date.now() - began) / 1000; log("mark", name, marks[name]) }
 const recorder = spawn("adb", [ "shell", "screenrecord", "--bit-rate", "8000000", "--time-limit", "120", "/sdcard/call.mp4" ])
 await sleep(4000)
@@ -111,8 +114,7 @@ shot("in-call")
 log(JSON.stringify(await people()))
 mark("home")
 shell("input", "keyevent", "KEYCODE_HOME")
-await sleep(4000)
-shot("home")
+await sleep(3000)
 mark("shade")
 shell("cmd", "statusbar", "expand-notifications")
 await sleep(1500)
@@ -131,13 +133,15 @@ mark("back")
 shell("cmd", "statusbar", "collapse")
 await sleep(1000)
 shell("am", "start", "-n", `${APP}/io.dupuis.joffre.MainActivity`)
-await sleep(5000)
+await sleep(7000)
+shot("back")
+await sleep(1500)
 mark("end")
 shell("pkill", "-INT", "screenrecord")
 await new Promise((resolve) => { recorder.on("exit", resolve); setTimeout(resolve, 8000) })
 await sleep(2000)
 adb("pull", "/sdcard/call.mp4", "out/call.mp4")
-writeFileSync("out/marks.json", JSON.stringify(marks))
+writeFileSync("out/marks.json", JSON.stringify({ marks, taps }))
 
 log("the question")
 await tapPage(".call-button")
