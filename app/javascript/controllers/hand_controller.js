@@ -83,6 +83,7 @@ export default class extends Controller {
       this.held = null
       return
     }
+    if (!held.slot.isConnected) return this.endGesture()
 
     const speed = this.speed(event.timeStamp)
     const flicked = -speed.y > FLICK_SPEED && -speed.y > Math.abs(speed.x) * 0.6 && -held.y > FLICK_REACH
@@ -90,7 +91,7 @@ export default class extends Controller {
     const from = held.slot.querySelector(".playing-card").getBoundingClientRect()
 
     this.endGesture()
-    if (!played || !held.slot.isConnected) return
+    if (!played) return
 
     held.slot.thrown = { from, speed: Math.hypot(speed.x, speed.y) }
     held.slot.form.requestSubmit(held.slot)
