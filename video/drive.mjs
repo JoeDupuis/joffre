@@ -149,8 +149,10 @@ await until("in the call again", async () => (await people()).inCall)
 await until("friend there", async () => (await people()).people.length > 0)
 await sleep(3000)
 log("asks:", await evaluate("window.joffreCall.asks"))
-shell("input", "keyevent", "KEYCODE_HOME")
-await sleep(3000)
+for (let tries = 0; tries < 5 && !(await evaluate("document.hidden")); tries++) {
+  shell("input", "keyevent", "KEYCODE_HOME")
+  await sleep(6000)
+}
 log("hidden:", await evaluate("document.hidden"))
 const skip = (seconds) => evaluate(`(() => { const clock = performance.now.bind(performance); performance.now = () => clock() + ${seconds * 1000} })()`)
 await skip(310)
