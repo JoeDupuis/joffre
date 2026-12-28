@@ -140,12 +140,19 @@ final class MainViewController: UIViewController {
     }
 
     private func hangUp() async {
-        do {
-            _ = try await page.evaluateJavaScript("window.dispatchEvent(new Event('joffre:hang-up'))")
-        } catch {
-            await page.setMicrophoneCaptureState(.none)
-            Calls.shared.end()
-        }
+        tellPageToHangUp()
+        for _ in 0..<20 where Calls.shared.ongoing { try? await Task.sleep(for: .milliseconds(100)) }
+        if Calls.shared.ongoing { cutCall() }
+        await Calls.shared.settle()
+    }
+
+    private func tellPageToHangUp() {
+        page.evaluateJavaScript("window.dispatchEvent(new Event('joffre:hang-up'))")
+    }
+
+    private func cutCall() {
+        page.setMicrophoneCaptureState(.none)
+        Calls.shared.end()
     }
 
     private func ours(_ url: URL?) -> Bool {
