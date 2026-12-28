@@ -30,7 +30,7 @@ class CallTest < ApplicationSystemTestCase
 
     on(@you) { join_call }
     on(@left) do
-      assert_selector ".table-app.-call-on"
+      assert_selector ".call-bar", text: "#{@you.user.name}\non a voice call"
       join_call
     end
     on(@partner) do
@@ -44,15 +44,14 @@ class CallTest < ApplicationSystemTestCase
       assert_selector ".seat.-left[data-call]"
       assert_selector ".seat.-partner[data-call=talking]"
       assert_no_selector ".seat.-right[data-call]"
-      find(".chat .close").click
-      find(".mic-button", text: "Mic on").click
-      assert_selector ".mic-button.-off", text: "Muted"
+      find(".call-bar .mute").click
+      assert_selector ".call-bar .mute.-off"
     end
 
     on(@partner) do
       assert_selector ".seat.-partner[data-call=off]"
       click_on "Hang up"
-      assert_no_selector ".mic-button"
+      assert_no_selector ".table-app.-in-call"
     end
 
     on(@you) do
@@ -72,7 +71,6 @@ class CallTest < ApplicationSystemTestCase
 
     on(@you) do
       assert_hears 1
-      find(".chat .close").click
       assert_equal [ false ], silent_voices
       find(".seat.-left .about").click(x: 12, y: 20)
       click_on "Mute"
@@ -93,7 +91,7 @@ class CallTest < ApplicationSystemTestCase
     [ @you, @left ].each do |player|
       on(player) do
         open_game(player)
-        click_on "Join"
+        find(".lobby-call:enabled").click
         assert_button "Hang up"
       end
     end
@@ -118,7 +116,7 @@ class CallTest < ApplicationSystemTestCase
     end
 
     on(@you) do
-      assert_no_selector ".call-bar"
+      assert_selector ".call-bar.-with", text: @left.user.name
       go_to_games
       within ".call-bar" do
         assert_text @game.name
@@ -136,8 +134,9 @@ class CallTest < ApplicationSystemTestCase
 
     on(@you) do
       find(".call-bar .back").click
-      assert_selector ".table-app.-in-call .mic-button.-off"
-      assert_no_selector ".call-bar"
+      assert_selector ".table-app.-in-call"
+      assert_selector ".call-bar .mute.-off"
+      assert_no_selector ".call-bar .back[href]"
       assert_hears 1
       go_to_games
       within(".call-bar") { find(".leave").click }
@@ -158,12 +157,12 @@ class CallTest < ApplicationSystemTestCase
     on(@you) do
       go_to_games
       click_on other.name
-      assert_selector ".voice-box"
+      assert_selector ".lobby-call"
       assert_selector ".call-bar", text: @game.name
       assert_hears 1
-      click_on "Join"
-      assert_no_selector ".call-bar"
+      find(".lobby-call:enabled").click
       assert_selector ".game-page.-in-call"
+      assert_no_selector ".call-bar .back[href]"
       assert_text "Waiting for the others to join"
     end
     on(@left) { assert_no_selector ".seat[data-call]" }
@@ -176,13 +175,13 @@ class CallTest < ApplicationSystemTestCase
       join_call
       visit_softly game_path(other)
       hold_requests
-      click_on "Join"
+      find(".lobby-call:enabled").click
       find(".call-bar .back").click
       assert_selector ".table-app.-in-call"
       execute_script "window.answer()"
       sleep 0.5
       assert_selector ".table-app.-in-call"
-      assert_no_selector ".call-bar"
+      assert_no_selector ".call-bar .back[href]"
     end
   end
 
@@ -193,12 +192,12 @@ class CallTest < ApplicationSystemTestCase
       join_call
       visit_softly game_path(other)
       hold_requests
-      click_on "Join"
+      find(".lobby-call:enabled").click
       find(".call-bar .leave").click
       execute_script "window.answer()"
       sleep 0.5
       assert_no_text "The call didn't start"
-      assert_button "Join"
+      assert_selector ".lobby-call:enabled"
       assert_not in_call?
     end
   end
@@ -210,8 +209,173 @@ class CallTest < ApplicationSystemTestCase
       join_call
       visit_softly game_path(other)
       find(".call-bar .mute").click
-      click_on "Join"
-      assert_selector ".game-page.-in-call .voice-box .mute.-off"
+      find(".lobby-call:enabled").click
+      assert_selector ".game-page.-in-call"
+      assert_selector ".call-bar .mute.-off"
+    end
+  end
+
+  test "the bar at the table offers to join the others and can be put away" do
+    [ @you, @left ].each { |player| on(player) { open_game(player) } }
+    on(@you) { assert_selector ".call-button", text: "Call" }
+    on(@left) { join_call }
+
+    on(@you) do
+      within ".call-bar" do
+        assert_text @left.user.name
+        assert_text "on a voice call"
+        find(".close").click
+      end
+      assert_no_selector ".call-bar"
+      assert_selector ".call-button", text: "Join the call"
+    end
+    on(@left) { click_on "Hang up" }
+    on(@you) { assert_selector ".call-button", exact_text: "Call" }
+
+    on(@left) { join_call }
+    on(@you) do
+      within(".call-bar") { click_on "Join" }
+      assert_hears 1
+      assert_no_selector ".call-button"
+    end
+  end
+
+  test "the call ends by itself once everyone else has left" do
+    [ @you, @left ].each { |player| on(player) { open_game(player); join_call } }
+    on(@you) { assert_hears 1 }
+    on(@left) { click_on "Hang up" }
+
+    on(@you) do
+      assert_text "Waiting for the others to join"
+      sleep 1.2
+      let_pass 55
+      sleep 1.5
+      assert in_call?
+      let_pass 10
+      assert_selector ".call-bar.-ended", text: "nobody else was on it"
+      assert_not in_call?
+      find(".call-bar .close").click
+      assert_no_selector ".call-bar"
+      assert_selector ".call-button"
+    end
+  end
+
+  test "someone who calls first is given ten minutes for the others to join" do
+    on(@you) do
+      open_game(@you)
+      join_call
+      let_pass 590
+      sleep 1.5
+      assert in_call?
+      go_to_games
+      let_pass 20
+      assert_selector ".call-bar.-ended", text: "nobody else was on it"
+      assert_not in_call?
+    end
+  end
+
+  test "a silent call asks who is still there and hangs up without an answer" do
+    [ @you, @left ].each { |player| on(player) { open_game(player); join_call } }
+    on(@you) do
+      assert_hears 1
+      sleep 1.2
+      assert_no_selector ".call-question"
+      silence_everyone
+      let_pass 610
+      within(".call-question") do
+        assert_text "Nobody has talked for 10 minutes."
+        click_on "Stay on the call"
+      end
+      assert_no_selector ".call-question"
+      assert in_call?
+
+      let_pass 610
+      assert_selector ".call-question"
+      let_pass 70
+      assert_no_selector ".call-question"
+      assert_selector ".call-bar.-ended", text: "you didn't answer"
+      assert_not in_call?
+    end
+  end
+
+  test "talking again answers the question about the silence" do
+    [ @you, @left ].each { |player| on(player) { open_game(player); join_call } }
+    on(@you) do
+      assert_hears 1
+      silence_everyone
+      let_pass 610
+      assert_selector ".call-question"
+      execute_script "RTCRtpReceiver.prototype.getSynchronizationSources = () => [ { audioLevel: 0.5 } ]"
+      assert_no_selector ".call-question"
+      assert in_call?
+    end
+  end
+
+  test "a call left alone for half an hour asks, even with noise" do
+    [ @you, @left ].each { |player| on(player) { open_game(player); join_call } }
+    on(@you) do
+      assert_hears 1
+      execute_script "RTCRtpReceiver.prototype.getSynchronizationSources = () => [ { audioLevel: 0.5 } ]"
+      let_pass 1200
+      sleep 1.5
+      assert_no_selector ".call-question"
+      let_pass 610
+      assert_selector ".call-question", text: "You haven't touched Joffre for 30 minutes."
+      within(".call-question") { click_on "Hang up" }
+      assert_no_selector ".call-question"
+      assert_not in_call?
+    end
+  end
+
+  test "the call can be hung up over the results and asks ten minutes after the game" do
+    [ @you, @left ].each { |player| on(player) { open_game(player); join_call } }
+    @game.update_columns(status: Game.statuses[:done])
+    on(@you) do
+      visit_softly game_path(@game)
+      assert_selector "#game-over"
+      assert_selector ".call-bar.-with"
+      assert_hears 1
+      sleep 1.5
+      execute_script "RTCRtpReceiver.prototype.getSynchronizationSources = () => [ { audioLevel: 0.5 } ]"
+      let_pass 610
+      assert_selector ".call-question", text: "The game is over."
+      click_on "Stay on the call"
+      let_pass 610
+      sleep 1.5
+      assert_no_selector ".call-question"
+      find(".call-bar .leave").click
+      assert_not in_call?
+    end
+  end
+
+  test "the phone's own Hang up button ends the call" do
+    on(@you) do
+      open_game(@you)
+      execute_script "window.told = []; window.joffreCall = { show: (call) => window.told.push(call) }"
+      join_call
+      assert_equal "Your call is still on", evaluate_script("window.told.at(-1).title")
+      execute_script "window.dispatchEvent(new Event('joffre:hang-up'))"
+      assert_no_selector ".table-app.-in-call"
+      assert_nil evaluate_script("window.told.at(-1)")
+    end
+  end
+
+  test "the browser's alert hangs up while the page is hidden" do
+    on(@you) do
+      open_game(@you)
+      execute_script <<~JS
+        window.shown = []
+        const registration = { pushManager: { getSubscription: async () => ({}) }, showNotification: async (title, options) => window.shown.push({ title, ...options }), getNotifications: async () => [ { close: () => window.shown.push("closed") } ] }
+        navigator.serviceWorker.getRegistration = async () => registration
+        Object.defineProperty(Notification, "permission", { value: "granted", configurable: true })
+        Object.defineProperty(document, "hidden", { get: () => window.away, configurable: true })
+      JS
+      join_call
+      execute_script "window.away = true; document.dispatchEvent(new Event('visibilitychange'))"
+      Timeout.timeout(5) { sleep 0.1 until evaluate_script("window.shown.at(-1)?.actions?.[0].action") == "hang-up" }
+      execute_script "navigator.serviceWorker.dispatchEvent(new MessageEvent('message', { data: { hangUp: true } }))"
+      Timeout.timeout(5) { sleep 0.1 until evaluate_script("window.shown.at(-1)") == "closed" }
+      assert_not in_call?
     end
   end
 
@@ -221,7 +385,7 @@ class CallTest < ApplicationSystemTestCase
       open_game(@you)
       assert_no_selector ".chat-button"
       execute_script "import('call').then(({ join }) => join())"
-      find(".chat-button").click
+      assert_no_selector ".call-button"
       click_on "Hang up"
       assert_no_selector ".table-app.-in-call"
     end
@@ -269,7 +433,7 @@ class CallTest < ApplicationSystemTestCase
       @game = game
       open_game(@left)
       assert_text "In the call: #{@you.user.name}"
-      click_on "Join"
+      find(".lobby-call:enabled").click
       assert_hears 1
     end
     on(@you) { assert_hears 1 }
@@ -281,8 +445,7 @@ class CallTest < ApplicationSystemTestCase
       visit new_game_path
       fill_in "Name", with: "Quiet night"
       click_on "Create Game"
-      assert_selector ".game-page .voice-box"
-      assert_button "Join"
+      assert_selector ".lobby-call", text: "Start a voice call"
       assert_no_selector ".-in-call"
     end
   end
@@ -292,7 +455,7 @@ class CallTest < ApplicationSystemTestCase
     other.players.create!(user: @left.user)
     on(@left) do
       open_game(@left, other)
-      click_on "Join"
+      find(".lobby-call:enabled").click
       assert_selector ".-in-call"
     end
 
@@ -301,7 +464,7 @@ class CallTest < ApplicationSystemTestCase
       join_call
       visit_softly game_path(other)
       assert_selector ".call-bar"
-      assert_selector ".game-lobby .voice-box", text: "In the call: #{@left.user.name}"
+      assert_selector ".lobby-call", text: "In the call: #{@left.user.name}"
     end
   end
 
@@ -313,7 +476,7 @@ class CallTest < ApplicationSystemTestCase
       visit_softly game_path(other)
       assert_selector ".call-bar"
       execute_script "window.fetch = () => Promise.reject(new TypeError('offline'))"
-      click_on "Join"
+      find(".lobby-call:enabled").click
       assert_text "The call didn't start"
       assert_selector ".call-bar"
       assert_hears 1
@@ -324,8 +487,7 @@ class CallTest < ApplicationSystemTestCase
     on(@you) do
       open_game(@you)
       hold_microphone
-      find(".chat-button").click
-      click_on "Join"
+      find(".call-button:enabled").click
       sign_out
       release_microphone
       assert_equal "ended", evaluate_async_script("window.asking.then((stream) => setTimeout(arguments[0], 300, stream.getTracks()[0].readyState))")
@@ -337,13 +499,12 @@ class CallTest < ApplicationSystemTestCase
     on(@you) do
       open_game(@you)
       hold_microphone
-      find(".chat-button").click
-      click_on "Join"
+      find(".call-button:enabled").click
       visit_softly new_game_path
       start_game_with_call "Family night"
       release_microphone
       assert_selector ".game-page.-in-call"
-      assert_no_selector ".call-bar"
+      assert_no_selector ".call-bar .back[href]"
     end
   end
 
@@ -426,7 +587,7 @@ class CallTest < ApplicationSystemTestCase
       assert_button "Hang up"
     end
 
-    using_session(:phone) { assert_button "Join" }
+    using_session(:phone) { assert_no_selector ".-in-call" }
   end
 
   test "a dropped connection to the server doesn't cut the voices" do
@@ -480,8 +641,7 @@ class CallTest < ApplicationSystemTestCase
         const send = window.fetch
         window.fetch = (...args) => String(args[0]).endsWith("/call") ? Promise.reject(new TypeError("offline")) : send(...args)
       JS
-      find(".chat-button").click
-      click_on "Join"
+      find(".call-button:enabled").click
       assert_text "The call didn't start"
       assert_equal "ended", evaluate_async_script("window.asking.then((stream) => setTimeout(arguments[0], 0, stream.getTracks()[0].readyState))")
     end
@@ -494,7 +654,7 @@ class CallTest < ApplicationSystemTestCase
       join_call
       assert_equal "play-and-record", evaluate_script("navigator.audioSession.type")
       click_on "Hang up"
-      assert_button "Join"
+      assert_selector ".call-button:enabled"
       assert_equal "ambient", evaluate_script("navigator.audioSession.type")
     end
   end
@@ -504,8 +664,7 @@ class CallTest < ApplicationSystemTestCase
       open_game(@you)
       act_like_an_iphone
       execute_script "window.fetch = () => Promise.reject(new TypeError('offline'))"
-      find(".chat-button").click
-      click_on "Join"
+      find(".call-button:enabled").click
       assert_text "The call didn't start"
       assert_equal "ambient", evaluate_script("navigator.audioSession.type")
     end
@@ -515,10 +674,9 @@ class CallTest < ApplicationSystemTestCase
     on(@you) do
       open_game(@you)
       execute_script "navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('no', 'NotAllowedError'))"
-      find(".chat-button").click
-      click_on "Join"
+      find(".call-button:enabled").click
       assert_text "Allow it in your browser's settings"
-      assert_button "Join"
+      assert_selector ".call-button:enabled"
     end
   end
 
@@ -601,13 +759,27 @@ class CallTest < ApplicationSystemTestCase
     end
   end
 
+  def let_pass(seconds)
+    execute_script <<~JS, seconds * 1000
+      const clock = performance.now.bind(performance)
+      const extra = arguments[0]
+      performance.now = () => clock() + extra
+    JS
+  end
+
+  def silence_everyone
+    execute_script <<~JS
+      RTCRtpReceiver.prototype.getSynchronizationSources = () => []
+      RTCPeerConnection.prototype.getStats = async () => new Map()
+    JS
+  end
+
   def on(player, &)
     using_session(player.id, &)
   end
 
   def join_call
-    find(".chat-button").click
-    click_on "Join"
+    find(".call-button:enabled").click
     assert_button "Hang up"
   end
 

@@ -18,8 +18,15 @@ function visit(client, path) {
   })
 }
 
+async function hangUp() {
+  const windows = await self.clients.matchAll({ type: "window" })
+  windows.forEach((client) => client.postMessage({ hangUp: true }))
+}
+
 self.addEventListener("notificationclick", (event) => {
   event.notification.close()
+  if (event.action === "hang-up") return event.waitUntil(hangUp())
+
   const path = event.notification.data?.path || "/"
 
   event.waitUntil((async () => {
