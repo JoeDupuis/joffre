@@ -18,6 +18,17 @@ class TurnNotificationJobTest < ActiveJob::TestCase
     assert_equal "/games/#{@game.id}", message.dig("options", "data", "path")
   end
 
+  test "names a public game after the other players" do
+    @game.update!(public: true)
+    names = @game.players.map(&:user).without(@bidder.user).map { |user| PlayerNames.new([ user ]).label(user) }
+
+    pushes = with_vapid_keys { capture_web_pushes { TurnNotificationJob.perform_now(@bidder) } }
+
+    title = JSON.parse(pushes.first[:message])["title"]
+    assert_match(/\AWith .*: your turn\z/, title)
+    names.each { |name| assert_includes title, name }
+  end
+
   test "writes the reminder in the player's language" do
     @bidder.user.update!(locale: "fr")
 

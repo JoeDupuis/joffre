@@ -27,6 +27,7 @@ en:
       - "Popcorn and Cards"
       - "Dock at Sunset"
       - "Cinnamon Buns"
+    continue: "Continue"
     call:
       title: "Voice call"
       nobody: "For everyone at the table"
@@ -80,6 +81,8 @@ en:
         hiccup_game: "Niice game, my freinds ...hiccup"
     public:
       name: "Public Game"
+      with: "With %{names}"
+      your_table: "Your table"
       anyone: "Play with other Joffre players, even if you don't know them."
       back: "Back to Dashboard"
       rules: "The usual rules: the first team to %{score} wins, bids start at %{bid}."

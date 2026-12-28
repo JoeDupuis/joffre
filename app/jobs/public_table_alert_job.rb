@@ -13,7 +13,7 @@ class PublicTableAlertJob < ApplicationJob
     user.push do
       {
         title: I18n.t("notifications.public_table.#{kind}.title", name: someone.name),
-        body: I18n.t("notifications.public_table.#{kind}.body", game: game.name),
+        body: I18n.t("notifications.public_table.#{kind}.body"),
         path: Rails.application.routes.url_helpers.game_path(game),
         tag: "game-#{game.id}"
       }

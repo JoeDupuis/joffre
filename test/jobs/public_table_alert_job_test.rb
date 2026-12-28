@@ -11,6 +11,7 @@ class PublicTableAlertJobTest < ActiveJob::TestCase
   test "someone away from the page hears about arrivals and questions" do
     assert_match "User Two sat down at your table", push("arrival").first[:message]
     assert_match "User Two wants to start now with bots", push("proposal").first[:message]
+    assert_no_match "Public Game", push("arrival").first[:message] + push("proposal").first[:message]
   end
 
   test "someone at the table is not alerted" do

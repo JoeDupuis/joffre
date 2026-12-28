@@ -24,7 +24,7 @@ class TurnNotificationJob < ApplicationJob
 
   def notification_for(player, game)
     {
-      title: I18n.t("notifications.turn.title", game: game.name),
+      title: I18n.t("notifications.turn.title", game: game.name_for(player.user)),
       body: [ I18n.t("notifications.turn.#{turn_kind(game)}"), time_line(game), unread_line(player) ].compact.join(" "),
       path: Rails.application.routes.url_helpers.game_path(game),
       tag: "game-#{game.id}"
