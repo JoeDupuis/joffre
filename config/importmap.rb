@@ -2,6 +2,7 @@
 
 pin "application"
 pin "call"
+pin "call_alert"
 pin "email_typo"
 pin "loading_bar"
 pin "passkey_browser"

@@ -21,11 +21,8 @@
 
     <div class="handbar">
       <%= render "games/table/panel", table: %>
-      <button type="button" class="mic-button" data-call-target="mute" data-action="call#mute" hidden>
-        <%= render "games/calls/mic" %>
-        <span class="label"></span>
-      </button>
       <%= render "games/table/chat_button", table: %>
+      <%= render "games/calls/button" unless table.game.public? %>
       <p class="reply-tip" aria-hidden="true" data-quick-replies-target="tip" hidden><%= t("games.messages.hold") %></p>
       <div class="replay-bar" data-live-table-target="bar" hidden>
         <span class="caption" data-live-table-target="caption"><%= t("games.replay.away") %></span>

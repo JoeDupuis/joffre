@@ -11,6 +11,16 @@ const MOST_EARLY = 100
 const LEFT_BEHIND = 3000
 const REQUEST_TIMEOUT = 10000
 const START_WITHIN = 60000
+const CHECK_EVERY = 1000
+const LISTEN_TO_SELF_EVERY = 5000
+const ALONE_AFTER_OTHERS = 60000
+const ALONE_FROM_THE_START = 600000
+const QUIET = 600000
+const GAME_OVER = 600000
+const UNTOUCHED = 1800000
+const UNTOUCHED_WHILE_TALKING = 7200000
+const JUST_TALKED = 120000
+const ANSWER_WITHIN = 60000
 const START_KEY = "joffre:start-call"
 const VOICE = { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }
 
@@ -29,6 +39,8 @@ let muted = false
 let silenced = new Set()
 let joinedAt = 0
 let timers = []
+let question = null
+let clock = null
 
 export const supported = Boolean(window.RTCPeerConnection && navigator.mediaDevices?.getUserMedia)
 
@@ -37,13 +49,16 @@ export function state(room = call) {
     inCall: Boolean(call && call === room),
     joining: Boolean(attempt && attempt.room === room),
     muted,
-    problem: room?.problem,
-    people: room ? others(room).map(({ player, name, muted, talking, link }) => ({ player, name, muted, talking, silenced: Boolean(link?.audio.muted), connected: link?.pc.connectionState === "connected" })) : []
+    question: call && call === room ? question : null,
+    people: room?.people ? others(room).map(({ player, name, muted, talking, link }) => ({ player, name, muted, talking, silenced: Boolean(link?.audio.muted), connected: link?.pc.connectionState === "connected" })) : []
   }
 }
 
-export function elsewhere() {
-  return call && call !== onScreen ? { name: call.name, page: call.page } : lost
+export function bar() {
+  if (call) return { room: call, away: call !== onScreen && !onScreen?.problem, inCall: true, problem: onScreen?.problem }
+  if (onScreen?.problem) return { room: onScreen, problem: onScreen.problem }
+  if (lost) return { room: lost, away: true, problem: lost.problem }
+  if (onScreen && !onScreen.lobby && !onScreen.brushedOff && others(onScreen).length > 0) return { room: onScreen }
 }
 
 function others({ people, user }) {
@@ -78,7 +93,7 @@ export function stopWatching(table) {
 }
 
 function open({ game, user }) {
-  const room = { game, user, id: `${user}.${tab}`, people: new Map(), early: new Map(), problem: null }
+  const room = { game, user, id: `${user}.${tab}`, people: new Map(), early: new Map(), problem: null, brushedOff: false }
   rooms.set(game, room)
   room.subscribing = cable.subscribeTo({ channel: "CallChannel", game_id: game, tab }, {
     connected: () => rooms.get(game) === room && reconnected(room),
@@ -143,12 +158,14 @@ export async function join() {
     call = room
     iceServers = details.ice_servers
     joinedAt = details.now
+    question = null
+    clock = { alone: performance.now(), met: others(room).length > 0, voice: performance.now(), touch: performance.now(), over: null, energy: null }
     if (!microphone) {
       muted = false
       use(stream)
     }
     window.problems?.happened?.("call joined")
-    timers = [ setInterval(announce, HEARTBEAT), setInterval(listen, LISTEN_EVERY) ]
+    timers = [ setInterval(announce, HEARTBEAT), setInterval(listen, LISTEN_EVERY), setInterval(checkUp, CHECK_EVERY), setInterval(listenToSelf, LISTEN_TO_SELF_EVERY) ]
     announce()
     signal(room, "ask")
   } catch (error) {
@@ -169,6 +186,17 @@ export function leave() {
 
 export function dismiss() {
   lost = null
+  if (onScreen?.problem) onScreen.problem = null
+  else if (onScreen) onScreen.brushedOff = true
+  changed()
+}
+
+export function stay() {
+  if (!call || !question) return
+
+  if (question === "over") clock.over = Infinity
+  clock.voice = clock.touch = performance.now()
+  question = null
   changed()
 }
 
@@ -199,6 +227,10 @@ function leaveEverything() {
 function fail(room, problem, error) {
   if (problem === "refused") window.problems?.happened?.("microphone refused", { error })
   else window.problems?.report("Call failed", { message: `${problem}: ${error}` })
+  explain(room, problem)
+}
+
+function explain(room, problem) {
   room.problem = problem
   if (room !== onScreen) lost = { game: room.game, name: room.name, page: room.page, problem }
 }
@@ -225,7 +257,7 @@ function endCall() {
   timers.forEach(clearInterval)
   call.people.forEach(unlink)
   call.early.clear()
-  call = null
+  call = question = clock = null
 }
 
 function silence(stream) {
@@ -311,7 +343,10 @@ function meet(room, message) {
 
   const person = room.people.get(from) || { id: from }
   room.people.set(from, Object.assign(person, { player, user, name, muted: Boolean(message.muted), seenAt: Date.now() }))
-  if (call === room) askForCall(person)
+  if (call === room) {
+    clock.met = true
+    askForCall(person)
+  }
   changed()
 }
 
@@ -444,6 +479,7 @@ function forget(room, id) {
 
   unlink(person)
   room.people.delete(id)
+  if (others(room).length === 0) room.brushedOff = false
   changed()
 }
 
@@ -458,7 +494,10 @@ function listen() {
   call.people.forEach((person) => {
     const receiver = person.link?.pc.getReceivers()[0]
     const level = receiver?.getSynchronizationSources?.()[0]?.audioLevel || 0
-    if (level > TALKING && !person.muted && !silenced.has(person.user)) person.talkedAt = Date.now()
+    if (level > TALKING && !person.muted && !silenced.has(person.user)) {
+      person.talkedAt = Date.now()
+      heardVoice()
+    }
     const talking = Date.now() - (person.talkedAt || 0) < KEEPS_TALKING
     if (talking !== Boolean(person.talking)) different = true
     person.talking = talking
@@ -466,11 +505,74 @@ function listen() {
   if (different) changed()
 }
 
+async function listenToSelf() {
+  const mine = clock
+  const link = [ ...call.people.values() ].map((person) => person.link).find((link) => link?.pc.connectionState === "connected")
+  if (!link || muted) return
+
+  const reports = await link.pc.getStats().catch(() => new Map())
+  if (clock !== mine) return
+
+  reports.forEach(({ type, kind, totalAudioEnergy: energy, totalSamplesDuration: duration }) => {
+    if (type !== "media-source" || kind !== "audio" || !(duration > 0)) return
+
+    const before = clock.energy
+    clock.energy = { energy, duration }
+    if (before && duration > before.duration && Math.sqrt((energy - before.energy) / (duration - before.duration)) > TALKING) heardVoice()
+  })
+}
+
+function heardVoice() {
+  clock.voice = performance.now()
+  if (question !== "quiet") return
+
+  question = null
+  changed()
+}
+
+function checkUp() {
+  const now = performance.now()
+  if (others(call).length > 0) {
+    clock.met = true
+    clock.alone = now
+  } else if (now - clock.alone > (clock.met ? ALONE_AFTER_OTHERS : ALONE_FROM_THE_START)) return endFor("nobody")
+
+  if (question) return now - clock.asked > ANSWER_WITHIN && endFor("unanswered")
+
+  const over = Boolean(onScreen === call && call.over)
+  if (over && clock.over === null) clock.over = now
+  question = others(call).length > 0 && reasonToAsk(now, over)
+  if (!question) return
+
+  clock.asked = now
+  changed()
+}
+
+function reasonToAsk(now, over) {
+  if (now - clock.voice > QUIET) return "quiet"
+  const talkingInTheBackground = document.hidden && now - clock.voice < JUST_TALKED
+  if (over && !talkingInTheBackground && now - clock.over > GAME_OVER) return "over"
+  if (now - clock.touch > (talkingInTheBackground ? UNTOUCHED_WHILE_TALKING : UNTOUCHED)) return "untouched"
+  return null
+}
+
+function endFor(reason) {
+  explain(call, reason)
+  hangUp()
+}
+
+function touched() {
+  if (clock) clock.touch = performance.now()
+}
+
 function changed() {
   document.dispatchEvent(new CustomEvent("call:change"))
 }
 
+document.addEventListener("pointerdown", touched, { capture: true, passive: true })
+document.addEventListener("keydown", touched, { capture: true })
 document.addEventListener("visibilitychange", () => {
+  touched()
   takeMicrophoneBack()
   if (!document.hidden && call) call.people.forEach(({ link }) => link?.audio.play().catch(() => {}))
 })

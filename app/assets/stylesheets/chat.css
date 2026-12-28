@@ -41,7 +41,7 @@
   }
 }
 
-:is(.-in-call > .stage, .stage:has(.chat-button:not([hidden]))) {
+.stage:has(.chat-button:not([hidden])) {
   --replay-bottom: 64px;
 }
 
@@ -50,7 +50,7 @@
     bottom: calc(100% + 16px);
   }
 
-  :is(.-in-call > .stage, .stage:has(.chat-button:not([hidden]))) .replay-button {
+  .stage:has(.chat-button:not([hidden])) .replay-button {
     right: 64px;
     bottom: 6px;
   }

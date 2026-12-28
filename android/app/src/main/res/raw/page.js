@@ -43,6 +43,8 @@
     openSettings: () => tell({ kind: "alert settings" })
   }
 
+  window.joffreCall = { show: (alert) => tell({ kind: "call", alert }) }
+
   Object.defineProperty(navigator, "canShare", { configurable: true, value: () => true })
   Object.defineProperty(navigator, "share", {
     configurable: true,

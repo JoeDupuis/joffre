@@ -1,12 +1,36 @@
 <div id="call-bar" class="call-bar" role="region" aria-label="<%= t("games.call.title") %>" data-controller="call-bar" data-call-bar-silenced-value="<%= Current.user.silenced_ids.to_json %>" hidden>
   <a class="back" data-call-bar-target="back">
     <b class="name" dir="auto" data-call-bar-target="name"></b>
-    <span class="who" data-call-bar-target="status" data-alone="<%= t("games.call.alone") %>" data-names="<%= t("games.call.names", names: "NAMES") %>" data-refused="<%= t("games.call.refused") %>" data-failed="<%= t("games.call.failed") %>" data-lost="<%= t("games.call.lost") %>"></span>
+    <span class="who" data-call-bar-target="status" data-title="<%= t("games.call.title") %>" data-connected="<%= t("games.call.connected") %>" data-talking="<%= t("games.call.talking") %>" data-alone="<%= t("games.call.alone") %>" data-names="<%= t("games.call.names", names: "NAMES") %>" data-refused="<%= t("games.call.refused") %>" data-failed="<%= t("games.call.failed") %>" data-lost="<%= t("games.call.lost") %>" data-unanswered="<%= t("games.call.unanswered") %>" data-nobody="<%= t("games.call.nobody_left") %>"></span>
   </a>
   <button type="button" class="mute" data-call-bar-target="mute" data-action="call-bar#mute" data-muted="<%= t("games.call.muted") %>" data-open="<%= t("games.call.open") %>">
     <%= render "games/calls/mic" %>
     <span class="label"></span>
   </button>
-  <button type="button" class="leave" data-call-bar-target="leave" data-action="call-bar#leave"><%= t("games.call.leave") %></button>
+  <button type="button" class="leave" data-call-bar-target="leave" data-action="call-bar#leave">
+    <%= render "games/calls/phone" %>
+    <%= t("games.call.leave") %>
+  </button>
+  <button type="button" class="join" data-call-bar-target="join" data-action="call-bar#join" hidden>
+    <%= render "games/calls/phone" %>
+    <%= t("games.call.join") %>
+  </button>
   <button type="button" class="close" aria-label="<%= t("games.table.close") %>" data-call-bar-target="close" data-action="call-bar#close" hidden>✕</button>
+  <span class="spoken" role="alert" data-call-bar-target="spoken"></span>
 </div>
+<%= tag.div id: "call-question", class: "call-question", role: "alertdialog", hidden: true, aria: { modal: true, labelledby: "call-question-title", describedby: "call-question-why" }, data: { controller: "call-question", title: t("games.call.still_on"), question: t("games.call.question.title"), names: t("games.call.names", names: "NAMES"), alone: t("games.call.alone"), hang_up: t("games.call.leave") } do %>
+  <div class="card">
+    <h2 class="title" id="call-question-title"><%= t("games.call.question.title") %></h2>
+    <p class="why" id="call-question-why">
+      <% %w[quiet over untouched].each do |reason| %>
+        <span data-call-question-target="reason" data-reason="<%= reason %>" hidden><%= t("games.call.question.#{reason}") %></span>
+      <% end %>
+      <%= t("games.call.question.warning") %>
+    </p>
+    <button type="button" class="stay" data-call-question-target="stay" data-action="call-question#stay"><%= t("games.call.question.stay") %></button>
+    <button type="button" class="leave" data-action="call-question#leave">
+      <%= render "games/calls/phone" %>
+      <%= t("games.call.leave") %>
+    </button>
+  </div>
+<% end %>
