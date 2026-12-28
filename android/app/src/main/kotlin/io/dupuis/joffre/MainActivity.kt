@@ -94,6 +94,8 @@ class MainActivity : AppCompatActivity() {
     private var crashes = 0
     private var openedAt = 0L
 
+    private val hangUp: () -> Unit = { page?.evaluateJavascript("window.dispatchEvent(new Event('joffre:hang-up'))", null) ?: endCall() }
+
     private var pendingMedia: PermissionRequest? = null
     private var pendingFiles: ValueCallback<Array<Uri>>? = null
     private var photo: Uri? = null
@@ -168,7 +170,7 @@ class MainActivity : AppCompatActivity() {
             ?: address
         Alerts.moved = { page?.evaluateJavascript("window.dispatchEvent(new Event('joffre:alerts'))", null) }
         Alerts.renew(this)
-        CallService.hangUp = { page?.evaluateJavascript("window.dispatchEvent(new Event('joffre:hang-up'))", null) ?: CallService.stop(this) }
+        CallService.hangUp = hangUp
         openPage()
     }
 
@@ -209,11 +211,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
-        if (isFinishing) {
-            Alerts.moved = null
-            CallService.hangUp = null
-        }
+        if (isFinishing) Alerts.moved = null
         dropPage()
+        if (CallService.hangUp === hangUp) CallService.hangUp = null
         super.onDestroy()
     }
 
@@ -249,7 +249,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun dropPage() {
-        CallService.stop(this)
+        endCall()
         page?.let {
             pageHolder.removeView(it)
             it.destroy()
@@ -326,8 +326,12 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun endCall() {
+        if (CallService.hangUp === hangUp) CallService.stop(this)
+    }
+
     private fun showCall(alert: JSONObject?) {
-        if (alert == null) return CallService.stop(this)
+        if (alert == null) return endCall()
 
         val watching = lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
         CallService.show(this, alert, silent = watching || !alert.optBoolean("question"))
@@ -339,8 +343,10 @@ class MainActivity : AppCompatActivity() {
         if (asked || pendingAlerts != null || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || has(Manifest.permission.POST_NOTIFICATIONS)) return
         if (!lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
 
-        getPreferences(MODE_PRIVATE).edit { putBoolean(ASKED_FOR_CALLS, true) }
-        pendingAlerts = { CallService.refresh(this) }
+        pendingAlerts = {
+            if (canExplainAlerts()) getPreferences(MODE_PRIVATE).edit { putBoolean(ASKED_FOR_CALLS, true) }
+            CallService.refresh(this)
+        }
         askForAlerts.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 
@@ -504,7 +510,7 @@ class MainActivity : AppCompatActivity() {
 
         override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
             pageReady = false
-            CallService.stop(this@MainActivity)
+            endCall()
         }
 
         override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {

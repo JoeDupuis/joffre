@@ -53,7 +53,7 @@ class CallService : Service() {
         super.onDestroy()
     }
 
-    private data class Call(val title: String, val body: String, val startedAt: Long, val silent: Boolean)
+    private data class Call(val title: String, val body: String, val silent: Boolean)
 
     companion object {
         private const val CHANNEL = "calls"
@@ -69,8 +69,7 @@ class CallService : Service() {
         }
 
         fun show(context: Context, alert: JSONObject, silent: Boolean) {
-            val startedAt = current?.startedAt ?: System.currentTimeMillis()
-            current = Call(alert.getString("title"), alert.optString("body"), startedAt, silent)
+            current = Call(alert.getString("title"), alert.optString("body"), silent)
             refresh(context)
         }
 
@@ -114,8 +113,7 @@ class CallService : Service() {
                 .setStyle(NotificationCompat.CallStyle.forOngoingCall(caller, PendingIntent.getService(context, 0, end, PendingIntent.FLAG_IMMUTABLE)))
                 .setCategory(NotificationCompat.CATEGORY_CALL)
                 .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
-                .setWhen(call.startedAt)
-                .setUsesChronometer(true)
+                .setShowWhen(false)
                 .setOngoing(true)
                 .setSilent(call.silent)
                 .setContentIntent(PendingIntent.getActivity(context, 0, open, PendingIntent.FLAG_IMMUTABLE))
