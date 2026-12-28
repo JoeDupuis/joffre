@@ -59,8 +59,8 @@ class PublicSeatsControllerTest < ActionDispatch::IntegrationTest
 
     game.reload.propose_bots!(users(:one))
     game.agree_to_bots!(users(:two))
-    game.players.update_all(dealer: false)
-    game.players.find_by(user: users(:one)).then { |you| game.ordered_players(you)[3].update!(dealer: true) }
+    last_bidder = game.reload.ordered_players(game.players.find_by(user: users(:one))).last
+    game.players.update_all([ "dealer = (id = ?)", last_bidder.id ])
     get root_path
     assert_select "a.up-next-game[href=?]", game_path(game), count: 1 do
       assert_select ".name", text: /\AWith .*User Two/
