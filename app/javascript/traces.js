@@ -142,7 +142,7 @@
   }
 
   function tapBefore(startTime) {
-    const tap = taps.findLast(({ at }) => at <= startTime && startTime - at < TAP_COUNTS_FOR)
+    const tap = taps.filter(({ at }) => at <= startTime && startTime - at < TAP_COUNTS_FOR).pop()
     return tap && { tap: tap.text, tap_ms: startTime - tap.at }
   }
 

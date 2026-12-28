@@ -57,10 +57,12 @@ module Bot::Banter
   end
 
   def hurry(game, turn)
-    player = game.turn_player
-    return unless player && game.turn_key == turn && !player.user.bot? && player.watching? && !game.bot_turn?
+    game.with_lock do
+      player = game.turn_player
+      next unless player && game.turn_key == turn && !player.user.bot? && player.watching? && !game.bot_turn?
 
-    say(game, pick(game, :hurry))
+      say(game, pick(game, :hurry))
+    end
   end
 
   def say_soon(game, line)

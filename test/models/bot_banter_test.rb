@@ -190,6 +190,18 @@ class BotBanterTest < ActiveSupport::TestCase
     assert_not @game.messages.build(user: @me, phrase: "sitting").valid?
   end
 
+  test "a player is not hurried while the next hand is being dealt" do
+    start
+    outside = @game.class.connection.open_transactions
+    inside = nil
+    @game.define_singleton_method(:turn_player) { inside = self.class.connection.open_transactions; nil }
+
+    Bot::Banter.hurry(@game, @game.turn_key)
+
+    assert_operator inside, :>, outside
+    assert_empty lines
+  end
+
   test "a slow player at the table is hurried once" do
     start
     me = @game.players.find_by(user: @me)
