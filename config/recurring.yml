@@ -8,6 +8,9 @@ production:
   tidy_public_tables:
     class: TidyPublicTablesJob
     schedule: every minute
+  read_server:
+    class: ReadServerJob
+    schedule: every minute
   ship_traces:
     class: ShipTracesJob
     schedule: every 5 minutes
