@@ -9,7 +9,7 @@ class ShipTracesJob < ApplicationJob
     Rails.error.handle { PlayedHand.copy_finished }
     Rails.error.handle { DailyTotal.refresh }
     TraceFile.ship_finished
-    DailyTotal.publish if TraceBucket.enabled?
+    Rails.error.handle { DailyTotal.publish } if TraceBucket.enabled?
   rescue TraceBucket::Unavailable => error
     raise if TraceFile.all.first&.started_at&.before?(TOLD_AFTER.ago)
 

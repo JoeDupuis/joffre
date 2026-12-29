@@ -47,16 +47,52 @@ class DailyTotalTest < ActiveSupport::TestCase
 
   test "leaves finished days alone, except for what newcomers do in their first week" do
     users(:two).update_columns(created_at: NOON)
-    travel_to(NOON + 1.hour) { DailyTotal.refresh }
+    hand([ users(:stranger_one) ], at: NOON)
+    travel_to(NOON + 30.minutes) { DailyTotal.refresh }
     travel_to(NOON + 1.day) { DailyTotal.refresh }
     assert_equal 0, everyone(NOON)["came_back"]
 
     hand([ users(:two) ], at: NOON + 2.days, game_status: :done)
-    hand([ users(:one) ], at: NOON)
+    hand([ users(:one) ], at: NOON + 1.hour)
     travel_to(NOON + 2.days) { DailyTotal.refresh }
 
-    assert_equal [ 1, 1, 1 ], everyone(NOON).values_at("sign_ups", "came_back", "finished_a_game")
-    assert_not_includes everyone(NOON), "players"
+    assert_equal [ 1, 1, 1, 1 ], everyone(NOON).values_at("sign_ups", "came_back", "finished_a_game", "players")
+  end
+
+  test "counts the last minutes of a newcomer's first week, even after missed days" do
+    users(:two).update_columns(created_at: NOON)
+    hand([ users(:one) ], at: NOON)
+    travel_to(NOON) { DailyTotal.refresh }
+    travel_to(NOON + 3.days) { DailyTotal.refresh }
+    hand([ users(:two) ], at: NOON.midnight + 8.days - 2.minutes)
+    travel_to(NOON + 12.days) { DailyTotal.refresh }
+
+    assert_equal 1, everyone(NOON)["came_back"]
+  end
+
+  test "says nothing about coming back before hands were recorded" do
+    hand([ users(:one) ], at: NOON)
+    travel_to(NOON) { DailyTotal.refresh }
+
+    assert_not_includes everyone(NOON - 1.day), "came_back"
+    assert_includes everyone(NOON), "came_back"
+  end
+
+  test "keeps what was counted when a game, an account or an error is deleted" do
+    users(:two).update_columns(created_at: NOON)
+    strangers = hand(@people, at: NOON, public: true)
+    travel_to(NOON) do
+      ErrorReport.record(RuntimeError.new("a job"))
+      DailyTotal.refresh
+      before = everyone(NOON)
+      strangers.game.destroy!
+      ErrorReport.destroy_all
+      users(:two).destroy!
+      DailyTotal.refresh
+
+      assert_equal before, everyone(NOON)
+      assert_equal [ 1, 1, 0, 1, 1 ], before.values_at("sign_ups", "games", "hands_with_friends", "hands_with_strangers", "problems")
+    end
   end
 
   test "gives a day its last count after midnight, and catches up on missed days" do
