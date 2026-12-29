@@ -195,7 +195,7 @@ In order, a request's time is split into these columns of `trips`:
 
 - `player_ms`: the player's connection to Cloudflare, there and back
 - `cloudflare_ms`: inside Cloudflare
-- `line_ms`: from Cloudflare to the server's proxy, so the tunnel and the home line
+- `line_ms`: from Cloudflare to the server's proxy, so the tunnel and the home line. In `traces`, `line_ms` starts when Cloudflare received the request, so it also holds Cloudflare's own time; `trips` takes `cloudflare_ms` out of it. `form_line_ms` still holds it
 - `front_ms`: from the proxy to Rails, so the proxy, Thruster and Puma's queue. `body_ms` is the part Puma spent waiting for the rest of a form
 - `rails_ms`: Rails
 - `back_ms`: from Rails back to Cloudflare
