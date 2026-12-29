@@ -22,6 +22,19 @@ class LineCheckTest < ActiveSupport::TestCase
     end
   end
 
+  test "a summary that can't be saved doesn't stop the checks" do
+    check = Tracing::LineCheck.new("127.0.0.1", port: 1)
+    minute = Time.utc(2026, 12, 29, 20, 30)
+
+    with_traces do
+      check.check(minute)
+      replacing(LineReading, :keep, ->(*) { raise ActiveRecord::StatementTimeout }) { check.check(minute + 60) }
+      check.check(minute + 120)
+      assert_equal 3, traces("line").size
+      assert_equal [ minute + 60, 1 ], LineReading.sole.values_at(:time, :checks)
+    end
+  end
+
   test "a minute without any answer has no times" do
     LineReading.keep(Time.current, [ nil, nil ])
     assert_equal [ 2, 2, nil, nil ], LineReading.sole.values_at(:checks, :lost, :typical_ms, :worst_ms)

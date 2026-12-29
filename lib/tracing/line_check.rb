@@ -3,7 +3,7 @@ require "socket"
 module Tracing
   class LineCheck
     EVERY = 5
-    TIMEOUT = 5
+    TIMEOUT = 4
     PORT = 443
 
     def self.start
@@ -20,16 +20,16 @@ module Tracing
     end
 
     def run
+      sleep EVERY
       loop do
-        started = Trace.clock
+        sleep EVERY - Time.now.to_f % EVERY
         Tracing.safely { check }
-        sleep (EVERY - (Trace.clock - started) / 1000).clamp(0, EVERY)
       end
     end
 
     def check(time = Time.now)
       minute = time.utc.beginning_of_minute
-      save if @minute && @minute != minute
+      finish_minute if @minute && @minute != minute
       @minute = minute
 
       ms, error = measure
@@ -45,15 +45,14 @@ module Tracing
       @address.connect(timeout: TIMEOUT).close
       [ (Trace.clock - started).round(1), nil ]
     rescue SystemCallError, SocketError, IOError => error
-      @address = nil
       [ nil, error.class.name ]
     end
 
-    def save
-      results = @results
-      minute = @minute
+    def finish_minute
+      minute, results = @minute, @results
       @results = []
-      Rails.application.executor.wrap { LineReading.keep(minute, results) }
+      @address = nil if results.none?
+      Tracing.safely { Rails.application.executor.wrap { LineReading.keep(minute, results) } }
     end
   end
 end

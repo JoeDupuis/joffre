@@ -198,9 +198,9 @@ In order, a request's time is split into these columns of `trips`:
 - `rails_ms`: Rails
 - `back_ms`: from Rails back to Cloudflare
 
-After a form, these are for the page it led to; the form itself is in `form_line_ms`, `form_front_ms` and `form_rails_ms`. `ray` is Cloudflare's number for the request, and ends with the Cloudflare city. `line_ms` compares two clocks: when nothing is slow, `line_ms` and `back_ms` are close to each other, and half of their difference is how far apart the clocks are.
+After a form, these are for the page it led to; the form itself is in `form_line_ms`, `form_front_ms` and `form_rails_ms`. `ray` is Cloudflare's number for the request, without the city, so no place is kept. `line_ms` compares two clocks: when nothing is slow, `line_ms` and `back_ms` are close to each other, and half of their difference is how far apart the clocks are.
 
-The server also opens a connection to Cloudflare every 5 seconds, outside the tunnel. Each try is a `line` row in `traces`, with an `error` if there was no answer in 5 seconds, and `line_readings` keeps one summary per minute for 30 days.
+The server also opens a connection to Cloudflare every 5 seconds, outside the tunnel. Each try is a `line` row in `traces`, with an `error` if there was no answer in 4 seconds, and `line_readings` keeps one summary per minute for 30 days.
 
 ```sql
 -- where the slow requests waited

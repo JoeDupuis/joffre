@@ -69,7 +69,7 @@ class TracingTest < ActionDispatch::IntegrationTest
       get game_url(@game), headers: { "X-Edge-Stamp" => "#{edge / 1000} #{edge % 1000} 12 0", "X-Request-Start" => "t=#{edge + 700}", "CF-Ray" => "a71b9a394dbe452a-YUL" }, env: { "puma.request_body_wait" => 3.21 }
 
       row = traces.sole
-      assert_equal [ "a71b9a394dbe452a-YUL", 700, 3.2, 12 ], row.values_at("ray", "line_ms", "body_ms", "player_line_ms")
+      assert_equal [ "a71b9a394dbe452a", 700, 3.2, 12 ], row.values_at("ray", "line_ms", "body_ms", "player_line_ms")
       assert_in_delta 200, row["front_ms"], 150
     end
   end
