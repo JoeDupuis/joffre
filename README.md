@@ -139,6 +139,8 @@ The container's own output is unchanged and still goes to journald, unshortened.
 
 `ShipTracesJob` also keeps one row of counts per day in `daily_totals` (sign-ups, players, hands, devices, errors) and copies them all to `totals/daily.json` in the same bucket, outside `raw/`, so they are never deleted. A finished day is not counted again, except for what its new players do in their first week. Counts never go down when a game, an account or an error is deleted later. `errors` stops at about 50 per problem, because only the newest events are kept. Each day has the counts for everyone and without the admins. A usage dashboard outside the app reads that file.
 
+`ReadServerJob` reads the server's CPU, memory and drive from `/proc` every minute into `server_readings`, kept 30 days. Inside the container `/proc` shows the whole server. `drive_wait_ms` is the average time for one write, and `drive_stuck_ms` is how long something waited on the drive, per minute. `ShipTracesJob` copies them as 15-minute averages and worst minutes to `totals/server.json`.
+
 The app only writes to the bucket and never serves what is in it. To query them, install [DuckDB](https://duckdb.org) and use a separate read-only key for that bucket:
 
 ```sh
