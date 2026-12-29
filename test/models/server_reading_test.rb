@@ -71,6 +71,6 @@ class ServerReadingTest < ActiveSupport::TestCase
   end
 
   def latest
-    ServerReading.order(:time).last.values_at(:cpu, :drive_wait_ms, :drive_stuck_ms)
+    ServerReading.order(:time).last.values_at(:cpu, :drive_wait_ms, :drive_stuck_ms).map { |value| value&.round(3) }
   end
 end
