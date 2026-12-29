@@ -8,7 +8,7 @@ class BrowserTrace
     "app notifications granted", "app notifications denied", "app notifications default", "share ended", "copy failed"
   ].freeze
   NAMES = (TIMINGS + EVENTS).freeze
-  NUMBERS = %w[ ms connect_ms wait_ms download_ms redirect_ms shown_ms ready_ms tap_ms status bytes ].freeze
+  NUMBERS = %w[ ms connect_ms wait_ms download_ms redirect_ms shown_ms ready_ms tap_ms edge_ms origin_ms status bytes ].freeze
   SHARED = { visit: Tracing::ID, release: /\A[\w.-]{1,60}\z/, screen: /\A\d{1,5}x\d{1,5}( installed)?\z/, network: /\A(slow-)?[2-5]g\z/ }.freeze
   PATH = %r{\A(?:/|https?://)\S*\z}
   ACTION = /[\w.:@+-]*(?:->)?[\w-]+#\w+(?::!?\w+)*/

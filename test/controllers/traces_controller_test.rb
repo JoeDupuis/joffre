@@ -11,11 +11,12 @@ class TracesControllerTest < ActionDispatch::IntegrationTest
   test "saves what the browser timed" do
     sign_in_as(@user)
     with_traces do
-      send_rows({ name: "request", id: REQUEST, path: "/games/#{@game.id}/moves", ms: 812.44, ago: 5000, tap: "a.link to /join/ABCD1234", tap_ms: 12, status: 200 })
+      send_rows({ name: "request", id: REQUEST, path: "/games/#{@game.id}/moves", ms: 812.44, edge_ms: 23, origin_ms: 245, ago: 5000, tap: "a.link to /join/ABCD1234", tap_ms: 12, status: 200 })
 
       row = traces.sole
       assert_response :no_content
       assert_equal [ "browser", "request", REQUEST, @user.id, @game.id, 812.4, 12, "a.link to /join/[hidden]", "400x800" ], row.values_at("kind", "name", "id", "user", "game", "ms", "tap_ms", "tap", "screen")
+      assert_equal [ 23, 245 ], row.values_at("edge_ms", "origin_ms")
       assert_in_delta 5, Time.current - Time.parse(row["time"]), 2
     end
   end

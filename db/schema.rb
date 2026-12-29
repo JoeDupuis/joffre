@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_29_010100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_204000) do
   create_table "android_testers", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "email_address", null: false
@@ -185,6 +185,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_010100) do
     t.index ["game_id", "user_id"], name: "index_invitations_on_game_id_and_user_id", unique: true
     t.index ["inviter_id"], name: "index_invitations_on_inviter_id"
     t.index ["user_id"], name: "index_invitations_on_user_id"
+  end
+
+  create_table "line_readings", force: :cascade do |t|
+    t.datetime "time", null: false
+    t.float "typical_ms"
+    t.float "worst_ms"
+    t.integer "checks", null: false
+    t.integer "lost", null: false
+    t.index ["time"], name: "index_line_readings_on_time"
   end
 
   create_table "messages", force: :cascade do |t|
