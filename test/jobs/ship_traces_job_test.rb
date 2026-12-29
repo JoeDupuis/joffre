@@ -8,11 +8,14 @@ class ShipTracesJobTest < ActiveJob::TestCase
       write(10.minutes.ago, "old")
       write(Time.current, "new")
       sent = {}
-      replacing(TraceBucket, :put, ->(key, body) { sent[key] = ActiveSupport::Gzip.decompress(body) }) { ShipTracesJob.perform_now }
+      replacing(TraceBucket, :put, ->(key, body) { sent[key] = key.start_with?("raw/") ? ActiveSupport::Gzip.decompress(body) : body }) { ShipTracesJob.perform_now }
+      totals = JSON.parse(sent.delete("totals/daily.json"))
 
       assert_equal [ "old" ], sent.values
       assert_match %r{\Araw/\d{4}-\d\d-\d\d/\d{4}\.jsonl\.gz\z}, sent.keys.sole
       assert_equal [ "new" ], TraceFile.all.map { |file| file.path.read }
+      assert_equal User.humans.count, totals["days"].last.dig("everyone", "accounts")
+      assert_equal Time.current.in_time_zone(DailyTotal::TIME_ZONE).to_date.iso8601, totals["days"].last["date"]
     end
   end
 
@@ -113,7 +116,18 @@ class ShipTracesJobTest < ActiveJob::TestCase
       replacing(PlayedHand, :copy_finished, -> { raise ActiveRecord::StatementTimeout }) do
         replacing(TraceBucket, :put, ->(key, _) { sent << key }) { ShipTracesJob.perform_now }
       end
-      assert_equal 1, sent.size
+      assert_equal 1, sent.count { |key| key.start_with?("raw/") }
+    end
+  end
+
+  test "files are still sent when the day can't be counted" do
+    with_traces(**KEYS) do
+      write(10.minutes.ago)
+      sent = []
+      replacing(DailyTotal, :refresh, -> { raise ActiveRecord::StatementTimeout }) do
+        replacing(TraceBucket, :put, ->(key, _) { sent << key }) { ShipTracesJob.perform_now }
+      end
+      assert_equal 1, sent.count { |key| key.start_with?("raw/") }
     end
   end
 

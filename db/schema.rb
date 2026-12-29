@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_27_222000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_010100) do
   create_table "android_testers", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "email_address", null: false
@@ -46,6 +46,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_222000) do
     t.index ["player_id"], name: "index_cards_on_player_id"
     t.index ["trick_id", "trick_sequence"], name: "index_cards_on_trick_id_and_trick_sequence", unique: true
     t.index ["trick_id"], name: "index_cards_on_trick_id"
+  end
+
+  create_table "daily_totals", force: :cascade do |t|
+    t.date "date", null: false
+    t.json "counts", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["date"], name: "index_daily_totals_on_date", unique: true
   end
 
   create_table "error_events", force: :cascade do |t|
@@ -246,6 +254,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_222000) do
     t.datetime "copied_at"
     t.index ["copied_at"], name: "index_played_hands_on_copied_at"
     t.index ["game_id"], name: "index_played_hands_on_game_id"
+    t.index ["updated_at"], name: "index_played_hands_on_updated_at"
   end
 
   create_table "played_moves", force: :cascade do |t|
@@ -260,6 +269,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_222000) do
     t.datetime "created_at", null: false
     t.string "bot_level"
     t.string "bot_style"
+    t.index ["created_at"], name: "index_played_moves_on_created_at"
     t.index ["played_hand_id", "number"], name: "index_played_moves_on_played_hand_id_and_number", unique: true
     t.index ["user_id"], name: "index_played_moves_on_user_id"
   end

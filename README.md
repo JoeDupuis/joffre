@@ -137,6 +137,8 @@ Three more kinds of files go to the same bucket the same way, with the same 30 d
 
 The container's own output is unchanged and still goes to journald, unshortened. What Rails doesn't log itself (Thruster, Puma's start-up, a container that can't boot, the photo sidecar) is only there, and so are the last minutes if the app dies and doesn't come back.
 
+`ShipTracesJob` also keeps one row of counts per day in `daily_totals` (sign-ups, players, hands, devices, errors) and copies them all to `totals/daily.json` in the same bucket, outside `raw/`, so they are never deleted. A finished day is not counted again, except for what its new players do in their first week. Counts never go down when a game, an account or an error is deleted later. `errors` stops at about 50 per problem, because only the newest events are kept. Each day has the counts for everyone and without the admins. A usage dashboard outside the app reads that file.
+
 The app only writes to the bucket and never serves what is in it. To query them, install [DuckDB](https://duckdb.org) and use a separate read-only key for that bucket:
 
 ```sh
