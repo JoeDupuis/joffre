@@ -19,13 +19,17 @@ class ServerReading < ApplicationRecord
     end
 
     def publish
-      TraceBucket.put(KEY, { updated_at: Time.current.utc.iso8601, step: STEP.to_i, columns: [ "time", *MEASURES.flat_map { |name| [ name, "#{name}_worst" ] } ], rows: }.to_json)
+      TraceBucket.put(KEY, { updated_at: Time.current.utc.iso8601, step: STEP.to_i, columns: [ "time", *MEASURES.flat_map { |name| [ name, "#{name}_worst" ] } ], rows:, line: { columns: LineReading::COLUMNS, rows: LineReading.rows(every: STEP) } }.to_json)
     end
 
     def rows
-      step = Arel.sql("CAST(strftime('%s', time) AS INTEGER) / #{STEP.to_i} * #{STEP.to_i}")
+      step = step_of(STEP)
       worst = MEASURES.flat_map { |name| [ arel_table[name].average, arel_table[name].maximum ] }
       where(time: KEPT.ago..).group(step).order(step).pluck(step, *worst).map { |time, *values| [ time, *values.map { |value| value&.to_f&.round(1) } ] }
+    end
+
+    def step_of(length)
+      Arel.sql("CAST(strftime('%s', time) AS INTEGER) / #{length.to_i} * #{length.to_i}")
     end
 
     private

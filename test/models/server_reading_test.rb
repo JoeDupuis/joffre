@@ -42,6 +42,10 @@ class ServerReadingTest < ActiveSupport::TestCase
       ServerReading.create!(time: start + 2.minutes, cpu: 4, drive_wait_ms: 700)
       ServerReading.create!(time: start + 15.minutes, cpu: 5)
       ServerReading.create!(time: start - 31.days, cpu: 50)
+      LineReading.keep(start + 1.minute, [ 2.0, 3.0, 9.0 ])
+      LineReading.keep(start + 2.minutes, [ nil, nil ])
+      LineReading.keep(start + 15.minutes, [ nil ])
+      LineReading.keep(start - 31.days, [ 1.0 ])
       sent = {}
       replacing(TraceBucket, :put, ->(key, body) { sent[key] = JSON.parse(body) }) { ServerReading.publish }
 
@@ -49,6 +53,9 @@ class ServerReadingTest < ActiveSupport::TestCase
       rows = file["rows"].map { |row| file["columns"].zip(row).to_h }
       assert_equal [ start.to_i, (start + 15.minutes).to_i ], rows.pluck("time")
       assert_equal [ 3.0, 4.0, 351.5, 700.0, nil ], rows.first.values_at("cpu", "cpu_worst", "drive_wait_ms", "drive_wait_ms_worst", "memory")
+
+      assert_equal %w[ time typical_ms worst_ms checks lost ], file.dig("line", "columns")
+      assert_equal [ [ start.to_i, 3.0, 9.0, 5, 2 ], [ (start + 15.minutes).to_i, nil, nil, 1, 1 ] ], file.dig("line", "rows")
 
       ServerReading.prune
       assert_equal 3, ServerReading.count
