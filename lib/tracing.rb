@@ -1,10 +1,12 @@
 require "tracing/trace"
 require "tracing/log"
 require "tracing/server_log"
+require "tracing/arrival"
 require "tracing/requests"
 require "tracing/jobs"
 require "tracing/outside_calls"
 require "tracing/spans"
+require "tracing/line_check"
 
 module Tracing
   ID = /\A\h{8}(?:-\h{4}){3}-\h{12}\z/

@@ -187,6 +187,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_210000) do
     t.index ["user_id"], name: "index_invitations_on_user_id"
   end
 
+  create_table "line_readings", force: :cascade do |t|
+    t.datetime "time", null: false
+    t.float "typical_ms"
+    t.float "worst_ms"
+    t.integer "checks", null: false
+    t.integer "lost", null: false
+    t.index ["time"], name: "index_line_readings_on_time"
+  end
+
   create_table "messages", force: :cascade do |t|
     t.integer "game_id", null: false
     t.integer "user_id", null: false

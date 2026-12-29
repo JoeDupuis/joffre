@@ -9,8 +9,9 @@ module Tracing
     def call(env)
       return @app.call(env) if !Tracing.on? || env["PATH_INFO"].match?(SKIPPED)
 
+      arrival = Tracing.safely { Arrival.of(env) } || {}
       request = ActionDispatch::Request.new(env)
-      Tracing.record("request", id: request.request_id.to_s[ID] || SecureRandom.uuid) do |trace|
+      Tracing.record("request", id: request.request_id.to_s[ID] || SecureRandom.uuid, **arrival) do |trace|
         status, headers, body = @app.call(env)
         Tracing.safely { describe(trace, request, status) }
         Tracing.safely { name_for_browser(headers, trace[:id]) }

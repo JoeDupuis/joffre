@@ -150,12 +150,12 @@ DAYS=7 duckdb -init docs/traces.sql
 
 This loads the last days into these tables. Times are in milliseconds, and the newest lines arrive within about 10 minutes.
 
-- `traces`: one row per thing that happened. `kind` is `request`, `job`, `cable` or `browser`
+- `traces`: one row per thing that happened. `kind` is `request`, `job`, `cable`, `browser` or `line`
 - `spans`: what happened inside each one (`sql`, `view`, `partial`, `http`, `enqueue`), with `at` counted from its start
 - `errors`: one row per time an error happened
 - `logs`: one row per message in the server log
 - `hands`: one row per hand that is over, with its `moves`
-- `trips`: each browser request next to its server request, with the tap before it and the time lost on the network
+- `trips`: each browser request next to its server request, with the tap before it, the time lost on the network, and where a wait happened (see below)
 
 ```sql
 -- slowest moves by device
@@ -182,6 +182,35 @@ SELECT hand, status, move.* FROM (SELECT hand, status, unnest(moves) AS move FRO
 
 -- the timeline inside one request
 SELECT * FROM spans WHERE id = '<id>' ORDER BY "at";
+```
+
+### Where a request waited
+
+Two Cloudflare rules on the joffre.ca zone (Rules, Transform Rules) mark each request except `/cable`:
+
+- `joffre_edge_stamp` (request headers) sets `X-Edge-Stamp` to when Cloudflare received the request, in seconds and milliseconds, then the player's round trip to Cloudflare over TCP and over QUIC. It also removes any `X-Request-Start` the client sent, so the first one to set it is kamal-proxy, when the request reaches the server. A client can't fake either header on joffre.ca
+- `joffre_edge_timing` (response headers) adds `edge` and `origin` to `Server-Timing`, which the browser sends back with its own timings
+
+In order, a request's time is split into these columns of `trips`:
+
+- `player_ms`: the player's connection to Cloudflare, there and back
+- `cloudflare_ms`: inside Cloudflare
+- `line_ms`: from Cloudflare to the server's proxy, so the tunnel and the home line
+- `front_ms`: from the proxy to Rails, so the proxy, Thruster and Puma's queue. `body_ms` is the part Puma spent waiting for the rest of a form
+- `rails_ms`: Rails
+- `back_ms`: from Rails back to Cloudflare
+
+After a form, these are for the page it led to; the form itself is in `form_line_ms`, `form_front_ms` and `form_rails_ms`. `ray` is Cloudflare's number for the request, without the city, so no place is kept. `line_ms` compares two clocks: when nothing is slow, `line_ms` and `back_ms` are close to each other, and half of their difference is how far apart the clocks are.
+
+The server also opens a connection to Cloudflare every 5 seconds, outside the tunnel. Each try is a `line` row in `traces`, with an `error` if there was no answer in 4 seconds, and `line_readings` keeps one summary per minute for 30 days.
+
+```sql
+-- where the slow requests waited
+SELECT time, name, phone_ms, player_ms, cloudflare_ms, line_ms, front_ms, rails_ms, back_ms, form_line_ms, form_front_ms
+FROM trips WHERE phone_ms > 2000 ORDER BY time;
+
+-- the line to Cloudflare, by minute
+SELECT date_trunc('minute', time) AS minute, median(ms), max(ms), count(error) FROM traces WHERE kind = 'line' GROUP BY minute ORDER BY minute;
 ```
 
 To record something new in the browser, call `window.problems?.happened("name", { error, detail, ms })` and add the name to `BrowserTrace::EVENTS`.

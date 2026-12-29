@@ -63,6 +63,27 @@ class TracingTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "a request says how long it took to arrive and to start" do
+    with_traces do
+      edge = (Time.now.to_f * 1000).to_i - 900
+      get game_url(@game), headers: { "X-Edge-Stamp" => "#{edge / 1000} #{edge % 1000} 12 0", "X-Request-Start" => "t=#{edge + 700}", "CF-Ray" => "a71b9a394dbe452a-YUL" }, env: { "puma.request_body_wait" => 3.21 }
+
+      row = traces.sole
+      assert_equal [ "a71b9a394dbe452a", 700, 3.2, 12 ], row.values_at("ray", "line_ms", "body_ms", "player_line_ms")
+      assert_in_delta 200, row["front_ms"], 150
+    end
+  end
+
+  test "times that can't be true are left out" do
+    with_traces do
+      get game_url(@game), headers: { "X-Edge-Stamp" => "1700000000 5 0 0", "X-Request-Start" => "t=5", "CF-Ray" => "words" }
+      get game_url(@game), headers: { "X-Edge-Stamp" => "1700000000 5 0 0", "X-Request-Start" => "t=#{(Time.now.to_f * 1000).to_i}" }
+
+      assert_empty traces.first.slice("ray", "line_ms", "front_ms", "player_line_ms")
+      assert_equal [ "front_ms" ], traces.last.slice("ray", "line_ms", "front_ms", "player_line_ms").keys
+    end
+  end
+
   test "a crash is named and still raised" do
     with_traces do
       assert_raises(RuntimeError) { Tracing.record("job", "Broken") { raise "private words" } }

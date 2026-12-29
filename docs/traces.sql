@@ -29,6 +29,7 @@ FROM read_json(
     sql_ms: 'DOUBLE', sql_count: 'INTEGER', view_ms: 'DOUBLE', attempt: 'INTEGER', wait_ms: 'DOUBLE',
     connect_ms: 'DOUBLE', download_ms: 'DOUBLE', redirect_ms: 'DOUBLE', ready_ms: 'DOUBLE', shown_ms: 'DOUBLE', bytes: 'DOUBLE', tap: 'VARCHAR', tap_ms: 'DOUBLE',
     visit: 'VARCHAR', level: 'VARCHAR', detail: 'VARCHAR', message: 'VARCHAR', place: 'VARCHAR',
+    ray: 'VARCHAR', line_ms: 'DOUBLE', front_ms: 'DOUBLE', body_ms: 'DOUBLE', player_line_ms: 'DOUBLE', edge_ms: 'DOUBLE', origin_ms: 'DOUBLE',
     spans: 'STRUCT(name VARCHAR, detail VARCHAR, "at" DOUBLE, ms DOUBLE)[]', spans_dropped: 'INTEGER'
   }
 );
@@ -73,7 +74,7 @@ FROM (SELECT id, time, kind, name, unnest(spans) AS span FROM traces);
 
 CREATE OR REPLACE TEMP VIEW trips AS
 WITH redirects AS (
-  SELECT turbo, "user", arg_min(name, time) AS name, arg_min(id, time) AS id, sum(ms) AS ms, sum(sql_ms) AS sql_ms
+  SELECT turbo, "user", arg_min(name, time) AS name, arg_min(id, time) AS id, sum(ms) AS ms, sum(sql_ms) AS sql_ms, sum(line_ms) AS line_ms, sum(front_ms) AS front_ms
   FROM traces WHERE kind = 'request' AND turbo IS NOT NULL AND status IN (301, 302, 303, 307, 308)
   GROUP BY turbo, "user"
 ), servers AS (
@@ -85,7 +86,10 @@ SELECT
   phone.time, phone."user", phone.game, phone.device, phone.release, phone.tap, phone.tap_ms, phone.path,
   coalesce(form.name, server.name) AS name,
   phone.ms AS phone_ms, server.ms + coalesce(form.ms, 0) AS server_ms, phone.ms - server.ms - coalesce(form.ms, 0) AS network_ms,
-  server.sql_ms + coalesce(form.sql_ms, 0) AS sql_ms, server.id, form.id AS form_id
+  server.sql_ms + coalesce(form.sql_ms, 0) AS sql_ms, server.id, form.id AS form_id,
+  phone.wait_ms - phone.edge_ms - phone.origin_ms AS player_ms, phone.edge_ms AS cloudflare_ms,
+  server.line_ms, server.front_ms, server.ms AS rails_ms, phone.origin_ms - server.line_ms - server.front_ms - server.ms AS back_ms,
+  form.line_ms AS form_line_ms, form.front_ms AS form_front_ms, form.ms AS form_rails_ms, server.ray, server.body_ms, server.player_line_ms
 FROM phones phone
 JOIN servers server ON server.id = phone.id AND server."user" IS NOT DISTINCT FROM phone."user"
 LEFT JOIN redirects form ON phone.redirect_ms IS NOT NULL AND form.turbo = server.turbo AND form."user" IS NOT DISTINCT FROM phone."user"
