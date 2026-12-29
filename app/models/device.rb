@@ -32,6 +32,13 @@ class Device
     WITH_AN_APP.include?(name) ? [ name, @opened_in ].compact.join(" ") : name
   end
 
+  def kind
+    return if name.nil?
+    return "browser" if @opened_in == "browser" || WITH_AN_APP.exclude?(name)
+
+    marked? ? "#{name} app" : "unknown"
+  end
+
   def description
     [ label, version ].compact.join(", ").presence
   end
