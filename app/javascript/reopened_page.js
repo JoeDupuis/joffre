@@ -2,12 +2,14 @@
   if (window.reopenedPage) return
 
   const MOST_TRIES = 3
-  const TIMEOUT = 8000
+  const TIMEOUT = 5000
+  const REST_AFTER_FAILURE = 10000
   const REFUSED = "X-Joffre-Page-Outdated"
   const { url } = document.currentScript.dataset
   const send = window.fetch
   let renewing = null
   let tries = 0
+  let failedAt = -Infinity
 
   window.reopenedPage = { ready }
 
@@ -23,7 +25,7 @@
 
   async function ready() {
     let renewed = false
-    while (outdated() && tries < MOST_TRIES) {
+    while (outdated() && tries < MOST_TRIES && Date.now() - failedAt > REST_AFTER_FAILURE) {
       if (!await renew()) return renewed
 
       renewed = true
@@ -33,7 +35,11 @@
   }
 
   function renew() {
-    renewing ||= askForToken().finally(() => { renewing = null })
+    renewing ||= askForToken().then((renewed) => {
+      failedAt = renewed ? -Infinity : Date.now()
+      renewing = null
+      return renewed
+    })
     return renewing
   }
 

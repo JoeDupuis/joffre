@@ -77,6 +77,22 @@ class ReopenedPageTest < ApplicationSystemTestCase
     assert_moved
   end
 
+  test "a card still goes out by itself when the first renewal fails" do
+    execute_script <<~JS
+      let failed = false
+      const respond = Response.prototype.json
+      Response.prototype.json = function() {
+        if (failed || !this.url.endsWith("/browser_session")) return respond.call(this)
+        failed = true
+        return Promise.reject(new TypeError("offline"))
+      }
+    JS
+    close_browser
+    play_first_card
+
+    assert_moved
+  end
+
   test "a browser that keeps no cookies is not asked forever" do
     execute_script "Object.defineProperty(document, 'cookie', { get: () => '' })"
     @requests.clear

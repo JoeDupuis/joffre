@@ -26,6 +26,7 @@ class BrowserSessionTest < ActionDispatch::IntegrationTest
     see_a_move(token)
     assert_response :unprocessable_entity
     assert_equal "1", response.headers[BrowserSession::REFUSED]
+    assert_predicate response.headers["Set-Cookie"], :blank?
 
     get browser_session_url
     assert_equal "no-store", response.headers["Cache-Control"]
@@ -47,7 +48,7 @@ class BrowserSessionTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "a page opened with the former long-lived cookie still works, and the cookie goes away" do
+  test "a page opened with the former long-lived cookie still works until a new page replaces it" do
     get game_url(@game)
     token = page_token
     jar = ActionDispatch::TestRequest.create.cookie_jar
@@ -58,8 +59,13 @@ class BrowserSessionTest < ActionDispatch::IntegrationTest
     see_a_move(token)
 
     assert_response :no_content
-    assert_predicate cookies["forgery_token"], :blank?
+    close_browser
     see_a_move(token)
+    assert_response :no_content
+
+    get game_url(@game)
+    assert_predicate cookies["forgery_token"], :blank?
+    see_a_move(page_token)
     assert_response :no_content
   end
 
