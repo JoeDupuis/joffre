@@ -57,7 +57,7 @@ class DailyTotal < ApplicationRecord
   end
 
   def activity(people)
-    { accounts: people.where(created_at: ...day.end).count, **play(people), **trouble(people), **devices(people) }
+    { accounts: people.where(created_at: ...day.end).count, **play(people), **trouble(people), **devices(people), **places(people) }
   end
 
   def play(people)
@@ -98,6 +98,14 @@ class DailyTotal < ApplicationRecord
 
     kinds = Session.where(user: people, updated_at: week.begin..).pluck(:user_id, :user_agent).map { |user_id, agent| [ user_id, Device.new(agent).kind ] }
     { devices_in_week: kinds.uniq.filter_map(&:last).tally.sort.to_h }
+  end
+
+  def places(people)
+    return {} if day.end < 1.day.ago || !hands_recorded?
+
+    players = people.where(id: PlayedMove.person.where(user: people, created_at: week).select(:user_id)).where.not(city: nil)
+    counted = players.group(:city, :region).count.sort_by { |(city, region), number| [ -number, city, region.to_s ] }
+    { places_in_week: counted.map { |(city, region), number| { city:, region:, players: number } } }
   end
 
   def day

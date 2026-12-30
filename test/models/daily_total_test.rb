@@ -117,6 +117,23 @@ class DailyTotalTest < ActiveSupport::TestCase
     assert_not_includes everyone(NOON - 5.days), "devices_in_week"
   end
 
+  test "counts the people who played in the week by city" do
+    [ [ @admin, "Montréal", "Quebec" ], [ users(:two), "Montréal", "Quebec" ], [ users(:stranger_one), "London", "Ontario" ], [ users(:stranger_two), nil, nil ] ].each do |user, city, region|
+      user.update_columns(city:, region:)
+      hand([ user ], at: NOON - 6.days)
+    end
+    travel_to(NOON) { DailyTotal.refresh }
+
+    montreal, london = { "city" => "Montréal", "region" => "Quebec" }, { "city" => "London", "region" => "Ontario", "players" => 1 }
+    counts = DailyTotal.find_by(date: NOON.to_date).counts
+    assert_equal [ montreal.merge("players" => 2), london ], counts["everyone"]["places_in_week"]
+    assert_equal [ london, montreal.merge("players" => 1) ], counts["without_admins"]["places_in_week"]
+    assert_not_includes everyone(NOON - 5.days), "places_in_week"
+
+    travel_to(NOON + 1.day + 1.hour) { DailyTotal.refresh }
+    assert_equal [], everyone(NOON + 1.day)["places_in_week"]
+  end
+
   test "counts errors without visitors and feedback" do
     travel_to(NOON) do
       ErrorReport.record(RuntimeError.new("a job"))

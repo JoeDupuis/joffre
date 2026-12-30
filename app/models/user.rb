@@ -56,8 +56,8 @@ class User < ApplicationRecord
     welcome.find_by(friend_link_token: token) if token.present?
   end
 
-  def active!
-    update_columns(last_active_at: Time.current) if last_active_at.nil? || last_active_at < 1.hour.ago
+  def active!(place = {})
+    update_columns(last_active_at: Time.current, **place) if last_active_at.nil? || last_active_at < 1.hour.ago
   end
 
   def here!

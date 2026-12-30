@@ -26,7 +26,7 @@ module Authentication
       return request_authentication unless resume_session
       return turn_away if Current.user.suspended? && !open_to_suspended?
 
-      Current.user.active!
+      Current.user.active!(VisitPlace.of(request))
       keep_signed_in
     end
 

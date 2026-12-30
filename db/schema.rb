@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_30_093000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_223000) do
   create_table "android_testers", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "email_address", null: false
@@ -451,6 +451,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_093000) do
     t.string "friend_link_token"
     t.datetime "early_notice_closed_at"
     t.datetime "last_here_at"
+    t.string "city"
+    t.string "region"
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.index ["error_key_digest"], name: "index_users_on_error_key_digest", unique: true
     t.index ["friend_link_token"], name: "index_users_on_friend_link_token", unique: true
