@@ -213,6 +213,8 @@ FROM trips WHERE phone_ms > 2000 ORDER BY time;
 SELECT date_trunc('minute', time) AS minute, median(ms), max(ms), count(error) FROM traces WHERE kind = 'line' AND name = 'cloudflare' GROUP BY minute ORDER BY minute;
 ```
 
+`ShipTracesJob` also adds these steps up for the flame charts of the server dashboard, before each file leaves the server. `Trip` holds the server's part of each request for 2 days, until the browser's part arrives, and `TripDay` keeps one row per Vancouver day forever, copied to `totals/trips.json` for the last 30 days. A day is a list of buckets by total time, each 5% wider than the one before, with the number of requests and the sum of each step. Buckets of several days can be added together, so any percentile of any period can be read from them: skip requests from the fastest bucket up, then average the steps of those around the percentile. Prefetches and what nobody waits for (`Trip::NOT_WAITED_FOR`, such as telling the server which move was seen) are left out. `page` is the time spent in views, without their queries, and `rest` is the rest of Rails.
+
 #### Finding which part of the way is slow
 
 Every 5 seconds, small checks time separate parts of the way, so a lag can be placed by which of them slow down together:

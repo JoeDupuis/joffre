@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_29_210000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_093000) do
   create_table "android_testers", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "email_address", null: false
@@ -411,6 +411,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_210000) do
     t.index ["game_id", "sequence"], name: "index_tricks_on_game_id_and_sequence", unique: true
     t.index ["game_id"], name: "index_tricks_on_game_id"
     t.index ["winner_id"], name: "index_tricks_on_winner_id"
+  end
+
+  create_table "trip_days", force: :cascade do |t|
+    t.date "date", null: false
+    t.json "buckets", default: {}, null: false
+    t.index ["date"], name: "index_trip_days_on_date", unique: true
+  end
+
+  create_table "trips", force: :cascade do |t|
+    t.string "request_id", null: false
+    t.datetime "time", null: false
+    t.string "turbo"
+    t.boolean "redirect", default: false, null: false
+    t.boolean "counted", default: false, null: false
+    t.json "server", default: {}, null: false
+    t.index ["request_id"], name: "index_trips_on_request_id", unique: true
+    t.index ["time"], name: "index_trips_on_time"
+    t.index ["turbo"], name: "index_trips_on_turbo"
   end
 
   create_table "users", force: :cascade do |t|
