@@ -67,8 +67,8 @@ class Trip < ApplicationRecord
       transaction do
         trips = where(counted: false, request_id: phones.keys).to_a
         forms = where(redirect: true, turbo: trips.filter_map(&:turbo)).group_by(&:turbo)
-        trips.group_by { |trip| trip.time.in_time_zone(Feature::TIME_ZONE).to_date }.each do |date, that_day|
-          TripDay.find_or_initialize_by(date:).add(that_day.map { |trip| trip.steps(phones[trip.request_id], forms.fetch(trip.turbo, [])) })
+        trips.group_by { |trip| TripSlot.start_of(trip.time, TripSlot::LENGTH) }.each do |time, together|
+          TripSlot.add(time, together.map { |trip| trip.steps(phones[trip.request_id], forms.fetch(trip.turbo, [])) })
         end
         where(id: trips).update_all(counted: true)
       end
