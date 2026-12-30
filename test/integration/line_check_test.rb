@@ -55,7 +55,7 @@ class LineCheckTest < ActiveSupport::TestCase
   end
 
   test "nothing starts when traces are off or there is no public address" do
-    with_traces(on: false) { assert_nil Tracing::LineCheck.start }
-    with_traces { assert_nil Tracing::LineCheck.start }
+    with_traces(on: false) { assert_nil Tracing.start_checks }
+    with_traces { assert_nil Tracing.start_checks }
   end
 end

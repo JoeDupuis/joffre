@@ -1,17 +1,7 @@
-require "socket"
-
 module Tracing
-  class LineCheck
-    EVERY = 5
+  class LineCheck < RepeatedCheck
     TIMEOUT = 4
     PORT = 443
-
-    def self.start
-      host = Rails.configuration.x.host.presence
-      return unless Tracing.on? && host
-
-      Thread.new { new(host).run }.tap { |thread| thread.name = "line check" }
-    end
 
     def initialize(host, port: PORT)
       @host = host
@@ -19,33 +9,21 @@ module Tracing
       @results = []
     end
 
-    def run
-      sleep EVERY
-      loop do
-        sleep EVERY - Time.now.to_f % EVERY
-        Tracing.safely { check }
-      end
-    end
-
     def check(time = Time.now)
       minute = time.utc.beginning_of_minute
       finish_minute if @minute && @minute != minute
       @minute = minute
 
-      ms, error = measure
-      @results << ms
-      Tracing.note("line", "cloudflare", time:, ms:, error:)
+      row = timed { look_up } unless @address
+      row = timed { @address.connect(timeout: TIMEOUT).close } if @address
+      @results << row[:ms]
+      Tracing.note("line", "cloudflare", time:, **row)
     end
 
     private
 
-    def measure
-      @address ||= Addrinfo.getaddrinfo(@host, @port, :INET, :STREAM).first
-      started = Trace.clock
-      @address.connect(timeout: TIMEOUT).close
-      [ (Trace.clock - started).round(1), nil ]
-    rescue SystemCallError, SocketError, IOError => error
-      [ nil, error.class.name ]
+    def look_up
+      @address = Addrinfo.getaddrinfo(@host, @port, :INET, :STREAM).first
     end
 
     def finish_minute

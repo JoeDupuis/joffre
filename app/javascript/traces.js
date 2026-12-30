@@ -13,6 +13,9 @@
   const SAID_AGAIN_AFTER = 10000
   const MINUTE = 60000
   const LONGEST_DETAIL = 300
+  const CHECK_EVERY = 5000
+  const LONGEST_CHECK = 15000
+  const TABLE = /^\/games\/\d+$/
   const VISIT = "joffre:visit"
   const KEPT = "joffre:visit:kept"
   const PLAYER = "joffre:visit:player"
@@ -22,7 +25,7 @@
   const MESSAGES = "[role=alert], [role=status], .error-display li"
   const FILE = /\.\w+$/
   const { url, release } = document.currentScript.dataset
-  const { describe, pathOf, listen } = window.problems
+  const { describe, pathOf, listen, quietly } = window.problems
   let visitor = visitId()
   const said = new Map()
   const shown = new WeakMap()
@@ -30,6 +33,7 @@
   const slowTaps = new Set()
   let rows = []
   let visit = null
+  let checking = null
   let kept = Boolean(recall(KEPT))
 
   takeBack()
@@ -118,6 +122,7 @@
   }
 
   function leave() {
+    endCheck()
     flush()
     remember(WAITING, rows.length > 0 ? JSON.stringify(rows) : null)
   }
@@ -151,7 +156,7 @@
 
   function worthTelling({ name, duration }) {
     const path = pathOf(name)
-    if (path === url || path.startsWith("/cdn-cgi/")) return false
+    if (path === url || path === "/up" || path.startsWith("/cdn-cgi/")) return false
     return duration >= SLOW_FILE || (path.startsWith("/") && !FILE.test(path) && !path.startsWith("/photos/"))
   }
 
@@ -176,6 +181,39 @@
   watch("longtask", {}, ({ startTime, duration }) => {
     if (duration >= SLOW_WORK) add("freeze", startTime, { ms: duration, path: location.pathname })
   })
+
+  async function ask(part, path) {
+    try {
+      const response = await quietly(path, { cache: "no-store", signal: AbortSignal.timeout(LONGEST_CHECK) })
+      await response.text()
+      part.error = response.ok ? null : `Status${response.status}`
+    } catch (error) {
+      part.error = error?.name || "Error"
+    }
+    part.ms = performance.now() - part.startTime
+  }
+
+  async function checkPath() {
+    const startTime = performance.now()
+    if (player() && TABLE.test(location.pathname) && !document.hidden && navigator.onLine && AbortSignal.timeout) {
+      const city = { startTime, error: "Unfinished" }
+      const server = { startTime, error: "Unfinished" }
+      const check = checking = { startTime, path: location.pathname, city, server }
+      await Promise.all([ ask(city, "/cdn-cgi/trace"), ask(server, "/up") ])
+      if (checking === check) endCheck()
+    }
+    setTimeout(checkPath, Math.max(0, CHECK_EVERY - (performance.now() - startTime)))
+  }
+
+  function endCheck() {
+    if (!checking) return
+
+    const { startTime, path, city, server } = checking
+    checking = null
+    const ms = performance.now() - startTime
+    const error = [ city.error && `City ${city.error}`, server.error && `Server ${server.error}` ].filter(Boolean).join(" ")
+    add("path check", startTime, { path, ms, city_ms: city.ms ?? ms, server_ms: server.ms ?? ms, error })
+  }
 
   function tapped({ target, timeStamp }) {
     if (!(target instanceof Element)) return
@@ -272,4 +310,5 @@
   })
   window.addEventListener("online", flush)
   setInterval(flush, SEND_EVERY)
+  setTimeout(checkPath, CHECK_EVERY)
 })()

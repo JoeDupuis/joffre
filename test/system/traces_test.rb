@@ -32,6 +32,39 @@ class TracesTest < ApplicationSystemTestCase
     end
   end
 
+  test "an open table times the way to Cloudflare and to the server, and other pages don't" do
+    with_traces do
+      user = User.create!(name: "Alice", email_address: "alice@joffre.test", password: "password")
+      visit password_session_path
+      fill_in "email_address", with: user.email_address
+      fill_in "password", with: "password"
+      find("form[action='/session'] [type=submit]").click
+      assert_no_current_path password_session_path
+      visit root_path
+      sleep 5.5
+      visit new_game_path
+      click_on "Create Game"
+      assert_current_path(/games\/\d+/)
+      Timeout.timeout(15) do
+        sleep 0.5 and page.execute_script("traces.flush()") until traces("browser").any? { |row| row["name"] == "path check" }
+      end
+
+      checks = traces("browser").select { |row| row["name"] == "path check" }
+      assert_equal [ current_path ], checks.pluck("path").uniq
+      assert_operator checks.first["server_ms"], :>, 0
+      assert_equal "City Status404", checks.first["error"]
+      assert_equal user.id, checks.first["user"]
+
+      page.execute_script("Response.prototype.text = () => { window.stuck = true; return new Promise(() => {}) }")
+      Timeout.timeout(10) { sleep 0.1 until page.evaluate_script("window.stuck === true") }
+      sleep 1
+      page.execute_script("Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange'))")
+      Timeout.timeout(15) { sleep 0.2 until traces("browser").any? { |row| row["error"] == "City Unfinished Server Unfinished" } }
+      cut = traces("browser").find { |row| row["error"] == "City Unfinished Server Unfinished" }
+      assert_operator cut["server_ms"], :>=, 900
+    end
+  end
+
   test "someone who only looks at the sign-in page sends nothing" do
     with_traces do
       visit new_session_path

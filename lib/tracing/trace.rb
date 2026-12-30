@@ -4,7 +4,7 @@ module Tracing
     FIELDS = %i[
       time release kind name id parent turbo ms status method path format prefetch user game device screen network error
       sql_ms sql_count view_ms attempt wait_ms connect_ms download_ms redirect_ms ready_ms shown_ms bytes tap tap_ms
-      visit level detail message place ray line_ms front_ms body_ms player_line_ms edge_ms origin_ms spans spans_dropped
+      visit level detail message place ray line_ms front_ms body_ms player_line_ms edge_ms origin_ms city_ms server_ms spans spans_dropped
     ].freeze
 
     def self.clock

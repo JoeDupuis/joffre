@@ -29,7 +29,7 @@ FROM read_json(
     sql_ms: 'DOUBLE', sql_count: 'INTEGER', view_ms: 'DOUBLE', attempt: 'INTEGER', wait_ms: 'DOUBLE',
     connect_ms: 'DOUBLE', download_ms: 'DOUBLE', redirect_ms: 'DOUBLE', ready_ms: 'DOUBLE', shown_ms: 'DOUBLE', bytes: 'DOUBLE', tap: 'VARCHAR', tap_ms: 'DOUBLE',
     visit: 'VARCHAR', level: 'VARCHAR', detail: 'VARCHAR', message: 'VARCHAR', place: 'VARCHAR',
-    ray: 'VARCHAR', line_ms: 'DOUBLE', front_ms: 'DOUBLE', body_ms: 'DOUBLE', player_line_ms: 'DOUBLE', edge_ms: 'DOUBLE', origin_ms: 'DOUBLE',
+    ray: 'VARCHAR', line_ms: 'DOUBLE', front_ms: 'DOUBLE', body_ms: 'DOUBLE', player_line_ms: 'DOUBLE', edge_ms: 'DOUBLE', origin_ms: 'DOUBLE', city_ms: 'DOUBLE', server_ms: 'DOUBLE',
     spans: 'STRUCT(name VARCHAR, detail VARCHAR, "at" DOUBLE, ms DOUBLE)[]', spans_dropped: 'INTEGER'
   }
 );

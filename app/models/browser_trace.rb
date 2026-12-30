@@ -1,5 +1,5 @@
 class BrowserTrace
-  TIMINGS = [ "request", "page", "visit", "slow tap", "freeze" ].freeze
+  TIMINGS = [ "request", "page", "visit", "slow tap", "freeze", "path check" ].freeze
   EVENTS = [
     "tap", "form sent", "console", "error", "message", "request failed", "left the app", "came back", "offline", "back online",
     "passkey unavailable", "passkey asked", "passkey given", "passkey not used", "passkey picked from suggestions", "passkey suggestion ended",
@@ -8,7 +8,7 @@ class BrowserTrace
     "app notifications granted", "app notifications denied", "app notifications default", "share ended", "copy failed"
   ].freeze
   NAMES = (TIMINGS + EVENTS).freeze
-  NUMBERS = %w[ ms connect_ms wait_ms download_ms redirect_ms shown_ms ready_ms tap_ms edge_ms origin_ms status bytes ].freeze
+  NUMBERS = %w[ ms connect_ms wait_ms download_ms redirect_ms shown_ms ready_ms tap_ms edge_ms origin_ms city_ms server_ms status bytes ].freeze
   SHARED = { visit: Tracing::ID, release: /\A[\w.-]{1,60}\z/, screen: /\A\d{1,5}x\d{1,5}( installed)?\z/, network: /\A(slow-)?[2-5]g\z/ }.freeze
   PATH = %r{\A(?:/|https?://)\S*\z}
   ACTION = /[\w.:@+-]*(?:->)?[\w-]+#\w+(?::!?\w+)*/
