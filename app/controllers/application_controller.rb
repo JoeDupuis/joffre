@@ -3,6 +3,8 @@ class ApplicationController < ActionController::Base
   include MovedAddress
   include NoticeI18n
 
+  self.csrf_token_storage_strategy = LastingForgeryToken.new
+
   around_action :switch_locale
 
   rescue_from ActionController::InvalidAuthenticityToken do |error|
