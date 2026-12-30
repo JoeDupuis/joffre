@@ -2,6 +2,7 @@ class TraceFile
   NAME = /\A\d{4}-\d\d-\d\dT\d{4}(?:-(?<part>visitors|logs|errors|hands))?\.jsonl\z/
   KEPT = 30.days
   MOST_KEPT = { nil => 500.megabytes, "visitors" => 100.megabytes, "logs" => 200.megabytes, "errors" => 100.megabytes, "hands" => 100.megabytes }.freeze
+  KEPT_TO_COUNT = 1.hour
   SENT_AT_ONCE = 100
   STILL_WRITING = 1.minute
 
@@ -68,7 +69,7 @@ class TraceFile
 
   def ship!
     TraceBucket.put(key, ActiveSupport::Gzip.compress(path.binread))
-    delete
+    delete if part || Rails.error.handle { Trip.take(path) || true } || started_at < KEPT_TO_COUNT.ago
   rescue Errno::ENOENT
     nil
   end

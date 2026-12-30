@@ -13,6 +13,7 @@ class ShipTracesJob < ApplicationJob
 
     Rails.error.handle { DailyTotal.publish }
     Rails.error.handle { ServerReading.publish }
+    Rails.error.handle { TripDay.publish }
   rescue TraceBucket::Unavailable => error
     raise if TraceFile.all.first&.started_at&.before?(TOLD_AFTER.ago)
 
