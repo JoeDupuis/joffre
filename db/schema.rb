@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_30_093000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_223000) do
   create_table "android_testers", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "email_address", null: false
@@ -413,10 +413,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_093000) do
     t.index ["winner_id"], name: "index_tricks_on_winner_id"
   end
 
-  create_table "trip_days", force: :cascade do |t|
-    t.date "date", null: false
+  create_table "trip_slots", force: :cascade do |t|
+    t.datetime "time", null: false
     t.json "buckets", default: {}, null: false
-    t.index ["date"], name: "index_trip_days_on_date", unique: true
+    t.index ["time"], name: "index_trip_slots_on_time", unique: true
   end
 
   create_table "trips", force: :cascade do |t|

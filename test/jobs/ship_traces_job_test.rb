@@ -11,7 +11,7 @@ class ShipTracesJobTest < ActiveJob::TestCase
       replacing(TraceBucket, :put, ->(key, body) { sent[key] = key.start_with?("raw/") ? ActiveSupport::Gzip.decompress(body) : body }) { ShipTracesJob.perform_now }
       totals = JSON.parse(sent.delete("totals/daily.json"))
       assert_empty JSON.parse(sent.delete("totals/server.json"))["rows"]
-      assert_empty JSON.parse(sent.delete("totals/trips.json"))["days"]
+      assert_empty JSON.parse(sent.delete("totals/waits.json"))["rows"].values.flatten
 
       assert_equal [ "old" ], sent.values
       assert_match %r{\Araw/\d{4}-\d\d-\d\d/\d{4}\.jsonl\.gz\z}, sent.keys.sole

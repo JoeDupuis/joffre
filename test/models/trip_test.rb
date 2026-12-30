@@ -21,7 +21,7 @@ class TripTest < ActiveSupport::TestCase
 
   test "waits for a browser row that arrives in a later file, and counts it once" do
     take(server)
-    assert_empty TripDay.all
+    assert_empty TripSlot.all
     2.times { take(server, phone) }
     take(phone)
     assert_equal 1, totals["requests"]
@@ -52,7 +52,7 @@ class TripTest < ActiveSupport::TestCase
     take(server(line_ms: 2), phone)
     assert_equal [ 0, 185 ], totals.values_at("line", "back")
 
-    TripDay.delete_all
+    TripSlot.delete_all
     Trip.delete_all
     take(server(line_ms: 193), phone)
     assert_equal [ 185, 0 ], totals.values_at("line", "back")
@@ -69,26 +69,30 @@ class TripTest < ActiveSupport::TestCase
     assert_empty Trip.all
 
     take(server, phone(edge_ms: nil), "{\"kind\":\"request\",")
-    assert_empty TripDay.all
+    assert_empty TripSlot.all
   end
 
-  test "adds requests to the bucket of their time, on the day in Vancouver" do
-    ids = Array.new(3) { SecureRandom.uuid }
+  test "publishes the average steps around each percentile, every 10 minutes and every hour" do
     travel_to Time.utc(2026, 12, 30, 12) do
-      times = [ "2026-12-30T06:59:00.000Z", "2026-12-30T07:01:00.000Z", "2026-12-30T07:02:00.000Z" ]
-      take(*ids.zip(times).map { |id, time| server(id:, time:) }, *ids.zip([ 300, 300, 5000 ]).map { |id, ms| phone(id:, wait_ms: ms - 20) })
-      assert_equal [ [ "2026-12-29", 1 ], [ "2026-12-30", 2 ] ], TripDay.order(:date).map { |day| [ day.date.iso8601, day.rows.size ] }
+      noon = Time.utc(2026, 12, 30, 10)
+      fast, slow = [ 100, 900 ].map { |line| Trip::STEPS.index_with(0).merge("line" => line, "queries" => 10) }
+      TripSlot.add(noon + 1.minute, Array.new(90) { fast })
+      TripSlot.add(noon + 9.minutes, Array.new(3) { slow })
+      TripSlot.add(noon + 25.minutes, Array.new(7) { slow })
+      TripSlot.add(noon - 8.days, Array.new(20) { fast })
+      TripSlot.add(noon - 40.days, Array.new(20) { fast })
+      TripSlot.prune
+      assert_equal 3, TripSlot.count
 
-      sent = {}
-      replacing(TraceBucket, :put, ->(key, body) { sent[key] = JSON.parse(body) }) { TripDay.publish }
-      file = sent.fetch("totals/trips.json")
-      assert_equal TripDay::COLUMNS, file["columns"]
-      assert_equal [ TripDay.bucket_of(300), 1, 300.0 ], file.dig("days", 1, "rows", 0).first(3)
-
-      travel 3.days
-      Trip.prune
-      assert_empty Trip.all
-      assert_equal 2, TripDay.count
+      file = published
+      assert_equal TripSlot::COLUMNS, file["columns"]
+      short, long = file["rows"].values_at("600", "3600").map { |rows| rows.map { |row| file["columns"].zip(row).to_h.slice("time", "percentile", "requests", "total", "line").values } }
+      assert_equal [ [ noon.to_i, 50, 93, 110, 100 ], [ noon.to_i, 90, 93, 110, 100 ] ], short.first(2)
+      assert_equal [ noon.to_i, 95, 93 ], short.third.first(3)
+      assert_operator short.third.last, :>, 100
+      assert_equal 3, short.size
+      assert_equal [ [ (noon - 8.days).to_i, 50, 20, 110, 100 ], [ noon.to_i, 50, 100, 110, 100 ] ], long.first(2)
+      assert_equal [ [ noon.to_i, 95, 100, 910, 900 ], [ noon.to_i, 99, 100, 910, 900 ] ], long.last(2)
     end
   end
 
@@ -98,7 +102,7 @@ class TripTest < ActiveSupport::TestCase
       write.call([ server, phone ], nil)
       write.call([ server(id: FORM), phone(id: FORM) ], "visitors")
       replacing(TraceBucket, :put, ->(*) { raise TraceBucket::Unavailable, "down" }) { ShipTracesJob.perform_now }
-      assert_empty TripDay.all
+      assert_empty TripSlot.all
 
       replacing(TraceBucket, :put, ->(*) { }) do
         replacing(Trip, :take, ->(*) { raise ActiveRecord::StatementTimeout }) { ShipTracesJob.perform_now }
@@ -121,7 +125,13 @@ class TripTest < ActiveSupport::TestCase
   end
 
   def totals
-    TripDay::COLUMNS.zip(TripDay.sole.rows.sole).to_h
+    [ "requests", "total", *Trip::STEPS ].zip(TripSlot.sole.buckets.values.sole).to_h
+  end
+
+  def published
+    sent = {}
+    replacing(TraceBucket, :put, ->(key, body) { sent[key] = JSON.parse(body) }) { TripSlot.publish }
+    sent.fetch("totals/waits.json")
   end
 
   def server(**changes)
