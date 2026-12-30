@@ -6,7 +6,10 @@ require "tracing/requests"
 require "tracing/jobs"
 require "tracing/outside_calls"
 require "tracing/spans"
+require "tracing/repeated_check"
 require "tracing/line_check"
+require "tracing/tunnel_check"
+require "tracing/round_trip_check"
 
 module Tracing
   ID = /\A\h{8}(?:-\h{4}){3}-\h{12}\z/
@@ -49,6 +52,15 @@ module Tracing
 
     def note(kind, name, **fields)
       safely { Log.write(Trace.new(kind:, name:, **fields).row) } if on?
+    end
+
+    def start_checks
+      host = Rails.configuration.x.host.presence
+      return unless on? && host
+
+      [ LineCheck.new(host), TunnelCheck.new, RoundTripCheck.new(host) ].map do |check|
+        Thread.new { check.run }.tap { |thread| thread.name = check.class.name.demodulize.underscore }
+      end
     end
 
     def keep(part)

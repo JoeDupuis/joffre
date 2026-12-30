@@ -202,7 +202,7 @@ In order, a request's time is split into these columns of `trips`:
 
 After a form, these are for the page it led to; the form itself is in `form_line_ms`, `form_front_ms` and `form_rails_ms`. `ray` is Cloudflare's number for the request, without the city, so no place is kept. `line_ms` compares two clocks: when nothing is slow, `line_ms` and `back_ms` are close to each other, and half of their difference is how far apart the clocks are.
 
-The server also opens a connection to Cloudflare every 5 seconds, outside the tunnel. Each try is a `line` row in `traces`, with an `error` if there was no answer in 4 seconds, and `line_readings` keeps one summary per minute for 30 days. `totals/server.json` has them every 15 minutes, under `line`.
+The server also opens a connection to Cloudflare every 5 seconds, outside the tunnel. Each try is a `line` row in `traces` named `cloudflare`, with an `error` if there was no answer in 4 seconds, and `line_readings` keeps one summary per minute for 30 days. `totals/server.json` has them every 15 minutes, under `line`.
 
 ```sql
 -- where the slow requests waited
@@ -210,7 +210,27 @@ SELECT time, name, phone_ms, player_ms, cloudflare_ms, line_ms, front_ms, rails_
 FROM trips WHERE phone_ms > 2000 ORDER BY time;
 
 -- the line to Cloudflare, by minute
-SELECT date_trunc('minute', time) AS minute, median(ms), max(ms), count(error) FROM traces WHERE kind = 'line' GROUP BY minute ORDER BY minute;
+SELECT date_trunc('minute', time) AS minute, median(ms), max(ms), count(error) FROM traces WHERE kind = 'line' AND name = 'cloudflare' GROUP BY minute ORDER BY minute;
+```
+
+#### Finding which part of the way is slow
+
+Every 5 seconds, small checks time separate parts of the way, so a lag can be placed by which of them slow down together:
+
+- `path check` rows, from the browser of each player with a table open and in front: `city_ms` is an answer from the Cloudflare city the player enters by, without going further. `server_ms` is `/up`, all the way to Rails and back. A check that failed keeps its time and has an `error` that says which part and why: `TimeoutError` after 15 seconds, `Unfinished` when the player left or reloaded before the answer, or a status such as `Status502` during a deploy
+- `line` rows named `round trip`, from the server: `/up` by its public address, so out to the Cloudflare city nearest the server (`detail`) and back through the tunnel
+- `line` rows named `tunnel`, from the server: a connection to one of the addresses the tunnel can use (`place`), each in turn. It is TCP, while the tunnel itself uses QUIC
+
+If `city_ms` is slow, it is the player's connection, or Cloudflare in that city when many players have it at once. If only `server_ms` is slow while `round trip` is fast, it is between the player's city and the tunnel. If `round trip` is slow too, it is the tunnel, the home line or the server, and the other `line` rows tell which.
+
+```sql
+SELECT time_bucket(INTERVAL 1 minute, time) AS minute,
+  median(city_ms) AS city, max(city_ms) AS city_worst, median(server_ms) AS server, max(server_ms) AS server_worst,
+  median(ms) FILTER (name = 'round trip') AS round_trip, max(ms) FILTER (name = 'round trip') AS round_trip_worst,
+  max(ms) FILTER (name = 'tunnel') AS tunnel_worst, count(error) FILTER (kind = 'line') AS line_failures,
+  count(DISTINCT "user") FILTER (city_ms > 1000) AS slow_to_city, count(DISTINCT "user") FILTER (server_ms > 1000) AS slow_to_server,
+  count(error) FILTER (name = 'path check') AS path_failures
+FROM traces WHERE kind = 'line' OR name = 'path check' GROUP BY minute ORDER BY minute;
 ```
 
 To record something new in the browser, call `window.problems?.happened("name", { error, detail, ms })` and add the name to `BrowserTrace::EVENTS`.

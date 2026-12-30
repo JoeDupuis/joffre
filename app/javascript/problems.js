@@ -32,7 +32,7 @@
   let toldDown = false
   let listener = null
 
-  window.problems = { report, caught, happened, listen, details, describe, pathOf }
+  window.problems = { report, caught, happened, listen, details, describe, pathOf, quietly: send }
 
   function listen(callback) {
     listener = callback
