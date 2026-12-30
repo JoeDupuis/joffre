@@ -94,12 +94,12 @@ jobs:
         run: hotcell/test/run
 
   system_test:
-    name: system_test (${{ matrix.shard }}/6)
+    name: system_test (${{ matrix.shard }}/8)
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        shard: [ 1, 2, 3, 4, 5, 6 ]
+        shard: [ 1, 2, 3, 4, 5, 6, 7, 8 ]
 
     steps:
       - name: Checkout code
@@ -119,7 +119,7 @@ jobs:
       - name: Run browser tests
         env:
           RAILS_ENV: test
-          SHARD: ${{ matrix.shard }}/6
+          SHARD: ${{ matrix.shard }}/8
         run: bin/rails test:system -v
 
       - name: Keep screenshots from failed system tests
