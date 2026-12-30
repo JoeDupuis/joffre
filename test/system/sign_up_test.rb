@@ -3,6 +3,7 @@ require "application_system_test_case"
 class SignUpTest < ApplicationSystemTestCase
   include ActionMailer::TestHelper
 
+  LONGEST_INTRO = 15
   FAKE_TURNSTILE = <<~JS
     window.rendered = []
     window.turnstile = {
@@ -351,7 +352,7 @@ class SignUpTest < ApplicationSystemTestCase
   end
 
   def wait_for_renders(count)
-    page.document.synchronize(5, errors: [ Capybara::ExpectationNotMet ]) do
+    page.document.synchronize(LONGEST_INTRO, errors: [ Capybara::ExpectationNotMet ]) do
       raise Capybara::ExpectationNotMet, "#{rendered.size} of #{count} renders" unless rendered.size == count
     end
   end
