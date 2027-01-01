@@ -1,0 +1,55 @@
+.comment-talk {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+
+  & > .reply {
+    padding: 10px 14px;
+    background: var(--paper-shade);
+    border-radius: 10px;
+
+    & > .when {
+      margin: 0;
+      color: var(--fg-dim);
+      font-size: 0.9375rem;
+    }
+
+    & > .body {
+      margin: 0;
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  & > .write {
+    & > .toggle {
+      width: fit-content;
+      min-height: 44px;
+      align-content: center;
+      font-weight: 600;
+      cursor: pointer;
+
+      &:focus-visible {
+        outline: 3px solid var(--focus);
+        outline-offset: 2px;
+      }
+    }
+
+    & > form {
+      margin: 0;
+    }
+
+    & textarea {
+      margin-bottom: 6px;
+    }
+
+    & .note {
+      margin: 0 0 var(--space-sm);
+      color: var(--fg-dim);
+      font-size: 0.9375rem;
+      line-height: 1.4;
+    }
+  }
+}

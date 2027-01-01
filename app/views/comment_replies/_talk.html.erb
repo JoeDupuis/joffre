@@ -1,0 +1,24 @@
+<%# locals: (comment:) -%>
+<% replies = comment.replies.sort_by(&:id) %>
+<% if replies.any? || comment.writer %>
+  <div class="comment-talk">
+    <% replies.each do |reply| %>
+      <div class="reply">
+        <p class="when"><%= t(".sent", time: l(reply.created_at, format: :long)) %></p>
+        <p class="body" dir="auto"><%= reply.body %></p>
+      </div>
+    <% end %>
+    <% if (writer = comment.writer) %>
+      <details class="write" <%= "open" if comment.unseen? && replies.none? %>>
+        <summary class="toggle"><%= t(replies.any? ? ".write_again" : ".write", name: writer.name) %></summary>
+        <%= form_with model: [ comment, CommentReply.new ], url: player_comment_replies_path(comment) do |form| %>
+          <% field = "reply_to_#{comment.id}" %>
+          <%= form.label :body, t(".hint_#{writer.notification_locale}", name: writer.name), for: field %>
+          <%= form.text_area :body, id: field, rows: 4, required: true, maxlength: CommentReply::BODY_LIMIT, aria: { describedby: "#{field}_note" } %>
+          <p class="note" id="<%= field %>_note"><%= t(".note") %></p>
+          <%= form.button t(".submit"), class: "button -small" %>
+        <% end %>
+      </details>
+    <% end %>
+  </div>
+<% end %>

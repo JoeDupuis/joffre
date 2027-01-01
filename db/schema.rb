@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_30_223000) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_01_024500) do
   create_table "android_testers", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "email_address", null: false
@@ -46,6 +46,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_223000) do
     t.index ["player_id"], name: "index_cards_on_player_id"
     t.index ["trick_id", "trick_sequence"], name: "index_cards_on_trick_id_and_trick_sequence", unique: true
     t.index ["trick_id"], name: "index_cards_on_trick_id"
+  end
+
+  create_table "comment_replies", force: :cascade do |t|
+    t.integer "error_report_id", null: false
+    t.integer "user_id", null: false
+    t.integer "author_id", null: false
+    t.text "body", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["author_id"], name: "index_comment_replies_on_author_id"
+    t.index ["error_report_id"], name: "index_comment_replies_on_error_report_id"
+    t.index ["user_id"], name: "index_comment_replies_on_user_id"
   end
 
   create_table "daily_totals", force: :cascade do |t|
@@ -465,6 +477,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_223000) do
   add_foreign_key "cards", "games"
   add_foreign_key "cards", "players"
   add_foreign_key "cards", "tricks"
+  add_foreign_key "comment_replies", "error_reports", on_delete: :cascade
+  add_foreign_key "comment_replies", "users", column: "author_id", on_delete: :cascade
+  add_foreign_key "comment_replies", "users", on_delete: :cascade
   add_foreign_key "error_events", "error_reports", on_delete: :cascade
   add_foreign_key "error_events", "games", on_delete: :nullify
   add_foreign_key "error_events", "users", on_delete: :nullify

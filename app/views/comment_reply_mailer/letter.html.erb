@@ -1,0 +1,12 @@
+<% content_for :about, t(".about") %>
+<div style="max-width: 560px; font-family: Arial, Helvetica, sans-serif; font-size: 17px; line-height: 1.5; color: #17282b;">
+  <% paragraphs(@reply.body).each do |paragraph| %>
+    <p><%= paragraph %></p>
+  <% end %>
+  <% if @comment.message.present? %>
+    <div style="margin-top: 24px; padding: 12px 14px; background: #f2f4f5; border-radius: 8px; font-size: 15px; color: #4a545c;">
+      <strong><%= t(".you_wrote") %></strong><br>
+      <%= safe_join(@comment.message.lines(chomp: true), tag.br) %>
+    </div>
+  <% end %>
+</div>

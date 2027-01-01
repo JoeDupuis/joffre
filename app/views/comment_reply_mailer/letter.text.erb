@@ -1,0 +1,9 @@
+<% content_for :about, t(".about") -%>
+<%= @reply.body %>
+<% if @comment.message.present? -%>
+
+<%= t(".you_wrote") %>
+<% @comment.message.lines(chomp: true).each do |line| -%>
+> <%= line %>
+<% end -%>
+<% end -%>

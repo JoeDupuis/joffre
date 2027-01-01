@@ -10,6 +10,10 @@
     <% end %>
   </div>
 
+  <% if @error_report.written? && (@error_report.writer || @error_report.replies.any?) %>
+    <div class="info-panel"><%= render "comment_replies/talk", comment: @error_report %></div>
+  <% end %>
+
   <% @events.each do |event| %>
     <div class="info-panel error-detail">
       <h2 class="title"><%= l(event.created_at, format: :long) %></h2>
