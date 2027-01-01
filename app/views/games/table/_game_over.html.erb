@@ -13,7 +13,7 @@
     <% end %>
     <p class="lede"><%= t("games.game_over.final_score", us: score_text(us_score), them: score_text(them_score)) %></p>
   </div>
-  <div class="body -scroll">
+  <div class="body" data-controller="more-below" data-action="scroll->more-below#update turbo:morph@document->more-below#update">
     <div class="tally">
       <div class="column -us <%= "-win" if you_won %>">
         <div class="who"><%= t("games.table.us") %></div>
@@ -29,13 +29,13 @@
     <% if table.game.won_by_bidding? %>
       <p class="reason"><%= t("games.game_over.won_by_bidding", score: table.game.max_score) %></p>
     <% end %>
-    <% if table.last_trick %>
-      <h3 class="section-title"><%= t("games.game_over.final_trick") %></h3>
-      <%= render "games/table/final_trick", table:, trick: table.last_trick %>
-    <% end %>
     <% if summaries.any? %>
-      <h3 class="section-title"><%= t("games.menu.history") %></h3>
-      <%= render "games/table/score_history", table:, summaries: %>
+      <section class="history">
+        <h3 class="section-title" id="history-title"><%= t("games.menu.history") %></h3>
+        <div class="rounds" role="region" aria-labelledby="history-title" tabindex="0" data-controller="more-below" data-action="scroll->more-below#update turbo:morph@document->more-below#update">
+          <%= render "games/table/score_history", table:, summaries: %>
+        </div>
+      </section>
     <% end %>
   </div>
   <%= render "games/table/chat_button", table: %>

@@ -145,7 +145,7 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     assert_predicate game.reload, :pending?
   end
 
-  test "the result shows the final trick" do
+  test "the end screen shows the score history without the final trick" do
     game = games(:playing_game)
     game.update!(max_score: 1)
     32.times { game.reload.play_card!(game.active_player.playable_cards.first) }
@@ -155,8 +155,8 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     catch_up(game)
     get game_url(game)
 
-    assert_select "#game-over .final-trick .playing-card", 4
-    assert_select "#game-over .final-trick .-winner", 1
+    assert_select "#game-over .final-trick", 0
+    assert_select "#game-over .history .score-history tbody tr", 1
   end
 
   test "owner cannot delete a game that has started" do
