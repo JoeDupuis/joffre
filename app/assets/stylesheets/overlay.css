@@ -125,6 +125,17 @@
       display: block;
       overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
+
+      &::after {
+        content: "";
+        position: sticky;
+        bottom: 0;
+        z-index: 2;
+        display: block;
+        height: 64px;
+        background: linear-gradient(180deg, color-mix(in srgb, var(--paper) 0%, transparent), var(--paper) 90%);
+        pointer-events: none;
+      }
     }
   }
 
