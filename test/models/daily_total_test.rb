@@ -36,6 +36,33 @@ class DailyTotalTest < ActiveSupport::TestCase
     assert_not_includes everyone(NOON - 4.days), "players"
   end
 
+  test "counts public and private games, even with only bots, and who played them in the week" do
+    hand([ users(:two) ], at: NOON, public: true)
+    hand([ users(:two) ], at: NOON)
+    twice = hand(@people.first(2), at: NOON)
+    hand([ users(:two) ], at: NOON, game: twice.game)
+    hand([ @admin ], at: NOON)
+    hand([ users(:stranger_one) ], at: NOON - 3.days, public: true)
+    hand([ users(:stranger_two) ], at: NOON - 8.days, public: true)
+    travel_to(NOON + 1.hour) { DailyTotal.refresh }
+
+    fields = %w[ public_games private_games public_players_in_week private_players_in_week ]
+    assert_equal [ 1, 3, 2, 2 ], everyone(NOON).values_at(*fields)
+    assert_equal [ 1, 2, 2, 1 ], DailyTotal.find_by(date: NOON.to_date).counts["without_admins"].values_at(*fields)
+  end
+
+  test "counting a finished day again adds what it lacks and keeps the rest" do
+    hand([ users(:two) ], at: NOON, public: true)
+    users(:two).sessions.create!(user_agent: "Joffre/browser Mozilla/5.0", updated_at: NOON)
+    travel_to(NOON) { DailyTotal.refresh }
+    total = DailyTotal.find_by(date: NOON.to_date)
+    before = total.counts
+    total.update!(counts: before.transform_values { |counts| counts.except("public_games", "private_games") })
+    travel_to(NOON + 5.days) { total.count_day! }
+
+    assert_equal before, total.reload.counts
+  end
+
   test "counts a slow hand on the day it ends" do
     travel_to(NOON) { DailyTotal.refresh }
     slow = hand([ users(:two) ], at: NOON - 2.days, status: :unfinished)
@@ -149,11 +176,13 @@ class DailyTotalTest < ActiveSupport::TestCase
     DailyTotal.find_by(date: time.in_time_zone(DailyTotal::TIME_ZONE).to_date).counts["everyone"]
   end
 
-  def hand(people, at:, status: :played, public: false, game_status: :playing)
-    game = Game.create!(name: "Counted", public:)
-    people.each_with_index { |user, seat| game.players.create!(user:, owner: seat.zero?) }
-    game.update_columns(status: game_status)
-    hand = game.played_hands.create!(number: 1, status:, dealer: 0, rules: {}, scores: [ 0, 0 ], deal: [], created_at: at, updated_at: at)
+  def hand(people, at:, status: :played, public: false, game_status: :playing, game: nil)
+    unless game
+      game = Game.create!(name: "Counted", public:)
+      people.each_with_index { |user, seat| game.players.create!(user:, owner: seat.zero?) }
+      game.update_columns(status: game_status)
+    end
+    hand = game.played_hands.create!(number: game.played_hands.count + 1, status:, dealer: 0, rules: {}, scores: [ 0, 0 ], deal: [], created_at: at, updated_at: at)
     people.each_with_index { |user, seat| hand.moves.create!(number: seat, seat:, kind: :card, value: 1, actor: :person, user:, created_at: at) }
     hand.moves.create!(number: 9, seat: 3, kind: :card, value: 1, actor: :bot, created_at: at) if people.size < 4
     hand
