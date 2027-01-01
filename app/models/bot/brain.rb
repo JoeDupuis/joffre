@@ -63,23 +63,66 @@ class Bot::Brain
   private
 
   def first_choice
-    return @level.imagines.choose(table(@view.hand)) if @level.simple?
+    return @level.imagines.choose(table(@view.hand), except: wasted_trumps) if @level.simple?
 
     slips? && values.many? ? second_best(values) : favourite(values)
   end
 
   def next_choice(refused)
-    return @level.imagines.choose(table(@view.hand), except: refused.sum { |card| 1 << card }) if @level.simple?
+    return @level.imagines.choose(table(@view.hand), except: refused.sum(wasted_trumps) { |card| 1 << card }) if @level.simple?
 
     favourite(values.except(*refused))
   end
 
   def values
-    @values ||= card_values
+    @values ||= card_values.reject { |card, _| wasted_trumps[card] == 1 }
   end
 
   def favourite(values)
     values.max_by { |card, value| value - cost(card) }.first
+  end
+
+  def wasted_trumps
+    return 0 if @view.trump.nil?
+
+    @wasted_trumps ||= begin
+      deal = table(@view.hand)
+      trumps, others = cards_in(deal.legal & ~Bot::View::ZEROS).partition { |card| card >> 3 == @view.trump }
+      wasted = @view.trick.empty? ? trumps_only_the_partner_can_beat(trumps) : trumps
+      sure = @view.trick.empty? || partner_surely_takes?(deal)
+      sure && others.any? { |card| higher_unseen?(card) } ? wasted.sum { |card| 1 << card } : 0
+    end
+  end
+
+  def trumps_only_the_partner_can_beat(trumps)
+    opponents.all? { |seat| @view.voids[seat][@view.trump] } ? trumps.select { |card| higher_unseen?(card) } : []
+  end
+
+  def partner_surely_takes?(deal)
+    return false unless deal.best_seat == (@view.seat + 2) & 3
+
+    (@view.trick.size + 1..3).map { |index| (@view.leader + index) & 3 }.none? { |seat| can_beat?(seat, @view.trick[(deal.best_seat - @view.leader) & 3]) }
+  end
+
+  def can_beat?(seat, card)
+    suit = card >> 3
+    (higher_unseen?(card) && !@view.voids[seat][suit]) || (suit != @view.trump && trumps_out? && !@view.voids[seat][@view.trump])
+  end
+
+  def higher_unseen?(card)
+    (card + 1..(card | 7)).any? { |other| @view.unseen[other] == 1 }
+  end
+
+  def trumps_out?
+    (@view.unseen >> (@view.trump * 8) & 0xff).positive?
+  end
+
+  def cards_in(hand)
+    (0...32).select { |card| hand[card] == 1 }
+  end
+
+  def opponents
+    [ (@view.seat + 1) & 3, (@view.seat + 3) & 3 ]
   end
 
   def table(hand)
