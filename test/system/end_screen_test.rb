@@ -7,6 +7,8 @@ class EndScreenTest < ApplicationSystemTestCase
     5
   end
 
+  teardown { page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride") }
+
   test "the whole score history fits on an iPad" do
     open_end_screen(810, 1048)
 
