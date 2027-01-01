@@ -9,6 +9,7 @@ class Bot::Brain
   FAIR_CHANCE = 0.25
   SOLVED_FROM = 1
   SAME = 0.01
+  SOLVABLE = { 7 => 30, 6 => 100 }.freeze
 
   attr_reader :level
 
@@ -46,7 +47,8 @@ class Bot::Brain
     choices = distinct(table(@view.hand).legal)
     totals = Hash.new(0.0)
     left = left_to_take
-    worlds(@level.solves).each do |hands|
+    count = [ @level.solves, SOLVABLE.fetch(@view.hand.digits(2).sum, @level.solves) ].min
+    worlds(count).each do |hands|
       points = Bot::Solver.values(trump: @view.trump, leader: @view.leader, trick: @view.trick, hands:)
       choices.each do |card|
         odd = points.fetch(card)
@@ -54,7 +56,7 @@ class Bot::Brain
         totals[card] += worth_of(@view.points[@view.team] + ours, @view.points[1 - @view.team] + left - ours, @view.bid, @view.declarer)
       end
     end
-    totals.transform_values { |total| total / @level.solves }
+    totals.transform_values { |total| total / count }
   end
 
   def bid

@@ -8,7 +8,8 @@ typedef struct { uint64_t key; uint32_t stamp; int8_t low, high; } Slot;
 
 static Slot table[SLOTS];
 static uint32_t stamp;
-static int trump;
+static int trump = -1;
+static uint8_t squeezed[256][256];
 
 static int worth(int card) { return card == 24 ? 5 : card == 16 ? -3 : 0; }
 
@@ -16,10 +17,29 @@ static int strength(int card, int led) {
   return card >> 3 == trump ? 16 + (card & 7) : card >> 3 == led ? 8 + (card & 7) : 0;
 }
 
+static void prepare(int suit) {
+  if (!squeezed[255][255])
+    for (int live = 0; live < 256; live++)
+      for (int cards = 0; cards < 256; cards++) {
+        int place = 0, out = 0;
+        for (int rank = 0; rank < 8; rank++) if (live >> rank & 1) { if (cards >> rank & 1) out |= 1 << place; place++; }
+        squeezed[live][cards] = (uint8_t)out;
+      }
+  if (suit == trump) return;
+  trump = suit;
+  if (++stamp == 0) { memset(table, 0, sizeof table); stamp = 1; }
+}
+
 static uint64_t key_of(const State *s) {
-  uint64_t a = (uint64_t)s->hands[0] * 0x9E3779B97F4A7C15ull;
-  for (int i = 1; i < 4; i++) a = (a ^ (a >> 29) ^ s->hands[i]) * 0xBF58476D1CE4E5B9ull;
-  a ^= (uint64_t)(s->lead + 1) * 0x94D049BB133111EBull;
+  uint32_t live = s->hands[0] | s->hands[1] | s->hands[2] | s->hands[3] | 1u << 16 | 1u << 24;
+  uint64_t a = 0;
+  for (int i = 0; i < 4; i++) {
+    uint32_t hand = s->hands[i], small = 0;
+    for (int shift = 0; shift < 32; shift += 8) small |= (uint32_t)squeezed[live >> shift & 255][hand >> shift & 255] << shift;
+    a = (a ^ (a >> 29) ^ small) * 0xBF58476D1CE4E5B9ull;
+  }
+  a = (a ^ (a >> 32) ^ (uint64_t)(s->lead + 1)) * 0x94D049BB133111EBull;
+  a ^= a >> 31;
   return a ? a : 1;
 }
 
@@ -91,8 +111,7 @@ static int search(State s, int alpha, int beta) {
 
 int joffre_solve(int trump_suit, int lead, int count, const int *trick, const uint32_t *hands, int *values) {
   State s;
-  trump = trump_suit;
-  if (++stamp == 0) { memset(table, 0, sizeof table); stamp = 1; }
+  prepare(trump_suit);
   s.lead = lead;
   s.count = count;
   for (int i = 0; i < 4; i++) { s.hands[i] = hands[i]; s.trick[i] = i < count ? trick[i] : 0; }
