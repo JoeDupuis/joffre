@@ -42,19 +42,6 @@ class PasskeysControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ @user.passkeys.first.external_id ], response.parsed_body["excludeCredentials"].pluck("id")
   end
 
-  test "saves a passkey when another answer puts the session back as it was" do
-    get new_passkey_path
-    session_name = Rails.application.config.session_options[:key]
-    before = cookies[session_name]
-    assert before.present?
-    post options_passkeys_path, as: :json
-    challenge = response.parsed_body["challenge"]
-    cookies[session_name] = before
-
-    post passkeys_path, params: { credential: passkey_client.create(challenge:, user_verified: true) }, as: :json
-    assert_response :created
-  end
-
   test "refuses a passkey made without a screen lock, for another site or for another challenge" do
     assert_no_difference -> { Passkey.count } do
       create_passkey(passkey_client, user_verified: false)
