@@ -223,7 +223,7 @@ fr:
   problems:
     new:
       title: "Un commentaire?"
-      message: "Un problème, une idée, autre chose? Écrivez-nous."
+      message: "Un problème? Une idée? Écrivez-nous."
       sent_along: "Nous recevrons aussi la page où vous étiez, votre appareil et vos derniers gestes."
       submit: "Envoyer"
       back_to_game: "Retour à la partie"
