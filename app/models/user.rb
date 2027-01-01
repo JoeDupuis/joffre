@@ -2,6 +2,18 @@ class User < ApplicationRecord
   PASSWORD_MINIMUM = 8
   GONE_AFTER = 7.days
   ONLINE_WINDOW = 70.seconds
+  DEFAULT_TIME_ZONE = "America/Toronto"
+  TIME_ZONES = %w[
+    America/St_Johns
+    America/Halifax
+    America/Toronto
+    America/Winnipeg
+    America/Regina
+    America/Edmonton
+    America/Vancouver
+    America/Los_Angeles
+    Europe/Paris
+  ].freeze
   has_secure_password validations: false
   has_many :sessions, dependent: :destroy
   has_many :passkeys, dependent: :destroy
@@ -40,6 +52,7 @@ class User < ApplicationRecord
   validates :password, length: { minimum: PASSWORD_MINIMUM }, confirmation: true, allow_nil: true
   validate :password_fits_bcrypt
   validates :locale, inclusion: { in: I18n.available_locales.map(&:to_s) }, allow_nil: true
+  validates :time_zone, inclusion: { in: TIME_ZONES }
 
   before_create :generate_user_code
   after_update :cancel_sign_in_links, if: -> { saved_change_to_password_digest? || saved_change_to_email_address? }
