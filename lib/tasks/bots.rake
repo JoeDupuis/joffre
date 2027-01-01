@@ -16,4 +16,12 @@ namespace :bots do
   task study: :environment do
     puts BotLab::Study.new(sample: ENV.fetch("SAMPLE", 500).to_i).report
   end
+
+  desc "Play hands and write what every legal card is worth by exact play, as training data: DIR=tmp/solved HOURS=8 WORKERS=14 DEALS=16"
+  task solve: :environment do
+    require "bot_lab/solved"
+    hands = BotLab::Solved.new(directory: ENV.fetch("DIR", "tmp/solved"), until_time: ENV.fetch("HOURS", 1).to_f.hours.from_now,
+      deals: ENV.fetch("DEALS", 16).to_i, workers: ENV.fetch("WORKERS", Etc.nprocessors).to_i).run
+    puts "#{hands} hands written"
+  end
 end

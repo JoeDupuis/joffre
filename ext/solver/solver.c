@@ -1,7 +1,7 @@
 #include <stdint.h>
 #include <string.h>
 
-#define SLOTS (1u << 18)
+#define SLOTS (1u << 20)
 
 typedef struct { uint32_t hands[4]; int lead, count, trick[4]; } State;
 typedef struct { uint64_t key; uint32_t stamp; int8_t low, high; } Slot;
@@ -64,8 +64,13 @@ static int search(State s, int alpha, int beta) {
   uint32_t cards = legal(&s, seat);
   int ours = seat & 1;
   int best = ours ? -99 : 99;
+  uint32_t live = s.hands[0] | s.hands[1] | s.hands[2] | s.hands[3];
+  for (int i = 0; i < s.count; i++) live |= 1u << s.trick[i];
+  int last = -1;
   for (int card = 31; card >= 0; card--) {
     if (!(cards >> card & 1)) continue;
+    if (last >= 0 && last >> 3 == card >> 3 && !worth(card) && !worth(last) && !(live & ((1u << last) - (2u << card)))) { last = card; continue; }
+    last = card;
     State next = s;
     next.hands[seat] ^= 1u << card;
     next.trick[next.count++] = card;
