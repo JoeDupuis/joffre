@@ -7,7 +7,7 @@ class Bot::Brain
   LIKELY = 0.5
   BIG_BID = 10
   FAIR_CHANCE = 0.25
-  SOLVED_FROM = 2
+  SOLVED_FROM = 1
   SAME = 0.01
 
   attr_reader :level
