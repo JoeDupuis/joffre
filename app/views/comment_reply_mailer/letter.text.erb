@@ -1,9 +1,5 @@
 <% content_for :about, t(".about") -%>
-<%= t(".hello", name: @reply.user.name) %>
-
 <%= @reply.body %>
-
-<%= @reply.author.name %>
 <% if @comment.message.present? -%>
 
 <%= t(".you_wrote") %>

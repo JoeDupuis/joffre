@@ -19,7 +19,7 @@ class CommentReplyMailerTest < ActionMailer::TestCase
     assert_includes html, "The &lt;b&gt;game&lt;/b&gt; froze"
     assert_no_match(/href|<img/, html)
     text = mail.text_part.decoded.gsub("\r\n", "\n")
-    assert_includes text, "Hi #{@writer.name},\n\nThanks for telling me.\n\nIt is <i>fixed</i>.\n\n#{users(:one).name}\n"
+    assert text.start_with?("Thanks for telling me.\n\nIt is <i>fixed</i>.\n\nYou wrote:\n")
     assert_includes text, "> The <b>game</b> froze"
   end
 
@@ -28,7 +28,7 @@ class CommentReplyMailerTest < ActionMailer::TestCase
     mail = CommentReplyMailer.letter(@reply.reload)
 
     assert_equal "Votre commentaire sur Joffre", mail.subject
-    assert_includes mail.text_part.decoded, "Bonjour #{@writer.name},"
+    assert_includes mail.text_part.decoded, "Vous avez écrit :"
     assert_includes mail.html_part.decoded, %(<html lang="fr">)
   end
 

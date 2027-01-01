@@ -261,14 +261,13 @@ fr:
       write_again: "Écrire encore à %{name}"
       hint_en: "%{name} utilise Joffre en anglais."
       hint_fr: "%{name} utilise Joffre en français."
-      note: "« Bonjour %{name}, » et votre nom sont ajoutés automatiquement. Les réponses arrivent à contact@joffre.ca."
+      note: "Le courriel contient seulement votre texte, avec le commentaire du joueur en dessous. Les réponses arrivent à contact@joffre.ca."
       sent: "Vous avez répondu le %{time}"
       submit: "Envoyer par courriel"
   comment_reply_mailer:
     letter:
       sender: "%{name} de Joffre"
       subject: "Votre commentaire sur Joffre"
-      hello: "Bonjour %{name},"
       you_wrote: "Vous avez écrit :"
       about: "Vous recevez ce courriel parce que vous avez envoyé un commentaire dans Joffre, le jeu de cartes sur joffre.ca. Pour nous écrire, répondez simplement à ce courriel."
   error_reports:

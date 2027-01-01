@@ -15,7 +15,7 @@
           <% field = "reply_to_#{comment.id}" %>
           <%= form.label :body, t(".hint_#{writer.notification_locale}", name: writer.name), for: field %>
           <%= form.text_area :body, id: field, rows: 4, required: true, maxlength: CommentReply::BODY_LIMIT, aria: { describedby: "#{field}_note" } %>
-          <p class="note" id="<%= field %>_note"><%= t(".note", name: writer.name) %></p>
+          <p class="note" id="<%= field %>_note"><%= t(".note") %></p>
           <%= form.button t(".submit"), class: "button -small" %>
         <% end %>
       </details>
