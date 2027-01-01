@@ -1,4 +1,4 @@
-<template data-read="<%= @talk.you.read_message %>" data-open="<%= @talk.open? %>" data-silenced="<%= @talk.silenced_ids.to_json %>">
+<template data-now="<%= Time.current.iso8601 %>" data-read="<%= @talk.you.read_message %>" data-open="<%= @talk.open? %>" data-silenced="<%= @talk.silenced_ids.to_json %>">
   <% @messages.each do |message| %>
     <% yours = @talk.yours?(message) %>
     <% name = yours ? t("games.table.you") : @talk.names.label(message.user) %>

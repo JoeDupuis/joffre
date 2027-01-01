@@ -241,7 +241,8 @@
     }
   }
 
-  & .language-row {
+  & .language-row,
+  & .time-zone-row {
     margin-top: 16px;
 
     & > .label {

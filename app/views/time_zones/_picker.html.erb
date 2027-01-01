@@ -1,0 +1,4 @@
+<%= form_with url: time_zone_path, method: :patch, class: "time-zone-row", data: { controller: "submit-on-change", action: "change->submit-on-change#submit" } do %>
+  <%= label_tag :time_zone, t("time_zones.label") %>
+  <%= select_tag :time_zone, options_for_select(User::TIME_ZONES.map { |zone| [ t("time_zones.names.#{zone}"), zone ] }, Current.user.time_zone), autocomplete: "off" %>
+<% end %>

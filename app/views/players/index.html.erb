@@ -94,7 +94,7 @@
             <td class="number" data-value="<%= player.id %>"><%= player.id %></td>
             <td class="number" data-value="<%= @games.fetch(player.id, 0) %>"><%= @games.fetch(player.id, 0) %></td>
             <% [ player.created_at, player.last_active_at ].each do |time| %>
-              <td class="date" data-value="<%= time.to_i %>"><%= tag.time(l(time.in_time_zone(Feature::TIME_ZONE).to_date), datetime: time.iso8601) if time %></td>
+              <td class="date" data-value="<%= time.to_i %>"><%= tag.time(l(time.to_date), datetime: time.iso8601) if time %></td>
             <% end %>
           </tr>
         <% end %>

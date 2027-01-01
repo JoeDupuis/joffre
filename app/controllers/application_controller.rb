@@ -5,11 +5,16 @@ class ApplicationController < ActionController::Base
   include BrowserSession
 
   around_action :switch_locale
+  around_action :switch_time_zone
 
   private
 
   def switch_locale(&action)
     I18n.with_locale(requested_locale, &action)
+  end
+
+  def switch_time_zone(&action)
+    Time.use_zone(authenticated? ? Current.user.time_zone : User::DEFAULT_TIME_ZONE, &action)
   end
 
   def requested_locale
