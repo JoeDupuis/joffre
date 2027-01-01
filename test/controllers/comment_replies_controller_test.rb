@@ -6,7 +6,7 @@ class CommentRepliesControllerTest < ActionDispatch::IntegrationTest
   setup do
     users(:one).update!(admin: true)
     @writer = users(:two)
-    @comment = ErrorReport.record_message(:feedback, "My turn never came", user: @writer)
+    @comment = ErrorReport.record_message("My turn never came", user: @writer)
   end
 
   test "a reply is emailed to the player, kept with the comment and marks it as seen" do

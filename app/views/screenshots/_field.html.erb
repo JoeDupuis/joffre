@@ -1,0 +1,14 @@
+<%# locals: () -%>
+<div class="screenshot-field" data-controller="screenshot" data-screenshot-limit-value="<%= Screenshot::UPLOAD_LIMIT %>" data-screenshot-unreadable-value="<%= t(".unreadable") %>">
+  <label class="button -secondary">
+    <input type="file" name="screenshot" accept="image/*" class="file" data-screenshot-target="field" data-action="screenshot#choose">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2" /><circle cx="8.5" cy="9.5" r="1.6" /><path d="M4 17l5-4.5 3.5 3 3-2.5 4.5 4" /></svg>
+    <span data-screenshot-target="add"><%= t(".add") %></span>
+    <span hidden data-screenshot-target="change"><%= t(".change") %></span>
+  </label>
+  <div class="chosen" hidden data-screenshot-target="chosen">
+    <img class="picture" alt="<%= t(".alt") %>" data-screenshot-target="preview">
+    <button type="button" class="text-button" data-action="screenshot#remove"><%= t(".remove") %></button>
+  </div>
+  <p class="problem" role="alert" hidden data-screenshot-target="problem"></p>
+</div>

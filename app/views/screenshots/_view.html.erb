@@ -1,0 +1,10 @@
+<%# locals: (comment:) -%>
+<% source = player_comment_screenshot_path(comment) %>
+<div class="screenshot-view" data-controller="picture">
+  <button type="button" class="open" aria-label="<%= t(".open") %>" data-action="picture#open" data-picture-src-param="<%= source %>" data-picture-name-param="<%= t(".title") %>"><img class="thumbnail" src="<%= source %>" alt="" loading="lazy"></button>
+  <dialog class="picture-dialog -screenshot" aria-label="<%= t(".title") %>" data-picture-target="dialog" data-action="click->picture#close">
+    <img class="photo" alt="" data-picture-target="image">
+    <h2 class="name" data-picture-target="name"></h2>
+    <button type="button" class="button -secondary"><%= t(".close") %></button>
+  </dialog>
+</div>

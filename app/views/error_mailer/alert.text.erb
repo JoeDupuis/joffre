@@ -4,6 +4,10 @@
 <%= @error_report.error_class %>: <%= @error_report.message %>
 <% end -%>
 
+<% if @event&.screenshot -%>
+<%= t(".screenshot") %>
+
+<% end -%>
 <% error_facts(@error_report, @event).each do |fact| -%>
 <%= fact %>
 <% end -%>

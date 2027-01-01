@@ -13,6 +13,7 @@ class ErrorReport < ApplicationRecord
   WRITTEN = %w[ feedback idea ].freeze
 
   has_many :events, class_name: "ErrorEvent", dependent: :delete_all
+  has_many :screenshots, through: :events
   has_many :replies, class_name: "CommentReply", dependent: :delete_all
 
   validates :fingerprint, :error_class, :last_occurred_at, presence: true
@@ -50,8 +51,8 @@ class ErrorReport < ApplicationRecord
       track(kind, [ kind, name, message.gsub(/\d+/, "#").first(200), stack[%r{[\w/.-]+\.js}] ], error_class: name, message:, backtrace: stack, request_id:, **context)
     end
 
-    def record_message(kind, message, **context)
-      track(kind, [ SecureRandom.uuid ], error_class: kind.to_s.capitalize, message:, **context)
+    def record_message(message, **context)
+      track(:feedback, [ SecureRandom.uuid ], error_class: "Feedback", message:, **context)
     end
 
     def each_admin
@@ -132,10 +133,10 @@ class ErrorReport < ApplicationRecord
     who = players.map(&:name).to_sentence.presence
     path = Rails.application.routes.url_helpers.error_report_path(self)
     self.class.each_admin do |admin|
-      title = written? ? I18n.t("notifications.error.#{kind}", name: who) : I18n.t("notifications.error.title")
+      title = written? ? I18n.t("notifications.error.comment", name: who) : I18n.t("notifications.error.title")
       body = written? ? message.presence || I18n.t("error_reports.no_words") : [ "#{error_class}: #{message}".truncate(100), who ].compact.join(" · ")
       pushed = PushSubscription.enabled? && admin.push(title:, body: body.truncate(150), path:, tag: "error-#{id}")
-      ErrorMailer.alert(admin, self).deliver_later if feedback? || !pushed
+      ErrorMailer.alert(admin, self).deliver_later if written? || !pushed
     end
   end
 

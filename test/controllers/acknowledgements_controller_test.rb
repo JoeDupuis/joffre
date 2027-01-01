@@ -6,7 +6,7 @@ class AcknowledgementsControllerTest < ActionDispatch::IntegrationTest
     sign_in_as(users(:one))
     @error = ErrorReport.create!(fingerprint: "a", error_class: "RuntimeError", last_occurred_at: 1.minute.ago)
     @other = ErrorReport.create!(fingerprint: "b", error_class: "KeyError", last_occurred_at: 1.minute.ago)
-    @idea = ErrorReport.record_message(:idea, "Bigger cards", user: users(:two))
+    @idea = ErrorReport.record_message("Bigger cards", user: users(:two))
   end
 
   test "only admins can mark errors as seen" do

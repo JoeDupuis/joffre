@@ -22,7 +22,7 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     users(:two).update!(admin: true)
 
     perform_enqueued_jobs do
-      post problem_url, params: { game_id: @game.id, kind: "broken", message: "My card <b>vanished</b>", details: { screen: "400x800", steps: [ [ 2, "tap" ] ] }.to_json }
+      post problem_url, params: { game_id: @game.id, message: "My card <b>vanished</b>", details: { screen: "400x800", steps: [ [ 2, "tap" ] ] }.to_json }
     end
 
     assert_redirected_to game_url(@game)
@@ -37,20 +37,20 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     assert_match error_report_path(report), email.text_part.decoded
   end
 
-  test "an idea sent from the home page is marked as one and goes back there" do
+  test "a comment sent from the home page goes back there" do
     get new_problem_url(from: root_path)
     assert_select "a[href='#{root_path}']", text: "Back to Dashboard"
-    assert_select "input[type=radio][name=kind]", 2
+    assert_select "input[type=radio]", 0
 
-    post problem_url, params: { from: root_path, kind: "idea", message: "Bigger cards" }
+    post problem_url, params: { from: root_path, message: "Bigger cards" }
     assert_redirected_to root_url
     report = ErrorReport.last
-    assert_predicate report, :idea?
+    assert_predicate report, :feedback?
     assert_equal "Bigger cards", report.message
 
     @user.update!(admin: true)
     get player_comments_url
-    assert_select "#idea .report-card .message", text: "Bigger cards"
+    assert_select ".report-card .message", text: "Bigger cards"
   end
 
   test "every screen has it in the corner, except its own form and signed-out pages" do
@@ -85,7 +85,7 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     get new_problem_url(from: friendships_path)
     assert_select "a[href='#{friendships_path}']", text: "Back"
 
-    post problem_url, params: { from: friendships_path, kind: "broken", message: "Stuck" }
+    post problem_url, params: { from: friendships_path, message: "Stuck" }
     assert_redirected_to friendships_url
     assert_equal friendships_path, ErrorReport.last.latest_event.page
   end
@@ -108,7 +108,7 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     code = ScreenCode.write(@game.id, 2, 7)
     get new_problem_url(game_id: @game.id, screen_code: code)
     assert_select "input[type=hidden][name=screen_code][value='#{code}']"
-    post problem_url, params: { game_id: @game.id, screen_code: code, kind: "broken", message: "Wrong card" }
+    post problem_url, params: { game_id: @game.id, screen_code: code, message: "Wrong card" }
 
     report = ErrorReport.last
     assert_equal code, report.latest_event.screen_code
@@ -126,6 +126,33 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
       post problem_url, params: { game_id: @game.id, screen_code: code }
       assert_nil ErrorReport.last.latest_event.screen_code
     end
+  end
+
+  test "a screenshot is kept with the comment and mentioned in the email" do
+    users(:two).update!(admin: true)
+    get new_problem_url
+    assert_select "form[enctype='multipart/form-data'] input[type=file][name=screenshot]"
+
+    perform_enqueued_jobs { post problem_url, params: { message: "Look", screenshot: picture_upload } }
+
+    assert_redirected_to settings_url
+    assert_equal "Thank you! We got it.", flash[:notice]
+    screenshot = ErrorReport.last.latest_event.screenshot
+    assert_equal [ @user, picture ], [ screenshot.user, screenshot.image ]
+    email = ActionMailer::Base.deliveries.last
+    [ email.html_part, email.text_part ].each { |part| assert_match "They added a screenshot.", part.decoded }
+  end
+
+  test "a comment is never lost because of its screenshot" do
+    [ picture_upload("<svg></svg>"), picture_upload("0" * (Screenshot::UPLOAD_LIMIT + 1)), "words" ].each do |screenshot|
+      assert_difference("ErrorReport.count") { post problem_url, params: { message: "Look", screenshot: } }
+      assert_match "the screenshot didn't come through", flash[:alert]
+    end
+    with_broken_cell do
+      assert_difference("ErrorReport.feedback.count") { post problem_url, params: { message: "Look", screenshot: picture_upload } }
+      assert_match "the screenshot didn't come through", flash[:alert]
+    end
+    assert_equal 0, Screenshot.count
   end
 
   test "someone else's game is left out" do

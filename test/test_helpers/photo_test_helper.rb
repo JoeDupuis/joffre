@@ -2,7 +2,7 @@ require "chunky_png"
 
 module PhotoTestHelper
   module PretendCell
-    attr_accessor :failure
+    mattr_accessor :failure
 
     def perform_in_hotcell(input, output, payload = {})
       raise failure if failure
@@ -15,7 +15,7 @@ module PhotoTestHelper
   end
 
   def self.included(_)
-    Photo::Squarer.singleton_class.prepend(PretendCell) if ENV["HOTCELL_ROOT"].blank?
+    PhotoCell.singleton_class.prepend(PretendCell) if ENV["HOTCELL_ROOT"].blank?
   end
 
   def picture(width: 60, height: 40, color: [ 200, 40, 40 ])
@@ -23,14 +23,19 @@ module PhotoTestHelper
   end
 
   def with_broken_cell(failure = HotCell::TransientFailure.new("down"))
-    Photo::Squarer.failure = failure
+    PretendCell.failure = failure
     yield
   ensure
-    Photo::Squarer.failure = nil
+    PretendCell.failure = nil
   end
 
   def picture_upload(bytes = picture)
     Rack::Test::UploadedFile.new(StringIO.new(bytes), "image/png", original_filename: "me.png")
+  end
+
+  def jpeg_size(bytes)
+    assert bytes.start_with?("\xFF\xD8".b)
+    bytes.match(/\xFF[\xC0\xC2]..\x08(..)(..)/mn).captures.map { |size| size.unpack1("n") }
   end
 
   def with_gravatar(answer)

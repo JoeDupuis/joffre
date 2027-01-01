@@ -223,19 +223,29 @@ fr:
   problems:
     new:
       title: "Un commentaire?"
-      about: "C’est à quel sujet?"
-      broken: "Quelque chose ne marche pas"
-      idea: "Une idée"
-      message: "Dites-nous-en plus."
+      message: "Un problème? Une idée? Écrivez-nous."
       sent_along: "Nous recevrons aussi la page où vous étiez, votre appareil et vos derniers gestes."
       submit: "Envoyer"
       back_to_game: "Retour à la partie"
       back: "Retour"
     create:
       success: "Merci! C’est bien reçu."
+      no_screenshot: "Merci! Nous avons bien reçu votre commentaire, mais la capture d’écran ne s’est pas rendue."
+  screenshots:
+    field:
+      add: "Ajouter une capture d’écran"
+      change: "En choisir une autre"
+      remove: "Retirer"
+      alt: "Votre capture d’écran"
+      unreadable: "Impossible d’ouvrir cette image. Essayez-en une autre."
+    view:
+      open: "Voir la capture d’écran"
+      title: "Capture d’écran"
+      close: "Fermer"
   error_mailer:
     alert:
       open: "Voir les détails"
+      screenshot: "Une capture d’écran est jointe au commentaire."
   error_keys:
     destroy:
       success: "La clé ne fonctionne plus."
@@ -247,8 +257,6 @@ fr:
     back: "Retour aux commentaires"
     index:
       title: "Commentaires des joueurs"
-      feedback: "Ce qui ne marche pas"
-      idea: "Idées"
       empty: "Il n’y a rien pour l’instant."
       nothing_new: "Il n’y a rien de nouveau."
   comment_replies:
@@ -276,8 +284,7 @@ fr:
       acknowledge: "J’ai vu"
       acknowledge_all: "J’ai tout vu"
       seen: "Ce que vous avez déjà vu (%{count})"
-    feedback: "Message d’un joueur"
-    idea: "Idée d’un joueur"
+    comment: "Message d’un joueur"
     no_words: "Envoyé sans message."
     player: "Joueur : %{name}"
     signed_out: "Joueur : non connecté"
@@ -553,8 +560,7 @@ fr:
       body: "Tout le monde est absent. Ouvrez la partie et touchez « Je suis là » pour continuer."
     error:
       title: "Il y a un problème dans Joffre"
-      feedback: "%{name} a un problème"
-      idea: "%{name} a une idée"
+      comment: "%{name} a envoyé un commentaire"
     invite:
       title: "%{game} : vous êtes dans la partie"
       body: "%{owner} vous a ajouté à la partie."

@@ -3,7 +3,7 @@ require "test_helper"
 class CommentReplyMailerTest < ActionMailer::TestCase
   setup do
     @writer = users(:two)
-    @comment = ErrorReport.record_message(:feedback, "The <b>game</b> froze", user: @writer)
+    @comment = ErrorReport.record_message("The <b>game</b> froze", user: @writer)
     @reply = @comment.replies.create!(user: @writer, author: users(:one), body: "Thanks for telling me.\r\n\r\nIt is <i>fixed</i>.")
   end
 
@@ -37,7 +37,7 @@ class CommentReplyMailerTest < ActionMailer::TestCase
       @comment.update!(last_occurred_at: 31.days.ago)
       ErrorReport.prune
     end
-    other = ErrorReport.record_message(:idea, "Bigger cards", user: @writer)
+    other = ErrorReport.record_message("Bigger cards", user: @writer)
     other.replies.create!(user: @writer, author: users(:one), body: "Soon.")
     assert_difference("CommentReply.count", -1) { AccountDeletion.new(@writer).perform }
   end

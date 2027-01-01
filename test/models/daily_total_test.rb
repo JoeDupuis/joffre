@@ -150,7 +150,7 @@ class DailyTotalTest < ActiveSupport::TestCase
       ErrorReport.record_from_browser(name: "TypeError", user: users(:two))
       ErrorReport.record_from_browser(name: "TypeError", user: @admin)
       ErrorReport.record_from_browser(name: "Bot")
-      ErrorReport.record_message(:idea, "More cards", user: users(:two))
+      ErrorReport.record_message("More cards", user: users(:two))
       DailyTotal.refresh
     end
 

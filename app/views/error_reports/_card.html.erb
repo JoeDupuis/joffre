@@ -3,6 +3,7 @@
 <div class="game-item report-card" id="<%= dom_id(report) %>">
   <h4 class="title" dir="auto"><%= link_to "##{report.id} #{report.written? ? players.first || t("player_reports.index.no_account") : error_title(report)}", error_report_path(report) %></h4>
   <p class="message" dir="auto"><%= error_message(report) %></p>
+  <%= render "screenshots/view", comment: report if report.written? && report.screenshots.exists? %>
   <% if report.written? %>
     <p class="info"><%= l(report.last_occurred_at, format: :long) %></p>
   <% else %>

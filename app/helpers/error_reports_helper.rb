@@ -1,6 +1,6 @@
 module ErrorReportsHelper
   def error_title(report)
-    report.written? ? t("error_reports.#{report.kind}") : report.error_class
+    report.written? ? t("error_reports.comment") : report.error_class
   end
 
   def error_message(report)

@@ -4,6 +4,9 @@
   <% else %>
     <p><strong><%= @error_report.error_class %></strong><br><%= @error_report.message %></p>
   <% end %>
+  <% if @event&.screenshot %>
+    <p><%= t(".screenshot") %></p>
+  <% end %>
   <p><%= safe_join(error_facts(@error_report, @event), tag.br) %></p>
   <p>
     <%= link_to t(".open"), error_report_url(@error_report), style: "display: inline-block; padding: 12px 24px; border-radius: 12px; background: #b4232f; color: #fff6df; font-weight: bold; text-decoration: none;" %>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2027_01_01_030000) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_01_200000) do
   create_table "android_testers", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "email_address", null: false
@@ -366,6 +366,16 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_030000) do
     t.index ["game_id"], name: "index_round_scores_on_game_id"
   end
 
+  create_table "screenshots", force: :cascade do |t|
+    t.integer "error_event_id", null: false
+    t.integer "user_id", null: false
+    t.binary "image", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["error_event_id"], name: "index_screenshots_on_error_event_id", unique: true
+    t.index ["user_id"], name: "index_screenshots_on_user_id"
+  end
+
   create_table "server_readings", force: :cascade do |t|
     t.datetime "time", null: false
     t.float "cpu"
@@ -513,6 +523,8 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_030000) do
   add_foreign_key "push_subscriptions", "users"
   add_foreign_key "round_scores", "games"
   add_foreign_key "round_scores", "players", column: "bidder_id"
+  add_foreign_key "screenshots", "error_events", on_delete: :cascade
+  add_foreign_key "screenshots", "users", on_delete: :cascade
   add_foreign_key "sessions", "users"
   add_foreign_key "sign_in_links", "users"
   add_foreign_key "silences", "users", column: "other_id", on_delete: :cascade
