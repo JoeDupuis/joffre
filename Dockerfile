@@ -42,6 +42,9 @@ RUN bundle install && \
 # Copy application code
 COPY . .
 
+# Build the bots' exact solver
+RUN mkdir -p vendor/solver && cc -O2 -shared -fPIC -o vendor/solver/solver.so ext/solver/solver.c
+
 # Precompile bootsnap code for faster boot times
 RUN bundle exec bootsnap precompile app/ lib/
 
