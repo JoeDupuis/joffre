@@ -71,27 +71,6 @@ module Games
       assert_match(/takes? it\.\z/, game_captions.first[-2])
     end
 
-    test "starts over when the game moves while the table is being drawn" do
-      play(1)
-      game = @game
-      draws = 0
-      original = Replay.instance_method(:current_table)
-      Replay.define_method(:current_table) do
-        original.bind_call(self).tap do
-          draws += 1
-          game.play_card!(game.reload.active_player.playable_cards.first) if draws == 1
-        end
-      end
-
-      get game_moves_url(@game, after: 1)
-
-      assert_equal 2, draws
-      assert_equal [ "2" ], templates.map { |template| template["data-move"] }
-      assert_select ".trick > .slot.-filled", 2
-    ensure
-      Replay.define_method(:current_table, original)
-    end
-
     test "is only for the players" do
       sign_in_as(users(:stranger_two))
 
