@@ -2,8 +2,8 @@ require "test_helper"
 
 class ScreenshotsControllerTest < ActionDispatch::IntegrationTest
   setup do
-    @comment = ErrorReport.record_message(:feedback, "Look", user: users(:two), screenshot: Screenshot.new(user: users(:two), image: "jpeg"))
-    @plain = ErrorReport.record_message(:idea, "Bigger cards", user: users(:two))
+    @comment = ErrorReport.record_message("Look", user: users(:two), screenshot: Screenshot.new(user: users(:two), image: "jpeg"))
+    @plain = ErrorReport.record_message("Bigger cards", user: users(:two))
   end
 
   test "admins see it with the comment" do
@@ -34,7 +34,7 @@ class ScreenshotsControllerTest < ActionDispatch::IntegrationTest
   test "it goes away with the comment and after 30 days" do
     assert_difference("Screenshot.count", -1) { @comment.destroy! }
 
-    old = ErrorReport.record_message(:feedback, "Old", user: users(:two), screenshot: Screenshot.new(user: users(:two), image: "jpeg"))
+    old = ErrorReport.record_message("Old", user: users(:two), screenshot: Screenshot.new(user: users(:two), image: "jpeg"))
     travel 31.days
     assert_difference("Screenshot.count", -1) { ErrorReport.prune }
     assert_not ErrorReport.exists?(old.id)

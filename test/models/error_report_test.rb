@@ -32,19 +32,18 @@ class ErrorReportTest < ActiveSupport::TestCase
   end
 
   test "every message from a player is an alert" do
-    assert_enqueued_jobs(4, only: ErrorNotificationJob) { %i[feedback idea].each { |kind| 2.times { ErrorReport.record_message(kind, "Help", user: users(:one)) } } }
+    assert_enqueued_jobs(2, only: ErrorNotificationJob) { 2.times { ErrorReport.record_message("Help", user: users(:one)) } }
   end
 
-  test "emails an error or an idea only when push reaches no device, and always emails a problem" do
+  test "emails an error only when push reaches no device, and always emails a comment" do
     users(:one).update!(admin: true)
     report = ErrorReport.record(failure)
-    feedback = ErrorReport.record_message(:feedback, "Help", user: users(:two))
-    idea = ErrorReport.record_message(:idea, "Bigger cards", user: users(:two))
+    comment = ErrorReport.record_message("Help", user: users(:two))
 
     with_vapid_keys do
       capture_web_pushes do
-        assert_no_enqueued_emails { [ report, idea ].each(&:notify_admins) }
-        assert_enqueued_emails(1) { feedback.notify_admins }
+        assert_no_enqueued_emails { report.notify_admins }
+        assert_enqueued_emails(1) { comment.notify_admins }
       end
     end
 
@@ -53,7 +52,7 @@ class ErrorReportTest < ActiveSupport::TestCase
       failing = ->(**) { raise WebPush::ExpiredSubscription.new(expired, "push.test") }
       original = WebPush.method(:payload_send)
       WebPush.define_singleton_method(:payload_send, failing)
-      assert_enqueued_emails(2) { [ report, idea ].each(&:notify_admins) }
+      assert_enqueued_emails(2) { [ report, comment ].each(&:notify_admins) }
     ensure
       WebPush.define_singleton_method(:payload_send, original)
     end
@@ -138,13 +137,13 @@ class ErrorReportTest < ActiveSupport::TestCase
 
   test "copies for the bucket leave out typed text, names, emails and codes" do
     with_traces do
-      ErrorReport.record_message(:feedback, "Bob keeps cheating", user: users(:one), page: "/games/12")
-      ErrorReport.record_message(:idea, "Let Bob play twice", user: users(:one))
+      ErrorReport.record_message("Bob keeps cheating", user: users(:one), page: "/games/12")
+      ErrorReport.record_message("Let Bob play twice", user: users(:one))
       ErrorReport.record_from_browser(name: "SyntaxError", message: %(Unexpected "Bob said hi" from bob@example.com code 482913), stack: "SyntaxError: Unexpected \"Bob said hi\"\n    at read (https://joffre.test/assets/controllers/chat_controller-0a1b2c3d.js:12:34)", page: "/join/ABCD1234")
 
-      feedback, idea, error = copies
-      assert_equal [ "feedback", "[hidden]", users(:one).id ], feedback.values_at("kind", "message", "user")
-      assert_equal [ "idea", "[hidden]" ], idea.values_at("kind", "message")
+      comment, other, error = copies
+      assert_equal [ "feedback", "[hidden]", users(:one).id ], comment.values_at("kind", "message", "user")
+      assert_equal [ "feedback", "[hidden]" ], other.values_at("kind", "message")
       assert_equal [ "SyntaxError: Unexpected [hidden]", "at read (controllers/chat_controller.js:12:34)" ], error["backtrace"]
       assert_no_match(/Bob|bob@|482913|ABCD1234|#{users(:one).name}/, copies.to_json)
     end
@@ -152,12 +151,12 @@ class ErrorReportTest < ActiveSupport::TestCase
 
   test "copies for the bucket say which hand and card a comment is about" do
     with_traces do
-      ErrorReport.record_message(:feedback, "Wrong card", user: users(:one), screen_code: ScreenCode.write(312, 3, 21))
-      ErrorReport.record_message(:idea, "Bigger cards", user: users(:one))
+      ErrorReport.record_message("Wrong card", user: users(:one), screen_code: ScreenCode.write(312, 3, 21))
+      ErrorReport.record_message("Bigger cards", user: users(:one))
 
-      feedback, idea = copies
-      assert_equal [ "HZRRRB", "312-3", 21, "[hidden]" ], feedback.values_at("screen_code", "table", "move", "message")
-      assert_empty idea.slice("screen_code", "table", "move")
+      comment, other = copies
+      assert_equal [ "HZRRRB", "312-3", 21, "[hidden]" ], comment.values_at("screen_code", "table", "move", "message")
+      assert_empty other.slice("screen_code", "table", "move")
     end
   end
 

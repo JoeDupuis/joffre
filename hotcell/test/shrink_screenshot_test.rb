@@ -9,7 +9,13 @@ class ShrinkScreenshotTest < ActiveSupport::TestCase
   end
 
   test "shrinks a large screenshot" do
-    assert_equal [ 2_000, 923 ], jpeg_size(Screenshot::Shrinker.shrink(picture(width: 1_290, height: 2_796)))
+    assert_equal [ 1_125, 2_000 ], jpeg_size(Screenshot::Shrinker.shrink(picture(width: 3_840, height: 2_160)))
+  end
+
+  test "keeps a long scrolling screenshot readable" do
+    height, width = jpeg_size(Screenshot::Shrinker.shrink(picture(width: 1_080, height: 12_000)))
+    assert_operator width, :>, 800
+    assert_in_delta 12_000.fdiv(1_080), height.fdiv(width), 0.1
   end
 
   test "refuses what is not a picture" do

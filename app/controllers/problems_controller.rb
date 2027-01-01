@@ -12,7 +12,6 @@ class ProblemsController < ApplicationController
     details = parsed_details
     screenshot = find_screenshot
     ErrorReport.record_message(
-      params[:kind] == "idea" ? :idea : :feedback,
       params[:message].to_s.strip.first(ErrorReport::MESSAGE_LIMIT),
       user: Current.user,
       game: @game,

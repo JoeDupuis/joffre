@@ -1,21 +1,49 @@
 import { Controller } from "@hotwired/stimulus"
 
 const READABLE = [ "image/png", "image/jpeg", "image/webp" ]
-const LONGEST_SIDE = 2000
+const WIDEST = 2000
+const KEPT_PIXELS = 8_000_000
+const MOST_PIXELS = 50_000_000
 
 export default class extends Controller {
   static targets = [ "field", "add", "change", "chosen", "preview", "problem" ]
   static values = { limit: Number, unreadable: String }
 
+  initialize() {
+    this.wait = this.wait.bind(this)
+  }
+
   connect() {
-    if (this.fieldTarget.files.length) this.choose()
+    this.form = this.fieldTarget.form
+    this.form.addEventListener("submit", this.wait)
+    this.choose()
   }
 
   disconnect() {
+    this.form.removeEventListener("submit", this.wait)
     URL.revokeObjectURL(this.url)
   }
 
-  async choose() {
+  choose() {
+    const preparing = this.prepare().finally(() => {
+      if (this.preparing === preparing) this.preparing = null
+    })
+    this.preparing = preparing
+  }
+
+  async wait(event) {
+    if (!this.preparing) return
+
+    event.preventDefault()
+    if (this.waiting) return
+
+    this.waiting = true
+    while (this.preparing) await this.preparing
+    this.waiting = false
+    if (this.element.isConnected && this.problemTarget.hidden) this.form.requestSubmit()
+  }
+
+  async prepare() {
     const file = this.fieldTarget.files[0]
     this.problemTarget.hidden = true
     if (!file) return this.show(null)
@@ -34,12 +62,13 @@ export default class extends Controller {
   }
 
   sendable(file) {
-    return READABLE.includes(file.type) && file.size <= this.limitValue
+    const { naturalWidth: width, naturalHeight: height } = this.previewTarget
+    return READABLE.includes(file.type) && file.size <= this.limitValue && width * height <= MOST_PIXELS
   }
 
   async convert(file) {
     const { naturalWidth: width, naturalHeight: height } = this.previewTarget
-    const ratio = Math.min(1, LONGEST_SIDE / Math.max(width, height))
+    const ratio = Math.min(1, WIDEST / width, Math.sqrt(KEPT_PIXELS / (width * height)))
     const canvas = document.createElement("canvas")
     canvas.width = Math.round(width * ratio)
     canvas.height = Math.round(height * ratio)

@@ -12,7 +12,7 @@ class ErrorMailer < ApplicationMailer
   private
 
   def subject_line
-    return t("notifications.error.#{@error_report.kind}", name: @event&.user&.name) if @error_report.written?
+    return t("notifications.error.comment", name: @event&.user&.name) if @error_report.written?
 
     "#{t("notifications.error.title")}: #{@error_report.error_class}"
   end

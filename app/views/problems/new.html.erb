@@ -6,12 +6,6 @@
     <%= form.hidden_field :game_id, value: @game.id if @game %>
     <%= form.hidden_field :screen_code, value: screen_code if screen_code %>
     <%= form.hidden_field :from, value: origin if origin %>
-    <fieldset class="choice-list">
-      <legend class="legend"><%= t(".about") %></legend>
-      <% %w[broken idea].each do |kind| %>
-        <label class="option"><%= form.radio_button :kind, kind, required: true %> <%= t(".#{kind}") %></label>
-      <% end %>
-    </fieldset>
     <%= form.label :message, t(".message") %>
     <%= form.text_area :message, rows: 5, maxlength: ErrorReport::MESSAGE_LIMIT %>
     <%= render "screenshots/field" %>

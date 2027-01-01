@@ -81,7 +81,6 @@ class ProblemsTest < ApplicationSystemTestCase
     code = find(".table-reference")["data-screen-code"]
     find(".topbar [data-action='table#openMenu']").click
     within("#table-menu") { click_on "Feedback" }
-    choose "Something’s broken"
     fill_in "message", with: "The cards jumped"
     click_on "Send"
 
@@ -94,7 +93,6 @@ class ProblemsTest < ApplicationSystemTestCase
 
   test "a player adds a screenshot, changes their mind, then sends another kind of picture" do
     visit new_problem_path
-    choose "Something’s broken"
     attach_screenshot("words.png", "not a picture")
     assert_text "We couldn't open that picture."
 
@@ -103,13 +101,20 @@ class ProblemsTest < ApplicationSystemTestCase
     click_on "Remove"
     assert_no_selector ".screenshot-field .picture"
 
+    attach_screenshot("table.png", picture)
+    assert_selector ".screenshot-field .picture"
+    click_on "Back to Settings"
+    assert_current_path settings_path
+    go_back
+    assert_text "Add a screenshot"
+    assert_no_selector ".screenshot-field .picture"
+
+    execute_script <<~JS
+      const draw = HTMLCanvasElement.prototype.toBlob
+      HTMLCanvasElement.prototype.toBlob = function (...args) { setTimeout(() => draw.apply(this, args), 1000) }
+    JS
     attach_screenshot("table.gif", Base64.decode64("R0lGODdhAQABAIAAAP///wAAACwAAAAAAQABAAACAkQBADs="))
     assert_no_text "We couldn't open that picture."
-    assert evaluate_async_script(<<~JS)
-      const done = arguments[0]
-      const ready = () => document.querySelector(".screenshot-field .file").files[0]?.type === "image/jpeg" ? done(true) : setTimeout(ready, 50)
-      ready()
-    JS
     click_on "Send"
 
     assert_text "Thank you! We got it."
@@ -133,7 +138,6 @@ class ProblemsTest < ApplicationSystemTestCase
         document.querySelector("[data-screen-code]").dataset.screenCode = arguments[1]
         document.querySelector(`${arguments[0]} a[data-feedback-link], ${arguments[0]}[data-feedback-link]`).click()
       JS
-      choose "Something’s broken"
       click_on "Send"
 
       assert_text "Thank you! We got it."
@@ -149,7 +153,6 @@ class ProblemsTest < ApplicationSystemTestCase
     assert_no_selector ".feedback-corner"
     find("#table-menu .close").click
     find(".feedback-corner").click
-    choose "An idea"
     fill_in "message", with: "Bigger cards"
     click_on "Send"
 
