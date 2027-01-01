@@ -14,6 +14,8 @@ class User < ApplicationRecord
   has_many :messages, dependent: :destroy
   has_many :played_moves, dependent: :nullify
   has_many :invitations, dependent: :destroy
+  has_many :comment_replies, dependent: :destroy
+  has_many :written_comment_replies, class_name: "CommentReply", foreign_key: :author_id, dependent: :destroy
   has_many :sent_invitations, class_name: "Invitation", foreign_key: :inviter_id, dependent: :destroy
   has_many :friendships, dependent: :destroy
   has_many :friends, -> { where(friendships: { pending: false }) }, through: :friendships

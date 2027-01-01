@@ -6,6 +6,6 @@
 
   <body>
     <%= yield %>
-    <p style="max-width: 460px; font-family: Futura, 'Century Gothic', sans-serif; font-size: 14px; line-height: 1.5; color: #4d5b5e;"><%= t("application_mailer.about") %></p>
+    <p style="max-width: 460px; font-family: Futura, 'Century Gothic', sans-serif; font-size: 14px; line-height: 1.5; color: #4d5b5e;"><%= content_for(:about) || t("application_mailer.about") %></p>
   </body>
 </html>

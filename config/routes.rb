@@ -19,7 +19,9 @@ Rails.application.routes.draw do
   resource :locale, only: :update
   resource :browser_session, only: :show
   resources :error_reports, only: %i[index show destroy]
-  resources :player_comments, only: :index
+  resources :player_comments, only: :index do
+    resources :replies, only: :create, controller: "comment_replies"
+  end
   resource :acknowledgement, only: :create
   resource :error_key, only: %i[create destroy]
   resources :glitches, only: :create
