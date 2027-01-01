@@ -73,7 +73,19 @@ class DailyTotal < ApplicationRecord
       games: hands.distinct.count(:game_id),
       hands: hands.count,
       hands_with_friends: tables.fetch(false, 0),
-      hands_with_strangers: tables.fetch(true, 0)
+      hands_with_strangers: tables.fetch(true, 0),
+      **public_or_private(hands, people)
+    }
+  end
+
+  def public_or_private(hands, people)
+    games = hands.joins(:game).group("games.public").distinct.count(:game_id)
+    players = PlayedMove.person.where(user: people, created_at: week).joins(played_hand: :game).group("games.public").distinct.count(:user_id)
+    {
+      public_games: games.fetch(true, 0),
+      private_games: games.fetch(false, 0),
+      public_players_in_week: players.fetch(true, 0),
+      private_players_in_week: players.fetch(false, 0)
     }
   end
 
