@@ -2,15 +2,9 @@ class ApplicationController < ActionController::Base
   include Authentication
   include MovedAddress
   include NoticeI18n
-
-  self.csrf_token_storage_strategy = LastingForgeryToken.new
+  include BrowserSession
 
   around_action :switch_locale
-
-  rescue_from ActionController::InvalidAuthenticityToken do |error|
-    Rails.error.report(error, handled: false)
-    raise error
-  end
 
   private
 

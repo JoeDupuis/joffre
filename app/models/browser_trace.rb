@@ -1,7 +1,7 @@
 class BrowserTrace
   TIMINGS = [ "request", "page", "visit", "slow tap", "freeze", "path check" ].freeze
   EVENTS = [
-    "tap", "form sent", "console", "error", "message", "request failed", "left the app", "came back", "offline", "back online",
+    "tap", "form sent", "console", "error", "message", "request failed", "left the app", "came back", "offline", "back online", "reopened page renewed",
     "passkey unavailable", "passkey asked", "passkey given", "passkey not used", "passkey picked from suggestions", "passkey suggestion ended",
     "microphone refused", "call joined", "call ended", "voice setup failed", "voice blocked", "voice connected", "voice disconnected", "voice failed",
     "notifications granted", "notifications denied", "notifications default",
