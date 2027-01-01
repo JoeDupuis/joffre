@@ -7,6 +7,9 @@ class Bot::Brain
   LIKELY = 0.5
   BIG_BID = 10
   FAIR_CHANCE = 0.25
+  SOLVED_FROM = 1
+  SAME = 0.01
+  SOLVABLE = { 7 => 30, 6 => 100 }.freeze
 
   attr_reader :level
 
@@ -18,6 +21,8 @@ class Bot::Brain
   end
 
   def card
+    return solved_choice if solves?
+
     choice = first_choice
     return choice if (table(@view.hand).legal & ~Bot::View::ZEROS).zero?
 
@@ -36,6 +41,22 @@ class Bot::Brain
     known = @level.trust.zero? ? {} : Bot::Experience.new(@view).card_values(choices)
     imagined = @level.imagines? ? imagine(choices) : {}
     choices.to_h { |card| [ card, imagined.fetch(card, 0) + (known.fetch(card, 0) * @level.trust) + (@view.trump ? 0 : @style.lead_taste * (card & 7)) ] }
+  end
+
+  def solved_values
+    choices = distinct(table(@view.hand).legal)
+    totals = Hash.new(0.0)
+    left = left_to_take
+    count = [ @level.solves, SOLVABLE.fetch(@view.hand.digits(2).sum, @level.solves) ].min
+    worlds(count).each do |hands|
+      points = Bot::Solver.values(trump: @view.trump, leader: @view.leader, trick: @view.trick, hands:)
+      choices.each do |card|
+        odd = points.fetch(card)
+        ours = @view.team == 1 ? odd : left - odd
+        totals[card] += worth_of(@view.points[@view.team] + ours, @view.points[1 - @view.team] + left - ours, @view.bid, @view.declarer)
+      end
+    end
+    totals.transform_values { |total| total / count }
   end
 
   def bid
@@ -61,6 +82,21 @@ class Bot::Brain
   end
 
   private
+
+  def solves?
+    @level.solves.positive? && @view.tricks.size >= SOLVED_FROM && @view.insult.zero? && Bot::Solver.available?
+  end
+
+  def solved_choice
+    values = solved_values
+    best = values.values.max
+    values.select { |_, value| value >= best - SAME }.keys.min_by { |card| [ special?(card) ? 2 : card >> 3 == @view.trump ? 1 : 0, card & 7 ] }
+  end
+
+  def left_to_take
+    finished = @view.gone & ~@view.on_table
+    @view.hand.digits(2).sum + [ Deal::JOFFRE, Deal::KAISER ].sum { |card| finished[card].zero? ? Deal::WORTH[card] : 0 }
+  end
 
   def first_choice
     return @level.imagines.choose(table(@view.hand)) if @level.simple?
@@ -215,8 +251,10 @@ class Bot::Brain
   end
 
   def worth(deal, bid, declarer = @view.declarer)
-    ours = deal.points[@view.team]
-    theirs = deal.points[1 - @view.team]
+    worth_of(deal.points[@view.team], deal.points[1 - @view.team], bid, declarer)
+  end
+
+  def worth_of(ours, theirs, bid, declarer)
     if (declarer & 1) == @view.team
       ours = -bid if ours < bid
     elsif theirs < bid

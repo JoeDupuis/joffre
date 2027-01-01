@@ -7,7 +7,7 @@ class Bot::View
   TRIES = 20
   ZEROS = (1 << Deal::JOFFRE) | (1 << Deal::KAISER)
 
-  attr_reader :seat, :hand, :bid, :bids, :declarer, :insult, :unseen, :trump, :played, :remembered, :led, :voids, :points, :trick, :leader, :scores, :dealer, :minimum, :max_score
+  attr_reader :seat, :hand, :bid, :bids, :declarer, :insult, :unseen, :trump, :played, :remembered, :led, :voids, :points, :trick, :leader, :scores, :dealer, :minimum, :max_score, :gone, :tricks
 
   def self.of(game, player, memory: EVERY_TRICK)
     seats = game.ordered_players

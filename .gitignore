@@ -44,3 +44,4 @@ vendor/bundle
 # Local worktrees used by parallel agents
 /worktrees/*
 !/worktrees/.keep
+/vendor/solver/
