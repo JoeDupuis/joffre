@@ -128,6 +128,33 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "a screenshot is kept with the comment and mentioned in the email" do
+    users(:two).update!(admin: true)
+    get new_problem_url
+    assert_select "form[enctype='multipart/form-data'] input[type=file][name=screenshot]"
+
+    perform_enqueued_jobs { post problem_url, params: { kind: "broken", message: "Look", screenshot: picture_upload } }
+
+    assert_redirected_to settings_url
+    assert_equal "Thank you! We got it.", flash[:notice]
+    screenshot = ErrorReport.last.latest_event.screenshot
+    assert_equal [ @user, picture ], [ screenshot.user, screenshot.image ]
+    email = ActionMailer::Base.deliveries.last
+    [ email.html_part, email.text_part ].each { |part| assert_match "They added a screenshot.", part.decoded }
+  end
+
+  test "a comment is never lost because of its screenshot" do
+    [ picture_upload("<svg></svg>"), picture_upload("0" * (Screenshot::UPLOAD_LIMIT + 1)), "words" ].each do |screenshot|
+      assert_difference("ErrorReport.count") { post problem_url, params: { message: "Look", screenshot: } }
+      assert_match "the screenshot didn't come through", flash[:alert]
+    end
+    with_broken_cell do
+      assert_difference("ErrorReport.feedback.count") { post problem_url, params: { message: "Look", screenshot: picture_upload } }
+      assert_match "the screenshot didn't come through", flash[:alert]
+    end
+    assert_equal 0, Screenshot.count
+  end
+
   test "someone else's game is left out" do
     other = Game.where.not(id: @user.games).first
     post problem_url, params: { game_id: other.id }

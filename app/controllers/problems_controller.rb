@@ -10,6 +10,7 @@ class ProblemsController < ApplicationController
 
   def create
     details = parsed_details
+    screenshot = find_screenshot
     ErrorReport.record_message(
       params[:kind] == "idea" ? :idea : :feedback,
       params[:message].to_s.strip.first(ErrorReport::MESSAGE_LIMIT),
@@ -20,12 +21,22 @@ class ProblemsController < ApplicationController
       screen: details["screen"].to_s,
       release: details["release"].to_s,
       steps: details["steps"],
-      screen_code:
+      screen_code:,
+      screenshot:
     )
+    return redirect_to place, alert: t(".no_screenshot") if params[:screenshot].present? && !screenshot
+
     redirect_to place, notice: success_message
   end
 
   private
+
+  def find_screenshot
+    Screenshot.from(Current.user, params[:screenshot])
+  rescue PhotoCell::Unavailable => error
+    Rails.error.report(error, handled: true)
+    nil
+  end
 
   def set_game
     @game = Current.user.games.find_by(id: params[:game_id])

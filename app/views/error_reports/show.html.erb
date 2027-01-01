@@ -5,6 +5,7 @@
   <div class="info-panel error-detail">
     <p><strong><%= error_message(@error_report) %></strong></p>
     <p><% unless @error_report.written? %><%= t("error_reports.index.occurrences", count: @error_report.occurrences) %> · <% end %><%= l(@error_report.last_occurred_at, format: :long) %></p>
+    <%= render "screenshots/view", comment: @error_report if @error_report.written? && @error_report.screenshots.exists? %>
     <% if @error_report.backtrace.present? %>
       <pre class="stack"><%= @error_report.backtrace %></pre>
     <% end %>

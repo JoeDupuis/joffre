@@ -262,9 +262,22 @@ en:
       back: "Back"
     create:
       success: "Thank you! We got it."
+      no_screenshot: "Thank you! We got your comment, but the screenshot didn't come through."
+  screenshots:
+    field:
+      add: "Add a screenshot"
+      change: "Use another one"
+      remove: "Remove"
+      alt: "Your screenshot"
+      unreadable: "We couldn't open that picture. Please try another one."
+    view:
+      open: "See the screenshot"
+      title: "Screenshot"
+      close: "Close"
   error_mailer:
     alert:
       open: "See the details"
+      screenshot: "They added a screenshot."
   error_keys:
     destroy:
       success: "The key no longer works."

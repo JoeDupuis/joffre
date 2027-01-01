@@ -31,4 +31,4 @@ done
 
 sudo -E env PATH="$PATH" setpriv --reuid "$(id -u)" --regid "$(id -g)" --groups 10001 \
   env RAILS_ENV=test HOTCELL_ROOT="$root" HOTCELL_GROUP=10001 \
-  bash -c "bin/rails db:test:prepare && bin/rails test hotcell/test/square_photo_test.rb && bin/rails photos:check"
+  bash -c "bin/rails db:test:prepare && bin/rails test hotcell/test/*_test.rb && bin/rails photos:check"

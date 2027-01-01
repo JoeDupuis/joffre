@@ -26,11 +26,4 @@ class SquarePhotoTest < ActiveSupport::TestCase
     sizes = 8.times.map { Thread.new { jpeg_size(Photo::Squarer.square(original)) } }.map(&:value)
     assert_equal [ [ 256, 256 ] ], sizes.uniq
   end
-
-  private
-
-  def jpeg_size(bytes)
-    assert bytes.start_with?("\xFF\xD8".b)
-    bytes.match(/\xFF[\xC0\xC2]..\x08(..)(..)/mn).captures.map { |size| size.unpack1("n") }
-  end
 end

@@ -2,7 +2,7 @@
 <div class="container -narrow">
   <h1><%= t(".title") %></h1>
 
-  <%= form_with url: problem_path, data: { problem_details: true } do |form| %>
+  <%= form_with url: problem_path, multipart: true, data: { problem_details: true } do |form| %>
     <%= form.hidden_field :game_id, value: @game.id if @game %>
     <%= form.hidden_field :screen_code, value: screen_code if screen_code %>
     <%= form.hidden_field :from, value: origin if origin %>
@@ -14,6 +14,7 @@
     </fieldset>
     <%= form.label :message, t(".message") %>
     <%= form.text_area :message, rows: 5, maxlength: ErrorReport::MESSAGE_LIMIT %>
+    <%= render "screenshots/field" %>
     <p class="note"><%= t(".sent_along") %></p>
     <%= form.submit t(".submit") %>
   <% end %>

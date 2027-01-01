@@ -6,6 +6,7 @@ class ErrorEvent < ApplicationRecord
   belongs_to :error_report
   belongs_to :user, optional: true
   belongs_to :game, optional: true
+  has_one :screenshot
 
   scope :recent, -> { order(id: :desc) }
 

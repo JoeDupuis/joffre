@@ -233,9 +233,22 @@ fr:
       back: "Retour"
     create:
       success: "Merci! C’est bien reçu."
+      no_screenshot: "Merci! Nous avons bien reçu votre commentaire, mais la capture d’écran ne s’est pas rendue."
+  screenshots:
+    field:
+      add: "Ajouter une capture d’écran"
+      change: "En choisir une autre"
+      remove: "Retirer"
+      alt: "Votre capture d’écran"
+      unreadable: "Impossible d’ouvrir cette image. Essayez-en une autre."
+    view:
+      open: "Voir la capture d’écran"
+      title: "Capture d’écran"
+      close: "Fermer"
   error_mailer:
     alert:
       open: "Voir les détails"
+      screenshot: "Une capture d’écran est jointe au commentaire."
   error_keys:
     destroy:
       success: "La clé ne fonctionne plus."

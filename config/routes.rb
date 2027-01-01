@@ -21,6 +21,7 @@ Rails.application.routes.draw do
   resources :error_reports, only: %i[index show destroy]
   resources :player_comments, only: :index do
     resources :replies, only: :create, controller: "comment_replies"
+    resource :screenshot, only: :show
   end
   resource :acknowledgement, only: :create
   resource :error_key, only: %i[create destroy]
