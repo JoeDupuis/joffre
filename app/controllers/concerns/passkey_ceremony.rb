@@ -1,6 +1,7 @@
 module PasskeyCeremony
   extend ActiveSupport::Concern
 
+  CHALLENGE_COOKIE = :passkey_challenge
   DEVICE_PASSKEYS = 5
   RESPONSE_FIELDS = %i[ clientDataJSON attestationObject authenticatorData signature userHandle ].freeze
   INVALID_CREDENTIAL = [ WebAuthn::Error, OpenSSL::OpenSSLError, JSON::ParserError, ArgumentError, TypeError, EOFError ].freeze
@@ -16,12 +17,13 @@ module PasskeyCeremony
   end
 
   def begin_ceremony(options)
-    session[:passkey_challenge] = options.challenge
+    cookies.encrypted[CHALLENGE_COOKIE] = { value: options.challenge, httponly: true, same_site: :lax }
     render json: options
   end
 
   def finish_ceremony
-    challenge = session.delete(:passkey_challenge)
+    challenge = cookies.encrypted[CHALLENGE_COOKIE]
+    cookies.delete(CHALLENGE_COOKIE)
     raise WebAuthn::Error, "No passkey challenge" if challenge.blank?
 
     yield credential_params.to_h, challenge
