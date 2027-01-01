@@ -1,9 +1,9 @@
-Bot::Level = Data.define(:name, :worlds, :bid_worlds, :reads_bids, :imagines, :trust, :bids) do
+Bot::Level = Data.define(:name, :worlds, :bid_worlds, :reads_bids, :imagines, :trust, :bids, :solves) do
   def self.[](name)
     self::ALL.fetch(name.to_sym)
   end
 
-  def initialize(name:, worlds: 0, bid_worlds: 0, reads_bids: true, imagines: Bot::Habits, trust: 0, bids: :imagining)
+  def initialize(name:, worlds: 0, bid_worlds: 0, reads_bids: true, imagines: Bot::Habits, trust: 0, bids: :imagining, solves: 0)
     super
   end
 
@@ -34,5 +34,6 @@ Bot::Level::ALL = [
   Bot::Level.new(name: :simple, bids: :counting),
   Bot::Level.new(name: :veteran, trust: 1, bids: :experience),
   Bot::Level.new(name: :loner, worlds: 100, reads_bids: false, bids: :experience),
-  Bot::Level.new(name: :expert, worlds: 200, trust: 1, bids: :experience)
+  Bot::Level.new(name: :expert, worlds: 200, trust: 1, bids: :experience),
+  Bot::Level.new(name: :exact, worlds: 200, trust: 1, bids: :experience, solves: 30)
 ].index_by(&:name).freeze
