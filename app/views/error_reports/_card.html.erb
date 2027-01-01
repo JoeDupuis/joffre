@@ -13,6 +13,7 @@
       <p class="info"><%= players.to_sentence %></p>
     <% end %>
   <% end %>
+  <%= render "comment_replies/talk", comment: report if report.written? %>
   <div class="actions">
     <%= render "error_reports/acknowledge", reports: [ report ], label: t("error_reports.lists.acknowledge") if report.unseen? %>
     <%= button_to t("error_reports.index.remove"), error_report_path(report), method: :delete, class: "text-button" %>

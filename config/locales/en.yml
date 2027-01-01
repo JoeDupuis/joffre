@@ -280,6 +280,26 @@ en:
       idea: "Ideas"
       empty: "Nothing here yet."
       nothing_new: "Nothing new."
+  comment_replies:
+    create:
+      success: "Sent to %{name}."
+      failure: "Your reply wasn't sent. Write something, up to 5,000 characters."
+      no_account: "This player's account no longer exists, so there is nobody to write to."
+    talk:
+      write: "Reply to %{name}"
+      write_again: "Write to %{name} again"
+      hint_en: "%{name} uses Joffre in English."
+      hint_fr: "%{name} uses Joffre in French."
+      note: "“Hi %{name},” and your name are added for you. Answers go to contact@joffre.ca."
+      sent: "You replied on %{time}"
+      submit: "Send by email"
+  comment_reply_mailer:
+    letter:
+      sender: "%{name} from Joffre"
+      subject: "Your comment about Joffre"
+      hello: "Hi %{name},"
+      you_wrote: "You wrote:"
+      about: "You got this email because you sent a comment in Joffre, the card game at joffre.ca. To write back, just answer this email."
   error_reports:
     lists:
       new: "New"

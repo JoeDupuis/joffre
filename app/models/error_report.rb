@@ -13,6 +13,7 @@ class ErrorReport < ApplicationRecord
   WRITTEN = %w[ feedback idea ].freeze
 
   has_many :events, class_name: "ErrorEvent", dependent: :delete_all
+  has_many :replies, class_name: "CommentReply", dependent: :delete_all
 
   validates :fingerprint, :error_class, :last_occurred_at, presence: true
 
@@ -104,6 +105,12 @@ class ErrorReport < ApplicationRecord
 
   def written?
     WRITTEN.include?(kind)
+  end
+
+  def writer
+    return unless written?
+
+    @writer ||= latest_event&.user
   end
 
   def latest_event

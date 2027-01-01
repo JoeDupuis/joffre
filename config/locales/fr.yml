@@ -251,6 +251,26 @@ fr:
       idea: "Idées"
       empty: "Il n’y a rien pour l’instant."
       nothing_new: "Il n’y a rien de nouveau."
+  comment_replies:
+    create:
+      success: "Votre réponse a été envoyée à %{name}."
+      failure: "Votre réponse n’est pas partie. Écrivez quelque chose, 5 000 caractères au maximum."
+      no_account: "Ce joueur n’a plus de compte. On ne peut donc pas lui écrire."
+    talk:
+      write: "Répondre à %{name}"
+      write_again: "Écrire encore à %{name}"
+      hint_en: "%{name} utilise Joffre en anglais."
+      hint_fr: "%{name} utilise Joffre en français."
+      note: "« Bonjour %{name}, » et votre nom sont ajoutés automatiquement. Les réponses arrivent à contact@joffre.ca."
+      sent: "Vous avez répondu le %{time}"
+      submit: "Envoyer par courriel"
+  comment_reply_mailer:
+    letter:
+      sender: "%{name} de Joffre"
+      subject: "Votre commentaire sur Joffre"
+      hello: "Bonjour %{name},"
+      you_wrote: "Vous avez écrit :"
+      about: "Vous recevez ce courriel parce que vous avez envoyé un commentaire dans Joffre, le jeu de cartes sur joffre.ca. Pour nous écrire, répondez simplement à ce courriel."
   error_reports:
     lists:
       new: "À voir"
