@@ -7,22 +7,29 @@ class EndScreenTest < ApplicationSystemTestCase
     5
   end
 
-  test "a long score history fades out until its last round is reached" do
-    open_end_screen
+  test "the whole score history fits on an iPad" do
+    open_end_screen(810, 1048)
 
-    assert_selector "#game-over .score-history tbody tr", count: 7, visible: :all
-    assert_operator last_round_bottom, :>, list_bottom
-    assert_equal "sticky", evaluate_script("getComputedStyle(document.querySelector('#game-over > .body'), '::after').position")
+    assert_selector "#game-over .score-history tbody tr", count: 7
+    assert_no_selector "#game-over .rounds.-more"
+    assert_operator bottom_of("tbody tr:last-child"), :<=, bottom_of(".rounds") + 1
+  end
 
-    execute_script("document.querySelector('#game-over > .body').scrollTop = 9999")
+  test "on a small phone only the score history scrolls and it fades until its last round" do
+    open_end_screen(390, 700)
 
-    fade = evaluate_script("parseFloat(getComputedStyle(document.querySelector('#game-over > .body'), '::after').height)")
-    assert_operator last_round_bottom, :<=, list_bottom - fade + 1
+    assert_selector "#game-over .rounds.-more"
+    assert evaluate_script("(({ scrollHeight, clientHeight }) => scrollHeight <= clientHeight)(document.querySelector('#game-over > .body'))")
+
+    execute_script("document.querySelector('#game-over .rounds').scrollTop = 9999")
+
+    assert_no_selector "#game-over .rounds.-more"
+    assert_operator bottom_of("tbody tr:last-child"), :<=, bottom_of(".rounds") + 1
   end
 
   private
 
-  def open_end_screen
+  def open_end_screen(width, height)
     game = games(:playing_game)
     seats = game.players.order(:order).to_a
     SCORES.each.with_index(1) do |(seat, bid_amount, *scores), number|
@@ -30,8 +37,7 @@ class EndScreenTest < ApplicationSystemTestCase
         game.round_scores.create!(number:, team:, score:, points_taken: score.abs, bidder: seats[seat], bid_amount:)
       end
     end
-    cards = seats.map.with_index(2) { |seat, rank| { "player_id" => seat.id, "suite" => "blue", "rank" => rank } }
-    game.update!(status: :done, last_hand_trick: { "winner_id" => seats.first.id, "value" => 1, "cards" => cards })
+    game.update!(status: :done)
 
     user = seats.first.user
     user.update!(password: "password")
@@ -40,7 +46,7 @@ class EndScreenTest < ApplicationSystemTestCase
     fill_in "password", with: "password"
     click_on "Sign in"
     assert_text "Welcome to Joffre"
-    resize_window_to(810, 1048)
+    resize_window_to(width, height)
     visit game_path(game)
     assert_selector "#game-over"
   end
@@ -49,11 +55,7 @@ class EndScreenTest < ApplicationSystemTestCase
     page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width:, height:, deviceScaleFactor: 2, mobile: true)
   end
 
-  def last_round_bottom
-    evaluate_script("document.querySelector('#game-over tbody tr:last-child').getBoundingClientRect().bottom")
-  end
-
-  def list_bottom
-    evaluate_script("document.querySelector('#game-over > .body').getBoundingClientRect().bottom")
+  def bottom_of(part)
+    evaluate_script("document.querySelector('#game-over #{part}').getBoundingClientRect().bottom")
   end
 end
