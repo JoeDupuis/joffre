@@ -215,6 +215,20 @@ fr:
       games: "Parties"
       joined: "Inscription"
       active: "Dernière activité"
+  time_zones:
+    label: "Fuseau horaire"
+    update:
+      failure: "Impossible de changer le fuseau horaire."
+    names:
+      America/St_Johns: "Terre-Neuve (St. John’s)"
+      America/Halifax: "Atlantique (Halifax, Moncton)"
+      America/Toronto: "Est (Montréal, Toronto)"
+      America/Winnipeg: "Manitoba (Winnipeg)"
+      America/Regina: "Saskatchewan (Regina)"
+      America/Edmonton: "Alberta (Calgary, Edmonton)"
+      America/Vancouver: "Colombie-Britannique (Vancouver)"
+      America/Los_Angeles: "Côte ouest américaine (Los Angeles)"
+      Europe/Paris: "France (Paris)"
   word_filters:
     label: "Cacher les gros mots"
     hint: "Les remplace par des étoiles dans les messages, pour vous seulement."

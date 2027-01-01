@@ -17,6 +17,11 @@ const DOCKED = "(min-width: 1000px) and (min-height: 500px)"
 const KEY = "joffre:chat"
 const LOCALES = { en: "en-CA", fr: "fr-CA" }
 
+const offsetOf = (time) => {
+  const [, sign, hours, minutes] = time.match(/([+-])(\d\d):(\d\d)$/) || [null, "+", 0, 0]
+  return (sign === "-" ? -1 : 1) * (Number(hours) * 60 + Number(minutes)) * 60000
+}
+
 Turbo.StreamActions.seen ||= () => {}
 Turbo.StreamActions.talk = () => document.dispatchEvent(new CustomEvent("chat:talk"))
 
@@ -230,6 +235,7 @@ export default class extends Controller {
     const first = this.read === Infinity
     const atEnd = this.atEnd
     this.openerTargets.forEach((opener) => opener.hidden = template.dataset.open !== "true")
+    this.offset = offsetOf(template.dataset.now)
     this.read = Math.max(first ? 0 : this.read, Number(template.dataset.read))
 
     this.hideSilenced(JSON.parse(template.dataset.silenced))
@@ -273,7 +279,7 @@ export default class extends Controller {
   insert(item) {
     const next = this.messages.find((message) => this.idOf(message) > this.idOf(item))
     const time = item.querySelector("time")
-    time.textContent = new Intl.DateTimeFormat(this.locale, { hour: "numeric", minute: "2-digit" }).format(new Date(time.dateTime))
+    time.textContent = new Intl.DateTimeFormat(this.locale, { hour: "numeric", minute: "2-digit", timeZone: "UTC" }).format(new Date(Date.parse(time.dateTime) + offsetOf(time.dateTime)))
     this.listTarget.insertBefore(item, next || null)
   }
 
@@ -302,12 +308,12 @@ export default class extends Controller {
   }
 
   dayOf(message) {
-    const date = new Date(message.querySelector("time").dateTime)
-    const midnight = (day) => new Date(day.getFullYear(), day.getMonth(), day.getDate())
-    const ago = Math.round((midnight(new Date()) - midnight(date)) / 86400000)
+    const { dateTime } = message.querySelector("time")
+    const date = new Date(Date.parse(dateTime) + offsetOf(dateTime))
+    const ago = Math.floor((Date.now() + this.offset) / 86400000) - Math.floor(date / 86400000)
     const text = ago >= 0 && ago < 2
       ? new Intl.RelativeTimeFormat(this.locale, { numeric: "auto" }).format(-ago, "day")
-      : new Intl.DateTimeFormat(this.locale, { weekday: "long", month: "long", day: "numeric" }).format(date)
+      : new Intl.DateTimeFormat(this.locale, { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }).format(date)
     return text.charAt(0).toLocaleUpperCase(this.locale) + text.slice(1)
   }
 

@@ -226,6 +226,21 @@ class ChatTest < ApplicationSystemTestCase
     end
   end
 
+  test "chat times follow the time zone picked at the table, not the device" do
+    sent_at = Time.current.in_time_zone("America/Vancouver").beginning_of_day - 1.hour
+    @game.messages.create!(user: @partner.user, body: "Hello", created_at: sent_at)
+    on(:you) do
+      page.driver.browser.execute_cdp("Emulation.setTimezoneOverride", timezoneId: "Asia/Tokyo")
+      open_game(@you)
+      assert_selector ".message time", text: sent_at.in_time_zone("America/Toronto").strftime("%-l:%M"), visible: :all
+      find(".topbar .icon-button").click
+      within("#table-menu") { select "British Columbia (Vancouver)", from: "Time zone" }
+      assert_selector ".message time", text: "11:00 p.m.", visible: :all
+      assert_selector ".messages .mark", text: /Yesterday/, visible: :all
+      assert_selector ".chat", count: 1, visible: :all
+    end
+  end
+
   test "the chat button appears when a person joins a table of bots" do
     others = User.where(id: @others.map(&:user_id))
     others.update_all(bot: true)

@@ -34,3 +34,26 @@
     }
   }
 }
+
+.time-zone-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  margin: 0;
+
+  & > label {
+    margin: 0;
+    color: inherit;
+  }
+
+  & > select {
+    flex: 1 1 200px;
+    width: 0;
+    min-width: 0;
+    max-width: 330px;
+    margin: 0;
+    text-overflow: ellipsis;
+  }
+}

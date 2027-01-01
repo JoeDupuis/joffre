@@ -17,6 +17,7 @@ Rails.application.routes.draw do
   resource :sign_in, path: "sign-in", only: %i[show create]
   get "registration/new", to: redirect("/session/new")
   resource :locale, only: :update
+  resource :time_zone, only: :update
   resource :browser_session, only: :show
   resources :error_reports, only: %i[index show destroy]
   resources :player_comments, only: :index do
