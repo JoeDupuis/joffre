@@ -102,6 +102,7 @@ fr:
       all_in_bot: "Fernande, qui mise tout"
       bot_banter: "Les bots jasent à la table"
       odd_bot: "Rosaire, le bot étrange"
+      exact_bots: "Des bots qui calculent la meilleure carte"
       early_notice: "Le message « Joffre est encore tout nouveau »"
       android_test: "Le test de l’application Android est commencé"
     hints:
@@ -111,6 +112,7 @@ fr:
       all_in_bot: "Dans les parties privées que ce joueur crée, Fernande prend le premier siège de bot et mise sur presque n’importe quoi. Toute la table joue avec ce bot."
       bot_banter: "Dans les parties privées, à la fin d’une main, un bot taquine un adversaire qui a misé bas ou passé avec un gros jeu, au plus deux fois par partie. Aussi, Fernande presse les joueurs lents. Seuls ces joueurs le voient."
       odd_bot: "Dans les parties privées où tous les joueurs ont cet interrupteur, Rosaire prend un siège de bot, joue une carte étrange de temps en temps et écrit avec des fautes et des hoquets. Quand un joueur qui ne l’a pas arrive, un autre bot prend le siège."
+      exact_bots: "Dans les parties privées que ce joueur crée, Lucette, Fernande et Réjean choisissent leurs cartes autrement à partir de la deuxième levée. Ils essaient plusieurs façons dont les cartes cachées pourraient être réparties, puis calculent la meilleure carte à jouer. Les autres bots ne changent pas. Toute la table joue avec ces bots."
       early_notice: "Dit aux joueurs connectés, à l’accueil et dans Mes parties, que le jeu est en début de développement. Chaque joueur le voit jusqu’à ce qu’il le ferme."
       android_test: "Les joueurs qui n’ont pas cette option ne voient aucune mention de l’application. Ils ne peuvent pas s’inscrire ni être ajoutés au test, et ne reçoivent aucun courriel. Si vous activez l’option pour quelques joueurs, le test est ouvert seulement pour eux. Si vous l’activez pour tout le monde, l’invitation s’affiche de nouveau. Toutes les personnes en attente sont alors ajoutées au test sur Google Play et reçoivent le lien par courriel."
     index:

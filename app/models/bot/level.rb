@@ -35,5 +35,6 @@ Bot::Level::ALL = [
   Bot::Level.new(name: :veteran, trust: 1, bids: :experience),
   Bot::Level.new(name: :loner, worlds: 100, reads_bids: false, bids: :experience),
   Bot::Level.new(name: :expert, worlds: 200, trust: 1, bids: :experience),
-  Bot::Level.new(name: :exact, worlds: 200, trust: 1, bids: :experience, solves: 300)
+  Bot::Level.new(name: :exact, worlds: 200, trust: 1, bids: :experience, solves: 300),
+  Bot::Level.new(name: :exact_loner, worlds: 100, reads_bids: false, bids: :experience, solves: 300)
 ].index_by(&:name).freeze

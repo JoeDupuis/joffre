@@ -7,9 +7,19 @@ module Bot
   REGULARS = (NAMES - [ ALL_IN, ODD ]).freeze
   ALL_IN_SWITCH = :all_in_bot
   ODD_SWITCH = :odd_bot
+  EXACT_SWITCH = :exact_bots
+  EXACT = { expert: :exact, loner: :exact_loner }.freeze
 
   def self.level_of(player)
-    Level[Rails.configuration.x.bot_level.presence || Style[style_of(player)].level]
+    fixed = Rails.configuration.x.bot_level.presence
+    return Level[fixed] if fixed
+
+    level = Style[style_of(player)].level
+    Level[exact_for?(player.game) ? EXACT.fetch(level, level) : level]
+  end
+
+  def self.exact_for?(game)
+    !game.public? && game.owner.present? && Feature.on?(EXACT_SWITCH, game.owner)
   end
 
   def self.free_for(game)
